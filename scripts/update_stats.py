@@ -1,4 +1,4 @@
-"""Daily stats refresh for Ode to Pain Scout. Runs free on GitHub Actions.
+"""Daily stats refresh for Ode to Pain Scout. Runs free on GitHub Actions (league public as of Dec 11).
 
 Downloads NHL stats, MoneyPuck advanced stats, the NHL schedule and (if public)
 the ESPN league, then rewrites the stats parts of data.json. Fields written by
