@@ -195,6 +195,26 @@ def main():
     except Exception as e:
         log.append(f'Schedule failed: {e}'); sched = prev.get('sched') or []
 
+    # ---------- full-season schedule for the week planner ----------
+    ss = {}
+    try:
+        start = datetime(2026, 9, 28).date()
+        end = datetime(2027, 4, 25).date()
+        d0 = start
+        while d0 <= end:
+            js = json.loads(get(f'https://api-web.nhle.com/v1/schedule/{d0.isoformat()}'))
+            for day in js.get('gameWeek', []):
+                for g in day.get('games', []):
+                    if g.get('gameType', 2) == 2:
+                        ss.setdefault(day['date'], []).append([g['awayTeam']['abbrev'], g['homeTeam']['abbrev']])
+            d0 += timedelta(days=7)
+        days = sorted(ss)
+        first = datetime.fromisoformat(days[0]).date()
+        season = {'w1': (first - timedelta(days=first.weekday())).isoformat(), 'days': [{'d': k, 'g': ss[k]} for k in days]}
+        log.append(f'Season schedule: {len(days)} game days from {days[0]}')
+    except Exception as e:
+        log.append(f'Season schedule failed: {str(e)[:80]}'); season = prev.get('season')
+
     # ---------- ESPN league (only works once the league is public) ----------
     league = None
     try:
@@ -213,7 +233,11 @@ def main():
                 if nm and slug(nm) in ids:
                     owner[slug(nm)] = teams[tm['id']]
         cur = (js.get('status') or {}).get('currentMatchupPeriod') or js.get('scoringPeriodId')
-        matchups, scores = [], {}
+        matchups, scores, allwk = [], {}, {}
+        for g in js.get('schedule', []):
+            h, aw = g.get('home') or {}, g.get('away') or {}
+            if h.get('teamId') in teams and aw.get('teamId') in teams and g.get('matchupPeriodId'):
+                allwk.setdefault(str(g['matchupPeriodId']), []).append([teams[h['teamId']], teams[aw['teamId']]])
         for g in js.get('schedule', []):
             if g.get('matchupPeriodId') != cur:
                 continue
@@ -226,7 +250,7 @@ def main():
                         scores[teams[side['teamId']]] = round(f(pts), 1)
         if teams and owner:
             me = next((n for n in teams.values() if 'river frogs' in n.lower()), None)
-            league = {'me': me, 'owner': owner, 'matchups': matchups, 'scores': scores}
+            league = {'me': me, 'owner': owner, 'matchups': matchups, 'scores': scores, 'weeks': allwk, 'cur': cur}
             log.append(f'ESPN: {len(teams)} teams, {len(owner)} rostered players')
         else:
             log.append('ESPN: no roster data (league probably private)')
@@ -317,7 +341,7 @@ def main():
             del p[k]
 
     out = dict(prev)
-    out.update({'asof': T, 'players': players, 'sched': sched, 'weights': weights, 'picks': picks, 'report': report,
+    out.update({'asof': T, 'players': players, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report,
                 'league': league if league else (prev.get('league') if prev.get('league_ts', '') >= (today - timedelta(days=2)).isoformat() else None),
                 'note': 'NHL stats API and MoneyPuck advanced stats, refreshed automatically each morning.'})
     if league:
