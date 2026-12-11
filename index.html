@@ -165,7 +165,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 <main>
 <section class="view" id="v-home">
  <div class="sec" id="puckS" hidden><div class="puck" id="puck"></div></div>
- <div class="sec" id="muS" hidden><div class="sh"><div><h2>This week's matchup</h2><p id="muP">Score so far plus projected points from games left</p></div></div><div class="box mu" id="mu"></div></div>
+ <div class="sec" id="muS" hidden><div class="box mu" id="mu"></div></div>
  <div class="sec" id="todoS" hidden><div class="sh"><div><h2>Your to-do list</h2><p>The moves worth making today</p></div></div><div class="box" id="todo"></div></div>
  <div class="sec" id="briefS" hidden><div class="brief" id="brief"><h2><span id="bT">Today's scout briefing</span><span id="bD"></span></h2><ul id="bL"></ul><button class="bm" id="bMore" hidden>Show all</button></div></div>
  <div class="sec"><div class="sh"><div><h2>Best pickups</h2><p>Top available player at each position</p></div><button class="link" data-go="waivers">See all</button></div><div class="box" id="hAdds"></div><p class="hint" id="hAvail"></p></div>
@@ -583,9 +583,9 @@ function renderMatchup(){
  if(mt&&ms)for(const [a,b] of ms){if(a===mt)opp=b;if(b===mt)opp=a}
  $('muS').hidden=!(opp&&WK.has);if($('muS').hidden)return;
  const sc=league.scores||{},a0=+sc[mt]||0,b0=+sc[opp]||0,a=a0+lineupProj(mt),b=b0+lineupProj(opp),tot=Math.max(1,a+b);
- const lead=a-b;
- $('mu').innerHTML=`<div class="sides"><div><b class="${lead>=0?'up':''}">${Math.round(a)}</b><span>${esc(mt)}</span></div><span class="vs">vs</span><div><b class="${lead<0?'down':''}">${Math.round(b)}</b><span>${esc(opp)}</span></div></div>
- <div class="bar"><i style="width:${a/tot*100}%;background:var(--blue)"></i><i style="width:${b/tot*100}%;background:var(--red)"></i></div>
+ const lead=a-b,rem=Math.max(1,a+b-a0-b0),sd=8+.2*rem,wp=Math.round(100/(1+Math.exp(-1.7*lead/sd)));
+ $('mu').innerHTML=`<div class="wp"><span>Week ${league.cur||''} matchup</span><span>Win chance <b class="${wp>=50?'lead':'trail'}">${Math.max(1,Math.min(99,wp))}%</b></span></div><div class="sides"><div><b>${Math.round(a)}</b><span>${esc(mt)}</span></div><span class="vs">VS</span><div><b>${Math.round(b)}</b><span>${esc(opp)}</span></div></div>
+ <div class="bar"><i style="width:${a/tot*100}%;background:#5fa8ff"></i><i style="width:${b/tot*100}%;background:#ff5c70"></i></div>
  <div class="hint" style="margin:0">${a0||b0?`Points so far ${Math.round(a0)}–${Math.round(b0)}, plus projected rest of week. `:'Projected for the games left this week. '}${lead>=0?`You\u2019re projected to win by ${Math.round(lead)}.`:`You\u2019re projected to lose by ${Math.round(-lead)} \u2014 tap Waivers, then Stream this week.`}</div>`;
 }
 function renderReport(){
@@ -954,5 +954,55 @@ fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}
 }).catch(()=>{$('asof').textContent='Couldn’t load stats — reopen to retry';$('hAdds').innerHTML='<div class="empty">Could not load player data.</div>'});
 }
 </script>
+<style>
+/* ---------- polish layer ---------- */
+:root{--bg:light-dark(#eef2f6,#070f17);--card:light-dark(#fff,#0f1b27);--line:light-dark(#e3e9ef,#1b2a38);--soft:light-dark(#f2f5f8,#152434);--sh:0 1px 2px rgba(11,31,51,.06),0 4px 14px rgba(11,31,51,.06);--ice:linear-gradient(135deg,#0b1f33 0%,#12345a 60%,#174a7c 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sh:0 1px 2px rgba(0,0,0,.4)}}
+.num,.val b,.mu .sides b,.tg .gr,.kn b,.vs b,.rc b,.puck .pt b{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;letter-spacing:.01em}
+.val b{font-size:22px;line-height:1}
+.top{background:var(--ice);box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.top .in{padding-top:max(12px,env(safe-area-inset-top))}
+.logo{background:linear-gradient(145deg,#e0213f,#9c0c23);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 6px rgba(0,0,0,.25);letter-spacing:.04em}
+.top h1{font-family:"Barlow Condensed",Inter,sans-serif;font-size:22px;letter-spacing:.02em;text-transform:uppercase}
+.box,.panel,.puck,.verdict,.lc,.ppt{border-color:transparent;box-shadow:var(--sh);border-radius:16px}
+.sh h2{font-size:18px}
+.sh p{font-size:13px}
+.sec{margin-bottom:28px}
+.row{padding:12px 14px;transition:background .15s}
+.row:active,.todo:active{background:var(--soft)}
+.lh{background:transparent;text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;padding-top:10px}
+.rk{border-radius:50%;width:38px;height:38px}
+.rk b{font-size:12.5px;letter-spacing:.02em}
+.rk.f{background:light-dark(#e3edfb,#15283f)}.rk.f b{color:light-dark(#1a4fa0,#8dbdff)}
+.rk.d{background:light-dark(#e2f5ea,#11291d)}.rk.d b{color:light-dark(#0e7a48,#5fd99b)}
+.rk.g{background:light-dark(#fdf0db,#2c2213)}.rk.g b{color:light-dark(#9a4b05,#f5b555)}
+.act{border-radius:999px;padding:1px 8px;letter-spacing:.02em}
+.chips button{border-color:transparent;box-shadow:var(--sh)}
+.chips button[aria-pressed=true]{background:var(--ice)}
+.seg2{background:light-dark(#e2e8ee,#122130)}
+.brief{background:var(--ice);border-radius:16px;box-shadow:var(--sh)}
+.brief h2 #bT{text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;opacity:.75;font-weight:700}
+/* matchup hero */
+.mu{background:var(--ice);color:#fff;border-radius:18px;padding:18px 16px 14px;position:relative;overflow:hidden}
+.mu::after{content:"";position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;border-radius:50%;border:18px solid rgba(255,255,255,.05)}
+.mu .sides b{font-size:46px;color:#fff!important}
+.mu .sides span{color:rgba(255,255,255,.75);font-weight:600}
+.mu .vs{color:rgba(255,255,255,.5);font-size:13px}
+.mu .bar{background:rgba(255,255,255,.12);height:6px}
+.mu .hint{color:rgba(255,255,255,.75)}
+.mu .wp{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:rgba(255,255,255,.75);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.mu .wp b{font-family:"Barlow Condensed",Inter,sans-serif;font-size:18px;color:#fff;letter-spacing:.02em}
+.mu .lead{color:#5fe0a0!important}.mu .trail{color:#ff8a98!important}
+.puck .pt b{font-size:28px}
+.todo .ic{box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+.tabs{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-top-color:var(--line)}
+.tabs a{position:relative}
+.tabs a[aria-current=page]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--red)}
+.ch{background:var(--ice)}
+.ch h2{font-family:"Barlow Condensed",Inter,sans-serif;font-size:30px;text-transform:uppercase;letter-spacing:.02em}
+.tg .gr{border-radius:50%;font-size:38px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.view.on{animation:fadeup .22s ease-out}
+@keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
 </body>
 </html>
