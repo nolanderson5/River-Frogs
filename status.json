@@ -1,12 +1,12 @@
 {
  "ok": true,
- "ran": "2026-12-11T20:11:57+00:00",
+ "ran": "2026-12-11T20:40:54+00:00",
  "log": [
   "NHL: 823 skaters, 81 goalies, 698 recent",
   "MoneyPuck: 823 skaters, 81 goalies",
   "Schedule: 14 days",
   "Season schedule: 185 game days from 2026-09-29",
   "ESPN unavailable: HTTP Error 401: ",
-  "Wrote 482 players, 40 picks"
+  "Wrote 482 players, 42 picks"
  ]
 }
