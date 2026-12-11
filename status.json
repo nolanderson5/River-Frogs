@@ -1,12 +1,16 @@
 {
  "ok": true,
- "ran": "2026-12-11T23:28:54+00:00",
+ "ran": "2026-12-11T23:29:37+00:00",
  "log": [
   "NHL: 823 skaters, 81 goalies, 698 recent",
   "MoneyPuck: 823 skaters, 81 goalies",
   "Schedule: 14 days",
   "Season schedule failed: cannot access local variable 'datetime' where it is not associated with a value",
   "ESPN lineup slots: {3: 107, 4: 60, 5: 24, 6: 12, 7: 58, 8: 18}; injured/IR: 32",
+  "player lookup failed: HTTP Error 400: ",
+  "player lookup failed: HTTP Error 400: ",
+  "Activity names not in player list: ",
+  "ESPN activity: 51 unknown players, 0 resolved by lookup",
   "ESPN activity: 143 transaction items, 51 matched to players",
   "ESPN: 12 teams, 278 rostered players",
   "League moves logged: 51 in the last 30 days",
