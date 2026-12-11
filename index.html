@@ -121,7 +121,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .lr button.fr{text-decoration:underline;text-decoration-color:var(--good);text-underline-offset:3px}
 .rm .src{font-size:12.5px;color:var(--mute)}.rm .src a{color:var(--blue);font-weight:600}
 </style>
-<header class="top"><div class="in"><div class="logo" aria-hidden="true">OTP</div><div><h1>Ode to Pain Scout</h1><p id="asof">Loading stats…</p></div><span class="sp"></span><select id="teamSel" aria-label="Viewing as team" hidden></select><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
+<header class="top"><div class="in"><div class="logo" aria-hidden="true">OTP</div><div class="tt"><h1>Ode to Pain Scout</h1><p id="asof">Loading stats…</p><select id="teamSel" aria-label="Viewing as team" hidden></select></div><span class="sp"></span><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
 
 <style>
 .lh{display:grid;grid-template-columns:40px minmax(0,1fr) 74px;gap:12px;padding:8px 14px;font-size:11.5px;font-weight:600;color:var(--mute);text-transform:none;border-bottom:1px solid var(--line);background:var(--soft)}
@@ -982,7 +982,7 @@ function route(){
  window.scrollTo(0,0);
 }
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
-function refresh(){compute();if(!D)return;$('asof').textContent=`${myTeam()?myTeam()+' · ':''}updated ${ASOF}`;{const ts=$('teamSel'),tt=teams();ts.hidden=!tt.length||!!myTeam();if(tt.length)ts.innerHTML=`<option value="">Pick your team</option>`+tt.map(t=>`<option value="${esc(t)}"${t===myTeam()?' selected':''}>${t===myTeam()?'Viewing as ':''}${esc(t)}</option>`).join('')}$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';renderHome();renderWaivers();renderPlayers();renderTrade();renderNews();save()}
+function refresh(){compute();if(!D)return;$('asof').innerHTML=myTeam()?`<span class="vw">Viewing as <b>${esc(myTeam())}</b> ▾</span> · updated ${ASOF}`:`updated ${ASOF}`;{const ts=$('teamSel'),tt=teams();ts.hidden=!tt.length;ts.classList.toggle('ov',!!myTeam());if(tt.length)ts.innerHTML=`<option value="">Pick your team</option>`+tt.map(t=>`<option value="${esc(t)}"${t===myTeam()?' selected':''}>${t===myTeam()?'Viewing as ':''}${esc(t)}</option>`).join('')}$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';renderHome();renderWaivers();renderPlayers();renderTrade();renderNews();save()}
 
 document.addEventListener('click',e=>{
  const r=e.target.closest('[data-id]');if(r&&!r.closest('dialog')){openCard(r.dataset.id);return}
@@ -1106,6 +1106,12 @@ fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}
 .ss div:last-child b{color:#ffd166}
 .injp{border-left:4px solid var(--red)!important}
 .cb .seg2{margin-bottom:12px}
+.top .tt{position:relative}
+.top .vw{text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:3px}
+.top .vw b{font-weight:700;color:#fff}
+.top #asof{opacity:.85}
+.top select.ov{position:absolute;left:0;right:0;bottom:-2px;height:24px;min-height:0;opacity:0;max-width:none;margin:0;cursor:pointer}
+.top select:not(.ov){display:block;margin-top:8px;width:100%;max-width:none}
 </style>
 </body>
 </html>
