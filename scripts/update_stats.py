@@ -42,13 +42,25 @@ def get(url, tries=3):
             time.sleep(3 * (i + 1))
 
 
-def stats(report, exp, sort='points', extra=''):
-    q = {'isAggregate': 'false', 'isGame': 'false', 'start': 0, 'limit': -1,
-         'sort': json.dumps([{'property': sort, 'direction': 'DESC'}]), 'cayenneExp': exp}
-    if extra:
-        q.update(dict(urllib.parse.parse_qsl(extra)))
-    url = f'https://api.nhle.com/stats/rest/en/{report}?' + urllib.parse.urlencode(q)
-    return json.loads(get(url))['data']
+def stats(report, exp, sort='points', extra='', cap=1200):
+    out, start = [], 0
+    while start < cap:
+        q = {'isAggregate': 'false', 'isGame': 'false', 'start': start, 'limit': 100,
+             'sort': json.dumps([{'property': sort, 'direction': 'DESC'}, {'property': 'playerId', 'direction': 'ASC'}]), 'cayenneExp': exp}
+        if extra:
+            q.update(dict(urllib.parse.parse_qsl(extra)))
+        url = f'https://api.nhle.com/stats/rest/en/{report}?' + urllib.parse.urlencode(q)
+        js = json.loads(get(url))
+        rows = js.get('data', [])
+        out += rows
+        if len(rows) < 100 or len(out) >= js.get('total', 0):
+            break
+        start += 100
+    seen, uniq = set(), []
+    for r in out:
+        if r.get('playerId') not in seen:
+            seen.add(r.get('playerId')); uniq.append(r)
+    return uniq
 
 
 slug = lambda n: re.sub(r'[^a-z0-9]+', '-', n.lower()).strip('-')
