@@ -683,8 +683,8 @@ function renderKeepers(){
  $('keepH').textContent=has?'Value compares where he’d likely go in next year’s draft (points per game, adjusted for age) with the round he’d cost. Young players get a boost, players over 30 a small cut.':'Draft rounds load with the next refresh.';
 }
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function countUp(root){(root||document).querySelectorAll('.cnt[data-to]').forEach(el=>{const to=+el.dataset.to,suf=el.dataset.suf||'',dec=+(el.dataset.dec||0);if(RM||!isFinite(to)){el.textContent=to.toFixed(dec)+suf;return}
- const t0=performance.now(),dur=900;const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=(to*e).toFixed(dec)+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+function countUp(root){(root||document).querySelectorAll('.cnt[data-to]').forEach(el=>{const to=+el.dataset.to,suf=el.dataset.suf||'',pre=el.dataset.pre||'',dec=+(el.dataset.dec||0);if(RM||!isFinite(to)){el.textContent=pre+to.toFixed(dec)+suf;return}
+ const t0=performance.now(),dur=900;const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=pre+(to*e).toFixed(dec)+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
 function renderTodo(){
  const el=$('todo'),mt=myTeam(),items=[];
  if(linked()&&!mt){$('todoS').hidden=false;el.innerHTML=teamPick();return}
@@ -934,7 +934,7 @@ function openCard(id){
  const own=s==='mine'?'On your team':s==='free'?(guessed(p)?'Likely available':'Available'):linked()?esc(league.owner[p.id]):'Likely rostered';
  const it=injTag(p);
  $('cbd').innerHTML=`${it?`<span class="bd hurt">${it}</span>`:''}<span class="bd tier">${p.tier}</span><span class="bd">#${p.rank} ${p.pos==='G'?'G':p.pos==='D'?'D':'F'}</span>${p.pp?.u==='PP1'?'<span class="bd">PP1</span>':''}<span class="bd ${s==='free'?'free':''}">${own}</span>${D.draft?`<span class="bd">${kTag(p)}</span>`:''}`;
- const S=p.s,cell=(v,l)=>{const n=typeof v==='number'||/^[+-]?\d+(\.\d+)?$/.test(String(v));const num=parseFloat(v);return n&&!/^\./.test(String(v))?`<div><b class="cnt" data-to="${num}" data-dec="${String(v).includes('.')?1:0}" data-suf="">${v}</b><span>${l}</span></div>`:`<div><b>${v}</b><span>${l}</span></div>`};
+ const S=p.s,cell=(v,l)=>{const n=typeof v==='number'||/^[+-]?\d+(\.\d+)?$/.test(String(v));const num=parseFloat(v);return n&&!/^\./.test(String(v))?`<div><b class="cnt" data-to="${num}" data-dec="${String(v).includes('.')?1:0}" data-pre="${String(v).startsWith('+')?'+':''}" data-suf="">${v}</b><span>${l}</span></div>`:`<div><b>${v}</b><span>${l}</span></div>`};
  $('css').innerHTML=g?cell(S.GP||p.gp,'GP')+cell(S.W||0,'W')+cell('.'+String(Math.round((p.svp||0)*1000)).padStart(3,'0'),'SV%')+cell(S.GP?f1(S.GA/S.GP).replace(/^0/,''):'—','GA/GP')+cell(S.SO||0,'SO')
   :cell(p.gp,'GP')+cell(S.G,'G')+cell(S.A,'A')+cell(S.G+S.A,'PTS')+cell((S.PM>0?'+':'')+S.PM,'+/−')+cell(f1(p.ppg),'FP/G');
  const recTxt=g?'':p.trend==null?'<b>—</b><span>Last 2 weeks (not enough games)</span>':`<b class="${p.trend>.3?'up':p.trend<-.3?'down':''}">${f1(Math.max(0,p.recPpg))}</b><span>Pts/G last 2 weeks</span>`;
