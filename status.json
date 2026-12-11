@@ -1,14 +1,16 @@
 {
  "ok": true,
- "ran": "2026-12-11T23:26:09+00:00",
+ "ran": "2026-12-11T23:28:54+00:00",
  "log": [
   "NHL: 823 skaters, 81 goalies, 698 recent",
   "MoneyPuck: 823 skaters, 81 goalies",
   "Schedule: 14 days",
-  "Season schedule: 185 game days from 2026-09-29",
+  "Season schedule failed: cannot access local variable 'datetime' where it is not associated with a value",
   "ESPN lineup slots: {3: 107, 4: 60, 5: 24, 6: 12, 7: 58, 8: 18}; injured/IR: 32",
+  "ESPN activity: 143 transaction items, 51 matched to players",
   "ESPN: 12 teams, 278 rostered players",
-  "Injury report: 54 players",
+  "League moves logged: 51 in the last 30 days",
+  "Injury report: 57 players",
   "Wrote 501 players, 51 picks",
   "Wrote puckdrop.ics"
  ]
