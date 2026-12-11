@@ -76,6 +76,15 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .rm .fa b{font-weight:600}
 .rm .pl{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
 .rm .pl button{font-size:12.5px;font-weight:600;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 9px;min-height:28px}
+.lc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.lc h3{font-size:16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.lc h3 span{font-size:12px;color:var(--mute);font-weight:500}
+.lr{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13.5px;align-items:baseline}
+.lr>span:first-child{font-size:11.5px;font-weight:700;color:var(--mute)}
+.lr .ps{display:flex;flex-wrap:wrap;gap:4px 10px}
+.lr button{background:none;border:0;padding:0;font-size:13.5px;text-align:left;color:var(--ink)}
+.lr button.chg{color:var(--good);font-weight:700}.lr button.dn{color:var(--red);font-weight:700}
+.lr button.fr{text-decoration:underline;text-decoration-color:var(--good);text-underline-offset:3px}
 .rm .src{font-size:12.5px;color:var(--mute)}.rm .src a{color:var(--blue);font-weight:600}
 </style>
 <header class="top"><div class="in"><div class="logo" aria-hidden="true">OTP</div><div><h1>Ode to Pain Scout</h1><p id="asof">Loading stats…</p></div><span class="sp"></span><button id="gear">Settings</button></div></header>
@@ -176,14 +185,14 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .ppt button span{color:var(--mute);font-size:12.5px;white-space:nowrap}
 </style>
 <section class="view" id="v-news">
- <div class="chips" id="nTab"><button data-v="news" aria-pressed="true">Beat writer news</button><button data-v="rm">Trade rumors</button><button data-v="gs">Goalie starts</button><button data-v="pp">Power-play units</button></div>
+ <div class="chips" id="nTab"><button data-v="news" aria-pressed="true">Beat writer news</button><button data-v="rm">Trade rumors</button><button data-v="gs">Goalie starts</button><button data-v="pp">Line combos</button></div>
  <div id="nNews"><div class="box" id="nList"></div></div>
  <div id="nRM" hidden>
   <div class="chips" id="rmF"><button data-v="all" aria-pressed="true">All</button><button data-v="hot">Hottest</button><button data-v="fried">Friedman</button><button data-v="ins">Top insiders</button></div>
   <div class="box" id="rmL"></div>
   <p class="hint">Heat: <b>Hot</b> = multiple credible reports or talks underway · <b>Warm</b> = a team is listening or shopping · <b>Long shot</b> = speculation. Fantasy angle is our take, not the reporter's.</p></div>
  <div id="nGS" hidden><p class="hint" style="margin:0 2px 10px" id="gsD"></p><div class="box" id="gsL"></div></div>
- <div id="nPP" hidden><p class="hint" style="margin:0 2px 10px">Players on the ice for the biggest share of their team's power-play time — usually the top unit (PP1).</p><div class="ppg" id="ppg"></div></div>
+ <div id="nPP" hidden><input class="search" id="lq" type="search" placeholder="Find a team (e.g. Colorado, TOR)" aria-label="Find a team"><div class="box" id="lchg" style="margin-bottom:12px" hidden></div><p class="hint" style="margin:0 2px 10px" id="lsrc"></p><div id="ppg"></div></div>
 </section>
 
 <style>
@@ -300,6 +309,16 @@ const offW=s=>{const w=ui.sc.sk;return (s.g||0)*w.G+(s.a||0)*w.A+(s.ppp||0)*w.PP
 function rankPct(list,key,dst){const v=list.filter(p=>key(p)!=null).sort((a,b)=>key(a)-key(b));v.forEach((p,i)=>p.pc[dst]=v.length>1?i/(v.length-1):.5)}
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const ORD=['1st','2nd','3rd','4th'];
+function applyLines(){
+ const L=D.lines||{};for(const p of P){delete p.line}
+ for(const [t,x] of Object.entries(L)){
+  (x.f||[]).forEach((ln,i)=>ln.forEach(n=>{const p=byId[slug(n)];if(p)p.line={k:'F',i,mates:ln.filter(m=>m!==n)}}));
+  (x.d||[]).forEach((ln,i)=>ln.forEach(n=>{const p=byId[slug(n)];if(p)p.line={k:'D',i,mates:ln.filter(m=>m!==n)}}));
+  for(const [u,arr] of [['PP1',x.pp1],['PP2',x.pp2]])(arr||[]).forEach(n=>{const p=byId[slug(n)];if(p)p.pp={...(p.pp||{pct:null,toi:0}),u}});
+ }
+ const C={};for(const c of D.linechg||[])C[slug(c.player)]=c;for(const p of P)p.chg=C[p.id]||null;
+}
 function weeks(){
  const t=new Date();t.setHours(0,0,0,0);const mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));
  const add=n=>{const x=new Date(mon);x.setDate(mon.getDate()+n);return ymd(x)};
@@ -347,7 +366,7 @@ const guessed=p=>!linked()&&!ui.status[p.id];
 
 function action(p){
  const s=status(p),hot=p.trend!=null&&p.trend>.8;
- if(s==='free'){if(p.vor>=.2||(p.brk>1&&p.vor>-.4))return['add','Add'];if(hot||p.brk>.8||p.vor>-.5)return['watch','Watch'];return null}
+ if(s==='free'){if(p.vor>=.2||(p.brk>1&&p.vor>-.4)||(p.chg?.dir==='up'&&p.vor>-.6))return['add','Add'];if(hot||p.brk>.8||p.vor>-.5)return['watch','Watch'];return null}
  if(s==='mine'){if(p.sell>.9&&p.vor>.3)return['sell','Sell high'];if(p.vor<-.6&&!(p.brk>.8))return['drop','Drop'];return['start','Hold']}
  if(p.brk>1.2&&p.vor>0)return['buy','Buy low'];if(p.sell>1.2&&p.vor>.5)return['sell','Sell high'];return null;
 }
@@ -364,7 +383,8 @@ function note(p){
  }
  const r=p.rec;
  const big=p.pos==='D'?1320:1110,mid=p.pos==='D'?1110:900;
- let role=p.pp?.u==='PP1'?`Plays on ${team}'s top power-play unit`:p.toi>=big?`Plays big minutes for ${team} (${mmss(p.toi)} a night)`:p.toi>=mid?`Plays a ${p.pos==='D'?'second-pair':'middle-six'} role for ${team}`:`Plays a depth role for ${team}`;
+ let role=p.line?`Skates on ${team}'s ${ORD[p.line.i]} ${p.line.k==='F'?'line':'pair'}${p.line.mates.length?' with '+p.line.mates.map(m=>m.split(' ').slice(-1)[0]).join(' and '):''}${p.pp?.u==='PP1'?' and the top power play':p.pp?.u==='PP2'?' and the second power-play unit':''}`:p.pp?.u==='PP1'?`Plays on ${team}'s top power-play unit`:p.toi>=big?`Plays big minutes for ${team} (${mmss(p.toi)} a night)`:p.toi>=mid?`Plays a ${p.pos==='D'?'second-pair':'middle-six'} role for ${team}`:`Plays a depth role for ${team}`;
+ if(p.chg)role=`${p.chg.dir==='up'?'Just moved up':'Just dropped'} to the ${esc(p.chg.to)} — `+role.charAt(0).toLowerCase()+role.slice(1);
  if(p.trend!=null&&p.trend>.8)role+=` and is hot, with ${pl(r.g,'goal')} and ${pl(r.a,'assist')} in his last ${r.gp} games`;
  else if(p.trend!=null&&p.trend<-1)role+=`, but has cooled off (${pl(r.g+r.a,'point')} in his last ${r.gp})`;
  out.push(role+'.');
@@ -501,9 +521,21 @@ function renderRumors(){
  const top=all.filter(x=>x.heat==='hot').concat(all.filter(x=>x.heat!=='hot')).slice(0,2);
  $('rmS').hidden=!top.length;$('hRm').innerHTML=top.map(rumorH).join('');
 }
+function renderLines(){
+ const L=D.lines||{},q=($('lq').value||'').trim().toLowerCase();
+ const ch=D.linechg||[];$('lchg').hidden=!ch.length;
+ $('lchg').innerHTML=ch.length?`<div class="sh" style="padding:12px 14px 0"><div><h2 style="font-size:16px">Line changes</h2><p>Since the last refresh</p></div></div>`+ch.map(c=>{const p=byId[slug(c.player)];return `<div class="gs" ${p?`data-id="${esc(p.id)}" style="cursor:pointer"`:''}><span><b>${esc(c.player)}</b> <span class="mute">${esc(c.team)} · ${esc(c.from)} → ${esc(c.to)}${p&&status(p)==='free'?' · available':''}</span></span><span class="act ${c.dir==='up'?'a-add':'a-sell'}">${c.dir==='up'?'Up':'Down'}</span></div>`}).join(''):'';
+ const teams=Object.keys(L).filter(t=>!q||t.toLowerCase()===q||(TEAM[t]||'').toLowerCase().includes(q)).sort((a,b)=>(TEAM[a]||a).localeCompare(TEAM[b]||b));
+ $('lsrc').textContent=teams.length?'From Daily Faceoff line combinations, built from beat writers\u2019 practice reports and game lineups. Green = moved up, red = moved down, underlined = available.':'';
+ const nm=n=>{const p=byId[slug(n)];const c=p?.chg;return p?`<button data-id="${esc(p.id)}" class="${c?(c.dir==='up'?'chg':'dn'):''} ${status(p)==='free'?'fr':''}">${esc(n)}</button>`:`<button disabled>${esc(n)}</button>`};
+ const rowL=(lab,arr)=>arr&&arr.length?`<div class="lr"><span>${lab}</span><span class="ps">${arr.map(nm).join('')}</span></div>`:'';
+ $('ppg').innerHTML=teams.length?teams.map(t=>{const x=L[t];return `<div class="lc"><h3>${esc(TEAM[t]||t)}<span>${x.upd?'Updated '+esc(x.upd):''}</span></h3>${(x.f||[]).map((l,i)=>rowL('L'+(i+1),l)).join('')}${(x.d||[]).map((l,i)=>rowL('D'+(i+1),l)).join('')}${rowL('PP1',x.pp1)}${rowL('PP2',x.pp2)}${rowL('G',x.g)}</div>`}).join(''):`<div class="empty box">${Object.keys(L).length?'No team matches.':'Line combinations for all 32 teams post with the morning refresh.'}</div>`;
+}
+$('lq')?.addEventListener('input',()=>renderLines());
 function renderNews(){renderGS();renderRumors();
  const n=D.news||[];
  $('nList').innerHTML=n.length?n.map(newsH).join(''):'<div class="empty">The first sweep of all 32 teams’ beat writers hasn’t posted yet. It runs every morning at 6:35.</div>';
+ renderLines();return;
  const by={};for(const p of P)if(p.pp?.u==='PP1')(by[p.t]??=[]).push(p);
  $('ppg').innerHTML=Object.keys(by).sort((a,b)=>(TEAM[a]||a).localeCompare(TEAM[b]||b)).map(t=>`<div class="ppt"><h3>${esc(TEAM[t]||t)}</h3>${by[t].sort((a,b)=>b.pp.pct-a.pp.pct).map(p=>`<button data-id="${esc(p.id)}">${esc(p.n)}<span>${p.pp.pct}% of PP time${status(p)==='free'?' · available':''}</span></button>`).join('')}</div>`).join('');
 }
@@ -540,7 +572,7 @@ function openCard(id){
   +um('Better than waivers',`${vorTxt} pts/start`,p.vor>=0?'More than you’d get from a typical waiver goalie.':'Less than a typical waiver goalie right now.',null)
  :um('Shot volume',`${f1(p.spg)} per game`,`${lvl(p.pc.shots)[0].toUpperCase()+lvl(p.pc.shots).slice(1)} for a ${p.pos==='D'?'defenseman':'forward'}. Shots are worth ${ui.sc.sk.SOG} each in your league, and more shots means more goals over time.`,p.pc.shots)
   +um('Shooting luck',`${pct(p.shp)} of shots score`,p.gap>=2?`Below the normal ${pct(p.norm)} — he's had ${f1(p.gap)} fewer goals than his shots usually produce. Positive regression coming.`:p.gap<=-3?`Well above the normal ${pct(p.norm)} — ${f1(-p.gap)} more goals than his shots usually produce. Likely to cool off.`:`Close to the normal ${pct(p.norm)}, so his goal total looks real.`,null)
-  +um('Power-play role',p.pp?`${p.pp.u} · ${p.pp.pct}% of PP time`:'Second unit or none',p.pp?.u==='PP1'?'On the top unit, which drives power-play points and a lot of shots.':p.pp?'Gets some power-play time but not the top unit.':'Little or no power-play time, which caps his upside.',p.pp?p.pp.pct/100:.1,'ok')
+  +(p.line?um('Line',`${ORD[p.line.i]} ${p.line.k==='F'?'line':'pair'}`,p.line.mates.length?`With ${p.line.mates.join(' and ')}.${p.chg?` ${p.chg.dir==='up'?'Promoted':'Demoted'} from the ${p.chg.from}.`:''}`:'',p.line.k==='F'?(4-p.line.i)/4:(3-p.line.i)/3,p.chg?.dir==='up'?'ok':''):'')+um('Power-play role',p.pp?`${p.pp.u}${p.pp.pct?` · ${p.pp.pct}% of PP time`:''}`:'Second unit or none',p.pp?.u==='PP1'?'On the top unit, which drives power-play points and a lot of shots.':p.pp?'Gets some power-play time but not the top unit.':'Little or no power-play time, which caps his upside.',p.pp?p.pp.pct/100:.1,'ok')
   +um('Ice time',`${mmss(p.toi)} per game`,p.toi>=(p.pos==='D'?1320:1110)?'Top-of-lineup minutes.':p.toi>=(p.pos==='D'?1110:900)?'Middle-of-lineup minutes.':'Depth minutes.',Math.min(1,p.toi/(p.pos==='D'?1560:1260)))
   +um('Hits & blocks',`${f1(p.hbg)} per game`,`${lvl(p.pc.hb)[0].toUpperCase()+lvl(p.pc.hb).slice(1)} for a ${p.pos==='D'?'defenseman':'forward'}.${p.est?' Some of this is estimated.':''}`,p.pc.hb)
   +(WK.has?um('Schedule',`${p.gw} left this wk · ${p.gn} next`,`Projects to about ${f1(p.wk)} fantasy points over the rest of this week.`,Math.min(1,p.gw/4),'ok'):'')+um('Better than waivers',`${vorTxt} pts/game`,p.vor>=0?'More than a typical waiver pickup at his position.':'Less than a typical waiver pickup at his position right now.',null);
@@ -594,7 +626,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
- D=d;P=d.players||[];byId=Object.fromEntries(P.map(p=>[p.id,p]));league=d.league;W={...W0,...(d.weights||{})};weeks();
+ D=d;P=d.players||[];byId=Object.fromEntries(P.map(p=>[p.id,p]));league=d.league;W={...W0,...(d.weights||{})};applyLines();weeks();
  const [y,m,dd]=String(d.asof).split('-').map(Number);
  $('asof').textContent=`12-team H2H points · updated ${new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
  $('names').innerHTML=P.map(p=>`<option value="${esc(p.n)}">`).join('');
