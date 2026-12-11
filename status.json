@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ran": "2026-12-11T23:33:45+00:00",
+ "ran": "2026-12-11T23:40:08+00:00",
  "log": [
   "NHL: 823 skaters, 81 goalies, 698 recent",
   "MoneyPuck: 823 skaters, 81 goalies",
@@ -9,12 +9,14 @@
   "ESPN lineup slots: {3: 107, 4: 60, 5: 24, 6: 12, 7: 58, 8: 18}; injured/IR: 32",
   "player list returned 1732",
   "Activity names not in player list: ",
-  "ESPN activity: 51 unknown players, 51 resolved by lookup",
+  "ESPN activity: 86 unknown players, 86 resolved by lookup",
   "ESPN activity: 143 transaction items, 143 matched to players",
+  "ESPN draft: 264 picks, 264 matched",
   "ESPN: 12 teams, 278 rostered players",
   "League moves logged: 143 in the last 30 days",
-  "Injury report: 57 players",
-  "Wrote 510 players, 51 picks",
+  "Injury report: 65 players",
+  "Ages for 520 players",
+  "Wrote 523 players, 51 picks",
   "Wrote puckdrop.ics"
  ]
 }
