@@ -225,13 +225,29 @@ def main():
         for tm in js.get('teams', []):
             nm = tm.get('name') or f"{tm.get('location', '')} {tm.get('nickname', '')}".strip() or f"Team {tm.get('id')}"
             teams[tm['id']] = nm
-        ids = {p['id'] for p in players}
-        owner = {}
+        import unicodedata
+        norm = lambda n: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode().lower())
+        full = {norm(p['n']): p['id'] for p in players}
+        short = {}
+        for p in players:
+            parts = p['n'].split()
+            short.setdefault(norm(parts[0][:1] + parts[-1]), []).append(p['id'])
+        owner, miss = {}, []
         for tm in js.get('teams', []):
             for ent in (tm.get('roster') or {}).get('entries', []):
                 nm = (((ent.get('playerPoolEntry') or {}).get('player') or {}).get('fullName'))
-                if nm and slug(nm) in ids:
-                    owner[slug(nm)] = teams[tm['id']]
+                if not nm:
+                    continue
+                pid = full.get(norm(nm))
+                if not pid:
+                    parts = nm.split(); c = short.get(norm(parts[0][:1] + parts[-1]), [])
+                    pid = c[0] if len(c) == 1 else None
+                if pid:
+                    owner[pid] = teams[tm['id']]
+                else:
+                    miss.append(nm)
+        if miss:
+            log.append(f'ESPN names not matched ({len(miss)}): ' + ', '.join(miss[:15]))
         cur = (js.get('status') or {}).get('currentMatchupPeriod') or js.get('scoringPeriodId')
         matchups, scores, allwk = [], {}, {}
         for g in js.get('schedule', []):
@@ -249,7 +265,7 @@ def main():
                     if pts is not None:
                         scores[teams[side['teamId']]] = round(f(pts), 1)
         if teams and owner:
-            me = next((n for n in teams.values() if 'river frogs' in n.lower()), None)
+            me = next((n for n in teams.values() if 'riverfrogs' in n.lower().replace(' ', '')), None)
             league = {'me': me, 'owner': owner, 'matchups': matchups, 'scores': scores, 'weeks': allwk, 'cur': cur}
             log.append(f'ESPN: {len(teams)} teams, {len(owner)} rostered players')
         else:
