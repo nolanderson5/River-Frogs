@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="OTP Scout">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0b1f33">
-<meta name="claude:search" content="A fantasy hockey app for a head-to-head points league using real NHL players and current stats. Each player gets a position rank, a tier, a plain-English note and a clear action such as Add, Hold or Sell high, built from underlying numbers like shot volume, shooting luck, power-play role and recent form. Tabs cover today's best adds, the waiver wire, all players, a trade calculator and beat-writer news. Clean mobile app layout with a navy header and bottom tab bar. Also called a waiver wire tool, player rater or fantasy hockey dashboard.">
+<meta name="claude:search" content="A fantasy hockey app with NHL trade rumors, for a head-to-head points league using real NHL players and current stats. Each player gets a position rank, a tier, a plain-English note and a clear action such as Add, Hold or Sell high, built from underlying numbers like shot volume, shooting luck, power-play role and recent form. Tabs cover today's best adds, the waiver wire, all players, a trade calculator and beat-writer news. Clean mobile app layout with a navy header and bottom tab bar. Also called a waiver wire tool, player rater or fantasy hockey dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -65,6 +65,18 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .rc span{display:block;font-size:12px;color:var(--mute);line-height:1.3}
 .gs{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);align-items:center}
 .gs:last-child{border:0}.gs b{font-weight:600}
+.rm{padding:13px 14px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:6px minmax(0,1fr);gap:12px}
+.rm:last-child{border:0}
+.rm .hb{border-radius:3px}.rm .hb.hot{background:var(--red)}.rm .hb.warm{background:#f0a03a}.rm .hb.cold{background:var(--line)}
+.rm h3{font-size:15px;line-height:1.35;font-weight:600}
+.rm .top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px}
+.rm .top span{font-size:12px;color:var(--mute);white-space:nowrap}
+.rm p{margin:4px 0;font-size:14px;color:var(--ink2)}
+.rm .fa{font-size:13px;background:var(--soft);border-radius:8px;padding:6px 9px;margin:6px 0}
+.rm .fa b{font-weight:600}
+.rm .pl{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+.rm .pl button{font-size:12.5px;font-weight:600;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 9px;min-height:28px}
+.rm .src{font-size:12.5px;color:var(--mute)}.rm .src a{color:var(--blue);font-weight:600}
 </style>
 <header class="top"><div class="in"><div class="logo" aria-hidden="true">OTP</div><div><h1>Ode to Pain Scout</h1><p id="asof">Loading stats…</p></div><span class="sp"></span><button id="gear">Settings</button></div></header>
 
@@ -105,6 +117,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div class="sec"><div class="sh"><div><h2>Best adds right now</h2><p>Top available player at each spot</p></div><button class="link" data-go="waivers">Waiver wire</button></div><div class="box" id="hAdds"></div><p class="hint" id="hAvail"></p></div>
  <div class="sec"><div class="sh"><div><h2 id="mineH">Your team</h2><p>Who to keep starting, sell or cut</p></div><button class="link" data-go="players" data-f="mine">Edit</button></div><div class="box" id="hMine"></div></div>
  <div class="sec"><div class="sh"><div><h2>Breakout watch</h2><p>Underlying numbers point to more scoring</p></div><button class="link" data-go="players" data-sort="brk">See all</button></div><div class="box" id="hBrk"></div></div>
+ <div class="sec" id="rmS" hidden><div class="sh"><div><h2>Rumor mill</h2><p>The hottest trade talk around the league</p></div><button class="link" data-go="news" data-tab="rm">All rumors</button></div><div class="box" id="hRm"></div></div>
  <div class="sec"><div class="sh"><div><h2>Scout report card</h2><p>Every pick is logged and graded two weeks later — the model re-weights itself from the results</p></div></div><div class="box" id="rcard"></div></div>
  <div class="sec"><div class="sh"><div><h2>Latest news</h2></div><button class="link" data-go="news">All news</button></div><div class="box" id="hNews"></div></div>
 </section>
@@ -163,8 +176,12 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .ppt button span{color:var(--mute);font-size:12.5px;white-space:nowrap}
 </style>
 <section class="view" id="v-news">
- <div class="chips" id="nTab"><button data-v="news" aria-pressed="true">Beat writer news</button><button data-v="gs">Goalie starts</button><button data-v="pp">Power-play units</button></div>
+ <div class="chips" id="nTab"><button data-v="news" aria-pressed="true">Beat writer news</button><button data-v="rm">Trade rumors</button><button data-v="gs">Goalie starts</button><button data-v="pp">Power-play units</button></div>
  <div id="nNews"><div class="box" id="nList"></div></div>
+ <div id="nRM" hidden>
+  <div class="chips" id="rmF"><button data-v="all" aria-pressed="true">All</button><button data-v="hot">Hottest</button><button data-v="fried">Friedman</button><button data-v="ins">Top insiders</button></div>
+  <div class="box" id="rmL"></div>
+  <p class="hint">Heat: <b>Hot</b> = multiple credible reports or talks underway · <b>Warm</b> = a team is listening or shopping · <b>Long shot</b> = speculation. Fantasy angle is our take, not the reporter's.</p></div>
  <div id="nGS" hidden><p class="hint" style="margin:0 2px 10px" id="gsD"></p><div class="box" id="gsL"></div></div>
  <div id="nPP" hidden><p class="hint" style="margin:0 2px 10px">Players on the ice for the biggest share of their team's power-play time — usually the top unit (PP1).</p><div class="ppg" id="ppg"></div></div>
 </section>
@@ -189,6 +206,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
    <div><b>Shooting luck</b>Share of his shots that go in, compared with normal (about 11% for forwards, 5% for defensemen). Well above normal usually cools off; well below usually bounces back.</div>
    <div><b>Top power play</b>He's on the ice for 60%+ of his team's power-play time, which usually means PP1.</div>
    <div><b>This week</b>Games his team has left in the current fantasy week (Mon–Sun) and the fantasy points that projects to. In head-to-head, more games usually beats a slightly better player.</div>
+   <div><b>Trade rumors</b>Reports from Elliotte Friedman and other insiders, rated Hot, Warm or Long shot, with a fantasy angle: how a deal would change the player’s role and value.</div>
    <div><b>Better than waivers</b>How many more points per game he gives you than the best player you could likely pick up (the 120th forward, 66th defenseman or 30th goalie).</div>
    <div><b>Actions</b><span>Add · Watch · Hold · Sell high · Buy low · Drop — suggestions from the numbers above, not orders.</span></div>
   </div></div>
@@ -469,7 +487,21 @@ function renderGS(){
  $('gsD').textContent=g.date===today?'Tonight\u2019s starters. Confirmed means the team or a beat writer announced it.':`From ${g.date} — today\u2019s list hasn\u2019t posted yet.`;
  $('gsL').innerHTML=g.starts.map(x=>{const p=byId[slug(x.name)];return `<div class="gs" ${p?`data-id="${esc(p.id)}" style="cursor:pointer"`:''}><span><b>${esc(x.name)}</b> <span class="mute">${esc(TEAM[x.team]||x.team)}${p&&status(p)==='free'?' · available':''}</span></span><span class="act ${x.status==='confirmed'?'a-add':'a-watch'}">${x.status==='confirmed'?'Confirmed':'Expected'}</span></div>`}).join('');
 }
-function renderNews(){renderGS();
+const INS=/friedman|dreger|lebrun|seravalli|pagnotta|kypreos|mckenzie|johnston|garrioch|staple/i;
+function rumorH(x){
+ const heat={hot:'Hot',warm:'Warm',cold:'Long shot'}[x.heat]||'Warm';
+ const pl=(x.players||[]).map(n=>{const p=byId[slug(n)];return p?`<button data-id="${esc(p.id)}">${esc(n)}</button>`:`<button disabled>${esc(n)}</button>`}).join('');
+ return `<div class="rm"><span class="hb ${esc(x.heat||'warm')}"></span><div><div class="top"><span class="act ${x.heat==='hot'?'a-sell':x.heat==='cold'?'a-drop':'a-watch'}">${heat}</span><span>${esc(x.date||'')}</span></div><h3>${esc(x.headline||'')}</h3>${x.text?`<p>${esc(x.text)}</p>`:''}${pl?`<div class="pl">${pl}</div>`:''}${x.fantasy?`<div class="fa"><b>Fantasy angle:</b> ${esc(x.fantasy)}</div>`:''}<div class="src">${esc(x.source||'')}${x.url&&/^https:\/\//.test(x.url)?` · <a href="${esc(x.url)}">Read</a>`:''}</div></div></div>`;
+}
+function renderRumors(){
+ const all=D.rumors||[],f=ui.rmf||'all';
+ const l=f==='hot'?all.filter(x=>x.heat==='hot'):f==='fried'?all.filter(x=>/friedman/i.test(x.source||'')):f==='ins'?all.filter(x=>INS.test(x.source||'')):all;
+ $('rmL').innerHTML=l.length?l.map(rumorH).join(''):`<div class="empty">${all.length?'Nothing in this filter right now.':'Trade rumors post with the morning refresh.'}</div>`;
+ setP('rmF',f);
+ const top=all.filter(x=>x.heat==='hot').concat(all.filter(x=>x.heat!=='hot')).slice(0,2);
+ $('rmS').hidden=!top.length;$('hRm').innerHTML=top.map(rumorH).join('');
+}
+function renderNews(){renderGS();renderRumors();
  const n=D.news||[];
  $('nList').innerHTML=n.length?n.map(newsH).join(''):'<div class="empty">The first sweep of all 32 teams’ beat writers hasn’t posted yet. It runs every morning at 6:35.</div>';
  const by={};for(const p of P)if(p.pp?.u==='PP1')(by[p.t]??=[]).push(p);
@@ -533,7 +565,7 @@ function refresh(){compute();if(!D)return;$('teamSec').hidden=!linked();$('teamN
 
 document.addEventListener('click',e=>{
  const r=e.target.closest('[data-id]');if(r&&!r.closest('dialog')){openCard(r.dataset.id);return}
- const g=e.target.closest('[data-go]');if(g){if(g.dataset.f)ui.pf=g.dataset.f;if(g.dataset.sort)ui.ps=g.dataset.sort;renderPlayers();go(g.dataset.go);return}
+ const g=e.target.closest('[data-go]');if(g){if(g.dataset.tab)ntab(g.dataset.tab);if(g.dataset.f)ui.pf=g.dataset.f;if(g.dataset.sort)ui.ps=g.dataset.sort;renderPlayers();go(g.dataset.go);return}
  if(e.target.id==='more'){ui.lim+=60;renderPlayers()}
  const tb=e.target.closest('[data-team]');if(tb){ui.team=tb.dataset.team;refresh();return}
  if(e.target.id==='chg'){ui.team=null;refresh();go('home')}
@@ -541,7 +573,9 @@ document.addEventListener('click',e=>{
 $('gear').addEventListener('click',()=>go('settings'));
 const chip=(id,k,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui[k]=b.dataset.v;ui.lim=40;fn();save()});
 chip('wPos','wpos',renderWaivers);chip('wFil','wfil',renderWaivers);chip('pF','pf',renderPlayers);chip('pS','ps',renderPlayers);
-$('nTab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setP('nTab',b.dataset.v);$('nNews').hidden=b.dataset.v!=='news';$('nPP').hidden=b.dataset.v!=='pp';$('nGS').hidden=b.dataset.v!=='gs'});
+const ntab=v=>{setP('nTab',v);$('nNews').hidden=v!=='news';$('nPP').hidden=v!=='pp';$('nGS').hidden=v!=='gs';$('nRM').hidden=v!=='rm'};
+$('nTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ntab(b.dataset.v)});
+$('rmF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.rmf=b.dataset.v;renderRumors();save()});
 $('q').addEventListener('input',()=>{ui.lim=40;renderPlayers()});
 $('cx').addEventListener('click',()=>$('card').close());
 $('card').addEventListener('click',e=>{
