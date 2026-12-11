@@ -1,0 +1,11 @@
+{
+ "ok": false,
+ "ran": "2026-12-11T19:57:01+00:00",
+ "log": [
+  "NHL: 100 skaters, 81 goalies, 100 recent",
+  "MoneyPuck: 823 skaters, 81 goalies",
+  "Schedule: 14 days",
+  "ESPN unavailable: HTTP Error 401: ",
+  "Traceback (most recent call last):\n  File \"/home/runner/work/River-Frogs/River-Frogs/scripts/update_stats.py\", line 322, in <module>\n    main()\n  File \"/home/runner/work/River-Frogs/River-Frogs/scripts/update_stats.py\", line 314, in main\n    raise RuntimeError(f'only {len(players)} players built; keeping the old data')\nRuntimeError: only 180 players built; keeping the old data\n"
+ ]
+}
