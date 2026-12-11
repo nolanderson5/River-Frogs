@@ -30,10 +30,10 @@ def chicago_today():
     return (now + timedelta(hours=off)).date()
 
 
-def get(url, tries=3):
+def get(url, tries=3, headers=None):
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers=UA)
+            req = urllib.request.Request(url, headers={**UA, **(headers or {})})
             with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read().decode('utf-8')
         except Exception as e:
@@ -292,6 +292,7 @@ def main():
 
     # ---------- ESPN league (only works once the league is public) ----------
     league = None
+    espn_moves = []
     try:
         url = (f'https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/{ESPN_SEASON}/segments/0/leagues/{LEAGUE_ID}'
                '?view=mRoster&view=mTeam&view=mMatchupScore')
@@ -313,7 +314,7 @@ def main():
             pool.setdefault(norm(r['skaterFullName']), ('S', r))
         for r in gl:
             pool.setdefault(norm(r['goalieFullName']), ('G', r))
-        owner, miss, inj, slots = {}, [], {}, {}
+        owner, miss, inj, slots, espn2pid = {}, [], {}, {}, {}
         for tm in js.get('teams', []):
             for ent in (tm.get('roster') or {}).get('entries', []):
                 pl = ((ent.get('playerPoolEntry') or {}).get('player') or {})
@@ -331,6 +332,8 @@ def main():
                 if not pid:
                     miss.append(nm); continue
                 owner[pid] = teams[tm['id']]
+                if pl.get('id') is not None:
+                    espn2pid[pl['id']] = pid
                 sl = ent.get('lineupSlotId')
                 slots[sl] = slots.get(sl, 0) + 1
                 st = pl.get('injuryStatus') or ('OUT' if pl.get('injured') else None)
@@ -360,6 +363,55 @@ def main():
                     pts = side.get('totalPointsLive', side.get('totalPoints'))
                     if pts is not None:
                         scores[teams[side['teamId']]] = round(f(pts), 1)
+        # ---------- recent activity: ESPN's transaction log for the last ~3 weeks ----------
+        try:
+            base = url.split('?')[0]
+            sp = int(js.get('scoringPeriodId') or 0)
+            raw = []
+            for per in range(max(1, sp - 21), sp + 1):
+                try:
+                    tj = json.loads(get(f'{base}?view=mTransactions2&scoringPeriodId={per}', tries=1))
+                except Exception:
+                    continue
+                for t in tj.get('transactions') or []:
+                    if t.get('status') != 'EXECUTED':
+                        continue
+                    for it in t.get('items') or []:
+                        if it.get('type') in ('ADD', 'DROP', 'TRADE'):
+                            raw.append((t.get('processDate') or t.get('proposedDate') or 0, it))
+            unknown = sorted({it['playerId'] for _, it in raw if it.get('playerId') not in espn2pid})
+            if unknown:
+                for i in range(0, len(unknown), 50):
+                    flt = json.dumps({'players': {'filterIds': {'value': unknown[i:i + 50]}, 'limit': 50}})
+                    try:
+                        pj = json.loads(get(f'{base}?view=kona_player_info', tries=1, headers={'X-Fantasy-Filter': flt}))
+                    except Exception:
+                        continue
+                    for e in pj.get('players') or []:
+                        pl = e.get('player') or {}
+                        nm = pl.get('fullName')
+                        pid = full.get(norm(nm)) if nm else None
+                        if not pid and nm:
+                            parts = nm.split(); c = short.get(norm(parts[0][:1] + parts[-1]), [])
+                            pid = c[0] if len(c) == 1 else None
+                        if pid:
+                            espn2pid[pl.get('id')] = pid
+            from datetime import datetime, timezone
+            for ms, it in raw:
+                pid = espn2pid.get(it.get('playerId'))
+                if not pid or not ms:
+                    continue
+                d = (datetime.fromtimestamp(ms / 1000, tz=timezone.utc) - timedelta(hours=6)).date().isoformat()
+                fr, to = teams.get(it.get('fromTeamId')), teams.get(it.get('toTeamId'))
+                if it['type'] == 'ADD' and to:
+                    espn_moves.append({'d': d, 'id': pid, 'type': 'add', 'team': to})
+                elif it['type'] == 'DROP' and fr:
+                    espn_moves.append({'d': d, 'id': pid, 'type': 'drop', 'team': fr})
+                elif it['type'] == 'TRADE' and fr and to:
+                    espn_moves.append({'d': d, 'id': pid, 'type': 'trade', 'team': fr, 'to': to})
+            log.append(f'ESPN activity: {len(raw)} transaction items, {len(espn_moves)} matched to players')
+        except Exception as e:
+            log.append(f'ESPN activity unavailable: {str(e)[:80]}')
         if teams and owner:
             me = next((n for n in teams.values() if 'riverfrogs' in n.lower().replace(' ', '')), None)
             league = {'me': me, 'owner': owner, 'inj': inj, 'matchups': matchups, 'scores': scores, 'weeks': allwk, 'cur': cur}
@@ -368,6 +420,41 @@ def main():
             log.append('ESPN: no roster data (league probably private)')
     except Exception as e:
         log.append(f'ESPN unavailable: {str(e)[:80]}')
+
+    # ---------- league transactions: diff rosters against the last refresh ----------
+    moves = prev.get('moves') or []
+    try:
+        old = ((prev.get('league') or {}).get('owner')) or {}
+        new = (league or {}).get('owner') or {}
+        if old and new and len(new) >= .8 * len(old):
+            ids = {p['id'] for p in players}
+            have = {(m['d'], m['id'], m['type'], m['team']) for m in moves}
+            for pid, tm in old.items():
+                if any(m['id'] == pid and m['d'] >= (today - timedelta(days=2)).isoformat() for m in espn_moves):
+                    continue
+                if pid in ids and new.get(pid) != tm:
+                    if new.get(pid):
+                        rec_ = {'d': T, 'id': pid, 'type': 'trade', 'team': tm, 'to': new[pid]}
+                    else:
+                        rec_ = {'d': T, 'id': pid, 'type': 'drop', 'team': tm}
+                    if (rec_['d'], pid, rec_['type'], tm) not in have:
+                        moves.append(rec_)
+            for pid, tm in new.items():
+                if any(m['id'] == pid and m['d'] >= (today - timedelta(days=2)).isoformat() for m in espn_moves):
+                    continue
+                if pid in ids and not old.get(pid) and (T, pid, 'add', tm) not in have:
+                    moves.append({'d': T, 'id': pid, 'type': 'add', 'team': tm})
+        have = {(m['d'], m['id'], m['type'], m['team']) for m in moves}
+        for m in espn_moves:
+            k = (m['d'], m['id'], m['type'], m['team'])
+            if k not in have:
+                have.add(k); moves.append(m)
+        moves.sort(key=lambda m: m['d'])
+        cut = (today - timedelta(days=30)).isoformat()
+        moves = [m for m in moves if m['d'] >= cut][-300:]
+        log.append(f'League moves logged: {len(moves)} in the last 30 days')
+    except Exception as e:
+        log.append(f'Move tracking skipped: {e}')
 
     # ---------- self-grading picks ----------
     weights = {**W0, **(prev.get('weights') or {})}
@@ -479,7 +566,7 @@ def main():
             del p[k]
 
     out = dict(prev)
-    out.update({'asof': T, 'players': players, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report, 'injuries': injuries,
+    out.update({'asof': T, 'players': players, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report, 'injuries': injuries, 'moves': moves,
                 'league': league if league else (prev.get('league') if prev.get('league_ts', '') >= (today - timedelta(days=2)).isoformat() else None),
                 'note': 'NHL stats API and MoneyPuck advanced stats, refreshed automatically each morning.'})
     if league:

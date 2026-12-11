@@ -212,7 +212,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .vs span{font-size:12.5px;color:var(--mute)}
 </style>
 <section class="view" id="v-trade">
- <div class="seg2" id="tTab" role="group" aria-label="Team sections"><button data-v="roster" aria-pressed="true">Roster</button><button data-v="report">Report</button><button data-v="trades">Trades</button></div>
+ <div class="seg2" id="tTab" role="group" aria-label="Team sections"><button data-v="roster" aria-pressed="true">Roster</button><button data-v="report">Report</button><button data-v="trades">Trades</button><button data-v="moves">Moves</button></div>
  <div id="tRoster">
   <div class="sec"><div class="sh"><div><h2 id="mineH">Your team</h2><p>Best first at each position. Tap anyone for the full take.</p></div></div><div class="box" id="hMine"></div></div>
   <div class="sec"><div class="sh"><div><h2>Keeper picks</h2><p>Every team keeps 2 for 2027. Your best by points per game.</p></div></div><div class="box" id="keep"></div></div>
@@ -226,6 +226,10 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
   <div class="tside"><h3>You give</h3><div class="box"><div id="tg"></div><input class="tadd" id="ag" list="names" placeholder="+ Add a player" aria-label="Add player you give"></div></div>
   <div class="tside"><h3>You get</h3><div class="box"><div id="tt"></div><input class="tadd" id="at" list="names" placeholder="+ Add a player" aria-label="Add player you get"></div></div>
   <div class="verdict" id="tv"></div>
+ </div>
+ <div id="tMoves" hidden>
+  <div class="sec" id="dropS"><div class="sh"><div><h2>Worth grabbing</h2><p>Players other teams dropped who would help you</p></div></div><div class="box" id="dropL"></div></div>
+  <div class="sec"><div class="sh"><div><h2>League activity</h2><p>Every add, drop and trade in Ode to Pain, last 30 days</p></div></div><div class="chips" id="mvF"><button data-v="all" aria-pressed="true">All</button><button data-v="drop">Drops</button><button data-v="add">Adds</button><button data-v="trade">Trades</button></div><div class="box" id="mvL"></div><p class="hint">Rosters are checked twice a day, so a player added and dropped between checks won’t show up.</p></div>
  </div>
  <datalist id="names"></datalist>
 </section>
@@ -627,6 +631,32 @@ function renderHome(){renderPuck();renderBrief();renderMatchup();renderReport();
  const n=(D.news||[]).slice(0,3);
  $('hNews').innerHTML=n.length?n.map(newsH).join(''):'<div class="empty">Beat writer news for all 32 teams posts with the morning refresh.</div>';
 }
+// ---------- league moves: who got dropped, and should I grab him? ----------
+function dropVerdict(p){
+ const st=status(p);if(st==='mine')return ['a-add','You got him'];
+ if(st==='taken')return ['a-drop',`Claimed by ${league.owner[p.id]}`];
+ if(hurt(p))return ['a-ir',injTag(p)];
+ const mine=myActive().filter(x=>x.pos===p.pos).sort((a,b)=>a.form-b.form),worst=mine[0];
+ const g=worst?p.form-worst.form:p.form;
+ if(p.gp>=6&&g>=.4)return ['a-sell','Priority add',worst,g];
+ if(g>0||p.vor>-.2)return ['a-watch','Worth a look',worst,g];
+ return ['a-drop','Pass',worst,g];
+}
+function hotDrops(days){const T=ymd(new Date()),S=ymd(new Date(Date.now()-(days||4)*864e5)),seen=new Set();
+ return (D.moves||[]).filter(m=>m.type==='drop'&&m.d>=S&&m.team!==myTeam()).reverse().map(m=>({m,p:byId[m.id]})).filter(x=>x.p&&!seen.has(x.p.id)&&seen.add(x.p.id)).map(x=>({...x,v:dropVerdict(x.p)}))}
+const mdate=d=>pdate(d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+function renderMoves(){
+ if(!$('mvL'))return;const mv=(D.moves||[]).slice().reverse(),f=ui.mvf||'all';setP('mvF',f);
+ const drops=myTeam()?hotDrops(7).filter(x=>x.v[1]==='Priority add'||x.v[1]==='Worth a look').sort((a,b)=>(b.v[3]||0)-(a.v[3]||0)):[];
+ $('dropS').hidden=!myTeam();
+ $('dropL').innerHTML=drops.length?drops.slice(0,6).map(({m,p,v})=>`<button class="todo" data-id="${esc(p.id)}">${badge(p)}<span><b>${esc(p.n)} <span class="act ${v[0]}">${v[1]}</span></b><small>Dropped by ${esc(m.team)} ${mdate(m.d)} · ${f1(p.ppg)} pts/g${v[2]?` · ${v[3]>0?'+':'−'}${f1(Math.abs(v[3]*3.5))} pts/wk over ${esc(v[2].n)}`:''}</small></span><span class="go">›</span></button>`).join(''):`<div class="empty">${mv.length?'Nobody dropped this week would help your lineup.':'Moves start showing after the next roster check. The first one runs tonight or tomorrow morning.'}</div>`;
+ const l=mv.filter(m=>f==='all'||m.type===f).slice(0,60);let last='';
+ $('mvL').innerHTML=l.length?l.map(m=>{const p=byId[m.id];if(!p)return '';const h=m.d!==last?`<div class="lh" style="border-top:1px solid var(--line)"><span></span><span>${mdate(m.d)}</span><span></span></div>`:'';last=m.d;
+  const lab=m.type==='drop'?'<span class="act a-sell">Dropped</span>':m.type==='add'?'<span class="act a-add">Added</span>':'<span class="act a-buy">Traded</span>';
+  const who=m.type==='trade'?`${esc(m.team)} → ${esc(m.to)}`:esc(m.team);
+  const v=m.type==='drop'&&myTeam()?dropVerdict(p):null;
+  return h+`<button class="row" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${esc(p.n)}</span>${lab}</span><span class="meta">${who}${v&&v[1]!=='Pass'?` · <b>${esc(v[1])}</b>`:''}</span></span><span class="val"><b>${f1(p.ppg)}</b><small class="mute">pts/game</small></span></button>`}).join(''):'<div class="empty">No league moves logged yet. Rosters are checked twice a day starting now.</div>';
+}
 function renderTodo(){
  const el=$('todo'),mt=myTeam(),items=[];
  if(linked()&&!mt){$('todoS').hidden=false;el.innerHTML=teamPick();return}
@@ -639,6 +669,9 @@ function renderTodo(){
  let best=null;for(const k of ['F','D']){const m=mine.filter(p=>p.pos===k).sort((a,b)=>a.form-b.form)[0];if(!m)continue;
   const fa=P.filter(p=>p.pos===k&&status(p)==='free'&&!hurt(p)&&p.gp>=6).sort((a,b)=>b.form-a.form)[0];if(fa&&fa.form>m.form+.4&&(!best||fa.form-m.form>best.g))best={fa,m,g:fa.form-m.form}}
  if(best)items.push(`<button class="todo" data-id="${esc(best.fa.id)}">${ic(G,'+')}<span><b>Add ${esc(best.fa.n)}, drop ${esc(best.m.n)}</b><small>About +${f1(best.g*3.5)} pts a week</small></span><span class="go">›</span></button>`);
+ // 2b. a just-dropped player worth grabbing
+ {const hd=hotDrops(3).filter(x=>x.v[1]==='Priority add').sort((a,b)=>b.v[3]-a.v[3])[0];
+  if(hd)items.splice(best?1:0,0,`<button class="todo" data-id="${esc(hd.p.id)}">${ic(R,'!')}<span><b>Grab ${esc(hd.p.n)}${hd.v[2]?`, drop ${esc(hd.v[2].n)}`:''}</b><small>Just dropped by ${esc(hd.m.team)} · about +${f1(hd.v[3]*3.5)} pts a week</small></span><span class="go">›</span></button>`)}
  // 3. matchup
  if(WK.has&&league?.matchups){let opp=null;for(const [a,b] of league.matchups){if(a===mt)opp=b;if(b===mt)opp=a}
   if(opp){const sc=league.scores||{},a=(+sc[mt]||0)+lineupProj(mt),b=(+sc[opp]||0)+lineupProj(opp);if(a<b)items.push(`<button class="todo" data-go="waivers" data-wt="plan">${ic(Y,'!')}<span><b>Stream to catch ${esc(opp)}</b><small>Projected to lose by ${Math.round(b-a)}. See who plays on your open nights.</small></span><span class="go">›</span></button>`)}}
@@ -791,7 +824,7 @@ function teamEval(){
   ${ups.length?`<div class="sh" style="margin-top:16px"><div><h2>Upgrades on waivers</h2><p>Add the player, drop your weakest at that spot</p></div></div><div class="box">${ups.slice(0,4).map(u=>`<div class="tp" data-id="${esc(u.fa.id)}" style="cursor:pointer"><span><b>Add ${esc(u.fa.n)}</b> <span class="mute">${esc(u.fa.t)}</span><br><span class="mute" style="font-size:12.5px">${u.worst?`Drop ${esc(u.worst.n)} · +${f1(u.g)} pts/game`:`Fills an open ${POSW[u.fa.pos].replace(/s$|men$/,m=>m==='men'?'man':'')} spot · ${f1(u.fa.ppg)} pts/game`}${u.fa.gw?` · ${u.fa.gw} gm this wk`:''}</span></span><span class="act a-add">Add</span></div>`).join('')}</div>`:''}
   ${flags.length?`<div class="sh" style="margin-top:16px"><div><h2>Roster alerts</h2></div></div><div class="box">${flags.slice(0,6).map(([c,l,p,t])=>`<div class="fl" data-id="${esc(p.id)}" style="cursor:pointer"><span class="act ${c}">${l}</span><span><b>${esc(p.n)}</b> — ${esc(t)}</span></div>`).join('')}</div>`:''}`;
 }
-function renderTrade(){teamEval();renderFinder();
+function renderTrade(){teamEval();renderFinder();renderMoves();
  const li=(id,side)=>{const p=byId[id];return p?`<div class="tp"><span><b>${esc(p.n)}</b><br><span class="mute" style="font-size:12.5px">${esc(p.t)} · ${f1(p.ppg)} pts/g · ~${Math.round(p.ros)} pts left</span></span><button data-rm="${esc(id)}" data-s="${side}" aria-label="Remove ${esc(p.n)}">Remove</button></div>`:''};
  $('tg').innerHTML=ui.give.map(i=>li(i,'give')).join('');$('tt').innerHTML=ui.get.map(i=>li(i,'get')).join('');
  const sum=(a,k)=>a.map(i=>byId[i]).filter(Boolean).reduce((s,p)=>s+p[k],0),g=sum(ui.give,'rosv'),t=sum(ui.get,'rosv'),net=t-g;
@@ -937,11 +970,12 @@ chip('wPos','wpos',renderWaivers);
 $('wkSel').addEventListener('change',e=>{ui.wk=e.target.value;renderPlanner();save()});
 $('teamSel').addEventListener('change',e=>{ui.team=e.target.value||null;refresh()});chip('wFil','wfil',renderWaivers);chip('pF','pf',renderPlayers);chip('pS','ps',renderPlayers);
 const ntab=v=>{setP('nTab',v);$('nNews').hidden=v!=='news';$('nPP').hidden=v!=='pp';$('nGS').hidden=v!=='gs';$('nRM').hidden=v!=='rm'};
-const ttab=v=>{ui.tt=v;setP('tTab',v);$('tRoster').hidden=v!=='roster';$('tReport').hidden=v!=='report';$('tTrades').hidden=v!=='trades';save()};
+const ttab=v=>{ui.tt=v;setP('tTab',v);$('tRoster').hidden=v!=='roster';$('tReport').hidden=v!=='report';$('tTrades').hidden=v!=='trades';$('tMoves').hidden=v!=='moves';save()};
 const wtab=v=>{ui.wt=v;setP('wTab',v);$('wWire').hidden=v!=='wire';$('wPlan').hidden=v!=='plan';save()};
 $('tTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ttab(b.dataset.v)});
 $('wTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)wtab(b.dataset.v)});
-ttab(['roster','report','trades'].includes(ui.tt)?ui.tt:'roster');wtab(ui.wt==='plan'?'plan':'wire');
+ttab(['roster','report','trades','moves'].includes(ui.tt)?ui.tt:'roster');
+chip('mvF','mvf',renderMoves);wtab(ui.wt==='plan'?'plan':'wire');
 $('bMore').addEventListener('click',()=>{$('brief').classList.toggle('open');renderBrief()});
 chip('wpPos','wpos',renderWaivers);
 $('nTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ntab(b.dataset.v)});
