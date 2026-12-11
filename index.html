@@ -1035,6 +1035,10 @@ $('clr').addEventListener('click',e=>{ui.status={};refresh();e.target.textConten
 window.addEventListener('hashchange',route);
 renderSet();route();
 
+// ---------- self-update: if a newer version of the app is live, reload once ----------
+const BUILD='1797033054';
+function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
+checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
  D=d;P=d.players||[];byId=Object.fromEntries(P.map(p=>[p.id,p]));league=d.league;W={...W0,...(d.weights||{})};applyLines();weeks();
  const [y,m,dd]=String(d.asof).split('-').map(Number);
