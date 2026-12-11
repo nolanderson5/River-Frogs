@@ -154,6 +154,13 @@ def main():
     since = (today - timedelta(days=14)).isoformat()
     rec = {r['playerId']: r for r in stats('skater/summary', f'gameDate>="{since}" and gameTypeId=2', extra='isAggregate=true&isGame=true')}
     gl = stats('goalie/summary', base, 'gamesStarted')
+    bios = {}
+    for rep_, srt in (('skater/bios', 'playerId'), ('goalie/bios', 'playerId')):
+        try:
+            for r in stats(rep_, base, srt):
+                bios[r.get('playerId')] = r
+        except Exception as e:
+            log.append(f'{rep_} unavailable: {str(e)[:60]}')
     log.append(f'NHL: {len(summ)} skaters, {len(gl)} goalies, {len(rec)} recent')
 
     # ---------- MoneyPuck advanced ----------
@@ -293,9 +300,10 @@ def main():
     # ---------- ESPN league (only works once the league is public) ----------
     league = None
     espn_moves = []
+    draft = prev.get('draft') or {}
     try:
         url = (f'https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/{ESPN_SEASON}/segments/0/leagues/{LEAGUE_ID}'
-               '?view=mRoster&view=mTeam&view=mMatchupScore')
+               '?view=mRoster&view=mTeam&view=mMatchupScore&view=mDraftDetail')
         js = json.loads(get(url, tries=1))
         teams = {}
         for tm in js.get('teams', []):
@@ -380,7 +388,8 @@ def main():
                         if it.get('type') in ('ADD', 'DROP', 'TRADE'):
                             raw.append((t.get('processDate') or t.get('proposedDate') or 0, it))
             names_seen = []
-            unknown = sorted({it['playerId'] for _, it in raw if it.get('playerId') not in espn2pid})
+            dpicks = [x for x in ((js.get('draftDetail') or {}).get('picks') or []) if x.get('playerId')]
+            unknown = sorted({it['playerId'] for _, it in raw if it.get('playerId') not in espn2pid} | {x['playerId'] for x in dpicks if x['playerId'] not in espn2pid})
             if unknown:
                 plist = []
                 pbase = f'https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/{ESPN_SEASON}/players?view=players_wl'
@@ -423,6 +432,11 @@ def main():
                 elif it['type'] == 'TRADE' and fr and to:
                     espn_moves.append({'d': d, 'id': pid, 'type': 'trade', 'team': fr, 'to': to})
             log.append(f'ESPN activity: {len(raw)} transaction items, {len(espn_moves)} matched to players')
+            for x in dpicks:
+                pid = espn2pid.get(x['playerId'])
+                if pid:
+                    draft[pid] = {'r': x.get('roundId'), 'o': x.get('overallPickNumber'), 'team': teams.get(x.get('teamId'), ''), 'k': 1 if x.get('keeper') else 0}
+            log.append(f'ESPN draft: {len(dpicks)} picks, {len(draft)} matched')
         except Exception as e:
             log.append(f'ESPN activity unavailable: {str(e)[:80]}')
         if teams and owner:
@@ -574,12 +588,22 @@ def main():
     except Exception as e:
         log.append(f'Injury report failed, keeping the last one: {e}')
 
+    nb = 0
+    for p in players:
+        b = bios.get(p.get('nhl'))
+        bd = (b or {}).get('birthDate')
+        if bd:
+            y, m_, d_ = map(int, bd[:10].split('-'))
+            p['age'] = today.year - y - ((today.month, today.day) < (m_, d_)); nb += 1
+            if b.get('draftRound'):
+                p['nd'] = [b.get('draftYear'), b.get('draftRound'), b.get('draftOverall')]
+    log.append(f'Ages for {nb} players')
     for p in players:
         for k in [k for k in p if k.startswith('_')]:
             del p[k]
 
     out = dict(prev)
-    out.update({'asof': T, 'players': players, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report, 'injuries': injuries, 'moves': moves,
+    out.update({'asof': T, 'players': players, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report, 'injuries': injuries, 'moves': moves, 'draft': draft,
                 'league': league if league else (prev.get('league') if prev.get('league_ts', '') >= (today - timedelta(days=2)).isoformat() else None),
                 'note': 'NHL stats API and MoneyPuck advanced stats, refreshed automatically each morning.'})
     if league:
