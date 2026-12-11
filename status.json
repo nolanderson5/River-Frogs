@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ran": "2026-12-11T23:30:10+00:00",
+ "ran": "2026-12-11T23:33:45+00:00",
  "log": [
   "NHL: 823 skaters, 81 goalies, 698 recent",
   "MoneyPuck: 823 skaters, 81 goalies",
@@ -8,13 +8,13 @@
   "Season schedule failed: cannot access local variable 'datetime' where it is not associated with a value",
   "ESPN lineup slots: {3: 107, 4: 60, 5: 24, 6: 12, 7: 58, 8: 18}; injured/IR: 32",
   "player list returned 1732",
-  "Activity names not in player list: Lawson Crouse, Owen Tippett, Justin Hryckowian, Vladimir Tarasenko, Filip Chytil, Jonathan Huberdeau, Kirby Dach, Troy Terry, Rasmus Sandin",
-  "ESPN activity: 51 unknown players, 42 resolved by lookup",
-  "ESPN activity: 143 transaction items, 129 matched to players",
+  "Activity names not in player list: ",
+  "ESPN activity: 51 unknown players, 51 resolved by lookup",
+  "ESPN activity: 143 transaction items, 143 matched to players",
   "ESPN: 12 teams, 278 rostered players",
-  "League moves logged: 129 in the last 30 days",
+  "League moves logged: 143 in the last 30 days",
   "Injury report: 57 players",
-  "Wrote 501 players, 51 picks",
+  "Wrote 510 players, 51 picks",
   "Wrote puckdrop.ics"
  ]
 }
