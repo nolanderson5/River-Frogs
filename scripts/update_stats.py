@@ -382,24 +382,27 @@ def main():
             names_seen = []
             unknown = sorted({it['playerId'] for _, it in raw if it.get('playerId') not in espn2pid})
             if unknown:
-                for i in range(0, len(unknown), 50):
-                    flt = json.dumps({'players': {'filterIds': {'value': unknown[i:i + 50]}, 'limit': 50}})
+                plist = []
+                pbase = f'https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/{ESPN_SEASON}/players?view=players_wl'
+                for hdr in ({'X-Fantasy-Filter': json.dumps({'filterActive': {'value': True}})}, None):
                     try:
-                        pj = json.loads(get(f'{base}?view=kona_player_info', tries=1, headers={'X-Fantasy-Filter': flt}))
+                        plist = json.loads(get(pbase, tries=1, headers=hdr)); break
                     except Exception as e:
-                        log.append(f'player lookup failed: {str(e)[:80]}'); continue
-                    log.append(f'player lookup returned {len(pj.get("players") or [])}')
-                    for e in pj.get('players') or []:
-                        pl = e.get('player') or {}
-                        nm = pl.get('fullName')
-                        pid = full.get(norm(nm)) if nm else None
-                        if not pid and nm:
-                            parts = nm.split(); c = short.get(norm(parts[0][:1] + parts[-1]), [])
-                            pid = c[0] if len(c) == 1 else None
-                        if pid:
-                            espn2pid[pl.get('id')] = pid
-                        elif nm:
-                            names_seen.append(nm)
+                        log.append(f'player list failed: {str(e)[:60]}')
+                log.append(f'player list returned {len(plist) if isinstance(plist, list) else 0}')
+                want = set(unknown)
+                for pl in plist if isinstance(plist, list) else []:
+                    if pl.get('id') not in want:
+                        continue
+                    nm = pl.get('fullName')
+                    pid = full.get(norm(nm)) if nm else None
+                    if not pid and nm:
+                        parts = nm.split(); c = short.get(norm(parts[0][:1] + parts[-1]), [])
+                        pid = c[0] if len(c) == 1 else None
+                    if pid:
+                        espn2pid[pl['id']] = pid
+                    elif nm:
+                        names_seen.append(nm)
             log.append('Activity names not in player list: ' + ', '.join(names_seen[:25]))
             log.append(f'ESPN activity: {len(unknown)} unknown players, {sum(1 for u in unknown if u in espn2pid)} resolved by lookup')
             from datetime import datetime, timezone
