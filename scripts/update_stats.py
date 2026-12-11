@@ -379,14 +379,16 @@ def main():
                     for it in t.get('items') or []:
                         if it.get('type') in ('ADD', 'DROP', 'TRADE'):
                             raw.append((t.get('processDate') or t.get('proposedDate') or 0, it))
+            names_seen = []
             unknown = sorted({it['playerId'] for _, it in raw if it.get('playerId') not in espn2pid})
             if unknown:
                 for i in range(0, len(unknown), 50):
                     flt = json.dumps({'players': {'filterIds': {'value': unknown[i:i + 50]}, 'limit': 50}})
                     try:
                         pj = json.loads(get(f'{base}?view=kona_player_info', tries=1, headers={'X-Fantasy-Filter': flt}))
-                    except Exception:
-                        continue
+                    except Exception as e:
+                        log.append(f'player lookup failed: {str(e)[:80]}'); continue
+                    log.append(f'player lookup returned {len(pj.get("players") or [])}')
                     for e in pj.get('players') or []:
                         pl = e.get('player') or {}
                         nm = pl.get('fullName')
@@ -396,6 +398,10 @@ def main():
                             pid = c[0] if len(c) == 1 else None
                         if pid:
                             espn2pid[pl.get('id')] = pid
+                        elif nm:
+                            names_seen.append(nm)
+            log.append('Activity names not in player list: ' + ', '.join(names_seen[:25]))
+            log.append(f'ESPN activity: {len(unknown)} unknown players, {sum(1 for u in unknown if u in espn2pid)} resolved by lookup')
             from datetime import datetime, timezone
             for ms, it in raw:
                 pid = espn2pid.get(it.get('playerId'))
