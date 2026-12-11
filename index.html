@@ -671,7 +671,8 @@ function renderTodo(){
  if(best)items.push(`<button class="todo" data-id="${esc(best.fa.id)}">${ic(G,'+')}<span><b>Add ${esc(best.fa.n)}, drop ${esc(best.m.n)}</b><small>About +${f1(best.g*3.5)} pts a week</small></span><span class="go">›</span></button>`);
  // 2b. a just-dropped player worth grabbing
  {const hd=hotDrops(3).filter(x=>x.v[1]==='Priority add').sort((a,b)=>b.v[3]-a.v[3])[0];
-  if(hd)items.splice(best?1:0,0,`<button class="todo" data-id="${esc(hd.p.id)}">${ic(R,'!')}<span><b>Grab ${esc(hd.p.n)}${hd.v[2]?`, drop ${esc(hd.v[2].n)}`:''}</b><small>Just dropped by ${esc(hd.m.team)} · about +${f1(hd.v[3]*3.5)} pts a week</small></span><span class="go">›</span></button>`)}
+  if(hd&&best&&best.fa.id===hd.p.id)items.splice(items.findIndex(x=>x.includes(`data-id="${esc(best.fa.id)}"`)),1);
+  if(hd)items.splice(items.length&&items[0].includes(' is out<')?1:0,0,`<button class="todo" data-id="${esc(hd.p.id)}">${ic(R,'!')}<span><b>Grab ${esc(hd.p.n)}${hd.v[2]?`, drop ${esc(hd.v[2].n)}`:''}</b><small>Just dropped by ${esc(hd.m.team)} · about +${f1(hd.v[3]*3.5)} pts a week</small></span><span class="go">›</span></button>`)}
  // 3. matchup
  if(WK.has&&league?.matchups){let opp=null;for(const [a,b] of league.matchups){if(a===mt)opp=b;if(b===mt)opp=a}
   if(opp){const sc=league.scores||{},a=(+sc[mt]||0)+lineupProj(mt),b=(+sc[opp]||0)+lineupProj(opp);if(a<b)items.push(`<button class="todo" data-go="waivers" data-wt="plan">${ic(Y,'!')}<span><b>Stream to catch ${esc(opp)}</b><small>Projected to lose by ${Math.round(b-a)}. See who plays on your open nights.</small></span><span class="go">›</span></button>`)}}
