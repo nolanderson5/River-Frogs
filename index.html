@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RF Scout</title>
+<title>Ode to Pain Scout</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="RF Scout">
+<meta name="apple-mobile-web-app-title" content="OTP Scout">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0b1f33">
 <meta name="claude:search" content="A fantasy hockey app for a head-to-head points league using real NHL players and current stats. Each player gets a position rank, a tier, a plain-English note and a clear action such as Add, Hold or Sell high, built from underlying numbers like shot volume, shooting luck, power-play role and recent form. Tabs cover today's best adds, the waiver wire, all players, a trade calculator and beat-writer news. Clean mobile app layout with a navy header and bottom tab bar. Also called a waiver wire tool, player rater or fantasy hockey dashboard.">
@@ -34,7 +34,7 @@ button{cursor:pointer}
 <style>
 .top{position:sticky;top:0;z-index:5;background:var(--navy);color:#f1f5f9}
 .top .in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px max(16px,4vw)}
-.logo{width:36px;height:36px;border-radius:10px;background:#c8102e;display:grid;place-items:center;font-family:"Barlow Condensed",sans-serif;font-size:20px;flex:none}
+.logo{width:36px;height:36px;border-radius:10px;background:#c8102e;display:grid;place-items:center;font-family:"Barlow Condensed",sans-serif;font-size:16px;flex:none}
 .top h1{font-size:18px;line-height:1.15}
 .top p{margin:1px 0 0;font-size:12.5px;opacity:.72}
 .top .sp{flex:1}
@@ -49,7 +49,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .hint{font-size:13px;color:var(--mute);margin:8px 2px 0}
 </style>
-<header class="top"><div class="in"><div class="logo" aria-hidden="true">RF</div><div><h1>RF Scout</h1><p id="asof">Loading stats…</p></div><span class="sp"></span><button id="gear">Settings</button></div></header>
+<header class="top"><div class="in"><div class="logo" aria-hidden="true">OTP</div><div><h1>Ode to Pain Scout</h1><p id="asof">Loading stats…</p></div><span class="sp"></span><button id="gear">Settings</button></div></header>
 
 <style>
 .lh{display:grid;grid-template-columns:40px minmax(0,1fr) 74px;gap:12px;padding:8px 14px;font-size:11.5px;font-weight:600;color:var(--mute);text-transform:none;border-bottom:1px solid var(--line);background:var(--soft)}
@@ -84,7 +84,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 <main>
 <section class="view" id="v-home">
  <div class="sec"><div class="sh"><div><h2>Best adds right now</h2><p>Top available player at each spot</p></div><button class="link" data-go="waivers">Waiver wire</button></div><div class="box" id="hAdds"></div><p class="hint" id="hAvail"></p></div>
- <div class="sec"><div class="sh"><div><h2>Your team</h2><p>Who to keep starting, sell or cut</p></div><button class="link" data-go="players" data-f="mine">Edit</button></div><div class="box" id="hMine"></div></div>
+ <div class="sec"><div class="sh"><div><h2 id="mineH">Your team</h2><p>Who to keep starting, sell or cut</p></div><button class="link" data-go="players" data-f="mine">Edit</button></div><div class="box" id="hMine"></div></div>
  <div class="sec"><div class="sh"><div><h2>Breakout watch</h2><p>Underlying numbers point to more scoring</p></div><button class="link" data-go="players" data-sort="brk">See all</button></div><div class="box" id="hBrk"></div></div>
  <div class="sec"><div class="sh"><div><h2>Latest news</h2></div><button class="link" data-go="news">All news</button></div><div class="box" id="hNews"></div></div>
 </section>
@@ -123,7 +123,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div class="tside"><h3>You give</h3><div class="box"><div id="tg"></div><input class="tadd" id="ag" list="names" placeholder="+ Add a player" aria-label="Add player you give"></div></div>
  <div class="tside"><h3>You get</h3><div class="box"><div id="tt"></div><input class="tadd" id="at" list="names" placeholder="+ Add a player" aria-label="Add player you get"></div></div>
  <div class="verdict" id="tv"></div>
- <div class="sec" style="margin-top:26px"><div class="sh"><div><h2>Keeper picks</h2><p>You keep 2 for 2027 — your best by points per game</p></div></div><div class="box" id="keep"></div></div>
+ <div class="sec" style="margin-top:26px"><div class="sh"><div><h2>Keeper picks</h2><p>Every team keeps 2 for 2027 — your best by points per game</p></div></div><div class="box" id="keep"></div></div>
  <datalist id="names"></datalist>
 </section>
 
@@ -169,6 +169,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
    <div><b>Better than waivers</b>How many more points per game he gives you than the best player you could likely pick up (the 120th forward, 66th defenseman or 30th goalie).</div>
    <div><b>Actions</b><span>Add · Watch · Hold · Sell high · Buy low · Drop — suggestions from the numbers above, not orders.</span></div>
   </div></div>
+ <div class="sec" id="teamSec" hidden><div class="sh"><div><h2>Your team</h2><p id="teamNow"></p></div><button class="link" id="chg">Change team</button></div></div>
  <div class="sec"><div class="sh"><div><h2>League scoring</h2><p>Pre-filled from Ode to Pain</p></div></div>
   <div class="box"><div class="set" id="setS"></div></div>
   <h3 style="font-size:15px;margin:14px 2px 6px;color:var(--ink2)">Goalies</h3><div class="box"><div class="set" id="setG"></div></div>
@@ -283,7 +284,9 @@ function compute(){
  }
 }
 const linked=()=>!!(league&&league.owner);
-function status(p){if(linked()){const o=league.owner[p.id];return o?(o===league.me?'mine':'taken'):'free'}return ui.status[p.id]||(p.rank<=RANK[p.pos]+6?'taken':'free')}
+const teams=()=>linked()?[...new Set(Object.values(league.owner))].sort():[];
+const myTeam=()=>ui.team&&teams().includes(ui.team)?ui.team:null;
+function status(p){if(linked()){const o=league.owner[p.id];return o?(o===myTeam()?'mine':'taken'):'free'}return ui.status[p.id]||(p.rank<=RANK[p.pos]+6?'taken':'free')}
 const guessed=p=>!linked()&&!ui.status[p.id];
 
 function action(p){
@@ -323,14 +326,16 @@ function row(p,withNote,right){
  return `<button class="row" data-id="${esc(p.id)}"><span class="rk"><b>${p.rank}</b><small>${POS[p.pos]}</small></span><span class="who"><span class="nm"><span class="t">${esc(p.n)}</span>${actH(p)}</span><span class="meta">${esc(p.t)} · ${p.pos==='G'?'G':esc(p.sl)} · ${p.tier}${st?' · '+st:''}</span>${withNote?`<span class="note">${esc(note(p))}</span>`:''}</span><span class="val">${right||`<b>${f1(p.ppg)}</b>${trendH(p)}`}</span></button>`;
 }
 const listH=(arr,withNote,right)=>arr.length?HEAD.replace('Pts/G · 2 wk',right?right.h:'Pts/G · 2 wk')+arr.map(p=>row(p,withNote,right&&right.f(p))).join(''):'';
+const teamPick=()=>`<div class="empty" style="color:var(--ink)"><b>Which team is yours?</b><div class="chips" style="flex-wrap:wrap;padding-top:8px">${teams().map(t=>`<button data-team="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
 const availNote=()=>linked()?'Availability is live from your ESPN league.':'Availability is a best guess until your ESPN league is public. If a player is on someone’s roster, open him and tap Taken.';
 
 function renderHome(){
+ $('mineH').textContent=myTeam()||'Your team';
  const pri=p=>(action(p)?.[0]==='add'?2:0)+p.form,pick=(k,n)=>P.filter(p=>p.pos===k&&status(p)==='free'&&p.gp>=6).sort((a,b)=>pri(b)-pri(a)).slice(0,n);
  $('hAdds').innerHTML=listH([...pick('F',2),...pick('D',1),...pick('G',1)],true)||'<div class="empty">No available players found.</div>';
  $('hAvail').textContent=availNote();
  const mine=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg);
- $('hMine').innerHTML=mine.length?listH(mine,false):`<div class="empty">${linked()?'Your roster will appear here.':'Open the Players tab, find each of your players and tap <b>Mine</b>. When your league goes public this fills in automatically.'}</div>`;
+ $('hMine').innerHTML=linked()&&!myTeam()?teamPick():mine.length?listH(mine,false):`<div class="empty">${linked()?'No players found for your team yet.':'Open the Players tab, find each of your players and tap <b>Mine</b>. Once the league is public, you\u2019ll just pick your team.'}</div>`;
  $('hBrk').innerHTML=listH(P.filter(p=>p.pos!=='G'&&p.gp>=10&&p.brk>.6).sort((a,b)=>b.brk-a.brk).slice(0,5),true);
  const n=(D.news||[]).slice(0,3);
  $('hNews').innerHTML=n.length?n.map(newsH).join(''):'<div class="empty">Beat writer news for all 32 teams posts with the morning refresh.</div>';
@@ -430,12 +435,14 @@ function route(){
  window.scrollTo(0,0);
 }
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
-function refresh(){compute();if(!D)return;renderHome();renderWaivers();renderPlayers();renderTrade();renderNews();save()}
+function refresh(){compute();if(!D)return;$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';renderHome();renderWaivers();renderPlayers();renderTrade();renderNews();save()}
 
 document.addEventListener('click',e=>{
  const r=e.target.closest('[data-id]');if(r&&!r.closest('dialog')){openCard(r.dataset.id);return}
  const g=e.target.closest('[data-go]');if(g){if(g.dataset.f)ui.pf=g.dataset.f;if(g.dataset.sort)ui.ps=g.dataset.sort;renderPlayers();go(g.dataset.go);return}
  if(e.target.id==='more'){ui.lim+=60;renderPlayers()}
+ const tb=e.target.closest('[data-team]');if(tb){ui.team=tb.dataset.team;refresh();return}
+ if(e.target.id==='chg'){ui.team=null;refresh();go('home')}
 });
 $('gear').addEventListener('click',()=>go('settings'));
 const chip=(id,k,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui[k]=b.dataset.v;ui.lim=40;fn();save()});
@@ -461,7 +468,7 @@ renderSet();route();
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
  D=d;P=d.players||[];byId=Object.fromEntries(P.map(p=>[p.id,p]));league=d.league;
  const [y,m,dd]=String(d.asof).split('-').map(Number);
- $('asof').textContent=`Updated ${new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${linked()?'ESPN league linked':'ESPN league not linked'}`;
+ $('asof').textContent=`12-team H2H points · updated ${new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
  $('names').innerHTML=P.map(p=>`<option value="${esc(p.n)}">`).join('');
  $('src').textContent=`Data: ${d.note||'NHL stats.'} Hat tricks aren't counted. Ranks use fantasy points per game; players with very few games are ranked lower.`;
  refresh();
