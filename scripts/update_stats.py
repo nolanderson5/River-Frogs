@@ -75,6 +75,72 @@ def f(x, d=0.0):
         return d
 
 
+IR_SLOT = 8  # ESPN hockey lineupSlotId for injured reserve (0 C, 1 LW, 2 RW, 3 F, 4 D, 5 G, 6 UTIL, 7 bench, 8 IR)
+ESPN_POS = {1: 'C', 2: 'L', 3: 'R', 4: 'D', 5: 'G'}
+
+
+def note_first(first, d, g):
+    """Remember the earliest start time (UTC) of each game day and which game it is."""
+    t = g.get('startTimeUTC')
+    if not t:
+        return
+    if d not in first or t < first[d]['t0']:
+        first[d] = {'t0': t, 'f0': [g['awayTeam']['abbrev'], g['homeTeam']['abbrev']]}
+
+
+def rescue(nm, pl, pool, norm, build_skater, build_goalie, players):
+    """A fantasy-rostered player who isn't in our kept list (usually injured, so few games).
+    Build him from the full NHL stats, or as an empty card if he hasn't played this season."""
+    hit = pool.get(norm(nm))
+    if hit:
+        p = build_skater(hit[1]) if hit[0] == 'S' else build_goalie(hit[1])
+    else:
+        t, nhl, pos = '', None, ESPN_POS.get(pl.get('defaultPositionId'))
+        try:
+            js = json.loads(get('https://search.d3.nhle.com/api/v1/search/player?' + urllib.parse.urlencode({'culture': 'en-us', 'limit': 5, 'q': nm, 'active': 'true'}), tries=1))
+            m = next((x for x in js if norm(x.get('name', '')) == norm(nm)), None)
+            if m:
+                t, nhl = m.get('teamAbbrev') or '', int(m.get('playerId')) if m.get('playerId') else None
+                pos = pos or m.get('positionCode')
+        except Exception:
+            pass
+        if not pos:
+            return None
+        if pos == 'G':
+            p = {'id': slug(nm), 'nhl': nhl, 'n': nm, 't': t, 'pos': 'G', 'sl': 'G', 'gp': 0, 'rem': 0,
+                 's': {'W': 0, 'GA': 0, 'SV': 0, 'SO': 0, 'OTL': 0, 'L': 0, 'GP': 0}, 'svp': 0}
+        else:
+            p = {'id': slug(nm), 'nhl': nhl, 'n': nm, 't': t, 'pos': 'D' if pos == 'D' else 'F', 'sl': pos, 'gp': 0, 'rem': 0, 'toi': 0,
+                 's': {k: 0 for k in SC}, 'est': True}
+        p['stub'] = 1
+    if any(x['id'] == p['id'] for x in players):
+        return p['id']
+    players.append(p)
+    return p['id']
+
+
+def ics(season, today):
+    """Calendar feed: every day's first puck drop, with a 30-minute heads-up for the streaming cutoff."""
+    T = today.isoformat()
+    now = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ode to Pain Scout//Puck drop//EN', 'CALSCALE:GREGORIAN',
+           'X-WR-CALNAME:OTP Scout - first puck drop', 'X-PUBLISHED-TTL:PT12H', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H']
+    for d in (season or {}).get('days', []):
+        if d['d'] < T or not d.get('t0'):
+            continue
+        st = datetime.fromisoformat(d['t0'].replace('Z', '+00:00'))
+        a, h = d.get('f0') or ['', '']
+        n = len(d.get('g', []))
+        out += ['BEGIN:VEVENT', f"UID:puckdrop-{d['d']}@odetopain-scout", f'DTSTAMP:{now}',
+                f"DTSTART:{st.strftime('%Y%m%dT%H%M%SZ')}", f"DTEND:{(st + timedelta(minutes=15)).strftime('%Y%m%dT%H%M%SZ')}",
+                f'SUMMARY:First puck drop: {a} @ {h} (streaming cutoff)',
+                f"DESCRIPTION:{n} NHL game{'s' if n != 1 else ''} today. Set your lineup and streamers before this one starts.",
+                'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Streaming cutoff in 30 minutes',
+                'TRIGGER:-PT30M', 'END:VALARM', 'END:VEVENT']
+    out.append('END:VCALENDAR')
+    return '\r\n'.join(out) + '\r\n'
+
+
 def main():
     today = chicago_today()
     T = today.isoformat()
@@ -102,6 +168,7 @@ def main():
         log.append(f'MoneyPuck failed: {e}')
 
     # keep players who matter: top 300 by points + top 120 D + anyone with 10+ hits/blocks per 10 gp is covered by pts mostly
+    summ_all = list(summ)  # everyone, so injured guys on fantasy rosters (IR) can still be found later
     summ = [r for r in summ if r.get('gamesPlayed', 0) >= 3]
     by_pts = summ[:320]
     dmen = [r for r in summ if r.get('positionCode') == 'D'][:120]
@@ -118,7 +185,8 @@ def main():
         t = team(r.get('teamAbbrevs')); tgp[t] = max(tgp.get(t, 0), r['gamesPlayed'])
 
     players = []
-    for r in keep:
+
+    def build_skater(r):
         pid = r['playerId']; t = team(r.get('teamAbbrevs')); gp = r['gamesPlayed']; Tg = max(tgp.get(t, gp), gp)
         rl = real.get(pid, {})
         p = {'id': slug(r['skaterFullName']), 'nhl': pid, 'n': r['skaterFullName'], 't': t,
@@ -152,12 +220,10 @@ def main():
                 if es > 0 and eas > 0:
                     adv['pdo'] = round(eg / es + 1 - eag / eas, 3)
             p['adv'] = adv
-        players.append(p)
+        return p
 
-    for r in gl:
+    def build_goalie(r):
         pid = r['playerId']; t = team(r.get('teamAbbrevs')); gs = r.get('gamesStarted', 0); Tg = max(tgp.get(t, r['gamesPlayed']), r['gamesPlayed'])
-        if gs < 1:
-            continue
         p = {'id': slug(r['goalieFullName']), 'nhl': pid, 'n': r['goalieFullName'], 't': t, 'pos': 'G', 'sl': 'G', 'gp': gs,
              'rem': round((82 - Tg) * gs / max(1, Tg)),
              's': {'W': r.get('wins', 0), 'GA': r.get('goalsAgainst', 0), 'SV': r.get('saves', 0), 'SO': r.get('shutouts', 0),
@@ -167,7 +233,13 @@ def main():
         if a:
             xg, ga, hrs = f(a.get('xGoals')), f(a.get('goals')), max(f(a.get('icetime')) / 3600, .01)
             p['adv'] = {'gsax': round(xg - ga, 1), 'gsax60': round((xg - ga) / hrs, 2)}
-        players.append(p)
+        return p
+
+    for r in keep:
+        players.append(build_skater(r))
+    for r in gl:
+        if r.get('gamesStarted', 0) >= 1:
+            players.append(build_goalie(r))
     # unique ids
     seen = set(); uniq = []
     for p in players:
@@ -180,6 +252,7 @@ def main():
     mon = today - timedelta(days=today.weekday())
     sched = {}
     try:
+        first = {}
         for start in (mon, mon + timedelta(days=7)):
             js = json.loads(get(f'https://api-web.nhle.com/v1/schedule/{start.isoformat()}'))
             for day in js.get('gameWeek', []):
@@ -190,13 +263,14 @@ def main():
                     if g.get('gameType', 2) != 2:
                         continue
                     sched.setdefault(d, []).append([g['awayTeam']['abbrev'], g['homeTeam']['abbrev']])
-        sched = [{'d': k, 'g': v} for k, v in sorted(sched.items())]
+                    note_first(first, d, g)
+        sched = [dict({'d': k, 'g': v}, **first.get(k, {})) for k, v in sorted(sched.items())]
         log.append(f'Schedule: {len(sched)} days')
     except Exception as e:
         log.append(f'Schedule failed: {e}'); sched = prev.get('sched') or []
 
     # ---------- full-season schedule for the week planner ----------
-    ss = {}
+    ss, sfirst = {}, {}
     try:
         start = datetime(2026, 9, 28).date()
         end = datetime(2027, 4, 25).date()
@@ -207,10 +281,11 @@ def main():
                 for g in day.get('games', []):
                     if g.get('gameType', 2) == 2:
                         ss.setdefault(day['date'], []).append([g['awayTeam']['abbrev'], g['homeTeam']['abbrev']])
+                        note_first(sfirst, day['date'], g)
             d0 += timedelta(days=7)
         days = sorted(ss)
         first = datetime.fromisoformat(days[0]).date()
-        season = {'w1': (first - timedelta(days=first.weekday())).isoformat(), 'days': [{'d': k, 'g': ss[k]} for k in days]}
+        season = {'w1': (first - timedelta(days=first.weekday())).isoformat(), 'days': [dict({'d': k, 'g': ss[k]}, **sfirst.get(k, {})) for k in days]}
         log.append(f'Season schedule: {len(days)} game days from {days[0]}')
     except Exception as e:
         log.append(f'Season schedule failed: {str(e)[:80]}'); season = prev.get('season')
@@ -232,22 +307,43 @@ def main():
         for p in players:
             parts = p['n'].split()
             short.setdefault(norm(parts[0][:1] + parts[-1]), []).append(p['id'])
-        owner, miss = {}, []
+        # every NHL player, including injured guys with few games, for rostered players we didn't keep
+        pool = {}
+        for r in summ_all:
+            pool.setdefault(norm(r['skaterFullName']), ('S', r))
+        for r in gl:
+            pool.setdefault(norm(r['goalieFullName']), ('G', r))
+        owner, miss, inj, slots = {}, [], {}, {}
         for tm in js.get('teams', []):
             for ent in (tm.get('roster') or {}).get('entries', []):
-                nm = (((ent.get('playerPoolEntry') or {}).get('player') or {}).get('fullName'))
+                pl = ((ent.get('playerPoolEntry') or {}).get('player') or {})
+                nm = pl.get('fullName')
                 if not nm:
                     continue
                 pid = full.get(norm(nm))
                 if not pid:
                     parts = nm.split(); c = short.get(norm(parts[0][:1] + parts[-1]), [])
                     pid = c[0] if len(c) == 1 else None
-                if pid:
-                    owner[pid] = teams[tm['id']]
-                else:
-                    miss.append(nm)
+                if not pid:
+                    pid = rescue(nm, pl, pool, norm, build_skater, build_goalie, players)
+                    if pid:
+                        full[norm(nm)] = pid
+                if not pid:
+                    miss.append(nm); continue
+                owner[pid] = teams[tm['id']]
+                sl = ent.get('lineupSlotId')
+                slots[sl] = slots.get(sl, 0) + 1
+                st = pl.get('injuryStatus') or ('OUT' if pl.get('injured') else None)
+                rec_ = {}
+                if sl == IR_SLOT:
+                    rec_['ir'] = 1
+                if st and st not in ('ACTIVE', 'NORMAL'):
+                    rec_['st'] = st
+                if rec_:
+                    inj[pid] = rec_
         if miss:
             log.append(f'ESPN names not matched ({len(miss)}): ' + ', '.join(miss[:15]))
+        log.append(f'ESPN lineup slots: {dict(sorted(slots.items(), key=lambda x: str(x[0])))}; injured/IR: {len(inj)}')
         cur = (js.get('status') or {}).get('currentMatchupPeriod') or js.get('scoringPeriodId')
         matchups, scores, allwk = [], {}, {}
         for g in js.get('schedule', []):
@@ -266,7 +362,7 @@ def main():
                         scores[teams[side['teamId']]] = round(f(pts), 1)
         if teams and owner:
             me = next((n for n in teams.values() if 'riverfrogs' in n.lower().replace(' ', '')), None)
-            league = {'me': me, 'owner': owner, 'matchups': matchups, 'scores': scores, 'weeks': allwk, 'cur': cur}
+            league = {'me': me, 'owner': owner, 'inj': inj, 'matchups': matchups, 'scores': scores, 'weeks': allwk, 'cur': cur}
             log.append(f'ESPN: {len(teams)} teams, {len(owner)} rostered players')
         else:
             log.append('ESPN: no roster data (league probably private)')
@@ -367,6 +463,9 @@ def main():
         raise RuntimeError(f'only {len(players)} players built; keeping the old data')
     json.dump(out, open(DATA, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     log.append(f'Wrote {len(players)} players, {len(picks)} picks')
+    if season and any(d.get('t0') for d in season.get('days', [])):
+        open(os.path.join(ROOT, 'puckdrop.ics'), 'w', encoding='utf-8', newline='').write(ics(season, today))
+        log.append('Wrote puckdrop.ics')
 
 
 if __name__ == '__main__':
