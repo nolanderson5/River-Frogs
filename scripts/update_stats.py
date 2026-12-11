@@ -449,12 +449,37 @@ def main():
         note = f'{len(graded)} picks graded so far; the model starts re-weighting itself after 20 add/breakout grades.'
     report = {'graded': len(graded), 'hits': sum(1 for x in graded if x['res'] == 'hit'), 'by': by, 'note': note}
 
+    # ---------- league-wide injury report (ESPN), so free agents show injuries too ----------
+    injuries = prev.get('injuries') or {}
+    try:
+        import unicodedata
+        nz = lambda n: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', n or '').encode('ascii', 'ignore').decode().lower())
+        byname = {nz(p['n']): p['id'] for p in players}
+        js = json.loads(get('https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries', tries=2))
+        got = {}
+        for tm in js.get('injuries', []):
+            for it in tm.get('injuries', []):
+                a = it.get('athlete') or {}
+                pid = byname.get(nz(a.get('displayName') or a.get('fullName')))
+                if not pid:
+                    continue
+                det = it.get('details') or {}
+                got[pid] = {'st': it.get('status') or (it.get('type') or {}).get('description') or 'Out',
+                            'note': (it.get('shortComment') or '')[:180],
+                            'ret': str(det.get('returnDate') or '')[:10],
+                            'type': det.get('type') or ''}
+        if got or js.get('injuries') is not None:
+            injuries = got
+        log.append(f'Injury report: {len(got)} players')
+    except Exception as e:
+        log.append(f'Injury report failed, keeping the last one: {e}')
+
     for p in players:
         for k in [k for k in p if k.startswith('_')]:
             del p[k]
 
     out = dict(prev)
-    out.update({'asof': T, 'players': players, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report,
+    out.update({'asof': T, 'players': players, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report, 'injuries': injuries,
                 'league': league if league else (prev.get('league') if prev.get('league_ts', '') >= (today - timedelta(days=2)).isoformat() else None),
                 'note': 'NHL stats API and MoneyPuck advanced stats, refreshed automatically each morning.'})
     if league:
