@@ -407,10 +407,18 @@ function status(p){if(linked()){const o=league.owner[p.id];return o?(o===myTeam(
 const guessed=p=>!linked()&&!ui.status[p.id];
 
 function action(p){
- const s=status(p),hot=p.trend!=null&&p.trend>.8;
- if(s==='free'){if(p.vor>=.2||(p.brk>1&&p.vor>-.4)||(p.chg?.dir==='up'&&p.vor>-.6))return['add','Add'];if(hot||p.brk>.8||p.vor>-.5)return['watch','Watch'];return null}
- if(s==='mine'){if(p.sell>.9&&p.vor>.3)return['sell','Sell high'];if(p.vor<-.6&&!(p.brk>.8))return['drop','Drop'];return['start','Hold']}
- if(p.brk>1.2&&p.vor>0)return['buy','Buy low'];if(p.sell>1.2&&p.vor>.5)return['sell','Sell high'];return null;
+ const s=status(p),hot=p.trend!=null&&p.trend>.8,cold=p.trend!=null&&p.trend<-.3,elite=p.tier==='Elite',G=p.pos==='G';
+ const under=!G&&p.gap>=2&&(p.pc.sc??.5)>=.5;
+ if(s==='free'){
+  if(p.vor>=.2||(p.chg?.dir==='up'&&p.vor>-.6)||(!G&&p.brk>=1.2&&p.vor>-.3))return['add','Add'];
+  if((hot||(!G&&p.brk>=.9))&&p.vor>-.6)return['watch','Watch'];
+  return null}
+ if(s==='mine'){
+  if(!G&&p.vor>.3&&(p.gap<=-3||(p.A.pdo||1)>=1.03)&&p.sell>.6)return['sell','Sell high'];
+  if(p.vor<-.6&&!(p.brk>.8)&&!under)return['drop','Drop'];
+  return null}
+ if(!G&&p.vor>0&&under&&!hot&&(cold||p.trend==null||p.trend<.3))return['buy','Buy low'];
+ return null;
 }
 const actH=p=>{const a=action(p);return a?`<span class="act a-${a[0]}">${a[1]}</span>`:''};
 function lvl(x){return x>=.9?'elite':x>=.7?'well above average':x>=.4?'about average':x>=.2?'below average':'low'}
@@ -495,7 +503,7 @@ function renderHome(){renderBrief();renderMatchup();renderReport();
  $('hAvail').textContent=availNote();
  const mine=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg);
  $('hMine').innerHTML=linked()&&!myTeam()?teamPick():mine.length?listH(mine,false):`<div class="empty">${linked()?'No players found for your team yet.':'Open the Players tab, find each of your players and tap <b>Mine</b>. Once the league is public, you\u2019ll just pick your team.'}</div>`;
- $('hBrk').innerHTML=listH(P.filter(p=>p.pos!=='G'&&p.gp>=10&&p.brk>.6).sort((a,b)=>b.brk-a.brk).slice(0,5),true);
+ $('hBrk').innerHTML=listH(P.filter(p=>p.pos!=='G'&&p.gp>=10&&p.brk>.6&&p.tier!=='Elite').sort((a,b)=>b.brk-a.brk).slice(0,5),true);
  const n=(D.news||[]).slice(0,3);
  $('hNews').innerHTML=n.length?n.map(newsH).join(''):'<div class="empty">Beat writer news for all 32 teams posts with the morning refresh.</div>';
 }
