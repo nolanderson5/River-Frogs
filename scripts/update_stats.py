@@ -399,6 +399,10 @@ def main():
                     if not pid and nm:
                         parts = nm.split(); c = short.get(norm(parts[0][:1] + parts[-1]), [])
                         pid = c[0] if len(c) == 1 else None
+                    if not pid and nm:
+                        pid = rescue(nm, pl, pool, norm, build_skater, build_goalie, players)
+                        if pid:
+                            full[norm(nm)] = pid
                     if pid:
                         espn2pid[pl['id']] = pid
                     elif nm:
