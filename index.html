@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>River Frogs</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="River Frogs">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0b1f33">
+<meta name="claude:search" content="A fantasy hockey app for a head-to-head points league using real NHL players and current stats. Each player gets a position rank, a tier, a plain-English note and a clear action such as Add, Hold or Sell high, built from underlying numbers like shot volume, shooting luck, power-play role and recent form. Tabs cover today's best adds, the waiver wire, all players, a trade calculator and beat-writer news. Clean mobile app layout with a navy header and bottom tab bar. Also called a waiver wire tool, player rater or fantasy hockey dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0a131c);--card:light-dark(#fff,#111d29);--ink:light-dark(#0e1b28,#e9eff4);--ink2:light-dark(#3c4b59,#c3d0db);--mute:light-dark(#6b7b8a,#8a9cad);--line:light-dark(#e6ebf0,#1e2d3b);--soft:light-dark(#f0f3f6,#16293a);--red:light-dark(#c8102e,#ff5c70);--blue:light-dark(#1f5fbf,#68a6ff);--navy:#0b1f33;--good:light-dark(#0e7a48,#3fd08a);--warn:light-dark(#b45309,#f5a524)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
+.n{font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mute{color:var(--mute)}.up{color:var(--good)}.down{color:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#f1f5f9}
+.top .in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px max(16px,4vw)}
+.logo{width:36px;height:36px;border-radius:10px;background:#c8102e;display:grid;place-items:center;font-family:"Barlow Condensed",sans-serif;font-size:20px;flex:none}
+.top h1{font-size:18px;line-height:1.15}
+.top p{margin:1px 0 0;font-size:12.5px;opacity:.72}
+.top .sp{flex:1}
+.top button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-weight:600;font-size:14px}
+main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
+.view{display:none}.view.on{display:block}
+.sec{margin:0 0 26px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 2px 8px}
+.sh h2{font-size:19px}
+.sh p{margin:2px 0 0;font-size:13.5px;color:var(--mute)}
+.link{color:var(--blue);font-weight:600;font-size:14px;background:none;border:0;padding:6px 0;white-space:nowrap}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.hint{font-size:13px;color:var(--mute);margin:8px 2px 0}
+</style>
+<header class="top"><div class="in"><div class="logo" aria-hidden="true">RF</div><div><h1>River Frogs</h1><p id="asof">Loading stats…</p></div><span class="sp"></span><button id="gear">Settings</button></div></header>
+
+<style>
+.lh{display:grid;grid-template-columns:40px minmax(0,1fr) 74px;gap:12px;padding:8px 14px;font-size:11.5px;font-weight:600;color:var(--mute);text-transform:none;border-bottom:1px solid var(--line);background:var(--soft)}
+.lh span:last-child{text-align:right}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) 74px;gap:12px;align-items:center;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--soft)}
+.rk{display:block;text-align:center;line-height:1.1}
+.rk b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.rk small{display:block;font-size:11px;color:var(--mute);font-weight:600}
+.who{display:block;min-width:0}
+.nm{display:flex;align-items:center;gap:6px;font-weight:600;font-size:15.5px}
+.nm span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{display:block;font-size:12.5px;color:var(--mute);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;color:var(--ink2);margin-top:4px}
+.val{display:block;text-align:right}
+.val b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.val small{display:block;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.act{flex:none;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;line-height:1.5}
+.a-add{background:#e7f6ee;color:#0e7a48}.a-watch{background:#fff4e0;color:#9a4b05}.a-sell{background:#fde8eb;color:#b00d29}.a-buy{background:#e6effc;color:#1a4fa0}.a-drop{background:#eceff2;color:#55636f}.a-start{background:#e6effc;color:#1a4fa0}
+:root[data-theme=dark] .act,.act{}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .act{filter:brightness(.9) saturate(1.2)}}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:14px;color:var(--ink2)}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.search{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;margin-bottom:10px;font-size:16px}
+.empty{padding:18px 14px;color:var(--mute);font-size:14px}
+.more{width:100%;min-height:46px;border:0;border-top:1px solid var(--line);background:var(--card);color:var(--blue);font-weight:600}
+</style>
+
+<main>
+<section class="view" id="v-home">
+ <div class="sec"><div class="sh"><div><h2>Best adds right now</h2><p>Top available player at each spot</p></div><button class="link" data-go="waivers">Waiver wire</button></div><div class="box" id="hAdds"></div><p class="hint" id="hAvail"></p></div>
+ <div class="sec"><div class="sh"><div><h2>Your team</h2><p>Who to keep starting, sell or cut</p></div><button class="link" data-go="players" data-f="mine">Edit</button></div><div class="box" id="hMine"></div></div>
+ <div class="sec"><div class="sh"><div><h2>Breakout watch</h2><p>Underlying numbers point to more scoring</p></div><button class="link" data-go="players" data-sort="brk">See all</button></div><div class="box" id="hBrk"></div></div>
+ <div class="sec"><div class="sh"><div><h2>Latest news</h2></div><button class="link" data-go="news">All news</button></div><div class="box" id="hNews"></div></div>
+</section>
+
+<section class="view" id="v-waivers">
+ <div class="sh"><div><h2>Waiver wire</h2><p id="wSub">Best available, by fantasy points per game</p></div></div>
+ <div class="chips" id="wPos"><button data-v="F" aria-pressed="true">Forwards</button><button data-v="D">Defense</button><button data-v="G">Goalies</button></div>
+ <div class="chips" id="wFil"><button data-v="all" aria-pressed="true">Best value</button><button data-v="hot">Trending up</button><button data-v="pp">On top power play</button><button data-v="brk">Breakout signs</button></div>
+ <div class="box" id="wList"></div>
+ <p class="hint" id="wAvail"></p>
+</section>
+
+<section class="view" id="v-players">
+ <input class="search" id="q" type="search" placeholder="Search a player or team (e.g. Hughes, EDM)" aria-label="Search players">
+ <div class="chips" id="pF"><button data-v="all" aria-pressed="true">All</button><button data-v="F">Forwards</button><button data-v="D">Defense</button><button data-v="G">Goalies</button><button data-v="mine">My team</button><button data-v="free">Available</button></div>
+ <div class="chips" id="pS"><button data-v="ppg" aria-pressed="true">Best now</button><button data-v="hot">Trending up</button><button data-v="brk">Breakout signs</button><button data-v="sell">Sell-high</button><button data-v="ros">Rest of season</button></div>
+ <div class="box" id="pList"></div>
+</section>
+
+<style>
+.tside{margin-bottom:14px}
+.tside h3{font-size:15px;margin:0 2px 6px;color:var(--ink2)}
+.tp{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.tp span b{font-weight:600}
+.tp button{border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:36px;padding:0 10px;font-size:13px}
+.tadd{display:block;margin:10px 14px;width:calc(100% - 28px);min-height:44px;border:1px dashed var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+.verdict{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.verdict h3{font-size:24px}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 8px}
+.vs div{background:var(--soft);border-radius:10px;padding:10px 12px}
+.vs b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.vs span{font-size:12.5px;color:var(--mute)}
+</style>
+<section class="view" id="v-trade">
+ <div class="sh"><div><h2>Trade analyzer</h2><p>Compares projected fantasy points for the rest of the season</p></div></div>
+ <div class="tside"><h3>You give</h3><div class="box"><div id="tg"></div><input class="tadd" id="ag" list="names" placeholder="+ Add a player" aria-label="Add player you give"></div></div>
+ <div class="tside"><h3>You get</h3><div class="box"><div id="tt"></div><input class="tadd" id="at" list="names" placeholder="+ Add a player" aria-label="Add player you get"></div></div>
+ <div class="verdict" id="tv"></div>
+ <div class="sec" style="margin-top:26px"><div class="sh"><div><h2>Keeper picks</h2><p>You keep 2 for 2027 — your best by points per game</p></div></div><div class="box" id="keep"></div></div>
+ <datalist id="names"></datalist>
+</section>
+
+<style>
+.nw{padding:12px 14px;border-bottom:1px solid var(--line)}
+.nw:last-child{border:0}
+.nw .h{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.nw .h b{font-weight:600}
+.nw p{margin:4px 0 4px;font-size:14px;color:var(--ink2)}
+.nw a{font-size:12.5px;color:var(--blue);font-weight:600}
+.nw time{font-size:12px;color:var(--mute)}
+.ppg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.ppt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.ppt h3{font-size:15px;margin-bottom:6px}
+.ppt button{display:flex;justify-content:space-between;gap:8px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:7px 0;text-align:left;font-size:14px}
+.ppt button span{color:var(--mute);font-size:12.5px;white-space:nowrap}
+</style>
+<section class="view" id="v-news">
+ <div class="chips" id="nTab"><button data-v="news" aria-pressed="true">Beat writer news</button><button data-v="pp">Power-play units</button></div>
+ <div id="nNews"><div class="box" id="nList"></div></div>
+ <div id="nPP" hidden><p class="hint" style="margin:0 2px 10px">Players on the ice for the biggest share of their team's power-play time — usually the top unit (PP1).</p><div class="ppg" id="ppg"></div></div>
+</section>
+
+<style>
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;padding:14px}
+.set label{font-size:12.5px;color:var(--mute);font-weight:600}
+.set input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;margin-top:3px;font-size:16px}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:600}
+.gl{padding:4px 14px}
+.gl div{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink2)}
+.gl div:last-child{border:0}
+.gl b{color:var(--ink);display:block;font-weight:600}
+</style>
+<section class="view" id="v-settings">
+ <div class="sec"><div class="sh"><div><h2>How to read this</h2></div><button class="link" data-go="home">Done</button></div>
+  <div class="box gl">
+   <div><b>Pts/G</b>Fantasy points per game under your league's scoring. The main number everywhere.</div>
+   <div><b>Rank (e.g. #34 F)</b>Where he ranks by Pts/G among forwards, defensemen or goalies.</div>
+   <div><b>Tier</b>Elite, Starter, Bench or Waiver — based on rank and how many players start in a 12-team league like yours.</div>
+   <div><b>Last 2 weeks ▲▼</b>How his scoring rate over the last 14 days compares to his season rate.</div>
+   <div><b>Shooting luck</b>Share of his shots that go in, compared with normal (about 11% for forwards, 5% for defensemen). Well above normal usually cools off; well below usually bounces back.</div>
+   <div><b>Top power play</b>He's on the ice for 60%+ of his team's power-play time, which usually means PP1.</div>
+   <div><b>Better than waivers</b>How many more points per game he gives you than the best player you could likely pick up (the 120th forward, 66th defenseman or 30th goalie).</div>
+   <div><b>Actions</b><span>Add · Watch · Hold · Sell high · Buy low · Drop — suggestions from the numbers above, not orders.</span></div>
+  </div></div>
+ <div class="sec"><div class="sh"><div><h2>League scoring</h2><p>Pre-filled from Ode to Pain</p></div></div>
+  <div class="box"><div class="set" id="setS"></div></div>
+  <h3 style="font-size:15px;margin:14px 2px 6px;color:var(--ink2)">Goalies</h3><div class="box"><div class="set" id="setG"></div></div>
+  <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="reset">Reset to league scoring</button><button class="btn" id="clr">Clear my roster marks</button></p>
+  <p class="hint" id="src"></p></div>
+</section>
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs .in{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 9px;text-decoration:none;color:var(--mute);font-size:11.5px;font-weight:600;min-height:56px}
+.tabs svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current=page]{color:var(--red)}
+</style>
+<nav class="tabs" aria-label="Main"><div class="in">
+ <a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</a>
+ <a href="#waivers"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Waivers</a>
+ <a href="#players"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Players</a>
+ <a href="#trade"><svg viewBox="0 0 24 24"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Trade</a>
+ <a href="#news"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>News</a>
+</div></nav>
+
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:620px;max-height:92vh;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);box-shadow:0 -12px 40px rgba(0,0,0,.35)}
+@media(min-width:700px){dialog{margin:auto;border-radius:18px}}
+dialog::backdrop{background:rgba(5,15,25,.55)}
+.ch{background:var(--navy);color:#f1f5f9;padding:16px 18px 18px;position:sticky;top:0;z-index:1}
+.ch .r1{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ch h2{font-size:24px;line-height:1.15}
+.ch p{margin:3px 0 0;font-size:13.5px;opacity:.8}
+.ch button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;min-height:38px;padding:0 12px;font-weight:600;font-size:14px;flex:none}
+.ch .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ch .bd{font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;background:rgba(255,255,255,.12)}
+.ch .bd.tier{background:#c8102e}
+.cb{padding:14px 16px 22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.panel h3{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:8px}
+.take{font-size:15px;line-height:1.5}
+.take .act{font-size:12px;margin-right:6px;vertical-align:1px}
+.kn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kn div{background:var(--soft);border-radius:10px;padding:10px}
+.kn b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.kn span{display:block;font-size:12px;color:var(--mute);line-height:1.3}
+.um{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.um:first-of-type{border-top:0;padding-top:0}
+.um .l{font-weight:600;font-size:14px}
+.um .v{font-weight:600;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.um .e{grid-column:1/-1;font-size:13px;color:var(--ink2)}
+.um .g{grid-column:1/-1;display:flex;gap:3px;margin:6px 0 4px}
+.um .g i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.um .g i.on{background:var(--blue)}.um .g.hot i.on{background:var(--red)}.um .g.ok i.on{background:var(--good)}
+.mix{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--soft);margin:2px 0 10px}
+.mix i{display:block;height:100%}
+.mixl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:13px}
+.mixl span{display:flex;align-items:center;gap:6px;color:var(--ink2)}
+.mixl span b{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.mixl i{width:9px;height:9px;border-radius:2px;flex:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button,.acts button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+</style>
+<dialog id="card" aria-labelledby="cn"><div class="ch"><div class="r1"><div><h2 id="cn"></h2><p id="cm"></p></div><button id="cx">Close</button></div><div class="badges" id="cbd"></div></div><div class="cb" id="cb"></div></dialog>
+
+<script>
+{
+const SK=[['G','Goals',4],['A','Assists',2],['PIM','Penalty min',.5],['PPP','PP points',1],['SHP','SH points',2],['HAT','Hat tricks',3],['SOG','Shots',.5],['HIT','Hits',.25],['BLK','Blocks',.5],['PM','Plus/minus',0]];
+const GO=[['W','Wins',3],['GA','Goals against',-1.5],['SV','Saves',.3],['SO','Shutouts',3],['OTL','OT losses',1]];
+const LEAGUE={sk:Object.fromEntries(SK.map(x=>[x[0],x[2]])),go:Object.fromEntries(GO.map(x=>[x[0],x[2]]))};
+const RANK={F:120,D:66,G:30},TIER={F:[36,108,150],D:[24,60,84],G:[12,24,36]};
+const TEAM={ANA:'Anaheim',BOS:'Boston',BUF:'Buffalo',CAR:'Carolina',CBJ:'Columbus',CGY:'Calgary',CHI:'Chicago',COL:'Colorado',DAL:'Dallas',DET:'Detroit',EDM:'Edmonton',FLA:'Florida',LAK:'Los Angeles',MIN:'Minnesota',MTL:'Montreal',NJD:'New Jersey',NSH:'Nashville',NYI:'the Islanders',NYR:'the Rangers',OTT:'Ottawa',PHI:'Philadelphia',PIT:'Pittsburgh',SEA:'Seattle',SJS:'San Jose',STL:'St. Louis',TBL:'Tampa Bay',TOR:'Toronto',UTA:'Utah',VAN:'Vancouver',VGK:'Vegas',WPG:'Winnipeg',WSH:'Washington'};
+const KEY='rf-hub-v1';
+let ui={sc:structuredClone(LEAGUE),status:{},give:[],get:[],wpos:'F',wfil:'all',pf:'all',ps:'ppg',lim:40};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){ui={...ui,...s,sc:{sk:{...LEAGUE.sk,...(s.sc?.sk||{})},go:{...LEAGUE.go,...(s.sc?.go||{})}},lim:40};if(!['ppg','hot','brk','sell','ros'].includes(ui.ps))ui.ps='ppg';if(!ui.pf)ui.pf='all'}}catch(e){}
+const save=()=>{try{const {lim,...r}=ui;localStorage.setItem(KEY,JSON.stringify(r))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=n=>(Math.round(n*10)/10).toFixed(1);
+const pct=x=>Math.round(x*100)+'%';
+const POS={F:'F',D:'D',G:'G'},POSW={F:'forwards',D:'defensemen',G:'goalies'};
+let D=null,P=[],byId={},repl={F:0,D:0,G:0},league=null;
+
+const fpts=p=>{const w=p.pos==='G'?ui.sc.go:ui.sc.sk;return (p.pos==='G'?GO:SK).reduce((a,[k])=>a+(p.s[k]||0)*(w[k]||0),0)};
+const offW=s=>{const w=ui.sc.sk;return (s.g||0)*w.G+(s.a||0)*w.A+(s.ppp||0)*w.PPP+(s.sog||0)*w.SOG};
+function rankPct(list,key,dst){const v=list.filter(p=>key(p)!=null).sort((a,b)=>key(a)-key(b));v.forEach((p,i)=>p.pc[dst]=v.length>1?i/(v.length-1):.5)}
+function compute(){
+ for(const p of P){
+  p.tot=fpts(p);p.ppg=p.gp?p.tot/p.gp:0;p.pc={};
+  if(p.pos==='G'){p.share=p.s.GP?p.gp/Math.max(p.gp,p.gp+p.rem>0?(p.gp+p.rem):1):0}
+  else{
+   const s=p.s;p.norm=p.pos==='D'?.05:.11;
+   p.shp=s.SOG?s.G/s.SOG:0;p.xg=s.SOG*p.norm;p.gap=p.xg-s.G;p.spg=p.gp?s.SOG/p.gp:0;p.ptsg=p.gp?(s.G+s.A)/p.gp:0;
+   p.hbg=p.gp?(s.HIT+s.BLK)/p.gp:0;
+   p.offS=p.gp?offW({g:s.G,a:s.A,ppp:s.PPP,sog:s.SOG})/p.gp:0;
+   p.trend=p.rec&&p.rec.gp>=4?offW(p.rec)/p.rec.gp-p.offS:null;
+   p.recPpg=p.trend==null?null:p.ppg+p.trend;
+  }
+ }
+ for(const k of ['F','D','G']){
+  const all=P.filter(p=>p.pos===k),q=all.filter(p=>p.gp>=(k==='G'?6:8)).sort((a,b)=>b.ppg-a.ppg);
+  repl[k]=q.length?q[Math.min(RANK[k],q.length)-1].ppg:0;
+  all.sort((a,b)=>(b.gp>=(k==='G'?5:6)?b.ppg:b.ppg*.7)-(a.gp>=(k==='G'?5:6)?a.ppg:a.ppg*.7)).forEach((p,i)=>p.rank=i+1);
+  if(k==='G'){rankPct(all,p=>p.svp,'svp')}else{rankPct(all,p=>p.spg,'shots');rankPct(all,p=>p.hbg,'hb');rankPct(all,p=>p.ptsg,'pts')}
+ }
+ for(const p of P){
+  p.vor=p.ppg-repl[p.pos];p.ros=p.ppg*p.rem;p.rosv=p.vor*p.rem;
+  const t=TIER[p.pos];p.tier=p.rank<=t[0]?'Elite':p.rank<=t[1]?'Starter':p.rank<=t[2]?'Bench':'Waiver';
+  p.form=p.trend==null?p.vor:p.vor+.4*p.trend;
+  if(p.pos==='G'){p.brk=(p.svp-.905)*30;p.sell=(p.svp-.915)*30}
+  else{const due=p.gp?p.gap*ui.sc.sk.G/p.gp:0;p.due=due;p.brk=(p.trend??0)*.5+due*.8+(p.pp?.u==='PP1'?.4:0)+(p.spg-2)*.15;p.sell=-due*.9-(p.trend??0)*.4}
+ }
+}
+const linked=()=>!!(league&&league.owner);
+function status(p){if(linked()){const o=league.owner[p.id];return o?(o===league.me?'mine':'taken'):'free'}return ui.status[p.id]||(p.rank<=RANK[p.pos]+6?'taken':'free')}
+const guessed=p=>!linked()&&!ui.status[p.id];
+
+function action(p){
+ const s=status(p),hot=p.trend!=null&&p.trend>.8;
+ if(s==='free'){if(p.vor>=.2||(p.brk>1&&p.vor>-.4))return['add','Add'];if(hot||p.brk>.8||p.vor>-.5)return['watch','Watch'];return null}
+ if(s==='mine'){if(p.sell>.9&&p.vor>.3)return['sell','Sell high'];if(p.vor<-.6&&!(p.brk>.8))return['drop','Drop'];return['start','Hold']}
+ if(p.brk>1.2&&p.vor>0)return['buy','Buy low'];if(p.sell>1.2&&p.vor>.5)return['sell','Sell high'];return null;
+}
+const actH=p=>{const a=action(p);return a?`<span class="act a-${a[0]}">${a[1]}</span>`:''};
+function lvl(x){return x>=.9?'elite':x>=.7?'well above average':x>=.4?'about average':x>=.2?'below average':'low'}
+
+function note(p){
+ const team=TEAM[p.t]||p.t,out=[];
+ if(p.pos==='G'){
+  const sv='.'+String(Math.round(p.svp*1000)).padStart(3,'0');
+  out.push(`${p.svp>=.912?'Strong':p.svp>=.898?'Solid':'Shaky'} so far with a ${sv} save percentage and a ${p.s.W}-${p.s.L}-${p.s.OTL} record.`);
+  out.push(p.rem>=28?`Projected for about ${p.rem} more starts, a true No. 1 workload.`:p.rem>=18?`Projected for about ${p.rem} more starts, so he's in a timeshare.`:`Only about ${p.rem} more starts projected — a backup or spot starter.`);
+  return out.join(' ');
+ }
+ const r=p.rec;
+ let role=p.pp?.u==='PP1'?`Plays on ${team}'s top power-play unit`:p.toi>=(p.pos==='D'?1380:1140)?`Plays big minutes for ${team} (${mmss(p.toi)} a night)`:`Plays a depth role for ${team}`;
+ if(p.trend!=null&&p.trend>.8)role+=` and is hot, with ${pl(r.g,'goal')} and ${pl(r.a,'assist')} in his last ${r.gp} games`;
+ else if(p.trend!=null&&p.trend<-1)role+=`, but has cooled off (${pl(r.g+r.a,'point')} in his last ${r.gp})`;
+ out.push(role+'.');
+ if(p.gap>=2)out.push(`Only ${pct(p.shp)} of his shots are going in (normal is about ${pct(p.norm)}), so more goals should come.`);
+ else if(p.gap<=-3)out.push(`He's scoring on ${pct(p.shp)} of his shots, well above the usual ${pct(p.norm)} — expect the goal pace to slow.`);
+ else if(p.spg>=3)out.push(`Fires ${f1(p.spg)} shots a game, which alone is worth about ${f1(p.spg*ui.sc.sk.SOG)} fantasy points a night.`);
+ else if(p.hbg>=3)out.push(`Adds ${f1(p.hbg)} hits and blocks a game, a steady floor in your scoring.`);
+ return out.join(' ');
+}
+const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function trendH(p){if(p.trend==null)return '<small class="mute">—</small>';const t=p.trend;return Math.abs(t)<.3?'<small class="mute">steady</small>':`<small class="${t>0?'up':'down'}">${t>0?'▲':'▼'} ${f1(Math.abs(t))}</small>`}
+const HEAD='<div class="lh"><span>Rank</span><span>Player</span><span>Pts/G · 2 wk</span></div>';
+function row(p,withNote,right){
+ const s=status(p),st=s==='mine'?'On your team':s==='free'?(guessed(p)?'Likely available':'Available'):linked()?esc(league.owner[p.id]):'';
+ return `<button class="row" data-id="${esc(p.id)}"><span class="rk"><b>${p.rank}</b><small>${POS[p.pos]}</small></span><span class="who"><span class="nm"><span class="t">${esc(p.n)}</span>${actH(p)}</span><span class="meta">${esc(p.t)} · ${p.pos==='G'?'G':esc(p.sl)} · ${p.tier}${st?' · '+st:''}</span>${withNote?`<span class="note">${esc(note(p))}</span>`:''}</span><span class="val">${right||`<b>${f1(p.ppg)}</b>${trendH(p)}`}</span></button>`;
+}
+const listH=(arr,withNote,right)=>arr.length?HEAD.replace('Pts/G · 2 wk',right?right.h:'Pts/G · 2 wk')+arr.map(p=>row(p,withNote,right&&right.f(p))).join(''):'';
+const availNote=()=>linked()?'Availability is live from your ESPN league.':'Availability is a best guess until your ESPN league is public. If a player is on someone’s roster, open him and tap Taken.';
+
+function renderHome(){
+ const pri=p=>(action(p)?.[0]==='add'?2:0)+p.form,pick=(k,n)=>P.filter(p=>p.pos===k&&status(p)==='free'&&p.gp>=6).sort((a,b)=>pri(b)-pri(a)).slice(0,n);
+ $('hAdds').innerHTML=listH([...pick('F',2),...pick('D',1),...pick('G',1)],true)||'<div class="empty">No available players found.</div>';
+ $('hAvail').textContent=availNote();
+ const mine=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg);
+ $('hMine').innerHTML=mine.length?listH(mine,false):`<div class="empty">${linked()?'Your roster will appear here.':'Open the Players tab, find each of your players and tap <b>Mine</b>. When your league goes public this fills in automatically.'}</div>`;
+ $('hBrk').innerHTML=listH(P.filter(p=>p.pos!=='G'&&p.gp>=10&&p.brk>.6).sort((a,b)=>b.brk-a.brk).slice(0,5),true);
+ const n=(D.news||[]).slice(0,3);
+ $('hNews').innerHTML=n.length?n.map(newsH).join(''):'<div class="empty">Beat writer news for all 32 teams posts with the morning refresh.</div>';
+}
+function renderWaivers(){
+ const k=ui.wpos,f=k==='G'?'all':ui.wfil;
+ let l=P.filter(p=>p.pos===k&&status(p)==='free'&&p.gp>=(k==='G'?5:6));
+ if(f==='hot')l=l.filter(p=>p.trend!=null).sort((a,b)=>b.trend-a.trend);
+ else if(f==='pp')l=l.filter(p=>p.pp?.u==='PP1').sort((a,b)=>b.form-a.form);
+ else if(f==='brk')l=l.filter(p=>p.brk>.3).sort((a,b)=>b.brk-a.brk);
+ else l.sort((a,b)=>((action(b)?.[0]==='add'?2:0)+b.form)-((action(a)?.[0]==='add'?2:0)+a.form));
+ $('wSub').textContent={all:'Best available, by fantasy points per game with recent form mixed in',hot:'Biggest jump in scoring rate over the last two weeks',pp:'Available players getting top power-play time',brk:'Shooting below normal, rising usage or heating up'}[f];
+ $('wList').innerHTML=listH(l.slice(0,25),true)||'<div class="empty">Nobody fits right now.</div>';
+ $('wAvail').textContent=availNote();
+ setP('wPos',k);setP('wFil',ui.wfil);$('wFil').style.display=k==='G'?'none':'';
+}
+function renderPlayers(){
+ const q=$('q').value.trim().toLowerCase(),f=ui.pf,so=ui.ps;
+ let l=P.filter(p=>(f==='all'||(f==='mine'||f==='free'?status(p)===f:p.pos===f))&&(!q||p.n.toLowerCase().includes(q)||p.t.toLowerCase()===q));
+ if(so==='sell')l=l.filter(p=>p.pos!=='G'&&p.vor>0);
+ if(so==='brk')l=l.filter(p=>p.pos!=='G');
+ const key={ppg:p=>p.ppg-(p.gp<6?1:0),hot:p=>p.trend??-99,brk:p=>p.brk,sell:p=>p.sell,ros:p=>p.ros}[so];
+ l.sort((a,b)=>key(b)-key(a));
+ const right=so==='ros'?{h:'Proj. pts left',f:p=>`<b>${Math.round(p.ros)}</b><small class="mute">${p.rem} gm</small>`}:so==='sell'?{h:'Shooting %',f:p=>`<b>${pct(p.shp)}</b><small class="mute">norm ${pct(p.norm)}</small>`}:null;
+ $('pList').innerHTML=(listH(l.slice(0,ui.lim),so==='brk'||so==='sell'||!!q,right)||'<div class="empty">No players match.</div>')+(l.length>ui.lim?'<button class="more" id="more">Show more</button>':'');
+ setP('pF',f);setP('pS',so);
+}
+function renderTrade(){
+ const li=(id,side)=>{const p=byId[id];return p?`<div class="tp"><span><b>${esc(p.n)}</b><br><span class="mute" style="font-size:12.5px">${esc(p.t)} · ${f1(p.ppg)} pts/g · ~${Math.round(p.ros)} pts left</span></span><button data-rm="${esc(id)}" data-s="${side}" aria-label="Remove ${esc(p.n)}">Remove</button></div>`:''};
+ $('tg').innerHTML=ui.give.map(i=>li(i,'give')).join('');$('tt').innerHTML=ui.get.map(i=>li(i,'get')).join('');
+ const sum=(a,k)=>a.map(i=>byId[i]).filter(Boolean).reduce((s,p)=>s+p[k],0),g=sum(ui.give,'rosv'),t=sum(ui.get,'rosv'),net=t-g;
+ $('tv').innerHTML=!ui.give.length&&!ui.get.length?'<span class="mute">Add players to each side, or tap “Trade for” / “Trade away” on any player.</span>':
+ `<h3 class="${Math.abs(net)<8?'':net>0?'up':'down'}">${Math.abs(net)<8?'Roughly even':net>0?`You win by ${Math.round(net)} pts`:`You lose by ${Math.round(-net)} pts`}</h3>
+ <div class="vs"><div><b>${Math.round(sum(ui.give,'ros'))}</b><span>Projected pts you give up</span></div><div><b>${Math.round(sum(ui.get,'ros'))}</b><span>Projected pts you get</span></div></div>
+ <p class="mute" style="margin:0;font-size:13px">The verdict compares value above a waiver pickup${ui.give.length!==ui.get.length?', so the extra roster spot in an uneven deal is accounted for':''}.</p>`;
+ const m=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg);
+ $('keep').innerHTML=m.length?listH(m.slice(0,4),false):'<div class="empty">Mark your players as Mine to see keeper picks.</div>';
+}
+function newsH(x){return `<div class="nw"><div class="h"><b>${esc(x.player||x.team)}${x.player&&x.team?` <span class="mute" style="font-weight:500">· ${esc(x.team)}</span>`:''}</b>${x.impact?`<span class="act ${x.impact==='up'?'a-add':x.impact==='down'?'a-sell':'a-watch'}">${x.impact==='up'?'Value up':x.impact==='down'?'Value down':'Monitor'}</span>`:''}</div><p>${esc(x.text)}</p><time>${esc(x.date||'')}</time>${x.url&&/^https:\/\//.test(x.url)?` · <a href="${esc(x.url)}">${esc(x.source||'Source')}</a>`:''}</div>`}
+function renderNews(){
+ const n=D.news||[];
+ $('nList').innerHTML=n.length?n.map(newsH).join(''):'<div class="empty">The first sweep of all 32 teams’ beat writers hasn’t posted yet. It runs every morning at 6:35.</div>';
+ const by={};for(const p of P)if(p.pp?.u==='PP1')(by[p.t]??=[]).push(p);
+ $('ppg').innerHTML=Object.keys(by).sort((a,b)=>(TEAM[a]||a).localeCompare(TEAM[b]||b)).map(t=>`<div class="ppt"><h3>${esc(TEAM[t]||t)}</h3>${by[t].sort((a,b)=>b.pp.pct-a.pp.pct).map(p=>`<button data-id="${esc(p.id)}">${esc(p.n)}<span>${p.pp.pct}% of PP time${status(p)==='free'?' · available':''}</span></button>`).join('')}</div>`).join('');
+}
+function renderSet(){
+ const inp=(g,k,l,v)=>`<label>${l}<input id="w-${g}-${k}" data-g="${g}" data-k="${k}" type="number" inputmode="decimal" step="0.05" value="${esc(v)}"></label>`;
+ $('setS').innerHTML=SK.map(([k,l])=>inp('sk',k,l,ui.sc.sk[k])).join('');
+ $('setG').innerHTML=GO.map(([k,l])=>inp('go',k,l,ui.sc.go[k])).join('');
+}
+const setP=(id,v)=>[...$(id).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+
+function gauge(x,cls){const n=Math.max(1,Math.round(x*5));return `<span class="g ${cls||''}">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`}
+function um(l,v,e,x,cls){return `<div class="um"><span class="l">${l}</span><span class="v">${v}</span>${x!=null?gauge(x,cls):''}<span class="e">${e}</span></div>`}
+const COL={g:'#c8102e',a:'#e36a3d',pp:'#f0a03a',sog:'#1f5fbf',hb:'#5b8fd6',pim:'#97a6b4',w:'#0e7a48',sv:'#1f5fbf',so:'#5b8fd6',otl:'#97a6b4'};
+function mixH(p){
+ const w=p.pos==='G'?ui.sc.go:ui.sc.sk,s=p.s;
+ const parts=p.pos==='G'?[['Wins',s.W*w.W,COL.w],['Saves',s.SV*w.SV,COL.sv],['Shutouts',s.SO*w.SO,COL.so],['OT losses',s.OTL*w.OTL,COL.otl]]
+  :[['Goals',s.G*w.G+s.HAT*w.HAT,COL.g],['Assists',s.A*w.A,COL.a],['PP & SH points',s.PPP*w.PPP+s.SHP*w.SHP,COL.pp],['Shots',s.SOG*w.SOG,COL.sog],['Hits & blocks',s.HIT*w.HIT+s.BLK*w.BLK,COL.hb],['Penalty min',s.PIM*w.PIM,COL.pim]];
+ const pos=parts.filter(x=>x[1]>0),tot=pos.reduce((a,x)=>a+x[1],0)||1;
+ const neg=p.pos==='G'?s.GA*w.GA:0;
+ return `<div class="mix">${pos.map(x=>`<i style="width:${x[1]/tot*100}%;background:${x[2]}"></i>`).join('')}</div><div class="mixl">${pos.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]}<b>${Math.round(x[1])}</b></span>`).join('')}${neg?`<span><i style="background:var(--line)"></i>Goals against<b class="down">−${Math.round(-neg)}</b></span>`:''}</div>`;
+}
+function openCard(id){
+ const p=byId[id];if(!p)return;const g=p.pos==='G',s=status(p),a=action(p);
+ $('cn').textContent=p.n;
+ $('cm').textContent=`${TEAM[p.t]||p.t} · ${g?'Goalie':p.pos==='D'?'Defenseman':({C:'Center',L:'Left wing',R:'Right wing'}[p.sl]||'Forward')} · ${p.gp} ${g?'starts':'games'}`;
+ $('cbd').innerHTML=`<span class="bd tier">${p.tier}</span><span class="bd">#${p.rank} among ${POSW[p.pos]}</span>${p.pp?.u==='PP1'?'<span class="bd">Top power play</span>':''}<span class="bd">${s==='mine'?'On your team':s==='free'?(guessed(p)?'Likely available':'Available'):linked()?esc(league.owner[p.id]):'Likely rostered'}</span>`;
+ const recTxt=g?'':p.trend==null?'<b>—</b><span>Last 2 weeks (not enough games)</span>':`<b class="${p.trend>.3?'up':p.trend<-.3?'down':''}">${f1(Math.max(0,p.recPpg))}</b><span>Pts/G last 2 weeks</span>`;
+ const kn=g?`<div><b>${f1(p.ppg)}</b><span>Pts per start</span></div><div><b>${p.rem}</b><span>Starts left (proj.)</span></div><div><b>${Math.round(p.ros)}</b><span>Pts left (proj.)</span></div>`
+  :`<div><b>${f1(p.ppg)}</b><span>Pts/G this season</span></div><div>${recTxt}</div><div><b>${Math.round(p.ros)}</b><span>Pts left (proj.)</span></div>`;
+ const vorTxt=`${p.vor>=0?'+':'−'}${f1(Math.abs(p.vor))}`;
+ const under=g?
+  um('Save percentage','.'+String(Math.round(p.svp*1000)).padStart(3,'0'),`${lvl(p.pc.svp)[0].toUpperCase()+lvl(p.pc.svp).slice(1)} among goalies. Every save is worth ${ui.sc.go.SV} and every goal against costs ${Math.abs(ui.sc.go.GA)} in your league.`,p.pc.svp)
+  +um('Workload',`${p.rem} starts left`,p.rem>=28?'Clear starter.':p.rem>=18?'Splitting the net.':'Backup role.',Math.min(1,p.rem/40),'ok')
+  +um('Better than waivers',`${vorTxt} pts/start`,p.vor>=0?'More than you’d get from a typical waiver goalie.':'Less than a typical waiver goalie right now.',null)
+ :um('Shot volume',`${f1(p.spg)} per game`,`${lvl(p.pc.shots)[0].toUpperCase()+lvl(p.pc.shots).slice(1)} for a ${p.pos==='D'?'defenseman':'forward'}. Shots are worth ${ui.sc.sk.SOG} each in your league, and more shots means more goals over time.`,p.pc.shots)
+  +um('Shooting luck',`${pct(p.shp)} of shots score`,p.gap>=2?`Below the normal ${pct(p.norm)} — he's had ${f1(p.gap)} fewer goals than his shots usually produce. Positive regression coming.`:p.gap<=-3?`Well above the normal ${pct(p.norm)} — ${f1(-p.gap)} more goals than his shots usually produce. Likely to cool off.`:`Close to the normal ${pct(p.norm)}, so his goal total looks real.`,null)
+  +um('Power-play role',p.pp?`${p.pp.u} · ${p.pp.pct}% of PP time`:'Second unit or none',p.pp?.u==='PP1'?'On the top unit, which drives power-play points and a lot of shots.':p.pp?'Gets some power-play time but not the top unit.':'Little or no power-play time, which caps his upside.',p.pp?p.pp.pct/100:.1,'ok')
+  +um('Ice time',`${mmss(p.toi)} per game`,p.toi>=(p.pos==='D'?1380:1140)?'Top-of-lineup minutes.':p.toi>=(p.pos==='D'?1140:900)?'Middle-of-lineup minutes.':'Depth minutes.',Math.min(1,p.toi/(p.pos==='D'?1560:1260)))
+  +um('Hits & blocks',`${f1(p.hbg)} per game`,`${lvl(p.pc.hb)[0].toUpperCase()+lvl(p.pc.hb).slice(1)} for a ${p.pos==='D'?'defenseman':'forward'}.${p.est?' Some of this is estimated.':''}`,p.pc.hb)
+  +um('Better than waivers',`${vorTxt} pts/game`,p.vor>=0?'More than a typical waiver pickup at his position.':'Less than a typical waiver pickup at his position right now.',null);
+ $('cb').innerHTML=`<div class="panel"><h3>The take</h3><div class="take">${a?`<span class="act a-${a[0]}">${a[1]}</span>`:''}${esc(note(p))}</div></div>
+ <div class="panel"><div class="kn">${kn}</div></div>
+ <div class="panel"><h3>Underlying numbers</h3>${under}</div>
+ <div class="panel"><h3>Where his ${Math.round(p.tot)} fantasy points come from</h3>${mixH(p)}</div>
+ ${linked()?'':`<div class="panel"><h3>Roster status ${guessed(p)?'· currently a guess':''}</h3><div class="seg" role="group" aria-label="Roster status">${['mine','taken','free'].map(k=>`<button data-st="${k}" aria-pressed="${s===k&&!guessed(p)}">${k==='mine'?'Mine':k==='taken'?'Taken':'Available'}</button>`).join('')}</div></div>`}
+ <div class="acts"><button data-tr="get">Trade for</button><button data-tr="give">Trade away</button></div>`;
+ $('card').dataset.id=id;if(!$('card').open)$('card').showModal();$('cb').scrollTop=0;
+}
+
+const VIEWS=['home','waivers','players','trade','news','settings'];
+function route(){
+ const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+ VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+ document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ window.scrollTo(0,0);
+}
+const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
+function refresh(){compute();if(!D)return;renderHome();renderWaivers();renderPlayers();renderTrade();renderNews();save()}
+
+document.addEventListener('click',e=>{
+ const r=e.target.closest('[data-id]');if(r&&!r.closest('dialog')){openCard(r.dataset.id);return}
+ const g=e.target.closest('[data-go]');if(g){if(g.dataset.f)ui.pf=g.dataset.f;if(g.dataset.sort)ui.ps=g.dataset.sort;renderPlayers();go(g.dataset.go);return}
+ if(e.target.id==='more'){ui.lim+=60;renderPlayers()}
+});
+$('gear').addEventListener('click',()=>go('settings'));
+const chip=(id,k,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui[k]=b.dataset.v;ui.lim=40;fn();save()});
+chip('wPos','wpos',renderWaivers);chip('wFil','wfil',renderWaivers);chip('pF','pf',renderPlayers);chip('pS','ps',renderPlayers);
+$('nTab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setP('nTab',b.dataset.v);$('nNews').hidden=b.dataset.v!=='news';$('nPP').hidden=b.dataset.v!=='pp'});
+$('q').addEventListener('input',()=>{ui.lim=40;renderPlayers()});
+$('cx').addEventListener('click',()=>$('card').close());
+$('card').addEventListener('click',e=>{
+ if(e.target===$('card')){$('card').close();return}
+ const id=$('card').dataset.id,b=e.target.closest('button');if(!b)return;
+ if(b.dataset.st){ui.status[id]=b.dataset.st;refresh();openCard(id)}
+ if(b.dataset.tr){const a=ui[b.dataset.tr],o=ui[b.dataset.tr==='give'?'get':'give'];if(!a.includes(id))a.push(id);const j=o.indexOf(id);if(j>=0)o.splice(j,1);renderTrade();save();b.textContent='Added to trade ✓'}
+});
+const addT=(inp,side)=>{const p=P.find(x=>x.n.toLowerCase()===inp.value.trim().toLowerCase());if(!p)return;const a=ui[side],o=ui[side==='give'?'get':'give'];if(!a.includes(p.id))a.push(p.id);const j=o.indexOf(p.id);if(j>=0)o.splice(j,1);inp.value='';renderTrade();save()};
+$('ag').addEventListener('change',e=>addT(e.target,'give'));$('at').addEventListener('change',e=>addT(e.target,'get'));
+$('v-trade').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const a=ui[b.dataset.s],j=a.indexOf(b.dataset.rm);if(j>=0)a.splice(j,1);renderTrade();save()});
+$('v-settings').addEventListener('input',e=>{const t=e.target;if(!t.dataset.g)return;ui.sc[t.dataset.g][t.dataset.k]=t.value===''?0:+t.value;refresh()});
+$('reset').addEventListener('click',()=>{ui.sc=structuredClone(LEAGUE);renderSet();refresh()});
+$('clr').addEventListener('click',e=>{ui.status={};refresh();e.target.textContent='Cleared'});
+window.addEventListener('hashchange',route);
+renderSet();route();
+
+fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+ D=d;P=d.players||[];byId=Object.fromEntries(P.map(p=>[p.id,p]));league=d.league;
+ const [y,m,dd]=String(d.asof).split('-').map(Number);
+ $('asof').textContent=`Updated ${new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${linked()?'ESPN league linked':'ESPN league not linked'}`;
+ $('names').innerHTML=P.map(p=>`<option value="${esc(p.n)}">`).join('');
+ $('src').textContent=`Data: ${d.note||'NHL stats.'} Hat tricks aren't counted. Ranks use fantasy points per game; players with very few games are ranked lower.`;
+ refresh();
+}).catch(()=>{$('asof').textContent='Couldn’t load stats — reopen to retry';$('hAdds').innerHTML='<div class="empty">Could not load player data.</div>'});
+}
+</script>
+</body>
+</html>
