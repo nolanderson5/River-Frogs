@@ -48,6 +48,23 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .link{color:var(--blue);font-weight:600;font-size:14px;background:none;border:0;padding:6px 0;white-space:nowrap}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .hint{font-size:13px;color:var(--mute);margin:8px 2px 0}
+.brief{background:var(--navy);color:#eef3f8;border-radius:14px;padding:14px 16px}
+.brief h2{font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.brief h2 span{font-size:12px;font-weight:500;opacity:.7}
+.brief ul{margin:8px 0 0;padding-left:18px}.brief li{margin:5px 0;font-size:14.5px;line-height:1.45}
+.mu{padding:14px}
+.mu .sides{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;text-align:center}
+.mu .sides b{display:block;font-size:30px;font-variant-numeric:tabular-nums;line-height:1.1}
+.mu .sides span{display:block;font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu .vs{font-weight:700;color:var(--mute)}
+.mu .bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:12px 0 8px;background:var(--soft)}
+.mu .bar i{display:block;height:100%}
+.rc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px}
+.rc div{background:var(--soft);border-radius:10px;padding:10px}
+.rc b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.rc span{display:block;font-size:12px;color:var(--mute);line-height:1.3}
+.gs{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);align-items:center}
+.gs:last-child{border:0}.gs b{font-weight:600}
 </style>
 <header class="top"><div class="in"><div class="logo" aria-hidden="true">OTP</div><div><h1>Ode to Pain Scout</h1><p id="asof">Loading stats…</p></div><span class="sp"></span><button id="gear">Settings</button></div></header>
 
@@ -83,16 +100,19 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 
 <main>
 <section class="view" id="v-home">
+ <div class="sec" id="briefS" hidden><div class="brief"><h2><span id="bT">Today's scout briefing</span><span id="bD"></span></h2><ul id="bL"></ul></div></div>
+ <div class="sec" id="muS" hidden><div class="sh"><div><h2>This week's matchup</h2><p id="muP">Projected from each roster's games left this week</p></div></div><div class="box mu" id="mu"></div></div>
  <div class="sec"><div class="sh"><div><h2>Best adds right now</h2><p>Top available player at each spot</p></div><button class="link" data-go="waivers">Waiver wire</button></div><div class="box" id="hAdds"></div><p class="hint" id="hAvail"></p></div>
  <div class="sec"><div class="sh"><div><h2 id="mineH">Your team</h2><p>Who to keep starting, sell or cut</p></div><button class="link" data-go="players" data-f="mine">Edit</button></div><div class="box" id="hMine"></div></div>
  <div class="sec"><div class="sh"><div><h2>Breakout watch</h2><p>Underlying numbers point to more scoring</p></div><button class="link" data-go="players" data-sort="brk">See all</button></div><div class="box" id="hBrk"></div></div>
+ <div class="sec"><div class="sh"><div><h2>Scout report card</h2><p>Every pick is logged and graded two weeks later — the model re-weights itself from the results</p></div></div><div class="box" id="rcard"></div></div>
  <div class="sec"><div class="sh"><div><h2>Latest news</h2></div><button class="link" data-go="news">All news</button></div><div class="box" id="hNews"></div></div>
 </section>
 
 <section class="view" id="v-waivers">
  <div class="sh"><div><h2>Waiver wire</h2><p id="wSub">Best available, by fantasy points per game</p></div></div>
  <div class="chips" id="wPos"><button data-v="F" aria-pressed="true">Forwards</button><button data-v="D">Defense</button><button data-v="G">Goalies</button></div>
- <div class="chips" id="wFil"><button data-v="all" aria-pressed="true">Best value</button><button data-v="hot">Trending up</button><button data-v="pp">On top power play</button><button data-v="brk">Breakout signs</button></div>
+ <div class="chips" id="wFil"><button data-v="all" aria-pressed="true">Best value</button><button data-v="hot">Trending up</button><button data-v="pp">On top power play</button><button data-v="brk">Breakout signs</button><button data-v="wk">This week</button></div>
  <div class="box" id="wList"></div>
  <p class="hint" id="wAvail"></p>
 </section>
@@ -100,7 +120,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 <section class="view" id="v-players">
  <input class="search" id="q" type="search" placeholder="Search a player or team (e.g. Hughes, EDM)" aria-label="Search players">
  <div class="chips" id="pF"><button data-v="all" aria-pressed="true">All</button><button data-v="F">Forwards</button><button data-v="D">Defense</button><button data-v="G">Goalies</button><button data-v="mine">My team</button><button data-v="free">Available</button></div>
- <div class="chips" id="pS"><button data-v="ppg" aria-pressed="true">Best now</button><button data-v="hot">Trending up</button><button data-v="brk">Breakout signs</button><button data-v="sell">Sell-high</button><button data-v="ros">Rest of season</button></div>
+ <div class="chips" id="pS"><button data-v="ppg" aria-pressed="true">Best now</button><button data-v="wk">This week</button><button data-v="hot">Trending up</button><button data-v="brk">Breakout signs</button><button data-v="sell">Sell-high</button><button data-v="ros">Rest of season</button></div>
  <div class="box" id="pList"></div>
 </section>
 
@@ -119,6 +139,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .vs span{font-size:12.5px;color:var(--mute)}
 </style>
 <section class="view" id="v-trade">
+ <div class="sec" id="tfS" hidden><div class="sh"><div><h2>Trade finder</h2><p>Fair 1-for-1 deals with other teams that make you better</p></div></div><div class="box" id="tf"></div></div>
  <div class="sh"><div><h2>Trade analyzer</h2><p>Compares projected fantasy points for the rest of the season</p></div></div>
  <div class="tside"><h3>You give</h3><div class="box"><div id="tg"></div><input class="tadd" id="ag" list="names" placeholder="+ Add a player" aria-label="Add player you give"></div></div>
  <div class="tside"><h3>You get</h3><div class="box"><div id="tt"></div><input class="tadd" id="at" list="names" placeholder="+ Add a player" aria-label="Add player you get"></div></div>
@@ -142,8 +163,9 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .ppt button span{color:var(--mute);font-size:12.5px;white-space:nowrap}
 </style>
 <section class="view" id="v-news">
- <div class="chips" id="nTab"><button data-v="news" aria-pressed="true">Beat writer news</button><button data-v="pp">Power-play units</button></div>
+ <div class="chips" id="nTab"><button data-v="news" aria-pressed="true">Beat writer news</button><button data-v="gs">Goalie starts</button><button data-v="pp">Power-play units</button></div>
  <div id="nNews"><div class="box" id="nList"></div></div>
+ <div id="nGS" hidden><p class="hint" style="margin:0 2px 10px" id="gsD"></p><div class="box" id="gsL"></div></div>
  <div id="nPP" hidden><p class="hint" style="margin:0 2px 10px">Players on the ice for the biggest share of their team's power-play time — usually the top unit (PP1).</p><div class="ppg" id="ppg"></div></div>
 </section>
 
@@ -166,6 +188,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
    <div><b>Last 2 weeks ▲▼</b>How his scoring rate over the last 14 days compares to his season rate.</div>
    <div><b>Shooting luck</b>Share of his shots that go in, compared with normal (about 11% for forwards, 5% for defensemen). Well above normal usually cools off; well below usually bounces back.</div>
    <div><b>Top power play</b>He's on the ice for 60%+ of his team's power-play time, which usually means PP1.</div>
+   <div><b>This week</b>Games his team has left in the current fantasy week (Mon–Sun) and the fantasy points that projects to. In head-to-head, more games usually beats a slightly better player.</div>
    <div><b>Better than waivers</b>How many more points per game he gives you than the best player you could likely pick up (the 120th forward, 66th defenseman or 30th goalie).</div>
    <div><b>Actions</b><span>Add · Watch · Hold · Sell high · Buy low · Drop — suggestions from the numbers above, not orders.</span></div>
   </div></div>
@@ -243,8 +266,9 @@ const LEAGUE={sk:Object.fromEntries(SK.map(x=>[x[0],x[2]])),go:Object.fromEntrie
 const RANK={F:120,D:66,G:30},TIER={F:[36,108,150],D:[24,60,84],G:[12,24,36]};
 const TEAM={ANA:'Anaheim',BOS:'Boston',BUF:'Buffalo',CAR:'Carolina',CBJ:'Columbus',CGY:'Calgary',CHI:'Chicago',COL:'Colorado',DAL:'Dallas',DET:'Detroit',EDM:'Edmonton',FLA:'Florida',LAK:'Los Angeles',MIN:'Minnesota',MTL:'Montreal',NJD:'New Jersey',NSH:'Nashville',NYI:'the Islanders',NYR:'the Rangers',OTT:'Ottawa',PHI:'Philadelphia',PIT:'Pittsburgh',SEA:'Seattle',SJS:'San Jose',STL:'St. Louis',TBL:'Tampa Bay',TOR:'Toronto',UTA:'Utah',VAN:'Vancouver',VGK:'Vegas',WPG:'Winnipeg',WSH:'Washington'};
 const KEY='rf-hub-v1';
+const W0={trend:.5,due:.8,pp:.4,shots:.15};let W=W0,WK={cur:{},next:{},days:{},has:false},TGP={},GST={};
 let ui={sc:structuredClone(LEAGUE),status:{},give:[],get:[],wpos:'F',wfil:'all',pf:'all',ps:'ppg',lim:40};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s){ui={...ui,...s,sc:{sk:{...LEAGUE.sk,...(s.sc?.sk||{})},go:{...LEAGUE.go,...(s.sc?.go||{})}},lim:40};if(!['ppg','hot','brk','sell','ros'].includes(ui.ps))ui.ps='ppg';if(!ui.pf)ui.pf='all'}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){ui={...ui,...s,sc:{sk:{...LEAGUE.sk,...(s.sc?.sk||{})},go:{...LEAGUE.go,...(s.sc?.go||{})}},lim:40};if(!['ppg','wk','hot','brk','sell','ros'].includes(ui.ps))ui.ps='ppg';if(!ui.pf)ui.pf='all'}}catch(e){}
 const save=()=>{try{const {lim,...r}=ui;localStorage.setItem(KEY,JSON.stringify(r))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -256,6 +280,19 @@ let D=null,P=[],byId={},repl={F:0,D:0,G:0},league=null;
 const fpts=p=>{const w=p.pos==='G'?ui.sc.go:ui.sc.sk;return (p.pos==='G'?GO:SK).reduce((a,[k])=>a+(p.s[k]||0)*(w[k]||0),0)};
 const offW=s=>{const w=ui.sc.sk;return (s.g||0)*w.G+(s.a||0)*w.A+(s.ppp||0)*w.PPP+(s.sog||0)*w.SOG};
 function rankPct(list,key,dst){const v=list.filter(p=>key(p)!=null).sort((a,b)=>key(a)-key(b));v.forEach((p,i)=>p.pc[dst]=v.length>1?i/(v.length-1):.5)}
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function weeks(){
+ const t=new Date();t.setHours(0,0,0,0);const mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));
+ const add=n=>{const x=new Date(mon);x.setDate(mon.getDate()+n);return ymd(x)};
+ const T=ymd(t),E=add(6),NM=add(7),NE=add(13),cur={},next={},days={};
+ for(const day of D.sched||[])for(const [a,h] of day.g){
+  if(day.d>=T&&day.d<=E){cur[a]=(cur[a]||0)+1;cur[h]=(cur[h]||0)+1;(days[day.d]??=new Set()).add(a);days[day.d].add(h)}
+  if(day.d>=NM&&day.d<=NE){next[a]=(next[a]||0)+1;next[h]=(next[h]||0)+1}}
+ WK={cur,next,days,has:(D.sched||[]).some(x=>x.d>=T&&x.d<=E),nextHas:(D.sched||[]).some(x=>x.d>=NM&&x.d<=NE)};
+ TGP={};for(const p of P){const g=p.pos==='G'?(p.s.GP||p.gp):p.gp;TGP[p.t]=Math.max(TGP[p.t]||0,g)}
+ GST={};const g=D.goalies;if(g&&g.date===ymd(t))for(const x of g.starts||[])GST[slug(x.name)]=x.status;
+}
 function compute(){
  for(const p of P){
   p.tot=fpts(p);p.ppg=p.gp?p.tot/p.gp:0;p.pc={};
@@ -272,15 +309,16 @@ function compute(){
  for(const k of ['F','D','G']){
   const all=P.filter(p=>p.pos===k),q=all.filter(p=>p.gp>=(k==='G'?6:8)).sort((a,b)=>b.ppg-a.ppg);
   repl[k]=q.length?q[Math.min(RANK[k],q.length)-1].ppg:0;
-  all.sort((a,b)=>(b.gp>=(k==='G'?5:6)?b.ppg:b.ppg*.7)-(a.gp>=(k==='G'?5:6)?a.ppg:a.ppg*.7)).forEach((p,i)=>p.rank=i+1);
+  const adj=p=>{const m=k==='G'?12:8;return p.gp>=m?p.ppg:p.ppg*(.7+.3*p.gp/m)};all.sort((a,b)=>adj(b)-adj(a)).forEach((p,i)=>p.rank=i+1);
   if(k==='G'){rankPct(all,p=>p.svp,'svp')}else{rankPct(all,p=>p.spg,'shots');rankPct(all,p=>p.hbg,'hb');rankPct(all,p=>p.ptsg,'pts')}
  }
  for(const p of P){
   p.vor=p.ppg-repl[p.pos];p.ros=p.ppg*p.rem;p.rosv=p.vor*p.rem;
   const t=TIER[p.pos];p.tier=p.rank<=t[0]?'Elite':p.rank<=t[1]?'Starter':p.rank<=t[2]?'Bench':'Waiver';
   p.form=p.trend==null?p.vor:p.vor+.4*p.trend;
+  p.gw=WK.cur[p.t]||0;p.gn=WK.next[p.t]||0;p.sp=p.pos==='G'?Math.min(1,p.gp/Math.max(1,TGP[p.t]||p.gp)):1;p.wk=p.ppg*p.gw*p.sp;
   if(p.pos==='G'){p.brk=(p.svp-.905)*30;p.sell=(p.svp-.915)*30}
-  else{const due=p.gp?p.gap*ui.sc.sk.G/p.gp:0;p.due=due;p.brk=(p.trend??0)*.5+due*.8+(p.pp?.u==='PP1'?.4:0)+(p.spg-2)*.15;p.sell=-due*.9-(p.trend??0)*.4}
+  else{const due=p.gp?p.gap*ui.sc.sk.G/p.gp:0;p.due=due;p.sig={trend:p.trend??0,due,pp:p.pp?.u==='PP1'?1:0,shots:p.spg-2};p.brk=W.trend*p.sig.trend+W.due*due+W.pp*p.sig.pp+W.shots*p.sig.shots;p.sell=-due*.9-(p.trend??0)*.4}
  }
 }
 const linked=()=>!!(league&&league.owner);
@@ -307,7 +345,8 @@ function note(p){
   return out.join(' ');
  }
  const r=p.rec;
- let role=p.pp?.u==='PP1'?`Plays on ${team}'s top power-play unit`:p.toi>=(p.pos==='D'?1380:1140)?`Plays big minutes for ${team} (${mmss(p.toi)} a night)`:`Plays a depth role for ${team}`;
+ const big=p.pos==='D'?1320:1110,mid=p.pos==='D'?1110:900;
+ let role=p.pp?.u==='PP1'?`Plays on ${team}'s top power-play unit`:p.toi>=big?`Plays big minutes for ${team} (${mmss(p.toi)} a night)`:p.toi>=mid?`Plays a ${p.pos==='D'?'second-pair':'middle-six'} role for ${team}`:`Plays a depth role for ${team}`;
  if(p.trend!=null&&p.trend>.8)role+=` and is hot, with ${pl(r.g,'goal')} and ${pl(r.a,'assist')} in his last ${r.gp} games`;
  else if(p.trend!=null&&p.trend<-1)role+=`, but has cooled off (${pl(r.g+r.a,'point')} in his last ${r.gp})`;
  out.push(role+'.');
@@ -323,13 +362,48 @@ function trendH(p){if(p.trend==null)return '<small class="mute">—</small>';con
 const HEAD='<div class="lh"><span>Rank</span><span>Player</span><span>Pts/G · 2 wk</span></div>';
 function row(p,withNote,right){
  const s=status(p),st=s==='mine'?'On your team':s==='free'?(guessed(p)?'Likely available':'Available'):linked()?esc(league.owner[p.id]):'';
- return `<button class="row" data-id="${esc(p.id)}"><span class="rk"><b>${p.rank}</b><small>${POS[p.pos]}</small></span><span class="who"><span class="nm"><span class="t">${esc(p.n)}</span>${actH(p)}</span><span class="meta">${esc(p.t)} · ${p.pos==='G'?'G':esc(p.sl)} · ${p.tier}${st?' · '+st:''}</span>${withNote?`<span class="note">${esc(note(p))}</span>`:''}</span><span class="val">${right||`<b>${f1(p.ppg)}</b>${trendH(p)}`}</span></button>`;
+ return `<button class="row" data-id="${esc(p.id)}"><span class="rk"><b>${p.rank}</b><small>${POS[p.pos]}</small></span><span class="who"><span class="nm"><span class="t">${esc(p.n)}</span>${actH(p)}</span><span class="meta">${esc(p.t)} · ${p.pos==='G'?'G':esc(p.sl)} · ${p.tier}${WK.has?` · ${p.gw} gm this wk`:''}${GST[p.id]?` · <b class="up">${GST[p.id]==='confirmed'?'Starting tonight':'Likely starting'}</b>`:''}${st?' · '+st:''}</span>${withNote?`<span class="note">${esc(note(p))}</span>`:''}</span><span class="val">${right||`<b>${f1(p.ppg)}</b>${trendH(p)}`}</span></button>`;
 }
+const WKR={h:'Proj. this wk',f:p=>`<b>${f1(p.wk)}</b><small class="mute">${p.gw} gm</small>`};
 const listH=(arr,withNote,right)=>arr.length?HEAD.replace('Pts/G · 2 wk',right?right.h:'Pts/G · 2 wk')+arr.map(p=>row(p,withNote,right&&right.f(p))).join(''):'';
 const teamPick=()=>`<div class="empty" style="color:var(--ink)"><b>Which team is yours?</b><div class="chips" style="flex-wrap:wrap;padding-top:8px">${teams().map(t=>`<button data-team="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
 const availNote=()=>linked()?'Availability is live from your ESPN league.':'Availability is a best guess until your ESPN league is public. If a player is on someone’s roster, open him and tap Taken.';
 
-function renderHome(){
+function renderBrief(){
+ const b=D.briefing;$('briefS').hidden=!(b&&b.points&&b.points.length);if($('briefS').hidden)return;
+ $('bT').textContent=b.title||"Today's scout briefing";
+ const [y,m,dd]=String(b.date||D.asof).split('-').map(Number);$('bD').textContent=new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+ $('bL').innerHTML=b.points.map(x=>`<li>${esc(x)}</li>`).join('');
+}
+function lineupProj(team){
+ const roster=P.filter(p=>linked()&&league.owner[p.id]===team);let tot=0;
+ for(const d of Object.keys(WK.days).sort()){
+  const play=roster.filter(p=>WK.days[d].has(p.t));
+  const best=(pos,n)=>play.filter(p=>p.pos===pos).map(p=>p.ppg*(pos==='G'?p.sp:1)).sort((a,b)=>b-a).slice(0,n);
+  const F=play.filter(p=>p.pos==='F').sort((a,b)=>b.ppg-a.ppg),Dd=play.filter(p=>p.pos==='D').sort((a,b)=>b.ppg-a.ppg);
+  const util=[...F.slice(9),...Dd.slice(5)].sort((a,b)=>b.ppg-a.ppg).slice(0,1);
+  tot+=F.slice(0,9).reduce((a,p)=>a+p.ppg,0)+Dd.slice(0,5).reduce((a,p)=>a+p.ppg,0)+util.reduce((a,p)=>a+p.ppg,0)+best('G',2).reduce((a,x)=>a+x,0);
+ }
+ return tot;
+}
+function renderMatchup(){
+ const mt=myTeam(),ms=linked()&&league.matchups;let opp=null;
+ if(mt&&ms)for(const [a,b] of ms){if(a===mt)opp=b;if(b===mt)opp=a}
+ $('muS').hidden=!(opp&&WK.has);if($('muS').hidden)return;
+ const sc=league.scores||{},a0=+sc[mt]||0,b0=+sc[opp]||0,a=a0+lineupProj(mt),b=b0+lineupProj(opp),tot=Math.max(1,a+b);
+ const lead=a-b;
+ $('mu').innerHTML=`<div class="sides"><div><b class="${lead>=0?'up':''}">${Math.round(a)}</b><span>${esc(mt)}</span></div><span class="vs">vs</span><div><b class="${lead<0?'down':''}">${Math.round(b)}</b><span>${esc(opp)}</span></div></div>
+ <div class="bar"><i style="width:${a/tot*100}%;background:var(--blue)"></i><i style="width:${b/tot*100}%;background:var(--red)"></i></div>
+ <div class="hint" style="margin:0">${a0||b0?`Points so far ${Math.round(a0)}–${Math.round(b0)}, plus projected rest of week. `:'Projected for the games left this week. '}${lead>=0?`You\u2019re projected to win by ${Math.round(lead)}.`:`You\u2019re projected to lose by ${Math.round(-lead)} \u2014 check the This week tab on Waivers for streamers.`}</div>`;
+}
+function renderReport(){
+ const r=D.report||{},by=r.by||{},pc=(h,n)=>n?Math.round(h/n*100)+'%':'—',n=(D.picks||[]).length;
+ const graded=(D.picks||[]).filter(x=>x.res).slice(-4).reverse();
+ $('rcard').innerHTML=`<div class="rc"><div><b>${pc(r.hits||0,r.graded||0)}</b><span>Overall hit rate${r.graded?` (${r.graded} graded)`:''}</span></div><div><b>${pc(...(by.add||[0,0]))}</b><span>Waiver adds</span></div><div><b>${pc(...(by.brk||[0,0]))}</b><span>Breakout calls</span></div></div>
+ ${graded.length?graded.map(x=>`<div class="gs"><span><b>${esc(x.n)}</b> <span class="mute">${esc({add:'Add',brk:'Breakout',sell:'Sell high'}[x.type]||x.type)} · ${esc(x.d)}</span></span><span class="act ${x.res==='hit'?'a-add':'a-sell'}">${x.res==='hit'?'Hit':'Miss'}</span></div>`).join(''):''}
+ <p class="hint" style="margin:0 14px 12px">${esc(r.note||'')} ${n} picks logged so far.</p>`;
+}
+function renderHome(){renderBrief();renderMatchup();renderReport();
  $('mineH').textContent=myTeam()||'Your team';
  const pri=p=>(action(p)?.[0]==='add'?2:0)+p.form,pick=(k,n)=>P.filter(p=>p.pos===k&&status(p)==='free'&&p.gp>=6).sort((a,b)=>pri(b)-pri(a)).slice(0,n);
  $('hAdds').innerHTML=listH([...pick('F',2),...pick('D',1),...pick('G',1)],true)||'<div class="empty">No available players found.</div>';
@@ -346,9 +420,10 @@ function renderWaivers(){
  if(f==='hot')l=l.filter(p=>p.trend!=null).sort((a,b)=>b.trend-a.trend);
  else if(f==='pp')l=l.filter(p=>p.pp?.u==='PP1').sort((a,b)=>b.form-a.form);
  else if(f==='brk')l=l.filter(p=>p.brk>.3).sort((a,b)=>b.brk-a.brk);
+ else if(f==='wk')l=l.filter(p=>p.gw>0).sort((a,b)=>b.wk-a.wk);
  else l.sort((a,b)=>((action(b)?.[0]==='add'?2:0)+b.form)-((action(a)?.[0]==='add'?2:0)+a.form));
- $('wSub').textContent={all:'Best available, by fantasy points per game with recent form mixed in',hot:'Biggest jump in scoring rate over the last two weeks',pp:'Available players getting top power-play time',brk:'Shooting below normal, rising usage or heating up'}[f];
- $('wList').innerHTML=listH(l.slice(0,25),true)||'<div class="empty">Nobody fits right now.</div>';
+ $('wSub').textContent={all:'Best available, by fantasy points per game with recent form mixed in',hot:'Biggest jump in scoring rate over the last two weeks',pp:'Available players getting top power-play time',brk:'Shooting below normal, rising usage or heating up',wk:'Most projected fantasy points for the rest of this week — best for streaming'}[f];
+ $('wList').innerHTML=listH(l.slice(0,25),true,f==='wk'?WKR:null)||'<div class="empty">Nobody fits right now.</div>';
  $('wAvail').textContent=availNote();
  setP('wPos',k);setP('wFil',ui.wfil);$('wFil').style.display=k==='G'?'none':'';
 }
@@ -357,13 +432,26 @@ function renderPlayers(){
  let l=P.filter(p=>(f==='all'||(f==='mine'||f==='free'?status(p)===f:p.pos===f))&&(!q||p.n.toLowerCase().includes(q)||p.t.toLowerCase()===q));
  if(so==='sell')l=l.filter(p=>p.pos!=='G'&&p.vor>0);
  if(so==='brk')l=l.filter(p=>p.pos!=='G');
- const key={ppg:p=>p.ppg-(p.gp<6?1:0),hot:p=>p.trend??-99,brk:p=>p.brk,sell:p=>p.sell,ros:p=>p.ros}[so];
+ const key={wk:p=>p.wk,ppg:p=>p.ppg-(p.gp<6?1:0),hot:p=>p.trend??-99,brk:p=>p.brk,sell:p=>p.sell,ros:p=>p.ros}[so];
  l.sort((a,b)=>key(b)-key(a));
- const right=so==='ros'?{h:'Proj. pts left',f:p=>`<b>${Math.round(p.ros)}</b><small class="mute">${p.rem} gm</small>`}:so==='sell'?{h:'Shooting %',f:p=>`<b>${pct(p.shp)}</b><small class="mute">norm ${pct(p.norm)}</small>`}:null;
+ const right=so==='wk'?WKR:so==='ros'?{h:'Proj. pts left',f:p=>`<b>${Math.round(p.ros)}</b><small class="mute">${p.rem} gm</small>`}:so==='sell'?{h:'Shooting %',f:p=>`<b>${pct(p.shp)}</b><small class="mute">norm ${pct(p.norm)}</small>`}:null;
  $('pList').innerHTML=(listH(l.slice(0,ui.lim),so==='brk'||so==='sell'||!!q,right)||'<div class="empty">No players match.</div>')+(l.length>ui.lim?'<button class="more" id="more">Show more</button>':'');
  setP('pF',f);setP('pS',so);
 }
-function renderTrade(){
+function renderFinder(){
+ const mt=myTeam();$('tfS').hidden=!mt;if(!mt)return;
+ const mine=P.filter(p=>status(p)==='mine'),others=P.filter(p=>status(p)==='taken');
+ const need={};for(const k of ['F','D','G']){const s=mine.filter(p=>p.pos===k).sort((a,b)=>b.ppg-a.ppg).slice(0,k==='F'?9:k==='D'?5:2);need[k]=s.length?s.reduce((a,p)=>a+p.vor,0)/s.length:-9}
+ const weak=Object.keys(need).sort((a,b)=>need[a]-need[b])[0];const out=[];
+ for(const g of mine)for(const t of others){
+  if(t.pos!==g.pos&&t.pos!==weak)continue;const gain=t.rosv-g.rosv;
+  if(gain>2&&gain<Math.max(15,Math.abs(g.rosv)*.18)&&t.rosv>0)out.push({g,t,gain,fit:t.pos===weak?1:0});
+ }
+ out.sort((a,b)=>(b.fit-a.fit)||(b.t.brk-a.t.brk)||(b.gain-a.gain));
+ const seen=new Set(),pick=out.filter(x=>!seen.has(x.t.id)&&seen.add(x.t.id)).slice(0,6);
+ $('tf').innerHTML=pick.length?pick.map(x=>`<div class="tp"><span><b>Give ${esc(x.g.n)}</b> → <b>get ${esc(x.t.n)}</b><br><span class="mute" style="font-size:12.5px">From ${esc(league.owner[x.t.id])} · +${Math.round(x.gain)} pts for you${x.fit?` · helps your ${POSW[weak]}`:''}</span></span><button data-tfg="${esc(x.g.id)}" data-tft="${esc(x.t.id)}">Analyze</button></div>`).join(''):'<div class="empty">No fair trades found right now.</div>';
+}
+function renderTrade(){renderFinder();
  const li=(id,side)=>{const p=byId[id];return p?`<div class="tp"><span><b>${esc(p.n)}</b><br><span class="mute" style="font-size:12.5px">${esc(p.t)} · ${f1(p.ppg)} pts/g · ~${Math.round(p.ros)} pts left</span></span><button data-rm="${esc(id)}" data-s="${side}" aria-label="Remove ${esc(p.n)}">Remove</button></div>`:''};
  $('tg').innerHTML=ui.give.map(i=>li(i,'give')).join('');$('tt').innerHTML=ui.get.map(i=>li(i,'get')).join('');
  const sum=(a,k)=>a.map(i=>byId[i]).filter(Boolean).reduce((s,p)=>s+p[k],0),g=sum(ui.give,'rosv'),t=sum(ui.get,'rosv'),net=t-g;
@@ -375,7 +463,13 @@ function renderTrade(){
  $('keep').innerHTML=m.length?listH(m.slice(0,4),false):'<div class="empty">Mark your players as Mine to see keeper picks.</div>';
 }
 function newsH(x){return `<div class="nw"><div class="h"><b>${esc(x.player||x.team)}${x.player&&x.team?` <span class="mute" style="font-weight:500">· ${esc(x.team)}</span>`:''}</b>${x.impact?`<span class="act ${x.impact==='up'?'a-add':x.impact==='down'?'a-sell':'a-watch'}">${x.impact==='up'?'Value up':x.impact==='down'?'Value down':'Monitor'}</span>`:''}</div><p>${esc(x.text)}</p><time>${esc(x.date||'')}</time>${x.url&&/^https:\/\//.test(x.url)?` · <a href="${esc(x.url)}">${esc(x.source||'Source')}</a>`:''}</div>`}
-function renderNews(){
+function renderGS(){
+ const g=D.goalies,today=ymd(new Date());
+ if(!g||!(g.starts||[]).length){$('gsD').textContent='';$('gsL').innerHTML='<div class="empty">Tonight\u2019s starting goalies post with the morning refresh.</div>';return}
+ $('gsD').textContent=g.date===today?'Tonight\u2019s starters. Confirmed means the team or a beat writer announced it.':`From ${g.date} — today\u2019s list hasn\u2019t posted yet.`;
+ $('gsL').innerHTML=g.starts.map(x=>{const p=byId[slug(x.name)];return `<div class="gs" ${p?`data-id="${esc(p.id)}" style="cursor:pointer"`:''}><span><b>${esc(x.name)}</b> <span class="mute">${esc(TEAM[x.team]||x.team)}${p&&status(p)==='free'?' · available':''}</span></span><span class="act ${x.status==='confirmed'?'a-add':'a-watch'}">${x.status==='confirmed'?'Confirmed':'Expected'}</span></div>`}).join('');
+}
+function renderNews(){renderGS();
  const n=D.news||[];
  $('nList').innerHTML=n.length?n.map(newsH).join(''):'<div class="empty">The first sweep of all 32 teams’ beat writers hasn’t posted yet. It runs every morning at 6:35.</div>';
  const by={};for(const p of P)if(p.pp?.u==='PP1')(by[p.t]??=[]).push(p);
@@ -410,14 +504,14 @@ function openCard(id){
  const vorTxt=`${p.vor>=0?'+':'−'}${f1(Math.abs(p.vor))}`;
  const under=g?
   um('Save percentage','.'+String(Math.round(p.svp*1000)).padStart(3,'0'),`${lvl(p.pc.svp)[0].toUpperCase()+lvl(p.pc.svp).slice(1)} among goalies. Every save is worth ${ui.sc.go.SV} and every goal against costs ${Math.abs(ui.sc.go.GA)} in your league.`,p.pc.svp)
-  +um('Workload',`${p.rem} starts left`,p.rem>=28?'Clear starter.':p.rem>=18?'Splitting the net.':'Backup role.',Math.min(1,p.rem/40),'ok')
+  +(WK.has?um('Schedule',`${p.gw} team games left this wk`,`Starts about ${Math.round(p.sp*100)}% of games, so roughly ${f1(p.gw*p.sp)} more starts this week.${GST[p.id]?' '+(GST[p.id]==='confirmed'?'Confirmed starter tonight.':'Expected to start tonight.'):''}`,Math.min(1,p.gw/4),'ok'):'')+um('Workload',`${p.rem} starts left`,p.rem>=28?'Clear starter.':p.rem>=18?'Splitting the net.':'Backup role.',Math.min(1,p.rem/40),'ok')
   +um('Better than waivers',`${vorTxt} pts/start`,p.vor>=0?'More than you’d get from a typical waiver goalie.':'Less than a typical waiver goalie right now.',null)
  :um('Shot volume',`${f1(p.spg)} per game`,`${lvl(p.pc.shots)[0].toUpperCase()+lvl(p.pc.shots).slice(1)} for a ${p.pos==='D'?'defenseman':'forward'}. Shots are worth ${ui.sc.sk.SOG} each in your league, and more shots means more goals over time.`,p.pc.shots)
   +um('Shooting luck',`${pct(p.shp)} of shots score`,p.gap>=2?`Below the normal ${pct(p.norm)} — he's had ${f1(p.gap)} fewer goals than his shots usually produce. Positive regression coming.`:p.gap<=-3?`Well above the normal ${pct(p.norm)} — ${f1(-p.gap)} more goals than his shots usually produce. Likely to cool off.`:`Close to the normal ${pct(p.norm)}, so his goal total looks real.`,null)
   +um('Power-play role',p.pp?`${p.pp.u} · ${p.pp.pct}% of PP time`:'Second unit or none',p.pp?.u==='PP1'?'On the top unit, which drives power-play points and a lot of shots.':p.pp?'Gets some power-play time but not the top unit.':'Little or no power-play time, which caps his upside.',p.pp?p.pp.pct/100:.1,'ok')
-  +um('Ice time',`${mmss(p.toi)} per game`,p.toi>=(p.pos==='D'?1380:1140)?'Top-of-lineup minutes.':p.toi>=(p.pos==='D'?1140:900)?'Middle-of-lineup minutes.':'Depth minutes.',Math.min(1,p.toi/(p.pos==='D'?1560:1260)))
+  +um('Ice time',`${mmss(p.toi)} per game`,p.toi>=(p.pos==='D'?1320:1110)?'Top-of-lineup minutes.':p.toi>=(p.pos==='D'?1110:900)?'Middle-of-lineup minutes.':'Depth minutes.',Math.min(1,p.toi/(p.pos==='D'?1560:1260)))
   +um('Hits & blocks',`${f1(p.hbg)} per game`,`${lvl(p.pc.hb)[0].toUpperCase()+lvl(p.pc.hb).slice(1)} for a ${p.pos==='D'?'defenseman':'forward'}.${p.est?' Some of this is estimated.':''}`,p.pc.hb)
-  +um('Better than waivers',`${vorTxt} pts/game`,p.vor>=0?'More than a typical waiver pickup at his position.':'Less than a typical waiver pickup at his position right now.',null);
+  +(WK.has?um('Schedule',`${p.gw} left this wk · ${p.gn} next`,`Projects to about ${f1(p.wk)} fantasy points over the rest of this week.`,Math.min(1,p.gw/4),'ok'):'')+um('Better than waivers',`${vorTxt} pts/game`,p.vor>=0?'More than a typical waiver pickup at his position.':'Less than a typical waiver pickup at his position right now.',null);
  $('cb').innerHTML=`<div class="panel"><h3>The take</h3><div class="take">${a?`<span class="act a-${a[0]}">${a[1]}</span>`:''}${esc(note(p))}</div></div>
  <div class="panel"><div class="kn">${kn}</div></div>
  <div class="panel"><h3>Underlying numbers</h3>${under}</div>
@@ -447,7 +541,7 @@ document.addEventListener('click',e=>{
 $('gear').addEventListener('click',()=>go('settings'));
 const chip=(id,k,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui[k]=b.dataset.v;ui.lim=40;fn();save()});
 chip('wPos','wpos',renderWaivers);chip('wFil','wfil',renderWaivers);chip('pF','pf',renderPlayers);chip('pS','ps',renderPlayers);
-$('nTab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setP('nTab',b.dataset.v);$('nNews').hidden=b.dataset.v!=='news';$('nPP').hidden=b.dataset.v!=='pp'});
+$('nTab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setP('nTab',b.dataset.v);$('nNews').hidden=b.dataset.v!=='news';$('nPP').hidden=b.dataset.v!=='pp';$('nGS').hidden=b.dataset.v!=='gs'});
 $('q').addEventListener('input',()=>{ui.lim=40;renderPlayers()});
 $('cx').addEventListener('click',()=>$('card').close());
 $('card').addEventListener('click',e=>{
@@ -458,7 +552,7 @@ $('card').addEventListener('click',e=>{
 });
 const addT=(inp,side)=>{const p=P.find(x=>x.n.toLowerCase()===inp.value.trim().toLowerCase());if(!p)return;const a=ui[side],o=ui[side==='give'?'get':'give'];if(!a.includes(p.id))a.push(p.id);const j=o.indexOf(p.id);if(j>=0)o.splice(j,1);inp.value='';renderTrade();save()};
 $('ag').addEventListener('change',e=>addT(e.target,'give'));$('at').addEventListener('change',e=>addT(e.target,'get'));
-$('v-trade').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const a=ui[b.dataset.s],j=a.indexOf(b.dataset.rm);if(j>=0)a.splice(j,1);renderTrade();save()});
+$('v-trade').addEventListener('click',e=>{const tf=e.target.closest('[data-tfg]');if(tf){ui.give=[tf.dataset.tfg];ui.get=[tf.dataset.tft];renderTrade();save();$('tv').scrollIntoView({behavior:'smooth',block:'center'});return}const b=e.target.closest('[data-rm]');if(!b)return;const a=ui[b.dataset.s],j=a.indexOf(b.dataset.rm);if(j>=0)a.splice(j,1);renderTrade();save()});
 $('v-settings').addEventListener('input',e=>{const t=e.target;if(!t.dataset.g)return;ui.sc[t.dataset.g][t.dataset.k]=t.value===''?0:+t.value;refresh()});
 $('reset').addEventListener('click',()=>{ui.sc=structuredClone(LEAGUE);renderSet();refresh()});
 $('clr').addEventListener('click',e=>{ui.status={};refresh();e.target.textContent='Cleared'});
@@ -466,7 +560,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
- D=d;P=d.players||[];byId=Object.fromEntries(P.map(p=>[p.id,p]));league=d.league;
+ D=d;P=d.players||[];byId=Object.fromEntries(P.map(p=>[p.id,p]));league=d.league;W={...W0,...(d.weights||{})};weeks();
  const [y,m,dd]=String(d.asof).split('-').map(Number);
  $('asof').textContent=`12-team H2H points · updated ${new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
  $('names').innerHTML=P.map(p=>`<option value="${esc(p.n)}">`).join('');
