@@ -2,6 +2,7 @@ name: Daily stats refresh
 on:
   schedule:
     - cron: '17 10 * * *'   # about 4:17 AM Central, before the 6:35 Claude sweep
+    - cron: '47 13 * * *'   # about 7:47 AM Central, re-applies fresh stats after the sweep
   workflow_dispatch:
   push:
     paths: ['scripts/**', '.github/workflows/daily-stats.yml']

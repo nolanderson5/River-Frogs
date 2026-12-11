@@ -212,6 +212,11 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
    <div><b>Rank (e.g. #34 F)</b>Where he ranks by Pts/G among forwards, defensemen or goalies.</div>
    <div><b>Tier</b>Elite, Starter, Bench or Waiver — based on rank and how many players start in a 12-team league like yours.</div>
    <div><b>Last 2 weeks ▲▼</b>How his scoring rate over the last 14 days compares to his season rate.</div>
+   <div><b>Scoring chances (per 60)</b>Shots from the slot and other dangerous areas per 60 minutes of ice time. The best early sign a player is about to score more.</div>
+   <div><b>Expected goals (xG)</b>How many goals an average shooter would score on the same chances. Scoring far fewer than xG usually means goals are coming; far more usually means a cool-off.</div>
+   <div><b>Line control (xGF%)</b>Share of expected goals his team gets while he's on the ice at 5-on-5. Above 55% means his line drives play.</div>
+   <div><b>PDO and IPP</b>PDO is on-ice luck (team shooting % plus save %, about 1000 is normal). IPP is the share of on-ice goals he gets a point on. Both help spot hot streaks that won't last.</div>
+   <div><b>Goals saved above expected (goalies)</b>Goals allowed compared with an average goalie facing the same shots. The best single measure of goalie quality.</div>
    <div><b>Shooting luck</b>Share of his shots that go in, compared with normal (about 11% for forwards, 5% for defensemen). Well above normal usually cools off; well below usually bounces back.</div>
    <div><b>Top power play</b>He's on the ice for 60%+ of his team's power-play time, which usually means PP1.</div>
    <div><b>This week</b>Games his team has left in the current fantasy week (Mon–Sun) and the fantasy points that projects to. In head-to-head, more games usually beats a slightly better player.</div>
@@ -293,7 +298,7 @@ const LEAGUE={sk:Object.fromEntries(SK.map(x=>[x[0],x[2]])),go:Object.fromEntrie
 const RANK={F:120,D:66,G:30},TIER={F:[36,108,150],D:[24,60,84],G:[12,24,36]};
 const TEAM={ANA:'Anaheim',BOS:'Boston',BUF:'Buffalo',CAR:'Carolina',CBJ:'Columbus',CGY:'Calgary',CHI:'Chicago',COL:'Colorado',DAL:'Dallas',DET:'Detroit',EDM:'Edmonton',FLA:'Florida',LAK:'Los Angeles',MIN:'Minnesota',MTL:'Montreal',NJD:'New Jersey',NSH:'Nashville',NYI:'the Islanders',NYR:'the Rangers',OTT:'Ottawa',PHI:'Philadelphia',PIT:'Pittsburgh',SEA:'Seattle',SJS:'San Jose',STL:'St. Louis',TBL:'Tampa Bay',TOR:'Toronto',UTA:'Utah',VAN:'Vancouver',VGK:'Vegas',WPG:'Winnipeg',WSH:'Washington'};
 const KEY='rf-hub-v1';
-const W0={trend:.5,due:.8,pp:.4,shots:.15};let W=W0,WK={cur:{},next:{},days:{},has:false},TGP={},GST={};
+const W0={trend:.5,due:.8,pp:.4,shots:.15,chances:.3};let W=W0,WK={cur:{},next:{},days:{},has:false},TGP={},GST={};
 let ui={sc:structuredClone(LEAGUE),status:{},give:[],get:[],wpos:'F',wfil:'all',pf:'all',ps:'ppg',lim:40};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){ui={...ui,...s,sc:{sk:{...LEAGUE.sk,...(s.sc?.sk||{})},go:{...LEAGUE.go,...(s.sc?.go||{})}},lim:40};if(!['ppg','wk','hot','brk','sell','ros'].includes(ui.ps))ui.ps='ppg';if(!ui.pf)ui.pf='all'}}catch(e){}
 const save=()=>{try{const {lim,...r}=ui;localStorage.setItem(KEY,JSON.stringify(r))}catch(e){}};
@@ -336,7 +341,7 @@ function compute(){
   if(p.pos==='G'){p.share=p.s.GP?p.gp/Math.max(p.gp,p.gp+p.rem>0?(p.gp+p.rem):1):0}
   else{
    const s=p.s;p.norm=p.pos==='D'?.05:.11;
-   p.shp=s.SOG?s.G/s.SOG:0;p.xg=s.SOG*p.norm;p.gap=p.xg-s.G;p.spg=p.gp?s.SOG/p.gp:0;p.ptsg=p.gp?(s.G+s.A)/p.gp:0;
+   p.A=p.adv||{};p.shp=s.SOG?s.G/s.SOG:0;p.xg=p.A.ixg!=null?p.A.ixg:s.SOG*p.norm;p.hasXG=p.A.ixg!=null;p.toiTr=p.rec&&p.rec.toi&&p.rec.gp>=3?p.rec.toi-p.toi:null;p.gap=p.xg-s.G;p.spg=p.gp?s.SOG/p.gp:0;p.ptsg=p.gp?(s.G+s.A)/p.gp:0;
    p.hbg=p.gp?(s.HIT+s.BLK)/p.gp:0;
    p.offS=p.gp?offW({g:s.G,a:s.A,ppp:s.PPP,sog:s.SOG})/p.gp:0;
    p.trend=p.rec&&p.rec.gp>=4?offW(p.rec)/p.rec.gp-p.offS:null;
@@ -347,7 +352,7 @@ function compute(){
   const all=P.filter(p=>p.pos===k),q=all.filter(p=>p.gp>=(k==='G'?6:8)).sort((a,b)=>b.ppg-a.ppg);
   repl[k]=q.length?q[Math.min(RANK[k],q.length)-1].ppg:0;
   const adj=p=>{const m=k==='G'?12:8;return p.gp>=m?p.ppg:p.ppg*(.7+.3*p.gp/m)};all.sort((a,b)=>adj(b)-adj(a)).forEach((p,i)=>p.rank=i+1);
-  if(k==='G'){rankPct(all,p=>p.svp,'svp')}else{rankPct(all,p=>p.spg,'shots');rankPct(all,p=>p.hbg,'hb');rankPct(all,p=>p.ptsg,'pts')}
+  if(k==='G'){rankPct(all,p=>p.svp,'svp');rankPct(all,p=>p.adv?.gsax60??null,'gsax')}else{rankPct(all,p=>p.spg,'shots');rankPct(all,p=>p.hbg,'hb');rankPct(all,p=>p.ptsg,'pts');const q=all.filter(p=>p.gp>=8);rankPct(q,p=>p.A.sc60??null,'sc');rankPct(q,p=>p.A.hd60??null,'hd');rankPct(q,p=>p.A.icf60??null,'icf');rankPct(q,p=>p.A.xgf??null,'xgf')}
  }
  for(const p of P){
   p.vor=p.ppg-repl[p.pos];p.ros=p.ppg*p.rem;p.rosv=p.vor*p.rem;
@@ -355,7 +360,7 @@ function compute(){
   p.form=p.trend==null?p.vor:p.vor+.4*p.trend;
   p.gw=WK.cur[p.t]||0;p.gn=WK.next[p.t]||0;p.sp=p.pos==='G'?Math.min(1,p.gp/Math.max(1,TGP[p.t]||p.gp)):1;p.wk=p.ppg*p.gw*p.sp;
   if(p.pos==='G'){p.brk=(p.svp-.905)*30;p.sell=(p.svp-.915)*30}
-  else{const due=p.gp?p.gap*ui.sc.sk.G/p.gp:0;p.due=due;p.sig={trend:p.trend??0,due,pp:p.pp?.u==='PP1'?1:0,shots:p.spg-2};p.brk=W.trend*p.sig.trend+W.due*due+W.pp*p.sig.pp+W.shots*p.sig.shots;p.sell=-due*.9-(p.trend??0)*.4}
+  else{const due=p.gp?p.gap*ui.sc.sk.G/p.gp:0;p.due=due;p.sig={trend:p.trend??0,due,pp:p.pp?.u==='PP1'?1:0,shots:p.spg-2,chances:p.A.sc60!=null?(p.A.sc60-(p.pos==='F'?2.5:1.2))/2:0};p.brk=W.trend*p.sig.trend+W.due*due+W.pp*p.sig.pp+W.shots*p.sig.shots+(W.chances||0)*p.sig.chances;p.sell=-due*.9-(p.trend??0)*.4}
  }
 }
 const linked=()=>!!(league&&league.owner);
@@ -378,23 +383,28 @@ function note(p){
  if(p.pos==='G'){
   const sv='.'+String(Math.round(p.svp*1000)).padStart(3,'0');
   out.push(`${p.svp>=.912?'Strong':p.svp>=.898?'Solid':'Shaky'} so far with a ${sv} save percentage and a ${p.s.W}-${p.s.L}-${p.s.OTL} record.`);
+  if(p.adv?.gsax!=null)out.push(p.adv.gsax>=3?`He has saved ${f1(p.adv.gsax)} more goals than an average goalie would have, given the shots he faced.`:p.adv.gsax<=-3?`He has allowed ${f1(-p.adv.gsax)} more goals than an average goalie would have on the same shots.`:'His goals allowed are right around what an average goalie would allow on his shots.');
   out.push(p.rem>=28?`Projected for about ${p.rem} more starts, a true No. 1 workload.`:p.rem>=18?`Projected for about ${p.rem} more starts, so he's in a timeshare.`:`Only about ${p.rem} more starts projected — a backup or spot starter.`);
   return out.join(' ');
  }
  const r=p.rec;
  const big=p.pos==='D'?1320:1110,mid=p.pos==='D'?1110:900;
- let role=p.line?`Skates on ${team}'s ${ORD[p.line.i]} ${p.line.k==='F'?'line':'pair'}${p.line.mates.length?' with '+p.line.mates.map(m=>m.split(' ').slice(-1)[0]).join(' and '):''}${p.pp?.u==='PP1'?' and the top power play':p.pp?.u==='PP2'?' and the second power-play unit':''}`:p.pp?.u==='PP1'?`Plays on ${team}'s top power-play unit`:p.toi>=big?`Plays big minutes for ${team} (${mmss(p.toi)} a night)`:p.toi>=mid?`Plays a ${p.pos==='D'?'second-pair':'middle-six'} role for ${team}`:`Plays a depth role for ${team}`;
+ let role=p.line?`Skates on ${poss(team)} ${ORD[p.line.i]} ${p.line.k==='F'?'line':'pair'}${p.line.mates.length?' with '+p.line.mates.map(m=>m.split(' ').slice(-1)[0]).join(' and '):''}${p.pp?.u==='PP1'?' and the top power play':p.pp?.u==='PP2'?' and the second power-play unit':''}`:p.pp?.u==='PP1'?`Plays on ${poss(team)} top power-play unit`:p.toi>=big?`Plays big minutes for ${team} (${mmss(p.toi)} a night)`:p.toi>=mid?`Plays a ${p.pos==='D'?'second-pair':'middle-six'} role for ${team}`:`Plays a depth role for ${team}`;
  if(p.chg)role=`${p.chg.dir==='up'?'Just moved up':'Just dropped'} to the ${esc(p.chg.to)} — `+role.charAt(0).toLowerCase()+role.slice(1);
  if(p.trend!=null&&p.trend>.8)role+=` and is hot, with ${pl(r.g,'goal')} and ${pl(r.a,'assist')} in his last ${r.gp} games`;
  else if(p.trend!=null&&p.trend<-1)role+=`, but has cooled off (${pl(r.g+r.a,'point')} in his last ${r.gp})`;
  out.push(role+'.');
- if(p.gap>=2)out.push(`Only ${pct(p.shp)} of his shots are going in (normal is about ${pct(p.norm)}), so more goals should come.`);
- else if(p.gap<=-3)out.push(`He's scoring on ${pct(p.shp)} of his shots, well above the usual ${pct(p.norm)} — expect the goal pace to slow.`);
+ if(p.gap>=2)out.push(p.hasXG?`His chances say he should have about ${f1(p.xg)} goals, not ${p.s.G}, so more goals should come.`:`Only ${pct(p.shp)} of his shots are going in (normal is about ${pct(p.norm)}), so more goals should come.`);
+ else if(p.gap<=-3)out.push(p.hasXG?`He has ${p.s.G} goals on chances worth about ${f1(p.xg)}, so expect the goal pace to slow.`:`He's scoring on ${pct(p.shp)} of his shots, well above the usual ${pct(p.norm)} — expect the goal pace to slow.`);
+ else if(p.pc.sc>=.85&&p.A.sc60)out.push(`Generates a ton of scoring chances (${f1(p.A.sc60)} per 60 minutes, top ${Math.max(1,Math.round((1-p.pc.sc)*100))}% at his position).`);
+ else if(p.toiTr!=null&&p.toiTr>=90)out.push(`His ice time is up ${mmss(Math.round(p.toiTr))} a night over the last two weeks.`);
  else if(p.spg>=3)out.push(`Fires ${f1(p.spg)} shots a game, which alone is worth about ${f1(p.spg*ui.sc.sk.SOG)} fantasy points a night.`);
  else if(p.hbg>=3)out.push(`Adds ${f1(p.hbg)} hits and blocks a game, a steady floor in your scoring.`);
  return out.join(' ');
 }
 const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const poss=t=>t.endsWith('s')?t+'’':t+'’s';
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 function trendH(p){if(p.trend==null)return '<small class="mute">—</small>';const t=p.trend;return Math.abs(t)<.3?'<small class="mute">steady</small>':`<small class="${t>0?'up':'down'}">${t>0?'▲':'▼'} ${f1(Math.abs(t))}</small>`}
 const HEAD='<div class="lh"><span>Rank</span><span>Player</span><span>Pts/G · 2 wk</span></div>';
@@ -567,18 +577,24 @@ function openCard(id){
   :`<div><b>${f1(p.ppg)}</b><span>Pts/G this season</span></div><div>${recTxt}</div><div><b>${Math.round(p.ros)}</b><span>Pts left (proj.)</span></div>`;
  const vorTxt=`${p.vor>=0?'+':'−'}${f1(Math.abs(p.vor))}`;
  const under=g?
-  um('Save percentage','.'+String(Math.round(p.svp*1000)).padStart(3,'0'),`${lvl(p.pc.svp)[0].toUpperCase()+lvl(p.pc.svp).slice(1)} among goalies. Every save is worth ${ui.sc.go.SV} and every goal against costs ${Math.abs(ui.sc.go.GA)} in your league.`,p.pc.svp)
-  +(WK.has?um('Schedule',`${p.gw} team games left this wk`,`Starts about ${Math.round(p.sp*100)}% of games, so roughly ${f1(p.gw*p.sp)} more starts this week.${GST[p.id]?' '+(GST[p.id]==='confirmed'?'Confirmed starter tonight.':'Expected to start tonight.'):''}`,Math.min(1,p.gw/4),'ok'):'')+um('Workload',`${p.rem} starts left`,p.rem>=28?'Clear starter.':p.rem>=18?'Splitting the net.':'Backup role.',Math.min(1,p.rem/40),'ok')
+  (p.adv?.gsax!=null?um('Goals saved above expected',`${p.adv.gsax>=0?'+':'−'}${f1(Math.abs(p.adv.gsax))}`,`Compares goals he allowed with what an average goalie would allow on the same shots. ${p.adv.gsax>=3?'Clearly above average — the best sign a goalie is truly good.':p.adv.gsax<=-3?'Below average — his numbers may not be bad luck.':'About average.'}`,p.pc.gsax,p.adv.gsax>=0?'ok':'hot'):'')+um('Save percentage','.'+String(Math.round(p.svp*1000)).padStart(3,'0'),`${lvl(p.pc.svp)[0].toUpperCase()+lvl(p.pc.svp).slice(1)} among goalies. Every save is worth ${ui.sc.go.SV} and every goal against costs ${Math.abs(ui.sc.go.GA)} in your league.`,p.pc.svp)
+  +(WK.has?um('Schedule',`${pl(p.gw,'team game')} left this wk`,`Starts about ${Math.round(p.sp*100)}% of games, so roughly ${f1(p.gw*p.sp)} more starts this week.${GST[p.id]?' '+(GST[p.id]==='confirmed'?'Confirmed starter tonight.':'Expected to start tonight.'):''}`,Math.min(1,p.gw/4),'ok'):'')+um('Workload',`${p.rem} starts left`,p.rem>=28?'Clear starter.':p.rem>=18?'Splitting the net.':'Backup role.',Math.min(1,p.rem/40),'ok')
   +um('Better than waivers',`${vorTxt} pts/start`,p.vor>=0?'More than you’d get from a typical waiver goalie.':'Less than a typical waiver goalie right now.',null)
- :um('Shot volume',`${f1(p.spg)} per game`,`${lvl(p.pc.shots)[0].toUpperCase()+lvl(p.pc.shots).slice(1)} for a ${p.pos==='D'?'defenseman':'forward'}. Shots are worth ${ui.sc.sk.SOG} each in your league, and more shots means more goals over time.`,p.pc.shots)
-  +um('Shooting luck',`${pct(p.shp)} of shots score`,p.gap>=2?`Below the normal ${pct(p.norm)} — he's had ${f1(p.gap)} fewer goals than his shots usually produce. Positive regression coming.`:p.gap<=-3?`Well above the normal ${pct(p.norm)} — ${f1(-p.gap)} more goals than his shots usually produce. Likely to cool off.`:`Close to the normal ${pct(p.norm)}, so his goal total looks real.`,null)
-  +(p.line?um('Line',`${ORD[p.line.i]} ${p.line.k==='F'?'line':'pair'}`,p.line.mates.length?`With ${p.line.mates.join(' and ')}.${p.chg?` ${p.chg.dir==='up'?'Promoted':'Demoted'} from the ${p.chg.from}.`:''}`:'',p.line.k==='F'?(4-p.line.i)/4:(3-p.line.i)/3,p.chg?.dir==='up'?'ok':''):'')+um('Power-play role',p.pp?`${p.pp.u}${p.pp.pct?` · ${p.pp.pct}% of PP time`:''}`:'Second unit or none',p.pp?.u==='PP1'?'On the top unit, which drives power-play points and a lot of shots.':p.pp?'Gets some power-play time but not the top unit.':'Little or no power-play time, which caps his upside.',p.pp?p.pp.pct/100:.1,'ok')
-  +um('Ice time',`${mmss(p.toi)} per game`,p.toi>=(p.pos==='D'?1320:1110)?'Top-of-lineup minutes.':p.toi>=(p.pos==='D'?1110:900)?'Middle-of-lineup minutes.':'Depth minutes.',Math.min(1,p.toi/(p.pos==='D'?1560:1260)))
-  +um('Hits & blocks',`${f1(p.hbg)} per game`,`${lvl(p.pc.hb)[0].toUpperCase()+lvl(p.pc.hb).slice(1)} for a ${p.pos==='D'?'defenseman':'forward'}.${p.est?' Some of this is estimated.':''}`,p.pc.hb)
-  +(WK.has?um('Schedule',`${p.gw} left this wk · ${p.gn} next`,`Projects to about ${f1(p.wk)} fantasy points over the rest of this week.`,Math.min(1,p.gw/4),'ok'):'')+um('Better than waivers',`${vorTxt} pts/game`,p.vor>=0?'More than a typical waiver pickup at his position.':'Less than a typical waiver pickup at his position right now.',null);
+ :um('Scoring chances',p.A.sc60!=null?`${f1(p.A.sc60)} per 60 min`:'—',p.A.sc60!=null?`Shots from the slot and other dangerous areas. ${cap(lvl(p.pc.sc))} for a ${p.pos==='D'?'defenseman':'forward'}${p.A.hd60!=null?`, with ${f1(p.A.hd60)} from right in front of the net`:''}.${p.pc.sc>=.75&&p.gap>0?' Lots of chances without the goals yet is a strong sign more scoring is coming.':''}`:'Not available yet.',p.A.sc60!=null?p.pc.sc:null,p.pc.sc>=.8?'hot':'')
+  +um('Goals vs. expected',p.hasXG?`${p.s.G} G vs ${f1(p.xg)} xG`:`${pct(p.shp)} of shots score`,p.hasXG?(p.gap>=2?`His chances were worth ${f1(p.gap)} more goals than he has. Bad finishing luck usually evens out, so more goals are coming.`:p.gap<=-3?`He's scored ${f1(-p.gap)} more than his chances usually produce. Hot finishing streaks usually cool off.`:'His goal total matches the quality of his chances, so it looks real.'):(p.gap>=2?`Below the normal ${pct(p.norm)}, so more goals should come.`:p.gap<=-3?`Well above the normal ${pct(p.norm)}, so likely to cool off.`:`Close to the normal ${pct(p.norm)}.`),null)
+  +um('Shot volume',`${f1(p.spg)} SOG/gm${p.A.icf60!=null?` · ${f1(p.A.icf60)} attempts/60`:''}`,`${cap(lvl(p.pc.shots))} for a ${p.pos==='D'?'defenseman':'forward'}. Attempts include missed and blocked shots, a measure of how much he's looking to shoot. Each shot on goal is worth ${ui.sc.sk.SOG} in your league.`,p.pc.shots)
+  +(p.A.xgf!=null?um('Line control',`${Math.round(p.A.xgf*100)}% of expected goals`,`At 5-on-5, his team gets ${Math.round(p.A.xgf*100)}% of the scoring chances (by expected goals) while he's on the ice${p.A.cf!=null?` and ${Math.round(p.A.cf*100)}% of shot attempts`:''}. ${p.A.xgf>=.55?'His line drives play, which supports more points.':p.A.xgf<=.45?'His line gets outplayed, which caps his upside.':'About even.'}`,p.pc.xgf):'')
+  +(p.A.pdo!=null?um('On-ice luck (PDO)',(p.A.pdo*1000).toFixed(0),`Team shooting % plus save % while he's on the ice at 5-on-5. Around 1000 is normal. ${p.A.pdo>=1.025?'He\u2019s riding a lucky stretch, so expect some cooling.':p.A.pdo<=.975?'He\u2019s been unlucky, so better results should come.':'Normal range.'}`,null):'')
+  +(p.A.ipp!=null?um('Points share (IPP)',`${Math.round(p.A.ipp*100)}%`,`He has a point on ${Math.round(p.A.ipp*100)}% of the goals scored while he's on the ice. Typical is about ${p.pos==='D'?'35–50':'65–75'}%. ${p.A.ipp>=(p.pos==='D'?.6:.85)?'Unusually high, so his assist pace may slow.':p.A.ipp<=(p.pos==='D'?.3:.55)?'Low, so more points should come as his line scores.':''}`,null):'')
+  +um('Hits & blocks',`${f1(p.hbg)} per game`,`${cap(lvl(p.pc.hb))} for a ${p.pos==='D'?'defenseman':'forward'}.${p.est?' Some of this is estimated.':''}`,p.pc.hb)
+  +um('Better than waivers',`${vorTxt} pts/game`,p.vor>=0?'More than a typical waiver pickup at his position.':'Less than a typical waiver pickup at his position right now.',null);
+ const role=g?'':((p.line?um('Line',`${ORD[p.line.i]} ${p.line.k==='F'?'line':'pair'}`,p.line.mates.length?`With ${p.line.mates.join(' and ')}.${p.chg?` ${p.chg.dir==='up'?'Promoted':'Demoted'} from the ${p.chg.from}.`:''}`:'',p.line.k==='F'?(4-p.line.i)/4:(3-p.line.i)/3,p.chg?.dir==='up'?'ok':''):'')+um('Power-play role',p.pp?`${p.pp.u}${p.pp.pct?` · ${p.pp.pct}% of PP time`:''}`:'Second unit or none',p.pp?.u==='PP1'?'On the top unit, which drives power-play points and a lot of shots.':p.pp?'Gets some power-play time but not the top unit.':'Little or no power-play time, which caps his upside.',p.pp?p.pp.pct/100:.1,'ok')
+  +um('Ice time',`${mmss(p.toi)} per game`,(p.toi>=(p.pos==='D'?1320:1110)?'Top-of-lineup minutes.':p.toi>=(p.pos==='D'?1110:900)?'Middle-of-lineup minutes.':'Depth minutes.')+(p.toiTr!=null&&Math.abs(p.toiTr)>=45?` ${p.toiTr>0?'Up':'Down'} ${mmss(Math.round(Math.abs(p.toiTr)))} a night over the last two weeks${p.toiTr>0?' — a sign the coach trusts him more.':'.'}`:''),Math.min(1,p.toi/(p.pos==='D'?1560:1260)),p.toiTr>=90?'ok':'')
+  +(WK.has?um('Schedule',`${p.gw} left this wk · ${p.gn} next`,`Projects to about ${f1(p.wk)} fantasy points over the rest of this week.`,Math.min(1,p.gw/4),'ok'):''));
  $('cb').innerHTML=`<div class="panel"><h3>The take</h3><div class="take">${a?`<span class="act a-${a[0]}">${a[1]}</span>`:''}${esc(note(p))}</div></div>
  <div class="panel"><div class="kn">${kn}</div></div>
- <div class="panel"><h3>Underlying numbers</h3>${under}</div>
+ ${role?`<div class="panel"><h3>Role & usage</h3>${role}</div>`:''}
+ <div class="panel"><h3>${g?'Underlying numbers':'Underlying numbers · is it real?'}</h3>${under}</div>
  <div class="panel"><h3>Where his ${Math.round(p.tot)} fantasy points come from</h3>${mixH(p)}</div>
  ${linked()?'':`<div class="panel"><h3>Roster status ${guessed(p)?'· currently a guess':''}</h3><div class="seg" role="group" aria-label="Roster status">${['mine','taken','free'].map(k=>`<button data-st="${k}" aria-pressed="${s===k&&!guessed(p)}">${k==='mine'?'Mine':k==='taken'?'Taken':'Available'}</button>`).join('')}</div></div>`}
  <div class="acts"><button data-tr="get">Trade for</button><button data-tr="give">Trade away</button></div>`;
