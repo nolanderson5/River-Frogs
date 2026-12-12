@@ -167,10 +167,9 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 <section class="view" id="v-home">
  <div class="sec" id="puckS" hidden><div class="puck" id="puck"></div></div>
  <div class="sec" id="muS" hidden><div class="box mu" id="mu"></div></div>
- <div class="sec" id="todoS" hidden><div class="sh"><div><h2>Your to-do list</h2><p>The moves worth making today</p></div></div><div class="box" id="todo"></div></div>
  <div class="sec" id="briefS" hidden><div class="brief" id="brief"><h2><span id="bT">Today's scout briefing</span><span id="bD"></span></h2><ul id="bL"></ul><button class="bm" id="bMore" hidden>Show all</button></div></div>
- <div class="sec"><div class="sh"><div><h2>Best pickups</h2><p>Top available player at each position</p></div><button class="link" data-go="waivers">See all</button></div><div class="box" id="hAdds"></div><p class="hint" id="hAvail"></p></div>
  <div class="sec" id="tsS" hidden><div class="sh"><div><h2>Top stories</h2><p>Swipe for more. Tap one for the full story.</p></div><button class="link" data-go="news">See all</button></div><div class="ts" id="ts"></div></div>
+ <div class="sec"><div class="sh"><div><h2>Best pickups</h2><p>Top available player at each position</p></div><button class="link" data-go="waivers">See all</button></div><div class="box" id="hAdds"></div><p class="hint" id="hAvail"></p></div>
  <div id="rmS" hidden><div id="hRm"></div></div><div id="hNews" hidden></div>
 </section>
 
@@ -862,7 +861,7 @@ function radarH(p){const g=p.pos==='G';const same=P.filter(x=>x.pos===p.pos&&x.g
  const poly=ax.map(([,v],i)=>pt(i,R*v).join(',')).join(' ');
  const lab=ax.map(([l,v],i)=>{const [x,y]=pt(i,R+18);const anc=Math.abs(x-cx)<6?'middle':x>cx?'start':'end';return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="${anc}">${l}</text>`}).join('');
  return `<div class="radar"><svg viewBox="-40 -4 320 216" role="img" aria-label="Skill radar compared with other ${POSW[p.pos]}">${[.25,.5,.75,1].map(f=>`<polygon class="rg" points="${ring(f)}"/>`).join('')}${ax.map((_,i)=>{const [x,y]=pt(i,R);return `<line class="rl" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`}).join('')}<polygon class="rp" points="${poly}"/>${ax.map(([,v],i)=>{const [x,y]=pt(i,R*v);return `<circle class="rd" cx="${x}" cy="${y}" r="3"/>`}).join('')}${lab}</svg></div>${skillWords(p)}`}
-function renderTodo(){
+function renderTodo(){if(!$('todo'))return;
  const el=$('todo'),mt=myTeam(),items=[];
  if(linked()&&!mt){$('todoS').hidden=false;el.innerHTML=teamPick();return}
  const mine=myActive();if(mine.length<8){$('todoS').hidden=true;return}
@@ -1249,7 +1248,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797083999';
+const BUILD='1797084177';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
