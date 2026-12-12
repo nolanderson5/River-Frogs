@@ -193,6 +193,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div class="box" id="pList"></div>
  </div>
  <div id="wWatch" hidden>
+ <div class="sec" id="rdS" hidden><div class="sh"><div><h2>📡 Radar</h2><p id="rdP">Your scouts watch every player in the league</p></div></div><div class="box" id="rd"></div></div>
  <div class="sec" id="hqS" hidden><div class="sh"><div><h2>Scouting HQ</h2><p id="hqP">Your scouts in the field</p></div><button class="link" data-wr="1">🛰️ War Room ›</button></div><div id="hq"></div></div>
  <div class="sh"><div><h2>Watch list</h2><p id="wlSub"></p></div></div>
  <div class="chips" id="wlS"><button data-v="alert" aria-pressed="true">Latest</button><button data-v="free">Available</button><button data-v="ppg">Best now</button><button data-v="new">Recently added</button></div>
@@ -286,6 +287,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 @media (prefers-reduced-motion:reduce){.sj li.go span::after{animation:none}}
 .hh{font-size:13px;font-weight:700;color:var(--ink2);padding:14px 14px 6px;margin:0;border-bottom:1px solid var(--line)}
 .dfo{margin:12px 2px 0;font-size:12.5px;color:var(--mute)}.dfo a{color:var(--ink2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.rdr{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border-bottom:1px solid var(--line)}.rdr:last-child{border:0}.rde{font-size:20px;line-height:1.2}.rdr>div{flex:1;min-width:0}.rdr b{font-size:14.5px}.rdr p{margin:3px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.4}.rdb{flex:none;min-height:34px;padding:0 12px;border-radius:99px;border:1px solid #4fa3ff;background:transparent;color:#4fa3ff;font-weight:600;font-size:12.5px;white-space:nowrap}.rdr small{flex:none;font-size:12px;padding-top:4px}
 .wrb{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}.wrb:last-child{border:0}.wre{font-size:20px}.wrb>div{flex:1;min-width:0}.wrb b{display:block;font-size:14.5px}.wrb span{display:block;font-size:12.5px;color:var(--ink2)}.wrb small{display:block;font-size:11.5px;color:var(--mute);margin-top:1px}
 .wrt{flex:none!important;text-align:right;font-size:12.5px;font-weight:600;max-width:96px}.wrt small{font-weight:500}
 .wrd{flex:none;width:9px;height:9px;border-radius:50%;background:#8aa0b5}.wrd.on{background:#2fbf71;box-shadow:0 0 0 0 rgba(47,191,113,.6);animation:ldot 2s infinite}.wrd.late{background:#f5b841}.wrd.off{background:#8aa0b5;opacity:.6}
@@ -1795,7 +1797,7 @@ function renderWatch(){try{asgTick();renderHQ()}catch(e){}if(!D||$('wWatch').hid
  if(!n){$('wlLog').innerHTML='';$('wlList').innerHTML=`<div class="empty" style="text-align:left;line-height:1.5"><b>Tap ☆ on any player’s card.</b><br>This list keeps an eye on them for you: it flags when one is dropped and available, gets hurt or comes back, moves onto the top power play, is confirmed in net, heats up, or has fresh news. You’ll also see when he’d be an upgrade on your roster.</div>`;$('wlLog').hidden=true;return}
  // timeline
  const log=(ui.wlog||[]).filter(x=>w[x.id]&&byId[x.id]&&Date.now()-Date.parse(x.t)<3*864e5).slice(0,8);
- $('wlLog').hidden=!log.length;
+ $('wlLog').hidden=!log.length||frogsOK();
  $('wlLog').innerHTML=log.length?`<div class="crs-t" style="border-bottom:1px solid var(--line)">What changed</div>`+log.map(x=>{const p=byId[x.id];return `<button class="row wlc" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${esc(p.n)}</span></span><span class="meta">${esc(x.txt)}</span></span><span class="val"><small class="mute">${ago(x.t)}</small></span></button>`}).join(''):'';
  let l=ids.map(id=>byId[id]);const top=p=>watchNotes(p)[0]?.sc||0;
  if(srt==='free')l=l.filter(p=>status(p)==='free').sort((a,b)=>b.form-a.form);
@@ -1937,7 +1939,7 @@ function openWR(re){if(!frogsOK())return;$('shb').dataset.gn='';const now=Date.n
   ['🔴','Live scores',inG?'ESPN every 30 seconds while games are on':'Wakes up when games start',lv,inG?3:null,inG?`${ESPN_OK?'Reading ESPN directly':'Using the backup feed'}`:'Off until puck drop','every 30 s during games'],
   ['🧠','Morning sweep (Claude)','News write-ups, rumors and the briefing',AI_TS,26*60,`${Object.keys(D.pnotes||{}).length} player write-ups · ${(D.news||[]).length} news items`,'6:35 AM'],
   ['🧑‍💼','Assistant GM','Buy-lows, waiver moves, auto-scouting',null,ui.agmDay===ymd(new Date())?null:0,`${Object.values(A).filter(a=>a.by==='agm'&&!a.report).length} of its scouts out · auto-scouting ${ui.agmAuto===false?'off':'on'}${ui.agmDay===ymd(new Date())?' · ran today':''}`,'each morning'],
-  ['🔭','Scouting desk',inG?'Watching live box scores for your scouted players':'Writing field notes from every game',null,null,`${pl(act.length,'scout')} in the field`,inG?'every minute during games':'after every game']];
+  ['🔭','Scouts & Radar',inG?'Sweeping the league and watching live box scores for scouted players':'Sweeping every player and writing field notes after every game',null,null,`${pl(act.length,'scout')} in the field`,inG?'every minute during games':'after every game']];
  const dot=(ts,mx)=>{if(mx==null)return 'on';const m=ageM(ts);return m==null?'off':m<=mx?'on':m<=mx*2?'late':'off'};
  // work log from the bots' real output
  const log=[];
@@ -1994,7 +1996,31 @@ function openAsg(id){const p=byId[id],a=ASG()[id];if(!p||!a)return;const T=ymd(n
  ${rep?`<div class="panel verdictp" data-v="${rep.cls}"><div class="vt">${esc(rep.call)}</div><ul class="myb" style="margin-top:6px">${rep.pts.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
  <div class="panel"><h3>Field notes</h3>${notes.length?`<ol class="fn">${notes.map(n=>`<li class="fn-${n.k}"><span>${n.k==='game'?'Night':'Day'} ${n.day}</span><div>${n.txt}</div></li>`).join('')}</ol>`:`<p class="mute" style="margin:0">Nothing yet. ${a.start===T?'The scout just arrived; notes start after his next game.':'Notes appear after each game (the game-log bot runs early morning and midday).'}</p>`}</div>
  <div class="acts2"><button data-pid="${esc(p.id)}">Open his card</button><button data-recall="${esc(p.id)}">${rep?'Clear report':'Recall the scout'}</button></div>`)}
-function renderHQ(){const box=$('hq');if(!box)return;const on=frogsOK();$('hqS').hidden=!on;if(!on)return;
+// ---------- 📡 Radar (Frogs only): the scouts sweep every player and flag what's worth knowing ----------
+function radarFlags(){if(!GL)return [];const out=[],T=ymd(new Date()),mt=myTeam(),W=WL(),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,last=GL.last,y2=addD(T,-2);
+ const lk=p=>`<a data-id="${esc(p.id)}">${esc(p.n)}</a>${W[p.id]?' <span class="wst">★</span>':''}`,whose=p=>{const s_=status(p);return s_==='free'?'<b class="up">On the wire</b>':s_==='mine'?'On your team':'On '+esc(TT(league.owner[p.id]))};
+ for(const p of P){const rows=glRows(p);if(!rows||rows.length<4)continue;const pts=rows.map(r=>glPts(p,r)),sa=avg(pts),st=status(p),g=p.pos==='G';
+  // monster night (league-wide), from the most recent game day
+  const lr=rows[rows.length-1];if(lr[0]===last&&pts[pts.length-1]>=(g?14:12))out.push({sc:st==='free'?9:6,emo:'💥',p,h:`Monster night: ${lk(p)}`,t:`${f1(pts[pts.length-1])} pts ${lr[2]?'vs':'at'} ${esc(lr[1])} on ${nice(lr[0])}${g?'':` (${pl(lr[3],'goal')}, ${pl(lr[4],'assist')})`}. ${whose(p)}.`});
+  // free-agent breakout: last 3 games well above his season
+  if(st==='free'&&!g&&rows.length>=8){const l3=avg(pts.slice(-3));if(l3>=Math.max(sa*1.6,sa+2.5)&&l3>=5&&rows[rows.length-1][0]>=addD(T,-6))out.push({sc:8.5,l3,emo:'🔥',p,h:`Breaking out: ${lk(p)}`,t:`${f1(l3)} pts a game over his last 3 vs ${f1(sa)} on the season, and he’s <b class="up">on the wire</b>.`})}
+  // your guys: ice time sliding or a cold stretch
+  if(st==='mine'&&!g&&rows.length>=10&&!hurt(p)){const t4=avg(rows.slice(-4).map(r=>r[11])),ts=avg(rows.map(r=>r[11]));if(ts-t4>=150)out.push({sc:7,emo:'⚠️',p,h:`Ice time sliding: ${lk(p)}`,t:`${glT(t4)} a night over his last 4 vs ${glT(ts)} on the season.`});
+   else{const l5=avg(pts.slice(-5));if(l5<sa*.45&&sa>=3)out.push({sc:5,emo:'🥶',p,h:`Cold stretch: ${lk(p)}`,t:`${f1(l5)} pts a game over his last 5 vs ${f1(sa)} on the season.`})}}}
+ // role changes that matter to you (free agents, your guys, watched players)
+ for(const c of D.linechg||[]){const p=byId[slug(c.player)]||P.find(x=>x.n===c.player);if(!p)continue;const st=status(p),d=mdY(c.date);if(!d||d<y2)continue;if(!(st==='free'||st==='mine'||W[p.id]))continue;
+  const big=c.to==='PP1'||c.from==='PP1'||/1st/.test(c.to)||/1st/.test(c.from);if(!big&&st!=='mine')continue;
+  out.push({sc:(st==='free'&&c.dir==='up'?8:st==='mine'&&c.dir==='down'?7.5:5),emo:c.dir==='up'?'📈':'📉',p,h:`${c.dir==='up'?'Promoted':'Demoted'}: ${lk(p)}`,t:`${esc(c.from)} → ${esc(c.to)} (${esc(c.team)}${c.src&&!/projected/i.test(c.src)?`, via ${esc(c.src)}`:''}). ${whose(p)}.`})}
+ // watched players: what changed (folded in from the watch list)
+ for(const x of (ui.wlog||[]))if(W[x.id]&&byId[x.id]&&Date.now()-Date.parse(x.t)<2*864e5)out.push({sc:x.k==='avail'?9.5:x.k==='hurt'?6.5:5.5,emo:x.k==='avail'?'🔓':x.k==='hurt'?'🚑':x.k==='up'?'✅':'•',p:byId[x.id],h:`${lk(byId[x.id])}`,t:esc(x.txt)});
+ // live: tonight's scouted standouts
+ for(const id in ui.slive||{}){const L=ui.slive[id],p=byId[id];const n=L?.notes?.[0];if(p&&n&&n.d===T&&Date.now()-Date.parse(n.t)<3*36e5)out.push({sc:7.5,emo:'🔴',p,h:`Live: ${lk(p)}`,t:esc(n.txt)})}
+ {const br=out.filter(x=>x.emo==='🔥').sort((a,b)=>b.l3-a.l3).slice(3);for(const x of br)out.splice(out.indexOf(x),1)}
+ const seen=new Set();return out.sort((a,b)=>b.sc-a.sc).filter(x=>{const k=x.p.id+x.emo;if(seen.has(k))return false;seen.add(k);return true}).slice(0,10)}
+function renderRadar(){const on=frogsOK();$('rdS').hidden=!on;if(!on)return;if(!GL){$('rd').innerHTML='<div class="empty">Sweeping the league…</div>';loadGL().then(renderRadar);return}
+ const f=radarFlags(),A=ASG();$('rdP').textContent=f.length?`Your scouts watch every player. ${pl(f.length,'flag')} right now.`:'Your scouts watch every player. All quiet right now.';
+ $('rd').innerHTML=f.length?f.map(x=>`<div class="rdr"><span class="rde">${x.emo}</span><div><b>${x.h}</b><p>${x.t}</p></div>${A[x.p.id]?'<small class="mute">scouting</small>':`<button class="rdb" data-asgp="${esc(x.p.id)}">Scout him</button>`}</div>`).join(''):'<div class="empty">Nothing worth your time right now. They’ll flag it when there is.</div>'}
+function renderHQ(){try{renderRadar()}catch(e){}const box=$('hq');if(!box)return;const on=frogsOK();$('hqS').hidden=!on;if(!on)return;
  if(!GL){loadGL().then(()=>{asgTick();renderHQ()});}
  const A=ASG(),ids=Object.keys(A).filter(id=>byId[id]),T=ymd(new Date()),act=ids.filter(id=>!A[id].report),fin=ids.filter(id=>A[id].report);
  $('hqP').textContent=act.length||fin.length?`${pl(act.length,'scout')} in the field${fin.length?` · ${pl(fin.length,'report')} in`:''}`:'Send scouts to follow anyone for 3 days, a week or two weeks';
@@ -2144,7 +2170,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797099353';
+const BUILD='1797099549';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
