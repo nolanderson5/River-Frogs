@@ -1,0 +1,12 @@
+name: CORS test (temporary)
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          U='https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/2027/segments/0/leagues/1116025547?view=mMatchupScore'
+          echo "--- GET with Origin"; curl -s -D - -o /dev/null -H 'Origin: https://nolanderson5.github.io' "$U" | grep -i -E "^HTTP|access-control|cache-control|age:"
+          echo "--- OPTIONS preflight"; curl -s -D - -o /dev/null -X OPTIONS -H 'Origin: https://nolanderson5.github.io' -H 'Access-Control-Request-Method: GET' "$U" | grep -i -E "^HTTP|access-control"
+          echo "--- API contents"; curl -s -D - -o /dev/null -H 'Origin: https://nolanderson5.github.io' https://api.github.com/repos/nolanderson5/River-Frogs/contents/live.json | grep -i -E "^HTTP|access-control-allow-origin|cache-control|x-ratelimit-limit"
+          echo "--- raw"; curl -s -D - -o /dev/null https://raw.githubusercontent.com/nolanderson5/River-Frogs/main/live.json | grep -i -E "^HTTP|access-control-allow-origin|cache-control"
