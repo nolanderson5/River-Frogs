@@ -589,13 +589,15 @@ def main():
         log.append(f'Injury report failed, keeping the last one: {e}')
 
     # ---------- NHL EDGE probe ----------
+    def _sum(o, d=0):
+        if isinstance(o, dict):
+            return '{' + ', '.join(f'{k}:{_sum(v, d+1)}' for k, v in o.items() if k not in ('overlay', 'player', 'leagueAvg', 'seasonsWithEdgeStats', 'team')) + '}'
+        if isinstance(o, list):
+            return '[' + (_sum(o[0], d+1) if o else '') + f' x{len(o)}]'
+        return str(o)[:12]
     try:
-        for u in (f'https://api-web.nhle.com/v1/edge/skater-detail/8478402/{SEASON}/2', 'https://api-web.nhle.com/v1/edge/skater-detail/8478402/now', f'https://api-web.nhle.com/v1/edge/goalie-detail/8476945/{SEASON}/2'):
-            try:
-                t = get(u, tries=1)
-                log.append('EDGE ' + u.split('/v1/')[1] + ' :: ' + t[:1800].replace('\n', ' '))
-            except Exception as e:
-                log.append('EDGE fail ' + u.split('/v1/')[1] + ' ' + str(e)[:80])
+        js_ = json.loads(get(f'https://api-web.nhle.com/v1/edge/skater-detail/8478402/{SEASON}/2', tries=1))
+        log.append('EDGE skater :: ' + _sum(js_)[:3000])
     except Exception as e:
         log.append(f'EDGE probe error {e}')
 
