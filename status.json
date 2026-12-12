@@ -1,7 +1,30 @@
 {
- "ok": false,
- "ran": "2026-12-12T18:25:01+00:00",
+ "ok": true,
+ "ran": "2026-12-12T18:26:43+00:00",
  "log": [
-  "Traceback (most recent call last):\n  File \"/home/runner/work/River-Frogs/River-Frogs/scripts/update_stats.py\", line 816, in <module>\n    main()\n  File \"/home/runner/work/River-Frogs/River-Frogs/scripts/update_stats.py\", line 150, in main\n    prev = json.load(open(DATA, encoding='utf-8')) if os.path.exists(DATA) else {}\n                                                      ^^\nUnboundLocalError: cannot access local variable 'os' where it is not associated with a value\n"
+  "NHL: 824 skaters, 81 goalies, 690 recent",
+  "MoneyPuck failed: HTTP Error 403: Forbidden",
+  "Schedule: 14 days",
+  "Season schedule failed: cannot access local variable 'datetime' where it is not associated with a value",
+  "ESPN lineup slots: {3: 108, 4: 60, 5: 24, 6: 12, 7: 56, 8: 19}; injured/IR: 33",
+  "history 2026: HTTP Error 401: ",
+  "history 2026: HTTP Error 404: ",
+  "ESPN teams: 12 with logos 12; results this season 60; past-season games 0",
+  "player list returned 1732",
+  "Activity names not in player list: ",
+  "ESPN activity: 85 unknown players, 85 resolved by lookup",
+  "ESPN activity: 141 transaction items, 141 matched to players",
+  "ESPN draft: 264 picks, 264 matched",
+  "ESPN player pages: 1000 players, 1000 with stats",
+  "ESPN projections/ownership: 527 players",
+  "ESPN: 12 teams, 278 rostered players",
+  "League moves logged: 143 in the last 30 days",
+  "Injury report: 62 players",
+  "ESPN match skipped (name mix-up): Elias Pettersson, Anders Lee",
+  "Biggest scoring gaps vs ESPN: Brady Tkachuk ours 7.19 espn 7.48; Mike Matheson ours 3.6 espn 3.27; Cam Talbot ours 5.33 espn 4.98; Cutter Gauthier ours 7.23 espn 7.61; Connor Hellebuyck ours 6.43 espn 6.0",
+  "Scoring check vs ESPN: median gap 0.00 pts/g, 90th pct 0.10 over 472 players",
+  "Ages for 520 players",
+  "Wrote 523 players, 90 picks",
+  "Wrote puckdrop.ics"
  ]
 }
