@@ -908,18 +908,18 @@ function dayActuals(team,wm){// points per day from the live score history (only
 const GNK='rf-gn';let GN=null,GNSB=null;
 const GN_STAT={13:['G','🚨','goal'],14:['A','🍎','assist'],38:['PPP','⚡','power-play point'],39:['SHP','🦸','shorthanded point'],29:['SOG','🎯','shot'],31:['HIT','💥','hit'],32:['BLK','🧱','block'],17:['PIM','🥊','penalty minute'],1:['W','🥅','win'],7:['SO','🧱','shutout'],6:['SV','🧤','save'],4:['GA','😬','goal against'],9:['OTL','🥅','OT loss']};
 const ESPN_AB={LA:'LAK',NJ:'NJD',SJ:'SJS',TB:'TBL',UTAH:'UTA',VGS:'VGK',MON:'MTL',WAS:'WSH'};
-function gnLoad(){const T=ymd(new Date());if(GN?.d===T)return GN;try{const j=JSON.parse(localStorage.getItem(GNK)||'null');if(j?.d===T)return GN=j}catch(e){}return GN={d:T,ev:[],snap:{},wp:[]}}
+function gnLoad(){const T=ymd(new Date()),{mt,opp}=gnSides(),k=TT(mt)+'|'+TT(opp);if(GN?.d===T&&GN.k===k)return GN;try{const j=JSON.parse(localStorage.getItem(GNK)||'null');if(j?.d===T&&j.k===k)return GN=j}catch(e){}return GN={d:T,k,ev:[],snap:{},wp:[]}}
 function gnSave(){try{localStorage.setItem(GNK,JSON.stringify({...GN,ev:GN.ev.slice(0,160),wp:GN.wp.slice(-240)}))}catch(e){}}
 const gnOpen=()=>$('sheet').open&&$('shb').dataset.gn==='1';
 const gnTonight=()=>{const T=ymd(new Date()),td=(D?.season?.days||[]).find(x=>x.d===T);if(!td?.t0)return false;const now=Date.now(),t0=new Date(td.t0).getTime();return now>t0-30*6e4&&now<t0+9*36e5};
 const byEid=()=>{if(byEid.m&&byEid.n===P.length)return byEid.m;const m={};for(const p of P)if(p.eid)m[p.eid]=p;byEid.m=m;byEid.n=P.length;return m};
-function gnSides(){const mt=myTeam();let opp=null;for(const [a,b] of league?.matchups||[]){if(a===mt)opp=b;if(b===mt)opp=a}return {mt,opp}}
+function gnSides(){const mt=myTeam();let opp=null;for(const [a,b] of league?.matchups||[]){if(TT(a)===TT(mt))opp=b;if(TT(b)===TT(mt))opp=a}return {mt,opp}}
 function gnIngest(js){const {mt,opp}=gnSides();if(!mt||!opp)return;gnLoad();const tn={};for(const tm of js.teams||[])tn[tm.id]=tm.name||`${tm.location||''} ${tm.nickname||''}`.trim();
- const cur=js.status?.currentMatchupPeriod||js.scoringPeriodId,spid=js.scoringPeriodId,now=new Date().toISOString(),first=!Object.keys(GN.snap).length,W=ui.sc||{},E=byEid(),small={};let big=false;
- for(const g of js.schedule||[]){if(g.matchupPeriodId!==cur)continue;for(const side of [g.home||{},g.away||{}]){const name=tn[side.teamId],who=name===mt?'me':name===opp?'opp':null;if(!who)continue;
+ const cur=js.status?.currentMatchupPeriod||js.scoringPeriodId,spid=js.scoringPeriodId,now=new Date().toISOString(),first=!Object.keys(GN.snap).length,W=ui.sc||{},E=byEid(),small={},old=GN.snap,nsnap={};let big=false;
+ for(const g of js.schedule||[]){if(g.matchupPeriodId!==cur)continue;for(const side of [g.home||{},g.away||{}]){const name=TT(tn[side.teamId]),who=name===TT(mt)?'me':name===TT(opp)?'opp':null;if(!who)continue;
   for(const e of (side.rosterForCurrentScoringPeriod||{}).entries||[]){const pe=e.playerPoolEntry||{},pj=pe.player||{};if(pj.id==null)continue;
    const st=(pj.stats||[]).find(x=>x.scoringPeriodId===spid&&x.statSourceId===0)||{},raw=st.stats||{},tot=Math.round((+pe.appliedStatTotal||0)*100)/100,slot=e.lineupSlotId,act=slot!==7&&slot!==8;
-   const k=String(pj.id),prev=GN.snap[k];GN.snap[k]={tot,raw,slot,who,n:pj.fullName,pro:pj.proTeamId};
+   const k=String(pj.id),prev=old[k]&&old[k].who===who?old[k]:null;nsnap[k]={tot,raw,slot,who,n:pj.fullName,pro:pj.proTeamId};
    if(!prev||first||!act)continue;const dt=Math.round((tot-prev.tot)*100)/100;if(Math.abs(dt)<.24)continue;
    const parts=[];let sum=0;const isG=!!E[pj.id]&&E[pj.id].pos==='G';
    for(const id in GN_STAT){const dv=(+raw[id]||0)-(+prev.raw?.[id]||0);if(dv<=0)continue;const [key,emo,word]=GN_STAT[id],w=(isG?W.go:W.sk)?.[key]??0;if(key==='PPP'||key==='SHP'){sum+=dv*w;parts.push({key,emo,txt:`${pl(dv,word)}`,dv});continue}sum+=dv*w;parts.push({key,emo,txt:key==='SV'?`${dv} saves`:pl(dv,word),dv})}
@@ -927,6 +927,7 @@ function gnIngest(js){const {mt,opp}=gnSides();if(!mt||!opp)return;gnLoad();cons
    const emo=ok?top.emo:dt>=4?'🚨':dt>0?'➕':'➖';if(who==='me'&&ok&&parts.some(x=>x.key==='G'||x.key==='SO'))big=true;
    const ev={t:now,who,pid:p?.id||'',n:pj.fullName,emo,txt:ok?parts.map(x=>x.txt).join(', '):(dt>0?'scoring play':'points taken away'),pts:dt};
    if(ok&&dt>0&&dt<1.5&&!parts.some(x=>['G','A','W','SO','PPP','SHP','GA','OTL'].includes(x.key)))(small[who]=small[who]||[]).push(ev);else GN.ev.unshift(ev)}}}
+ if(Object.keys(nsnap).length)GN.snap=nsnap;
  for(const w of ['opp','me'])if(small[w]?.length){const l=small[w];if(l.length===1)GN.ev.unshift(l[0]);else GN.ev.unshift({t:now,who:w,pid:'',n:'Shots & hits',emo:'🎯',txt:l.map(x=>x.n.split(' ').slice(-1)[0]).join(', '),pts:Math.round(l.reduce((s_,x)=>s_+x.pts,0)*100)/100})}
  const sc=curScores(),a0=+sc[mt]||0,b0=+sc[opp]||0,a=a0+lineupProj(mt),b=b0+lineupProj(opp),lead=a-b,rem=Math.max(1,a+b-a0-b0),sd=8+.2*rem,wp=Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-1.7*lead/sd)))));
  const lastWp=GN.wp[GN.wp.length-1];if(!lastWp||lastWp[1]!==wp||Date.now()-Date.parse(lastWp[0])>10*6e4)GN.wp.push([now,wp,Math.round(a0),Math.round(b0)]);
@@ -2195,7 +2196,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797100073';
+const BUILD='1797100191';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
