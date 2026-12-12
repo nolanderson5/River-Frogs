@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ran": "2026-12-12T02:14:06+00:00",
+ "ran": "2026-12-12T02:42:03+00:00",
  "log": [
   "NHL: 823 skaters, 81 goalies, 698 recent",
   "MoneyPuck: 823 skaters, 81 goalies",
@@ -16,7 +16,7 @@
   "League moves logged: 143 in the last 30 days",
   "Injury report: 59 players",
   "Ages for 520 players",
-  "Wrote 523 players, 51 picks",
+  "Wrote 523 players, 56 picks",
   "Wrote puckdrop.ics"
  ]
 }
