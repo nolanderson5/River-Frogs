@@ -250,7 +250,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 </style>
 <section class="view" id="v-news">
  <div class="chips" id="nTab"><button data-v="news" aria-pressed="true">Beat writer news</button><button data-v="rm">Trade rumors</button><button data-v="gs">Goalie starts</button><button data-v="pp">Line combos</button></div>
- <p class="hint" id="nUpd" style="margin:0 2px 10px"></p><div id="nNews"><div class="box" id="nList"></div></div>
+ <p class="hint" id="nUpd" style="margin:0 2px 10px"></p><div id="wireS" hidden><div class="sh"><div><h2>Breaking</h2><p id="wireP">ESPN’s NHL news wire, checked every 30 minutes</p></div></div><div class="box" id="wireL"></div></div><div id="nNews"><div class="box" id="nList"></div></div>
  <div id="nRM" hidden>
   <div class="chips" id="rmF"><button data-v="all" aria-pressed="true">All</button><button data-v="hot">Hottest</button><button data-v="fried">Friedman</button><button data-v="ins">Top insiders</button></div>
   <div class="box" id="rmL"></div>
@@ -624,6 +624,7 @@ function myBriefing(){const mt=myTeam();if(!mt||!linked())return [];const out=[]
  // news about your players
  const myNames=new Set(mineAll.map(p=>p.n));
  for(const x of (D.linechg||[]).filter(c=>myNames.has(c.player)).slice(0,2)){const p=byId[slug(x.player)];add(x.dir==='up'?6:6.5,`<b>${x.dir==='up'?'Role boost':'Role cut'}:</b> <a data-id="${esc(p?.id||'')}">${esc(x.player)}</a> moved from ${esc(x.from)} to ${esc(x.to)}.`)}
+ for(const w of wire().filter(w=>(w.pids||[]).some(id=>status(byId[id]||{})==='mine')&&Date.now()-new Date(w.t)<24*36e5).slice(0,2)){const p=byId[w.pids.find(id=>status(byId[id]||{})==='mine')];add(6.2,`<b><a data-id="${esc(p.id)}">${esc(p.n)}</a> (${esc(ago(w.t))}):</b> ${esc(w.head)}`)}
  for(const x of freshNews().filter(n=>myNames.has(n.player)&&ageDays(n.date)<=1).slice(0,2)){const p=byId[slug(x.player)];add(5.5,`<b><a data-id="${esc(p?.id||'')}">${esc(x.player)}</a>:</b> ${esc(x.text)}`)}
  // opponent intel
  if(opp){const oh=P.filter(p=>league.owner[p.id]===opp&&['IR','Out','Not playing'].includes(injTag(p))&&p.vor>0);if(oh.length)add(4.5,`<b>Scouting ${esc(opp)}:</b> they’re without ${oh.slice(0,3).map(p=>`<a data-id="${esc(p.id)}">${esc(p.n)}</a>`).join(', ')}.`)}
@@ -714,6 +715,44 @@ function confetti(el){if(RM)return;const c=document.createElement('div');c.class
  el.appendChild(c);setTimeout(()=>c.remove(),2600)}
 function wpMemory(wp){const k='rf-wp-'+(league.cur||'');let prev=null;try{prev=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
  try{localStorage.setItem(k,JSON.stringify({wp,t:Date.now()}))}catch(e){}return prev}
+// ---------- matchup day by day (tap the matchup card) ----------
+function dayPlan(team,k,wm){const set=wm.days[k];const ro=active(P.filter(p=>league.owner[p.id]===team));
+ const pf=ro.filter(p=>p.pos==='F'&&set.has(p.t)),pd=ro.filter(p=>p.pos==='D'&&set.has(p.t)),pg=ro.filter(p=>p.pos==='G'&&set.has(p.t));
+ const uF=Math.min(pf.length,9),uD=Math.min(pd.length,5),ut=Math.min(1,pf.length-uF+pd.length-uD),used=uF+uD+ut;
+ return {games:pf.length+pd.length,lost:pf.length+pd.length-used,open:15-used,goalies:pg.length,proj:lineupProj(team,{[k]:set},{[k]:1}),players:[...pf,...pd,...pg].sort((a,b)=>b.proj-a.proj)}}
+function dayActuals(team,wm){// points per day from the live score history (only days it covers)
+ const h=(LIVE?.hist||[]).map(x=>({t:new Date(x.t),v:+x.s[team]||0}));const sc=curScores();if(sc[team]!=null)h.push({t:new Date(),v:+sc[team]});if(!h.length)return {};
+ const out={};let prev=null;const keys=Object.keys(wm.days).sort();
+ for(const k of keys){const end=new Date(pdate(k));end.setDate(end.getDate()+1);end.setHours(6);const pts=h.filter(x=>x.t<=end);if(!pts.length)continue;const v=pts[pts.length-1].v;
+  if(prev!=null)out[k]=Math.max(0,v-prev);else out._before={k,v};prev=v}
+ return out}
+function openMatchup(){const mt=myTeam();if(!mt||!linked())return;let opp=null;for(const [a,b] of league.matchups||[]){if(a===mt)opp=b;if(b===mt)opp=a}if(!opp)return;
+ const wm=weekMap(),keys=Object.keys(wm.days).sort(),T=ymd(new Date()),sc=curScores();
+ const am=dayActuals(mt,wm),ao=dayActuals(opp,wm);
+ const rows=keys.map(k=>{const a=dayPlan(mt,k,wm),b=dayPlan(opp,k,wm),past=k<T,today=k===T;return {k,a,b,past,today}});
+ const max=Math.max(1,...rows.map(r=>Math.max(r.a.proj,r.b.proj,am[r.k]||0,ao[r.k]||0)));
+ const dn=k=>pdate(k).toLocaleDateString(undefined,{weekday:'short'}),dd=k=>pdate(k).toLocaleDateString(undefined,{month:'numeric',day:'numeric'});
+ // insights
+ const fut=rows.filter(r=>!r.past);const ins=[];
+ const streamDays=fut.filter(r=>r.a.open>=3).sort((x,y)=>y.a.open-x.a.open);if(streamDays.length)ins.push(`<b>Best stream days:</b> ${streamDays.slice(0,3).map(r=>`${dn(r.k)} (${r.a.open} open spots)`).join(', ')}.`);
+ const lostD=fut.filter(r=>r.a.lost>0);if(lostD.length)ins.push(`<b>Full lineup:</b> ${lostD.map(r=>`${dn(r.k)} ${r.a.lost} game${r.a.lost>1?'s':''} on your bench`).join(', ')}. Those points don’t count.`);
+ const edge=fut.map(r=>({r,e:r.a.proj-r.b.proj})).sort((x,y)=>Math.abs(y.e)-Math.abs(x.e))[0];if(edge&&Math.abs(edge.e)>=4)ins.push(edge.e>0?`<b>Your big day:</b> ${dn(edge.r.k)}, about +${Math.round(edge.e)} projected over ${esc(opp)}.`:`<b>Their big day:</b> ${dn(edge.r.k)}, ${esc(opp)} projects about ${Math.round(-edge.e)} more than you.`);
+ const gA=fut.reduce((s,r)=>s+r.a.games,0),gB=fut.reduce((s,r)=>s+r.b.games,0);ins.push(`<b>Games left:</b> ${gA} skater games for you, ${gB} for ${esc(opp)}.`);
+ const gameOn=inGameWindow(),pastKeys=rows.filter(r=>r.past).map(r=>r.k);
+ const soFarA=(+sc[mt]||0)-(gameOn?(am[T]||0):0),soFarB=(+sc[opp]||0)-(gameOn?(ao[T]||0):0);
+ const before=pastKeys.length?`<div class="mdb"><span>${dn(pastKeys[0])}–${dn(pastKeys[pastKeys.length-1])} total</span><b>${Math.round(soFarA)} – ${Math.round(soFarB)}</b></div>`:'';
+ const tonight=rows.find(r=>r.today);
+ openSheet(`<div class="sht"><span>Week ${league.cur||''} matchup</span></div><h2 class="shh2">${esc(mt)} <span class="mute">vs</span> ${esc(opp)}</h2>
+ <div class="mdsc"><div><b>${Math.round(+sc[mt]||0)}</b><small>Proj ${Math.round((+sc[mt]||0)+lineupProj(mt))}</small></div><div><b>${Math.round(+sc[opp]||0)}</b><small>Proj ${Math.round((+sc[opp]||0)+lineupProj(opp))}</small></div></div>
+ <div class="panel"><h3>Where it’s won</h3><ul class="myb">${ins.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ <div class="panel"><h3>Day by day</h3><p class="mute" style="margin:0 0 8px;font-size:12.5px">Bars show points: solid = scored, faded = projected. Blue is you, red is ${esc(opp)}.</p>${before}
+ ${rows.map(r=>{const va=r.past?(am[r.k]??null):r.today&&gameOn?(am[r.k]??null):null,vb=r.past?(ao[r.k]??null):r.today&&gameOn?(ao[r.k]??null):null;
+  if(r.past&&va==null)return `<div class="mdr past"><div class="mdd"><b>${dn(r.k)}</b><small>${dd(r.k)}</small></div><div class="mdg" style="grid-area:bars"><small>${r.a.games} vs ${r.b.games} games played</small></div></div>`;
+  const sa=va??r.a.proj,sb=vb??r.b.proj;
+  return `<div class="mdr ${r.today?'today':''} ${r.past?'past':''}"><div class="mdd"><b>${dn(r.k)}</b><small>${dd(r.k)}${r.today?' · today':''}</small></div>
+  <div class="mdbars"><div class="mbar a ${va!=null?'act':''}"><i style="width:${sa/max*100}%"></i><span>${Math.round(sa)}${va==null&&!r.past?'':''}</span></div><div class="mbar b ${vb!=null?'act':''}"><i style="width:${sb/max*100}%"></i><span>${Math.round(sb)}</span></div></div>
+  <div class="mdg"><small>${r.a.games} vs ${r.b.games} games${!r.past&&r.a.open>=3?` · ${r.a.open} open`:''}${!r.past&&r.a.lost?` · ${r.a.lost} benched`:''}</small></div></div>`}).join('')}</div>
+ ${tonight&&tonight.a.players.length?`<div class="panel"><h3>Your players ${gameOn?'tonight (live)':'tonight'}</h3>${tonight.a.players.slice(0,12).map(p=>{const live=gameOn?(LIVE?.stars?.[mt]||[]).find(x=>x[0]===p.n):null;return `<button class="shpl" data-pid="${esc(p.id)}">${badge(p)}<span><b>${esc(p.n)}</b><small>${esc(p.t)} · proj ${f1(p.proj)}${injTag(p)?' · '+esc(injTag(p)):''}</small></span><span class="go">${live?`<b class="mdlive">${f1(live[1])}</b>`:'›'}</span></button>`}).join('')}</div>`:''}`)}
 function renderMatchup(){
  const mt=myTeam(),ms=linked()&&league.matchups;let opp=null;
  if(mt&&ms)for(const [a,b] of ms){if(a===mt)opp=b;if(b===mt)opp=a}
@@ -734,7 +773,7 @@ function renderMatchup(){
   <div class="wpw"><div class="wpl"><span>100%</span><span>50%</span><span>0%</span></div>${ch.svg}</div>
   ${need?`<p class="need">${need}</p>`:''}
   ${hasSt?`<div class="stars"><div><h4>Tonight · ${esc(mt)}</h4><ul>${tn(st[mt])}</ul></div><div><h4>Tonight · ${esc(opp)}</h4><ul>${tn(st[opp])}</ul></div></div>`:''}`})()}
- <div class="hint" style="margin:0">${lead>=0?`Projected to win by ${Math.round(lead)}.`:`Projected to lose by ${Math.round(-lead)} — tap Waivers, then Stream this week.`}${upd?` <span class="upd">Score updated ${upd.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}${ESPN_OK&&lv?' · live from ESPN':''}${lv?'':(upd.toDateString()===new Date().toDateString()?'':' '+upd.toLocaleDateString(undefined,{month:'short',day:'numeric'}))}.</span>`:''}</div>`;
+ <div class="hint" style="margin:0"><b class="mdopen">See the day-by-day breakdown ›</b> ${lead>=0?`Projected to win by ${Math.round(lead)}.`:`Projected to lose by ${Math.round(-lead)} — tap Waivers, then Stream this week.`}${upd?` <span class="upd">Score updated ${upd.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}${ESPN_OK&&lv?' · live from ESPN':''}${lv?'':(upd.toDateString()===new Date().toDateString()?'':' '+upd.toLocaleDateString(undefined,{month:'short',day:'numeric'}))}.</span>`:''}</div>`;
 }
 function wpEffects(){const el=$('mu');if(!el||$('muS').hidden)return;const ring=el.querySelector('.wring b[data-to]');if(!ring)return;const wp=+ring.dataset.to,prev=wpMemory(wp);
  if(prev&&prev.wp!=null){const d=wp-prev.wp;
@@ -851,10 +890,23 @@ function sourcesH(p){const e=p.espn||{},x=expNote(p);if(!e.pj&&!x&&e.own==null)r
  ${e.own!=null?r('ESPN leagues',`${e.own}% rostered`,e.chg?`${e.chg>0?'+':''}${e.chg}% this week`:''):''}
  ${x?`<div class="srcx ${x.v||''}"><b>Expert check${D.experts.date?` · ${esc(D.experts.date)}`:''}:</b> ${esc(x.txt||'')}</div>`:''}
  </div>`}
+// ---------- news pulse (pulse.json, refreshed every 30 min by a free GitHub job) ----------
+let PULSE=null,pulseTs='';
+const ago=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t))/6e4));return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} hr ago`:`${Math.round(m/1440)} d ago`};
+function applyPulse(j){if(!j||!D)return;PULSE=j;
+ if(j.injuries&&Object.keys(j.injuries).length)D.injuries=j.injuries;
+ if(j.moves?.length){const have=new Set((D.moves||[]).map(m=>m.id+'|'+m.type+'|'+m.d));for(const m of [...j.moves].reverse())if(!have.has(m.id+'|'+m.type+'|'+m.d)){(D.moves=D.moves||[]).push({d:m.d,id:m.id,type:m.type,team:m.team,...(m.to?{to:m.to}:{})});have.add(m.id+'|'+m.type+'|'+m.d)}}}
+function pollPulse(){fetch('pulse.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.ts===pulseTs)return;pulseTs=j.ts;applyPulse(j);if(D)refresh()}).catch(()=>{})}
+setInterval(()=>{if(document.visibilityState==='visible')pollPulse()},5*60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollPulse()});
+const JUNK=/highlights|preview|betting|NHL Tonight|matchup against|into matchup|come into|bring .* streak into| vs\.? | takes on |game recap|odds|how to watch/i;
+const wire=()=>(PULSE?.news||[]).filter(n=>!/media|video|preview/i.test(n.type||'')&&!JUNK.test(n.head||''));
+const wireFor=p=>wire().filter(n=>(n.pids||[]).includes(p.id));
 // ---------- player news: scout write-up + timeline ----------
 const mdShort=d=>{try{const x=/^\d{4}-/.test(d)?pdate(d):new Date(d+' '+new Date().getFullYear());return isNaN(x)?d:x.toLocaleDateString(undefined,{month:'short',day:'numeric'})}catch(e){return d}};
 function newsFor(p){const out=[],ln=p.n;
  const pn=D?.pnotes?.[ln];
+ for(const w of wireFor(p).slice(0,4))out.push({ago:w.t,k:'news',t:w.head+(w.desc&&w.desc!==w.head?'. '+w.desc:''),src:'ESPN',url:w.url});
  for(const x of D?.news||[])if(x.player===ln)out.push({d:x.date,k:'news',imp:x.impact,t:x.text,src:x.source,url:x.url});
  for(const x of D?.linechg||[])if(x.player===ln)out.push({d:x.date,k:x.dir==='up'?'up':'down',t:`${x.dir==='up'?'Moved up':'Moved down'}: ${x.from} → ${x.to}.`});
  const inj=injOf(p);if(inj&&(inj.note||inj.st))out.push({d:inj.ret?'':'',k:'inj',t:`${INJ[inj.st]||'Injured'}${inj.type?` (${inj.type})`:''}${inj.ret?`, expected back ${mdShort(inj.ret)}`:''}.${inj.note&&inj.note.length>20?' '+inj.note:''}`});
@@ -869,7 +921,7 @@ function pnewsH(p){const {pn,items}=newsFor(p);if(!pn&&!items.length)return '';
  const src=(a)=>(Array.isArray(a)?a:[]).map(x=>x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name||'Source')}</a>`:esc(x.name||'')).join(' · ');
  return `<div class="panel newsp"><h3>Latest</h3>
  ${pn?`<div class="pnote"><div class="pnh"><b>${esc(pn.head||'Scout report')}</b><span>${esc(pn.date||'')}</span></div><p>${esc(pn.text||'')}</p>${pn.src?.length?`<p class="pns">Sources: ${src(pn.src)}</p>`:''}</div>`:''}
- ${items.length?`<ul class="tl">${items.slice(0,8).map(x=>`<li class="${x.k}${x.imp?' '+x.imp:''}"><i>${ic[x.k]||'•'}</i><div>${x.d?`<span class="tld">${esc(mdShort(x.d))}</span>`:''}${esc(x.t)}${x.url?` <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.src||'Source')}</a>`:''}</div></li>`).join('')}</ul>`:''}
+ ${items.length?`<ul class="tl">${items.slice(0,8).map(x=>`<li class="${x.k}${x.imp?' '+x.imp:''}"><i>${ic[x.k]||'•'}</i><div>${x.ago?`<span class="tld">${esc(ago(x.ago))}</span>`:x.d?`<span class="tld">${esc(mdShort(x.d))}</span>`:''}${esc(x.t)}${x.url?` <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.src||'Source')}</a>`:''}</div></li>`).join('')}</ul>`:''}
  </div>`}
 // ---------- plain-English skill summary ----------
 const gradeOf=v=>v>=.9?['Elite','g5']:v>=.75?['Great','g4']:v>=.55?['Above average','g3']:v>=.4?['Average','g2']:['Below average','g1'];
@@ -1116,13 +1168,16 @@ function rumorSheet(x){const heat={hot:'Hot',warm:'Warm',cold:'Long shot'}[x.hea
 function storyCards(){const out=[],my=new Set(P.filter(p=>status(p)==='mine').map(p=>p.n));
  for(const [n,x] of Object.entries(D.pnotes||{}))if(ageDays(x.date)<=2)out.push({k:'pn',w:(my.has(n)?3:1)+(ageDays(x.date)<=0?1:0),n,x});
  for(const x of freshNews())if(x.player&&!(D.pnotes||{})[x.player])out.push({k:'news',w:(my.has(x.player)?2.5:.5)+(ageDays(x.date)<=0?1:0),n:x.player,x});
+ for(const w of wire().filter(w=>(Date.now()-new Date(w.t))<18*36e5).slice(0,25)){const p=(w.pids||[]).map(id=>byId[id]).find(Boolean);const mineP=p&&status(p)==='mine';out.push({k:'wire',w:(mineP?4:p?1.2:.6)+(Date.now()-new Date(w.t)<3*36e5?1:0),n:p?.n,x:w})}
  for(const [i,x] of freshRumors().entries())out.push({k:'rm',w:(x.heat==='hot'?2:.8)+((x.players||[]).some(n=>my.has(n))?2:0)-ageDays(x.date)*.1,i,x});
  return out.sort((a,b)=>b.w-a.w).slice(0,10)}
 function renderStories(){const c=storyCards();$('tsS').hidden=!c.length;
  $('ts').innerHTML=c.map(({k,n,x,i})=>{const p=n?byId[slug(n)]:null;
   if(k==='rm')return `<button class="tsc rmc" data-rmi="${i}"><span class="tsk">${x.heat==='hot'?'🔥 Hot rumor':'Rumor'}${newTag(x.date)}</span><b>${esc(x.headline||'')}</b><small>${esc((x.players||[]).join(', '))}</small></button>`;
+  if(k==='wire')return `<button class="tsc wire" ${p?`data-id="${esc(p.id)}"`:x.url?`data-url="${esc(x.url)}"`:''}><span class="tsk">${p&&status(p)==='mine'?'Your player':'Breaking'} · ${esc(ago(x.t))}</span><b>${esc(x.head)}</b>${x.desc?`<small>${esc(x.desc.slice(0,120))}</small>`:''}</button>`;
   const head=k==='pn'?(x.head||'Scout report'):x.text,sub=k==='pn'?x.text:'';
   return `<button class="tsc ${k}" ${p?`data-id="${esc(p.id)}"`:''}><span class="tsk">${p&&status(p)==='mine'?'Your player':k==='pn'?'Scout report':'News'}${newTag(x.date)}</span><b>${esc(n||'')}</b><p>${esc(head)}</p>${sub?`<small>${esc(sub.slice(0,110))}…</small>`:''}</button>`}).join('')}
+document.addEventListener('click',e=>{if(e.target.closest('#mu')&&!e.target.closest('a,button,[data-id]')){openMatchup();return}},false);
 document.addEventListener('click',e=>{const r=e.target.closest('[data-rmi]');if(r){const x=freshRumors()[+r.dataset.rmi];if(x)rumorSheet(x)}},true);
 function renderRumors(){
  const all=freshRumors(),f=ui.rmf||'all';
@@ -1144,6 +1199,8 @@ function renderLines(){
 }
 $('lq')?.addEventListener('input',()=>renderLines());
 function renderNews(){renderGS();renderRumors();
+ {const w=wire().slice(0,15);$('wireS').hidden=!w.length;$('wireP').textContent=PULSE?`ESPN\u2019s NHL news wire · checked ${ago(PULSE.ts)}`:'';
+  $('wireL').innerHTML=w.map(x=>{const p=(x.pids||[]).map(id=>byId[id]).find(Boolean);return `<div class="nw" ${p?`data-id="${esc(p.id)}"`:''}><div class="h"><b>${esc(x.head)}</b></div>${x.desc?`<p>${esc(x.desc)}</p>`:''}<time>${esc(ago(x.t))}</time>${x.url?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">ESPN</a>`:''}${p?' · <span class="more">'+esc(p.n)+' ›</span>':''}</div>`}).join('')}
  {const ds=[D.briefing?.date,...(D.news||[]).map(x=>x.date),...(D.rumors||[]).map(x=>x.date)].filter(x=>/^\d{4}-\d\d-\d\d/.test(x||'')).sort(),last=ds[ds.length-1];
   if(last){const days=Math.round((pdate(ymd(new Date()))-pdate(last.slice(0,10)))/864e5),lab=pdate(last.slice(0,10)).toLocaleDateString(undefined,{month:'short',day:'numeric'});
    $('nUpd').innerHTML=days>=2?`<b class="down">Last updated ${lab}.</b> The morning news sweep hasn\u2019t run since then. Stats, schedule, injuries and your league still refresh on their own.`:`News, rumors and lines updated ${days?'yesterday':'this morning'} (${lab}).`}else $('nUpd').textContent=''}
@@ -1241,6 +1298,7 @@ function refresh(){compute();if(!D)return;$('asof').innerHTML=myTeam()?`<span cl
 document.addEventListener('click',e=>{
  if(e.target.closest('a[href]'))return;
  if(e.target.closest('[data-rmi]'))return;
+ {const u=e.target.closest('[data-url]');if(u){window.open(u.dataset.url,'_blank','noopener');return}}
  const r=e.target.closest('[data-id]');if(r&&!r.closest('dialog')){openCard(r.dataset.id);return}
  const g=e.target.closest('[data-go]');if(g){if(g.dataset.tab)ntab(g.dataset.tab);if(g.dataset.tt)ttab(g.dataset.tt);if(g.dataset.wt)wtab(g.dataset.wt);if(g.dataset.f)ui.pf=g.dataset.f;if(g.dataset.sort)ui.ps=g.dataset.sort;renderPlayers();go(g.dataset.go);return}
  if(e.target.id==='more'){ui.lim+=60;renderPlayers()}
@@ -1288,10 +1346,10 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797084828';
+const BUILD='1797085057';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
-pollLive();fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+pollLive();setTimeout(pollPulse,1500);fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
  D=d;P=d.players||[];byId=Object.fromEntries(P.map(p=>[p.id,p]));league=d.league;W={...W0,...(d.weights||{})};applyLines();weeks();
  const [y,m,dd]=String(d.asof).split('-').map(Number);
  ASOF=new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'});
@@ -1653,6 +1711,19 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .myb a,.lgl a{color:var(--blue);font-weight:600;cursor:pointer}
 .lgl{margin:6px 0 0;padding-left:18px;color:var(--ink2);font-size:14px}.lgl li{margin:0 0 6px}
 [data-skin=hud] .myb li{color:var(--ink2)}[data-skin=hud] .myb li b{color:var(--ink)}
+#mu{cursor:pointer}
+.mdopen{display:block;margin-bottom:6px;color:#9cc3ff;font-weight:600}
+[data-skin=hud] .mdopen{color:var(--blue)}
+.mdsc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}.mdsc div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.mdsc b{display:block;font:800 40px/1 "Barlow Condensed",Inter,sans-serif}.mdsc div:first-child b{color:var(--blue)}.mdsc div:last-child b{color:var(--red)}.mdsc small{color:var(--mute);font-weight:600}
+.mdb{display:flex;justify-content:space-between;padding:6px 0 10px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
+.mdr{display:grid;grid-template-columns:56px 1fr;grid-template-areas:"d bars" "d g";gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.mdr:last-child{border-bottom:0}.mdr.today{background:var(--soft);border-radius:10px;padding:9px 8px;margin:0 -8px}
+.mdd{grid-area:d}.mdd b{display:block;font-size:15px}.mdd small{color:var(--mute);font-size:12px}
+.mdbars{grid-area:bars;display:flex;flex-direction:column;gap:4px}.mdg{grid-area:g}.mdg small{color:var(--mute);font-size:12px}
+.mbar{display:flex;align-items:center;gap:8px}.mbar i{display:block;height:9px;border-radius:5px;min-width:3px;opacity:.45}.mbar.act i{opacity:1}
+.mbar.a i{background:var(--blue)}.mbar.b i{background:var(--red)}.mbar span{font:700 14px "Barlow Condensed",Inter,sans-serif;color:var(--ink2);min-width:22px}
+.mdlive{color:#f5b841;font:700 17px "Barlow Condensed",Inter,sans-serif}
 </style>
 </body>
 </html>
