@@ -193,12 +193,12 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div class="box" id="pList"></div>
  </div>
  <div id="wWatch" hidden>
- <div class="sec" id="rdS" hidden><div class="sh"><div><h2>📡 Radar</h2><p id="rdP">Your scouts watch every player in the league</p></div></div><div class="box" id="rd"></div></div>
- <div class="sec" id="hqS" hidden><div class="sh"><div><h2>Scouting HQ</h2><p id="hqP">Your scouts in the field</p></div><button class="link" data-wr="1">🛰️ War Room ›</button></div><div id="hq"></div></div>
  <div class="sh"><div><h2>Watch list</h2><p id="wlSub"></p></div></div>
  <div class="chips" id="wlS"><button data-v="alert" aria-pressed="true">Latest</button><button data-v="free">Available</button><button data-v="ppg">Best now</button><button data-v="new">Recently added</button></div>
  <div class="box" id="wlLog"></div>
  <div class="box" id="wlList" style="margin-top:12px"></div>
+ <div class="sec" id="hqS" hidden><div class="sh"><div><h2>Scouting HQ</h2><p id="hqP">Your scouts in the field</p></div><button class="link" data-wr="1">🛰️ War Room ›</button></div><div id="hq"></div></div>
+ <div class="sec" id="rdS" hidden><div class="sh"><div><h2>📡 Radar</h2><p id="rdP">Your scouts watch every player in the league</p></div></div><div class="box" id="rd"></div></div>
  </div>
  <div id="wPlan" hidden>
  <div class="sec"><div class="sh"><div><h2>Streaming planner</h2><p id="wpP">Pick a week to plan streamers and see the schedule</p></div></div>
@@ -2195,7 +2195,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797099865';
+const BUILD='1797100073';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
