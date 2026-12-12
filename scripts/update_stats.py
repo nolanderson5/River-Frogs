@@ -588,18 +588,53 @@ def main():
     except Exception as e:
         log.append(f'Injury report failed, keeping the last one: {e}')
 
-    # ---------- NHL EDGE probe ----------
-    def _sum(o, d=0):
-        if isinstance(o, dict):
-            return '{' + ', '.join(f'{k}:{_sum(v, d+1)}' for k, v in o.items() if k not in ('overlay', 'player', 'leagueAvg', 'seasonsWithEdgeStats', 'team')) + '}'
-        if isinstance(o, list):
-            return '[' + (_sum(o[0], d+1) if o else '') + f' x{len(o)}]'
-        return str(o)[:12]
-    try:
-        js_ = json.loads(get(f'https://api-web.nhle.com/v1/edge/skater-detail/8478402/{SEASON}/2', tries=1))
-        log.append('EDGE skater :: ' + _sum(js_)[:3000])
-    except Exception as e:
-        log.append(f'EDGE probe error {e}')
+    # ---------- NHL EDGE tracking (once a day; carried over otherwise) ----------
+    prev_edge = {p['id']: p['edge'] for p in (prev.get('players') or []) if p.get('edge')}
+    fresh = prev.get('edge_ts') == T and len(prev_edge) > 100
+    edge_ts = prev.get('edge_ts')
+    if not fresh:
+        from concurrent.futures import ThreadPoolExecutor
+        def pc_(x):
+            return round(float(x), 3) if x is not None else None
+        def fetch_edge(p):
+            if not p.get('nhl') or p.get('stub'):
+                return p['id'], None
+            kind = 'goalie' if p['pos'] == 'G' else 'skater'
+            try:
+                j = json.loads(get(f'https://api-web.nhle.com/v1/edge/{kind}-detail/{p["nhl"]}/{SEASON}/2', tries=2))
+            except Exception:
+                return p['id'], None
+            if kind == 'skater':
+                ss, sp, z = j.get('topShotSpeed') or {}, (j.get('skatingSpeed') or {}), j.get('zoneTimeDetails') or {}
+                sm, b20 = sp.get('speedMax') or {}, sp.get('burstsOver20') or {}
+                dist = j.get('totalDistanceSkated') or {}
+                hd = next((x for x in (j.get('sogSummary') or []) if x.get('locationCode') == 'high'), {})
+                e = {'spd': pc_(sm.get('imperial')), 'spdP': pc_(sm.get('percentile')), 'b20': b20.get('value'), 'b20P': pc_(b20.get('percentile')),
+                     'sht': pc_(ss.get('imperial')), 'shtP': pc_(ss.get('percentile')), 'dist': pc_(dist.get('imperial')), 'distP': pc_(dist.get('percentile')),
+                     'oz': pc_(z.get('offensiveZoneEvPctg')), 'ozP': pc_(z.get('offensiveZoneEvPercentile')),
+                     'hd': hd.get('shots'), 'hdP': pc_(hd.get('shotsPercentile')), 'hdG': hd.get('goals')}
+            else:
+                st = j.get('stats') or {}
+                g9 = st.get('gamesAbove900') or {}
+                hi = next((x for x in (j.get('shotLocationSummary') or []) if x.get('locationCode') == 'high'), {})
+                e = {'q': pc_(g9.get('value')), 'qP': pc_(g9.get('percentile')), 'hdsv': pc_(hi.get('savePctg')), 'hdsvP': pc_(hi.get('savePctgPercentile')),
+                     'hdsvL': pc_(hi.get('savePctgLeagueAvg'))}
+            e = {k: v for k, v in e.items() if v is not None}
+            return p['id'], (e or None)
+        got = {}
+        try:
+            with ThreadPoolExecutor(8) as ex:
+                for pid, e in ex.map(fetch_edge, players):
+                    if e:
+                        got[pid] = e
+        except Exception as e:
+            log.append(f'EDGE failed: {str(e)[:80]}')
+        if len(got) > 100:
+            prev_edge.update(got); edge_ts = T
+        log.append(f'NHL EDGE: {len(got)} players refreshed')
+    for p in players:
+        if prev_edge.get(p['id']):
+            p['edge'] = prev_edge[p['id']]
 
     nb = 0
     for p in players:
@@ -616,7 +651,7 @@ def main():
             del p[k]
 
     out = dict(prev)
-    out.update({'asof': T, 'players': players, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report, 'injuries': injuries, 'moves': moves, 'draft': draft,
+    out.update({'asof': T, 'players': players, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report, 'injuries': injuries, 'moves': moves, 'draft': draft, 'edge_ts': edge_ts,
                 'league': league if league else (prev.get('league') if prev.get('league_ts', '') >= (today - timedelta(days=2)).isoformat() else None),
                 'note': 'NHL stats API and MoneyPuck advanced stats, refreshed automatically each morning.'})
     if league:
