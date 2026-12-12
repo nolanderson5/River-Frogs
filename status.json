@@ -1,11 +1,11 @@
 {
  "ok": true,
- "ran": "2026-12-12T18:26:43+00:00",
+ "ran": "2026-12-12T18:27:27+00:00",
  "log": [
   "NHL: 824 skaters, 81 goalies, 690 recent",
-  "MoneyPuck failed: HTTP Error 403: Forbidden",
+  "MoneyPuck: 824 skaters, 81 goalies",
   "Schedule: 14 days",
-  "Season schedule failed: cannot access local variable 'datetime' where it is not associated with a value",
+  "Season schedule: 185 game days from 2026-09-29",
   "ESPN lineup slots: {3: 108, 4: 60, 5: 24, 6: 12, 7: 56, 8: 19}; injured/IR: 33",
   "history 2026: HTTP Error 401: ",
   "history 2026: HTTP Error 404: ",
@@ -21,7 +21,7 @@
   "League moves logged: 143 in the last 30 days",
   "Injury report: 62 players",
   "ESPN match skipped (name mix-up): Elias Pettersson, Anders Lee",
-  "Biggest scoring gaps vs ESPN: Brady Tkachuk ours 7.19 espn 7.48; Mike Matheson ours 3.6 espn 3.27; Cam Talbot ours 5.33 espn 4.98; Cutter Gauthier ours 7.23 espn 7.61; Connor Hellebuyck ours 6.43 espn 6.0",
+  "Biggest scoring gaps vs ESPN: Brady Tkachuk ours 7.19 espn 7.48; Mike Matheson ours 3.6 espn 3.27; Cam Talbot ours 5.33 espn 5.0; Cutter Gauthier ours 7.23 espn 7.61; Connor Hellebuyck ours 6.43 espn 6.0",
   "Scoring check vs ESPN: median gap 0.00 pts/g, 90th pct 0.10 over 472 players",
   "Ages for 520 players",
   "Wrote 523 players, 90 picks",
