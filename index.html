@@ -211,6 +211,15 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .vs div{background:var(--soft);border-radius:10px;padding:10px 12px}
 .vs b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
 .vs span{font-size:12.5px;color:var(--mute)}
+#wList .gday{margin:12px 14px 4px}
+.crs-h{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4}
+.crs-h a{color:inherit}
+.ldot{flex:none;width:9px;height:9px;border-radius:50%;background:#2fbf71;margin-top:5px;box-shadow:0 0 0 0 rgba(47,191,113,.6);animation:ldot 2s infinite}
+@keyframes ldot{70%{box-shadow:0 0 0 8px rgba(47,191,113,0)}100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}}
+@media (prefers-reduced-motion:reduce){.ldot{animation:none}}
+.crs-t{padding:14px 14px 6px;font-size:13px;font-weight:700;color:var(--ink2);border-bottom:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;max-width:min(92vw,420px);background:#0f2236;color:#eaf2f8;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.35;box-shadow:0 8px 28px rgba(0,0,0,.35);transition:opacity .25s,transform .25s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <section class="view" id="v-trade">
  <div class="seg2" id="tTab" role="group" aria-label="Team sections"><button data-v="roster" aria-pressed="true">Roster</button><button data-v="report">Report</button><button data-v="trades">Trades</button><button data-v="moves">Moves</button></div>
@@ -423,7 +432,9 @@ function weeks(){
   if(day.d>=NM&&day.d<=NE){next[a]=(next[a]||0)+1;next[h]=(next[h]||0)+1}}
  WK={cur,next,days,has:(D.sched||[]).some(x=>x.d>=T&&x.d<=E),nextHas:(D.sched||[]).some(x=>x.d>=NM&&x.d<=NE)};
  TGP={};for(const p of P){const g=p.pos==='G'?(p.s.GP||p.gp):p.gp;TGP[p.t]=Math.max(TGP[p.t]||0,g)}
- GST={};const g=D.goalies;if(g&&g.date===ymd(t))for(const x of g.starts||[])GST[slug(x.name)]=x.status;
+ GST={};GTEAM={};const gl=D.gl&&D.gl.date===ymd(t)?D.gl:null;
+ if(gl){for(const x of gl.games||[])for(const [k,tm] of [['ag',x.a],['hg',x.h]]){const z=x[k];if(z&&z.id){GST[z.id]=z.st;GTEAM[tm]={id:z.id,st:z.st}}}}
+ else{const g=D.goalies;if(g&&g.date===ymd(t))for(const x of g.starts||[]){const st=x.status==='confirmed'?'confirmed':'likely',id=slug(x.name);GST[id]=st;GTEAM[x.team]={id,st}}}
 }
 function compute(){KVAL=null;MYK=null;
  for(const p of P){
@@ -593,7 +604,7 @@ let SHOWK=false;
 function row(p,withNote,right){
  const s=status(p),st=s==='mine'?'':s==='free'?(guessed(p)?'Likely available':(p.espn?.own!=null?`${p.espn.own}% rostered${p.espn.chg>=3?' ▲':''}`:'')):linked()?esc(league.owner[p.id]):'';
  const bits=[esc(TEAM[p.t]?p.t:p.t)];if(SHOWK){if(p.age)bits.push('Age '+p.age);bits.push(kTag(p))}if(WK.has)bits.push(p.gw?pl(p.gw,'game')+' this week':'no games this week');
- if(GST[p.id])bits.push(`<b class="up">${GST[p.id]==='confirmed'?'Starting tonight':'Likely starting'}</b>`);if(st)bits.push(st);
+ if(p.pos==='G'){if(GST[p.id])bits.push(`<b class="up">${GST[p.id]==='confirmed'?'Starting today':GST[p.id]==='projected'?'Projected to start':'Likely starting'}</b>`);else if(GTEAM[p.t])bits.push('Backup today')}if(st)bits.push(st);
  return `<button class="row" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${esc(p.n)}</span>${injTag(p)?`<span class="act a-ir">${injTag(p)}</span>`:actH(p)}</span><span class="meta">${bits.join(' · ')}</span>${withNote?`<span class="note">${esc(note(p))}</span>`:''}</span><span class="val">${right||`<b>${f1(p.ppg)}</b>${trendH(p)}`}</span></button>`;
 }
 const WKR={h:'Proj. total',f:p=>`<b>${f1(p.wk)}</b><small class="mute">pts · ${pl(p.gw,'game')} left</small>`};
@@ -619,8 +630,7 @@ function myBriefing(){const mt=myTeam();if(!mt||!linked())return [];const out=[]
  for(const k of ['F','D','G']){const w=mine.filter(p=>p.pos===k&&droppable(p)).sort((a,b)=>a.form-b.form)[0];if(!w)continue;const fa=P.filter(p=>p.pos===k&&status(p)==='free'&&!hurt(p)&&p.gp>=6).sort((a,b)=>b.form-a.form)[0];
   if(fa&&fa.form-w.form>=.45)add(7+(fa.form-w.form),`<b>Real upgrade:</b> <a data-id="${esc(fa.id)}">${esc(fa.n)}</a> over ${esc(w.n)}, about +${f1((fa.form-w.form)*3.5)} pts a week.${fa.espn?.own!=null?` ${fa.espn.own}% rostered in ESPN leagues.`:''}`)}
  // your goalies tonight
- if(D.goalies?.date===T){const gs=D.goalies.starts||[],myG=mineAll.filter(p=>p.pos==='G'&&!isIR(p));const on=myG.filter(p=>gs.some(x=>x.name===p.n)),off=myG.filter(p=>p.gw&&!gs.some(x=>x.name===p.n)&&gs.some(x=>x.team===p.t));
-  if(on.length||off.length)add(6,`<b>Goalies tonight:</b> ${on.map(p=>`${esc(ln(p.n))} ${gs.find(x=>x.name===p.n).status==='confirmed'?'confirmed':'expected'} to start`).concat(off.map(p=>`${esc(ln(p.n))} is not starting`)).join('; ')}.`)}
+ {const myG=mineAll.filter(p=>p.pos==='G'&&!isIR(p)&&GTEAM[p.t]);if(myG.length)add(6,`<b>Goalies today:</b> ${myG.map(p=>GTEAM[p.t].id===p.id?`${esc(ln(p.n))} ${gsLine(GST[p.id])}`:`${esc(ln(p.n))} is the backup`).join('; ')}.`)}
  // news about your players
  const myNames=new Set(mineAll.map(p=>p.n));
  for(const x of (D.linechg||[]).filter(c=>myNames.has(c.player)).slice(0,2)){const p=byId[slug(x.player)];add(x.dir==='up'?6:6.5,`<b>${x.dir==='up'?'Role boost':'Role cut'}:</b> <a data-id="${esc(p?.id||'')}">${esc(x.player)}</a> moved from ${esc(x.from)} to ${esc(x.to)}.`)}
@@ -894,12 +904,21 @@ function sourcesH(p){const e=p.espn||{},x=expNote(p);if(!e.pj&&!x&&e.own==null)r
  ${x?`<div class="srcx ${x.v||''}"><b>Expert check${D.experts.date?` · ${esc(D.experts.date)}`:''}:</b> ${esc(x.txt||'')}</div>`:''}
  </div>`}
 // ---------- news pulse (pulse.json, refreshed every 30 min by a free GitHub job) ----------
-let PULSE=null,pulseTs='';
+let PULSE=null,pulseTs='',GTEAM={};
+const GSR={confirmed:3,likely:2,expected:2,projected:1};
+const gsWord=st=>({confirmed:'Confirmed',likely:'Likely',expected:'Likely'})[st]||'Projected';
+const gsCls=st=>st==='confirmed'?'a-add':st==='projected'?'a-drop':'a-watch';
+const gsLine=st=>st==='confirmed'?'is confirmed to start':st==='projected'?'is projected to start':'is likely starting';
+function toast(msg){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.innerHTML=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),6000)}
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t))/6e4));return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} hr ago`:`${Math.round(m/1440)} d ago`};
 function applyPulse(j){if(!j||!D)return;PULSE=j;
+ if(j.goalies?.games){const old=D.gl&&D.gl.date===j.goalies.date?D.gl:null;D.gl=j.goalies;
+  if(old){const was={};for(const x of old.games)for(const k of ['ag','hg'])if(x[k]?.id)was[x[k].id]=x[k].st;
+   const news=[];for(const x of j.goalies.games)for(const k of ['ag','hg']){const z=x[k],p=z&&byId[z.id];if(!p||z.st!=='confirmed'||was[z.id]==='confirmed')continue;const st=status(p);if(st==='mine'||st==='free')news.push(`<b>${esc(p.n)}</b> confirmed to start${st==='free'?' (available)':''}`)}
+   if(news.length)setTimeout(()=>toast('🥅 '+news.slice(0,3).join(' · ')),400)}}
  if(j.injuries&&Object.keys(j.injuries).length)D.injuries=j.injuries;
  if(j.moves?.length){const have=new Set((D.moves||[]).map(m=>m.id+'|'+m.type+'|'+m.d));for(const m of [...j.moves].reverse())if(!have.has(m.id+'|'+m.type+'|'+m.d)){(D.moves=D.moves||[]).push({d:m.d,id:m.id,type:m.type,team:m.team,...(m.to?{to:m.to}:{})});have.add(m.id+'|'+m.type+'|'+m.d)}}}
-function pollPulse(){fetch('pulse.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.ts===pulseTs)return;pulseTs=j.ts;applyPulse(j);if(D)refresh()}).catch(()=>{})}
+function pollPulse(){if(!D){setTimeout(pollPulse,1500);return}fetch('pulse.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.ts===pulseTs)return;pulseTs=j.ts;applyPulse(j);if(D)refresh()}).catch(()=>{})}
 setInterval(()=>{if(document.visibilityState==='visible')pollPulse()},5*60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollPulse()});
 const JUNK=/highlights|preview|betting|NHL Tonight|matchup against|into matchup|come into|bring .* streak into| vs\.? | takes on |game recap|odds|how to watch/i;
@@ -1016,6 +1035,24 @@ function renderPlanner(){
  <p class="hint" style="margin:0 14px 10px">${ts.length?`Most games: ${ts.filter(x=>x[1]===mx).map(x=>x[0]).join(', ')} (${mx}). Fewest: ${ts.filter(x=>x[1]===mn).slice(0,6).map(x=>x[0]).join(', ')} (${mn}). Green nights have few NHL games, so pickups for those nights are easiest to fit in.`:'No games left this week.'}</p>
  ${cand.length?`<div class="lh"><span></span><span>Best streamers</span><span>Proj. total</span></div>`+cand.map(x=>`<button class="row" data-id="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span>${actH(x.p)}</span><span class="meta">${esc(x.p.t)} · ${pl(x.dl.length,'game')}${hasR?` · ${x.dl.filter(d=>d[1]).length} in open spots`:''}</span><span class="dys">${x.dl.map(([d,f])=>`<i class="${f?'on':''}">${DN[(pdate(d).getDay()+6)%7]}</i>`).join('')}</span></span><span class="val"><b>${f1(x.v)}</b><small class="mute">pts · ${pl(x.dl.filter(d=>d[1]).length||x.dl.length,'game')}</small></span></button>`).join(''):'<div class="empty">No available players with games that week.</div>'}`;
 }
+function creaseH(){
+ const gl=D.gl,today=ymd(new Date());if(!gl?.games)return '';
+ const hasN=gl.next?.games?.length,useN=ui.gday==='next'&&hasN,day=useN?gl.next:(gl.date===today?gl:null),wd=useN?'tomorrow':'today';
+ const tabs=hasN?`<div class="seg2 gday" id="gDay" role="group" aria-label="Day"><button data-v="today" aria-pressed="${!useN}">Today</button><button data-v="next" aria-pressed="${!!useN}">Tomorrow</button></div>`:'';
+ if(!day)return tabs+`<div class="wsum">Today\u2019s starting goalies haven\u2019t posted yet.</div>`;
+ const tm=x=>new Date(x.t+'Z').toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ const all=[];for(const x of day.games){all.push({...x.ag,team:x.a,opp:x.h,at:'at',g:x});all.push({...x.hg,team:x.h,opp:x.a,at:'vs',g:x})}
+ const nC=all.filter(z=>z.st==='confirmed').length,nL=all.filter(z=>z.st==='likely').length;
+ const upd=PULSE?.ts?new Date(PULSE.ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
+ let h=tabs+`<div class="crs-h"><span class="ldot"></span><span><b>${nC} confirmed, ${nL} likely</b> of ${all.length} starters ${wd}.<br><span class="mute">From <a href="${esc(gl.url||'https://www.dailyfaceoff.com/starting-goalies/')}" target="_blank" rel="noopener">Daily Faceoff</a>, checked every 15 min${upd?` · last ${upd}`:''}</span></span></div>`;
+ const where=z=>`${esc(z.team)} ${z.at} ${esc(z.opp)} · ${tm(z.g)}`;
+ if(linked()&&myTeam()){const myG=P.filter(p=>p.pos==='G'&&status(p)==='mine'&&!isIR(p)).sort((a,b)=>b.proj-a.proj);
+  if(myG.length)h+=`<div class="crs-t">Your goalies</div>`+myG.map(p=>{const z=all.find(q=>q.team===p.t),me=z&&z.id===p.id,lab=!z?['No game','a-drop']:me?[gsWord(z.st),gsCls(z.st)]:['Backup','a-sell'];
+   return `<button class="row" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${esc(p.n)}</span><span class="act ${lab[1]}">${lab[0]}</span></span><span class="meta">${z?where(z):'Off '+wd}${z&&!me?` · ${esc(z.n)} gets the start`:''}</span></span><span class="val">${me?`<b>${f1(p.proj)}</b><small class="mute">proj.</small>`:''}</span></button>`}).join('')}
+ const av=all.filter(z=>z.id&&byId[z.id]&&status(byId[z.id])==='free').map(z=>({z,p:byId[z.id]})).sort((a,b)=>(GSR[b.z.st]||0)-(GSR[a.z.st]||0)||b.p.proj-a.p.proj);
+ h+=`<div class="crs-t">Available and starting ${wd}</div>`+(av.length?av.map(({z,p})=>`<button class="row" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${esc(p.n)}</span>${injTag(p)?`<span class="act a-ir">${injTag(p)}</span>`:`<span class="act ${gsCls(z.st)}">${gsWord(z.st)}</span>`}</span><span class="meta">${where(z)}</span><span class="note">${z.note?`${z.src?esc(z.src.trim())+': ':''}${esc(z.note)}`:`Averaging ${f1(p.ppg)} pts a start this year${p.espn?.own!=null?` · ${p.espn.own}% rostered`:''}`}</span></span><span class="val"><b>${f1(p.proj)}</b><small class="mute">proj.</small></span></button>`).join(''):`<div class="wsum">No available goalies are listed to start ${wd}.</div>`);
+ return h+`<div class="crs-t">Best available goalies this season</div>`;
+}
 function renderWaivers(){renderPlanner();
  const k=ui.wpos,f=k==='G'?'all':ui.wfil;
  let l=P.filter(p=>p.pos===k&&status(p)==='free'&&p.gp>=(k==='G'?5:6));
@@ -1026,10 +1063,10 @@ function renderWaivers(){renderPlanner();
  else if(f==='young')l=l.filter(p=>p.age&&p.age<=23).sort((a,b)=>b.proj*ageAdj(b.age)-a.proj*ageAdj(a.age));
  else l.sort((a,b)=>((action(b)?.[0]==='add'?2:0)+b.form)-((action(a)?.[0]==='add'?2:0)+a.form));
  l.sort((a,b)=>(hurt(a)?1:0)-(hurt(b)?1:0));
- $('wSub').textContent={all:'Best available, by fantasy points per game with recent form mixed in',hot:'Biggest jump in scoring rate over the last two weeks',young:'Available players 23 and under, ranked for this year and keeper value',pp:'Available players getting top power-play time',brk:'Shooting below normal, rising usage or heating up',wk:'Most projected fantasy points for the rest of this week — best for streaming'}[f];
+ $('wSub').textContent=k==='G'&&D.gl?'Who\u2019s in net, tracked live. Tap any goalie for his card.':{all:'Best available, by fantasy points per game with recent form mixed in',hot:'Biggest jump in scoring rate over the last two weeks',young:'Available players 23 and under, ranked for this year and keeper value',pp:'Available players getting top power-play time',brk:'Shooting below normal, rising usage or heating up',wk:'Most projected fantasy points for the rest of this week — best for streaming'}[f]||'';
  SHOWK=f==='young';const wsum=(()=>{if(!linked()||!myTeam()||!['F','D','G'].includes(k))return '';const w=myActive().filter(x=>x.pos===k&&droppable(x)).sort((a,b)=>a.form-b.form)[0];if(!w)return '';const top=[...l].filter(x=>!hurt(x)).sort((a,b)=>b.form-a.form)[0];if(!top)return '';const g=top.form-w.form,nm=k==='F'?'forward':k==='D'?'defenseman':'goalie';
   return g>=.45?`<div class="wsum ok"><b>Upgrade available.</b> ${esc(top.n)} beats your weakest droppable ${nm}, ${esc(w.n)}.</div>`:g>=.15?`<div class="wsum"><b>Close call.</b> ${esc(top.n)} is only slightly better than ${esc(w.n)}. Worth it if you need games this week.</div>`:`<div class="wsum"><b>No upgrades right now.</b> None of these beat your weakest droppable ${nm} (${esc(w.n)}). Use them to stream games.</div>`})();
- $('wList').innerHTML=wsum+listH(l.slice(0,25),true,f==='wk'?WKR:null)||'<div class="empty">Nobody fits right now.</div>';
+ $('wList').innerHTML=(k==='G'&&D.gl?creaseH()+listH(l.slice(0,25),true):wsum+listH(l.slice(0,25),true,f==='wk'?WKR:null))||'<div class="empty">Nobody fits right now.</div>';
  SHOWK=false;$('wAvail').textContent=availNote();
  setP('wPos',k);setP('wpPos',k);setP('wFil',ui.wfil);$('wFil').style.display=k==='G'?'none':'';
 }
@@ -1146,7 +1183,11 @@ function renderTrade(){teamEval();renderFinder();renderMoves();
 }
 function newsH(x){const p=x.player?byId[slug(x.player)]:null;return `<div class="nw ${ageDays(x.date)>=2?'old':''}" ${p?`data-id="${esc(p.id)}"`:''}><div class="h"><b>${esc(x.player||x.team)}${x.player&&x.team?` <span class="mute" style="font-weight:500">· ${esc(x.team)}</span>`:''}</b>${x.impact?`<span class="act ${x.impact==='up'?'a-add':x.impact==='down'?'a-sell':'a-watch'}">${x.impact==='up'?'Value up':x.impact==='down'?'Value down':'Monitor'}</span>`:''}</div><p>${esc(x.text)}</p>${newTag(x.date)}<time>${esc(x.date||'')}</time>${p?' · <span class="more">Full story ›</span>':''}${x.url&&/^https:\/\//.test(x.url)?` · <a href="${esc(x.url)}">${esc(x.source||'Source')}</a>`:''}</div>`}
 function renderGS(){
- const g=D.goalies,today=ymd(new Date());
+ const today=ymd(new Date());
+ if(D.gl?.games?.length&&D.gl.date===today){$('gsD').textContent='Today\u2019s starters, live from Daily Faceoff. Confirmed means the team or a beat writer announced it.';
+  const tm=x=>new Date(x.t+'Z').toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),gH=z=>{const p=byId[z.id];return `<span ${p?`data-id="${esc(p.id)}" style="cursor:pointer"`:''}><b>${esc(z.n)}</b> <span class="act ${gsCls(z.st)}">${gsWord(z.st)}</span>${p&&status(p)==='free'?' <span class="mute">available</span>':''}</span>`};
+  $('gsL').innerHTML=D.gl.games.map(x=>`<div class="gs" style="flex-direction:column;align-items:flex-start;gap:4px"><span class="mute" style="font-size:12.5px">${esc(x.a)} at ${esc(x.h)} · ${tm(x)}</span>${gH(x.ag)}${gH(x.hg)}</div>`).join('');return}
+ const g=D.goalies;
  if(!g||!(g.starts||[]).length){$('gsD').textContent='';$('gsL').innerHTML='<div class="empty">Tonight\u2019s starting goalies post with the morning refresh.</div>';return}
  $('gsD').textContent=g.date===today?'Tonight\u2019s starters. Confirmed means the team or a beat writer announced it.':`From ${g.date} — today\u2019s list hasn\u2019t posted yet.`;
  $('gsL').innerHTML=g.starts.map(x=>{const p=byId[slug(x.name)];return `<div class="gs" ${p?`data-id="${esc(p.id)}" style="cursor:pointer"`:''}><span><b>${esc(x.name)}</b> <span class="mute">${esc(TEAM[x.team]||x.team)}${p&&status(p)==='free'?' · available':''}</span></span><span class="act ${x.status==='confirmed'?'a-add':'a-watch'}">${x.status==='confirmed'?'Confirmed':'Expected'}</span></div>`}).join('');
@@ -1254,7 +1295,7 @@ function openCard(id){
  const vorTxt=`${p.vor>=0?'+':'−'}${f1(Math.abs(p.vor))}`;
  const under=g?
   (p.adv?.gsax!=null?um('Goals saved above expected',`${p.adv.gsax>=0?'+':'−'}${f1(Math.abs(p.adv.gsax))}`,`Compares goals he allowed with what an average goalie would allow on the same shots. ${p.adv.gsax>=3?'Clearly above average — the best sign a goalie is truly good.':p.adv.gsax<=-3?'Below average — his numbers may not be bad luck.':'About average.'}`,p.pc.gsax,p.adv.gsax>=0?'ok':'hot'):'')+um('Save percentage','.'+String(Math.round(p.svp*1000)).padStart(3,'0'),`${lvl(p.pc.svp)[0].toUpperCase()+lvl(p.pc.svp).slice(1)} among goalies. Every save is worth ${ui.sc.go.SV} and every goal against costs ${Math.abs(ui.sc.go.GA)} in your league.`,p.pc.svp)
-  +(WK.has?um('Schedule',`${pl(p.gw,'team game')} left this wk`,`Starts about ${Math.round(p.sp*100)}% of games, so roughly ${f1(p.gw*p.sp)} more starts this week.${GST[p.id]?' '+(GST[p.id]==='confirmed'?'Confirmed starter tonight.':'Expected to start tonight.'):''}`,Math.min(1,p.gw/4),'ok'):'')+um('Workload',`${p.rem} starts left`,p.rem>=28?'Clear starter.':p.rem>=18?'Splitting the net.':'Backup role.',Math.min(1,p.rem/40),'ok')
+  +(WK.has?um('Schedule',`${pl(p.gw,'team game')} left this wk`,`Starts about ${Math.round(p.sp*100)}% of games, so roughly ${f1(p.gw*p.sp)} more starts this week.${GST[p.id]?` He ${gsLine(GST[p.id])} today.`:GTEAM[p.t]?' Backup today.':''}`,Math.min(1,p.gw/4),'ok'):'')+um('Workload',`${p.rem} starts left`,p.rem>=28?'Clear starter.':p.rem>=18?'Splitting the net.':'Backup role.',Math.min(1,p.rem/40),'ok')
   +um('Better than waivers',`${vorTxt} pts/start`,p.vor>=0?'More than you’d get from a typical waiver goalie.':'Less than a typical waiver goalie right now.',null)
  :um('Scoring chances',p.A.sc60!=null?`${f1(p.A.sc60)} per 60 min`:'—',p.A.sc60!=null?`Shots from the slot and other dangerous areas. ${cap(lvl(p.pc.sc))} for a ${p.pos==='D'?'defenseman':'forward'}${p.A.hd60!=null?`, with ${f1(p.A.hd60)} from right in front of the net`:''}.${p.pc.sc>=.75&&p.gap>0?' Lots of chances without the goals yet is a strong sign more scoring is coming.':''}`:'Not available yet.',p.A.sc60!=null?p.pc.sc:null,p.pc.sc>=.8?'hot':'')
   +um('Goals vs. expected',p.hasXG?`${p.s.G} G vs ${f1(p.xg)} xG`:`${pct(p.shp)} of shots score`,p.hasXG?(p.gap>=2?`His chances were worth ${f1(p.gap)} more goals than he has. Bad finishing luck usually evens out, so more goals are coming.`:p.gap<=-3?`He's scored ${f1(-p.gap)} more than his chances usually produce. Hot finishing streaks usually cool off.`:'His goal total matches the quality of his chances, so it looks real.'):(p.gap>=2?`Below the normal ${pct(p.norm)}, so more goals should come.`:p.gap<=-3?`Well above the normal ${pct(p.norm)}, so likely to cool off.`:`Close to the normal ${pct(p.norm)}.`),null)
@@ -1317,6 +1358,7 @@ document.addEventListener('click',e=>{
 $('gear').addEventListener('click',()=>go('settings'));
 const chip=(id,k,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui[k]=b.dataset.v;ui.lim=40;fn();save()});
 chip('wPos','wpos',renderWaivers);
+document.addEventListener('click',e=>{const b=e.target.closest('#gDay button');if(!b)return;ui.gday=b.dataset.v;renderWaivers()});
 $('wkSel').addEventListener('change',e=>{ui.wk=e.target.value;renderPlanner();save()});
 $('teamSel').addEventListener('change',e=>{ui.team=e.target.value||null;refresh()});chip('wFil','wfil',renderWaivers);chip('pF','pf',renderPlayers);chip('pS','ps',renderPlayers);
 const ntab=v=>{setP('nTab',v);$('nNews').hidden=v!=='news';$('nPP').hidden=v!=='pp';$('nGS').hidden=v!=='gs';$('nRM').hidden=v!=='rm'};
@@ -1356,7 +1398,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797086478';
+const BUILD='1797087079';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai])=>{
