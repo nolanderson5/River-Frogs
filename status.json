@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ran": "2026-12-12T00:06:24+00:00",
+ "ran": "2026-12-12T00:07:27+00:00",
  "log": [
   "NHL: 823 skaters, 81 goalies, 698 recent",
   "MoneyPuck: 823 skaters, 81 goalies",
@@ -15,7 +15,7 @@
   "ESPN: 12 teams, 278 rostered players",
   "League moves logged: 143 in the last 30 days",
   "Injury report: 65 players",
-  "EDGE skater :: {topShotSpeed:{imperial:84.38, metric:135.7964, percentile:0.568}, skatingSpeed:{speedMax:{imperial:24.013, metric:38.645, percentile:0.9945}, burstsOver20:{value:300, percentile:1.0}}, totalDistanceSkated:{imperial:141.2885, metric:227.3707, percentile:1.0}, distanceMaxGame:{imperial:4.6846, metric:7.5387, percentile:0.9963}, sogSummary:[{locationCode:all, shots:94, shotsPercentile:0.9724, shotsLeagueAvg:37.0184, goals:21, goalsPercentile:0.9945, goalsLeagueAvg:4.9724, shootingPctg:0.2234, shootingPctgPercentile:0.9212, shootingPctgLeagueAvg:0.1343} x4], sogDetails:[{area:Behind the N, shots:3, shotsPercentile:0.9982} x17], zoneTimeDetails:{offensiveZonePctg:0.47435407, offensiveZonePercentile:0.9635036496, offensiveZoneLeagueAvg:0.42914031, offensiveZoneEvPctg:0.45894044, offensiveZoneEvPercentile:0.9854014598, offensiveZoneEvLeagueAvg:0.4206154, neutralZonePctg:0.17085153, neutralZonePercentile:0.1192214111, neutralZoneLeagueAvg:0.16328428, defensiveZonePctg:0.3547944, defensiveZonePercentile:0.9464720194, defensiveZoneLeagueAvg:0.4075754}}",
+  "NHL EDGE: 519 players refreshed",
   "Ages for 520 players",
   "Wrote 523 players, 51 picks",
   "Wrote puckdrop.ics"
