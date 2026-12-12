@@ -425,7 +425,7 @@ function weeks(){
  TGP={};for(const p of P){const g=p.pos==='G'?(p.s.GP||p.gp):p.gp;TGP[p.t]=Math.max(TGP[p.t]||0,g)}
  GST={};const g=D.goalies;if(g&&g.date===ymd(t))for(const x of g.starts||[])GST[slug(x.name)]=x.status;
 }
-function compute(){KVAL=null;
+function compute(){KVAL=null;MYK=null;
  for(const p of P){
   p.tot=fpts(p);p.ppg=p.gp?p.tot/p.gp:0;p.pc={};
   if(p.pos==='G'){p.share=p.s.GP?p.gp/Math.max(p.gp,p.gp+p.rem>0?(p.gp+p.rem):1):0}
@@ -481,6 +481,19 @@ function sellable(p){if(p.pos==='G'||p.tier==='Elite'||p.rank<=(p.pos==='D'?20:4
  try{if(locks().has(p.id))return false}catch(e){}
  if(p.age&&p.age<=23&&(p.trend??0)>0)return false;
  return p.vor>.3&&p.ppg-(p.proj??p.ppg)>=.3&&(p.gap<=-3||(p.A.pdo||1)>=1.035)&&p.sell>.6}
+// ---------- protected players: the app never suggests dropping (or trading away) these ----------
+let MYK=null;
+function myKeeperIds(){if(MYK)return MYK;MYK=new Set(P.filter(p=>status(p)==='mine').map(p=>({p,k:keeperVal(p)})).filter(x=>x.k.ok&&x.k.sur>=0).sort((a,b)=>b.k.sur-a.k.sur).slice(0,4).map(x=>x.p.id));return MYK}
+function protectedWhy(p){if(status(p)!=='mine')return null;
+ try{if(locks().has(p.id))return 'Untouchable'}catch(e){}
+ if(p.tier==='Elite')return 'One of your stars';
+ const dr=D?.draft?.[p.id],kv=keeperVal(p);
+ if(dr?.k===1&&kv.ok)return 'You kept him last year';
+ if(myKeeperIds().has(p.id))return 'Keeper candidate';
+ if(p.age&&p.age<=23&&((kv.ok&&kv.sur>=-1)||(p.proj??0)>=repl[p.pos]-.3))return 'Young player with keeper upside';
+ if(dr&&dr.r<=6&&!dr.k)return `Your round ${dr.r} pick`;
+ return null}
+const droppable=p=>!protectedWhy(p);
 function action(p){
  const s=status(p),hot=p.trend!=null&&p.trend>.8,cold=p.trend!=null&&p.trend<-.3,elite=p.tier==='Elite',G=p.pos==='G';
  const under=!G&&p.gap>=2&&(p.pc.sc??.5)>=.5;
@@ -492,7 +505,7 @@ function action(p){
   if(isIR(p))return['ir',injTag(p)||'IR'];
   // sell high only for mid-tier guys playing over their heads, never your stars, keepers or untouchables
   if(sellable(p))return['sell','Sell high'];
-  if(p.vor<-.6&&!(p.brk>.8)&&!under)return['drop','Drop'];
+  if(p.vor<-.6&&!(p.brk>.8)&&!under&&droppable(p))return['drop','Drop'];
   return null}
  if(!G&&p.vor>0&&under&&!hot&&(cold||p.trend==null||p.trend<.3))return['buy','Buy low'];
  return null;
@@ -519,13 +532,15 @@ function quip(kind,p,d){
 function quipFor(p){const a=action(p),s=status(p);if(s==='mine'){if(isIR(p))return quip('ir',p);if(a?.[0]==='drop')return quip('drop',p);if(a?.[0]==='sell')return quip('sell',p);if(p.trend!=null&&p.trend<-1.2)return quip('cold',p)}if(s==='free'&&a?.[0]==='add'&&p.trend!=null&&p.trend>.8)return quip('hot',p);return ''}
 
 // ---------- compare a free agent with someone on your roster ----------
-function cmpPool(p){return myActive().sort((a,b)=>((a.pos===p.pos?0:1)-(b.pos===p.pos?0:1))||(a.form-b.form))}
+function cmpPool(p){return myActive().sort((a,b)=>((a.pos===p.pos?0:1)-(b.pos===p.pos?0:1))||((droppable(a)?0:1)-(droppable(b)?0:1))||(a.form-b.form))}
 function cmpH(p,d){
  if(!d)return '';
  const rows=[['Pts/G this season',p.ppg,d.ppg,f1],['Pts/G last 2 weeks',p.recPpg??p.ppg,d.recPpg??d.ppg,f1],...(WK.has?[['Games left this week',p.gw,d.gw,x=>String(x)],['Proj. pts this week',p.wk,d.wk,f1]]:[]),['Proj. pts rest of season',p.ros,d.ros,x=>String(Math.round(x))]];
  const lv=p.form-d.form,wk=WK.has?p.wk-d.wk:0,dl=d.n.split(' ').slice(-1)[0],pl_=p.n.split(' ').slice(-1)[0];
  let v,cls,kind='';
- if(p.pos!==d.pos&&!(p.pos!=='G'&&d.pos!=='G'))v=['Different spot','a-watch',`${d.n} is a ${d.pos==='G'?'goalie':'skater'}, so this swap changes your lineup shape. Pick someone at the same position for a fair comparison.`];
+ const pw_=protectedWhy(d);
+ if(pw_&&status(p)!=='mine')v=['Keep '+dl,'a-buy',`${pw_}, so he\u2019s not a drop candidate. If you want ${pl_}, cut someone else.`];
+ else if(p.pos!==d.pos&&!(p.pos!=='G'&&d.pos!=='G'))v=['Different spot','a-watch',`${d.n} is a ${d.pos==='G'?'goalie':'skater'}, so this swap changes your lineup shape. Pick someone at the same position for a fair comparison.`];
  else if(lv>=.25&&wk>=-1){v=['Make the swap','a-add',`${pl_} is the better player right now${WK.has&&wk>=1?` and gives you about ${f1(wk)} more points this week`:''}. Drop ${dl}.`];kind=lv>=.6?'up':''}
  else if(lv>=.25){v=['Swap after this week','a-watch',`${pl_} is better going forward, but ${dl} has more games left this week (${f1(-wk)} pts more). Make the move once ${dl}’s games are done, unless someone else might grab ${pl_} first.`]}
  else if(lv>-.25&&wk>=1.5){v=['Stream him','a-add',`About the same player, but ${pl_} has more games this week: roughly +${f1(wk)} points. Good streaming move.`]}
@@ -724,7 +739,7 @@ function dropVerdict(p){
  const st=status(p);if(st==='mine')return ['a-add','You got him'];
  if(st==='taken')return ['a-drop',`Claimed by ${league.owner[p.id]}`];
  if(hurt(p))return ['a-ir',injTag(p)];
- const mine=myActive().filter(x=>x.pos===p.pos).sort((a,b)=>a.form-b.form),worst=mine[0];
+ const mine=myActive().filter(x=>x.pos===p.pos&&droppable(x)).sort((a,b)=>a.form-b.form),worst=mine[0];
  const g=worst?p.form-worst.form:p.form;
  if(p.gp>=6&&g>=.4)return ['a-sell','Priority add',worst,g];
  if(g>0||p.vor>-.2)return ['a-watch','Worth a look',worst,g];
@@ -821,7 +836,7 @@ function renderTodo(){
  const irOut=P.filter(p=>status(p)==='mine'&&!isIR(p)&&injTag(p)==='Out');
  for(const p of irOut.slice(0,1))items.push(`<button class="todo" data-id="${esc(p.id)}">${ic(R,'+')}<span><b>${esc(p.n)} is out</b><small>Bench him or move him to IR so the spot isn’t wasted</small></span><span class="go">›</span></button>`);
  // 2. best waiver upgrade
- let best=null;for(const k of ['F','D']){const m=mine.filter(p=>p.pos===k).sort((a,b)=>a.form-b.form)[0];if(!m)continue;
+ let best=null;for(const k of ['F','D']){const m=mine.filter(p=>p.pos===k&&droppable(p)).sort((a,b)=>a.form-b.form)[0];if(!m)continue;
   const fa=P.filter(p=>p.pos===k&&status(p)==='free'&&!hurt(p)&&p.gp>=6).sort((a,b)=>b.form-a.form)[0];if(fa&&fa.form>m.form+.4&&(!best||fa.form-m.form>best.g))best={fa,m,g:fa.form-m.form}}
  if(best)items.push(`<button class="todo" data-id="${esc(best.fa.id)}">${ic(G,'+')}<span><b>Add ${esc(best.fa.n)}, drop ${esc(best.m.n)}</b><small>About +${f1(best.g*3.5)} pts a week</small></span><span class="go">›</span></button>`);
  // 2b. a just-dropped player worth grabbing
@@ -908,7 +923,7 @@ function lineup(ps){const by=k=>ps.filter(p=>p.pos===k).map(tal).sort((a,b)=>b-a
 function findTrades(){
  const mine=myActive(),L=locks(),base=lineup(mine),out=[];
  const others=active(P.filter(p=>status(p)==='taken'&&(p.pos==='G'?(p.s.GP||p.gp)>=8:p.gp>=10)));
- for(const g of mine){if(g.pos==='G'||g.tier==='Elite'||L.has(g.id)||unlucky(g))continue;
+ for(const g of mine){if(g.pos==='G'||g.tier==='Elite'||L.has(g.id)||unlucky(g)||(protectedWhy(g)&&!/round/.test(protectedWhy(g))))continue;
   for(const t of others){if(t.pos!==g.pos||lucky(t)||t.ppg<g.ppg-.2)continue;
    if(t.trend!=null&&g.trend!=null&&t.trend<g.trend-1.5)continue;
    const edge=tal(t)-tal(g),sg=seen_(g),st=seen_(t);
@@ -971,8 +986,8 @@ function teamEval(){
  {const o={'Sell high':0,Demoted:1,'Losing minutes':2,Cold:3,Workload:4,Hold:5};flags.sort((a,b)=>o[a[1]]-o[b[1]]);let h=0;for(let i=flags.length-1;i>=0;i--)if(flags[i][1]==='Hold'&&++h>2)flags.splice(i,1);h=0;flags.forEach(f=>{if(f[1]==='Hold')h++});}
  // upgrades
  const ups=[];
- for(const k of ['F','D','G']){const m=mine.filter(p=>p.pos===k).sort((a,b)=>a.form-b.form);if(m.length<SL[k]){P.filter(p=>p.pos===k&&status(p)==='free'&&!hurt(p)&&p.gp>=6).sort((a,b)=>b.form-a.form).slice(0,2).forEach(fa=>ups.push({fa,worst:null,g:fa.ppg}));continue}const worst=m[0];
-  P.filter(p=>p.pos===k&&status(p)==='free'&&!hurt(p)&&p.gp>=6&&p.form>worst.form+.25).sort((a,b)=>b.form-a.form).slice(0,2).forEach(fa=>ups.push({fa,worst,g:fa.form-worst.form}))}
+ for(const k of ['F','D','G']){const m=mine.filter(p=>p.pos===k).sort((a,b)=>a.form-b.form);if(m.length<SL[k]){P.filter(p=>p.pos===k&&status(p)==='free'&&!hurt(p)&&p.gp>=6).sort((a,b)=>b.form-a.form).slice(0,2).forEach(fa=>ups.push({fa,worst:null,g:fa.ppg}));continue}const worst=m.filter(droppable)[0];if(!worst)continue;
+  P.filter(p=>p.pos===k&&status(p)==='free'&&!hurt(p)&&p.gp>=6&&p.form>worst.form+.45).sort((a,b)=>b.form-a.form).slice(0,2).forEach(fa=>ups.push({fa,worst,g:fa.form-worst.form}))}
  ups.sort((a,b)=>(a.worst?1:0)-(b.worst?1:0)||b.g-a.g);
  const bar=(lab,k)=>{const r=ratio[k]||0,g=grade(r),d=Math.max(-1,Math.min(1,(r-1)/.25));return `<div class="pg"><span>${lab}<small>${f1(my[k])} vs ${f1(lg[k])} avg</small></span><span class="bb"><b></b><i style="${d>=0?`left:50%;width:${d*50}%`:`right:50%;width:${-d*50}%`};background:${col(g)}"></i></span><strong style="color:${col(g)}">${g}</strong></div>`};
  el.innerHTML=`<div class="box"><div class="tg"><div class="gr" style="background:${col(G)}">${G}</div><div><h3>${R>=1?`${Math.round((R-1)*100)}% better`:`${Math.round((1-R)*100)}% behind`} an average lineup</h3><p>Your best lineup projects to about ${Math.round(myTot*3.5)} pts a week vs ${Math.round(lgTot*3.5)} for a typical team. Strength: ${pw[strong]}. Biggest need: ${pw[weak]}.</p></div></div>
@@ -980,7 +995,7 @@ function teamEval(){
   <div class="sh" style="padding:12px 14px 0"><div><h2 style="font-size:15px">Where your points come from</h2><p>Per week vs an average team</p></div></div>
   <div class="cat">${diffs.map(([k,v])=>`<div><b>${CN[k]}</b><span class="${v>=1?'up':v<=-1?'down':''}">${v>=0?'+':'−'}${f1(Math.abs(v))} pts/wk</span></div>`).join('')}${WK.has?`<div><b>Games this week</b><span>${gw} skater games left</span></div>`:''}</div>
   <p class="hint" style="margin:0 14px 12px">${diffs[0][1]>1?`You win on ${CL[diffs[0][0]]}. `:''}${diffs[diffs.length-1][1]<-1?`You\u2019re light on ${CL[diffs[diffs.length-1][0]]}, ${diffs[diffs.length-1][0]==='hb'?'which is often the cheapest thing to fix off waivers.':'so target it in pickups and trades.'}`:''}</p></div>
-  ${ups.length?`<div class="sh" style="margin-top:16px"><div><h2>Upgrades on waivers</h2><p>Add the player, drop your weakest at that spot</p></div></div><div class="box">${ups.slice(0,4).map(u=>`<div class="tp" data-id="${esc(u.fa.id)}" style="cursor:pointer"><span><b>Add ${esc(u.fa.n)}</b> <span class="mute">${esc(u.fa.t)}</span><br><span class="mute" style="font-size:12.5px">${u.worst?`Drop ${esc(u.worst.n)} · +${f1(u.g)} pts/game`:`Fills an open ${POSW[u.fa.pos].replace(/s$|men$/,m=>m==='men'?'man':'')} spot · ${f1(u.fa.ppg)} pts/game`}${u.fa.gw?` · ${u.fa.gw} gm this wk`:''}</span></span><span class="act a-add">Add</span></div>`).join('')}</div>`:''}
+  ${ups.length?`<div class="sh" style="margin-top:16px"><div><h2>Upgrades on waivers</h2><p>Clear upgrades over your weakest droppable player. Keepers and young risers are never suggested as drops.</p></div></div><div class="box">${ups.slice(0,4).map(u=>`<div class="tp" data-id="${esc(u.fa.id)}" style="cursor:pointer"><span><b>Add ${esc(u.fa.n)}</b> <span class="mute">${esc(u.fa.t)}</span><br><span class="mute" style="font-size:12.5px">${u.worst?`Drop ${esc(u.worst.n)} · +${f1(u.g)} pts/game`:`Fills an open ${POSW[u.fa.pos].replace(/s$|men$/,m=>m==='men'?'man':'')} spot · ${f1(u.fa.ppg)} pts/game`}${u.fa.gw?` · ${u.fa.gw} gm this wk`:''}</span></span><span class="act a-add">Add</span></div>`).join('')}</div>`:''}
   ${flags.length?`<div class="sh" style="margin-top:16px"><div><h2>Roster alerts</h2></div></div><div class="box">${flags.slice(0,6).map(([c,l,p,t])=>`<div class="fl" data-id="${esc(p.id)}" style="cursor:pointer"><span class="act ${c}">${l}</span><span><b>${esc(p.n)}</b> — ${esc(t)}</span></div>`).join('')}</div>`:''}`;
 }
 function renderTrade(){teamEval();renderFinder();renderMoves();
@@ -1061,7 +1076,7 @@ function openCard(id){
  $('cm').textContent=`${posN}${p.age?` · Age ${p.age}`:''} · ${TEAM[p.t]?TEAM[p.t].replace(/^the /,'').replace(/^./,c=>c.toUpperCase()):p.t}`;
  const own=s==='mine'?'On your team':s==='free'?(guessed(p)?'Likely available':'Available'):linked()?esc(league.owner[p.id]):'Likely rostered';
  const it=injTag(p);
- $('cbd').innerHTML=`${it?`<span class="bd hurt">${it}</span>`:''}${edgeTags(p).map(t=>`<span class="bd edge">${t}</span>`).join('')}<span class="bd tier">${p.tier}</span><span class="bd">#${p.rank} ${p.pos==='G'?'G':p.pos==='D'?'D':'F'}</span>${p.pp?.u==='PP1'?'<span class="bd">PP1</span>':''}<span class="bd ${s==='free'?'free':''}">${own}</span>${D.draft?`<span class="bd">${kTag(p)}</span>`:''}`;
+ $('cbd').innerHTML=`${it?`<span class="bd hurt">${it}</span>`:''}${edgeTags(p).map(t=>`<span class="bd edge">${t}</span>`).join('')}<span class="bd tier">${p.tier}</span><span class="bd">#${p.rank} ${p.pos==='G'?'G':p.pos==='D'?'D':'F'}</span>${p.pp?.u==='PP1'?'<span class="bd">PP1</span>':''}<span class="bd ${s==='free'?'free':''}">${own}</span>${D.draft?`<span class="bd">${kTag(p)}</span>`:''}${protectedWhy(p)?`<span class="bd">🔒 ${esc(protectedWhy(p))}</span>`:''}`;
  const S=p.s,cell=(v,l)=>{const n=typeof v==='number'||/^[+-]?\d+(\.\d+)?$/.test(String(v));const num=parseFloat(v);return n&&!/^\./.test(String(v))?`<div><b class="cnt" data-to="${num}" data-dec="${String(v).includes('.')?1:0}" data-pre="${String(v).startsWith('+')?'+':''}" data-suf="">${v}</b><span>${l}</span></div>`:`<div><b>${v}</b><span>${l}</span></div>`};
  $('css').innerHTML=g?cell(S.GP||p.gp,'GP')+cell(S.W||0,'W')+cell('.'+String(Math.round((p.svp||0)*1000)).padStart(3,'0'),'SV%')+cell(S.GP?f1(S.GA/S.GP).replace(/^0/,''):'—','GA/GP')+cell(S.SO||0,'SO')
   :cell(p.gp,'GP')+cell(S.G,'G')+cell(S.A,'A')+cell(S.G+S.A,'PTS')+cell((S.PM>0?'+':'')+S.PM,'+/−')+cell(f1(p.ppg),'FP/G');
@@ -1167,7 +1182,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797059535';
+const BUILD='1797082878';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
