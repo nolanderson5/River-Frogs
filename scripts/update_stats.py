@@ -379,7 +379,7 @@ def main():
             for tm in js.get('teams', []):
                 rec = ((tm.get('record') or {}).get('overall') or {})
                 tinfo[teams[tm['id']]] = {
-                    'id': tm['id'], 'abbrev': tm.get('abbrev') or '', 'logo': tm.get('logo') or '',
+                    'id': tm['id'], 'abbrev': tm.get('abbrev') or '', 'logo': tm.get('logo') or '', 'oid': (tm.get('owners') or [None])[0],
                     'mgr': [mem.get(o) for o in (tm.get('owners') or []) if mem.get(o)][:2],
                     'w': rec.get('wins', 0), 'l': rec.get('losses', 0), 't': rec.get('ties', 0),
                     'pf': round(f(rec.get('pointsFor', 0)), 1), 'pa': round(f(rec.get('pointsAgainst', 0)), 1),
