@@ -1,0 +1,27 @@
+name: News pulse
+on:
+  schedule:
+    - cron: '*/30 13-23 * * *'   # 7 AM – 6 PM Central
+    - cron: '*/30 0-5 * * *'     # 6 PM – midnight Central
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pulse
+  cancel-in-progress: true
+jobs:
+  pulse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull news, injuries and league moves
+        run: python3 scripts/news_pulse.py
+      - name: Commit pulse.json
+        run: |
+          git config user.name "Ode to Pain Scout bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pulse.json
+          git diff --cached --quiet && exit 0
+          git commit -m "News pulse $(date -u +%H:%M)"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 4; done

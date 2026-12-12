@@ -680,6 +680,13 @@ def main():
         if prev_edge.get(p['id']):
             p['edge'] = prev_edge[p['id']]
 
+    try:
+        inv = {v: k for k, v in espn2pid.items()}
+        for p in players:
+            if inv.get(p['id']) is not None:
+                p['eid'] = inv[p['id']]
+    except Exception:
+        pass
     bad = []
     for p in players:
         e = espn_info.get(p['id'])
