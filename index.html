@@ -266,6 +266,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .lgr.po .tlg{box-shadow:0 0 0 2px #2fbf71}.lgr .tlg{width:34px;height:34px;font-size:10.5px}
 .lgm{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}.lgm:last-child{border:0}.lgm.me{background:color-mix(in srgb,#4fa3ff 10%,transparent)}
 .lgm>div{display:flex;align-items:center;gap:8px;min-width:0}.lgm span{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgm b{font-size:17px;font-variant-numeric:tabular-nums;color:var(--mute)}.lgm b.w{color:var(--ink)}
+.doc h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.docq{margin:0 0 10px;padding:10px 12px;border-left:3px solid #4fa3ff;background:var(--soft);border-radius:0 10px 10px 0;font-size:13.5px;line-height:1.45}.docq small{display:block;margin-top:4px;color:var(--mute);font-size:11.5px}
 .kc h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kc .myb li{margin-bottom:6px}
 .scoutbar{margin-top:10px}
 .asgpick,.asgon{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.asgpick>span,.asgon>span{display:block;font-size:13.5px;font-weight:600;margin-bottom:8px}
@@ -1337,6 +1338,42 @@ function keepCut(p){if(status(p)!=='mine'||!linked())return null;const T=ymd(new
  return {lean,cls,why,net,fa}}
 function renderTough(){const l=P.filter(p=>status(p)==='mine').map(p=>({p,k:keepCut(p)})).filter(x=>x.k).sort((a,b)=>Math.abs(a.k.net??0)-Math.abs(b.k.net??0));$('tcS').hidden=!l.length;
  $('tc').innerHTML=l.map(({p,k})=>`<button class="row" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${esc(p.n)}</span><span class="act ${k.cls}">${k.lean.replace('Lean: ','')}</span></span><span class="meta">${esc(injTag(p)||'Slumping')}${injOf(p)?.ret?` · back ~${nice(injOf(p).ret)}`:''}${protectedWhy(p)&&!/round \d/i.test(protectedWhy(p))?' · 🔒 protected':k.net!=null?` · holding ≈ ${k.net>=0?'+':'−'}${Math.round(Math.abs(k.net))} pts`:''}</span></span><span class="val">›</span></button>`).join('')}
+// ---------- 🩺 Team Doctor (Frogs only): what the injury is, how long, and what it means for your matchups ----------
+const DX=[[/acl|achilles|torn|rupture/i,'Major tear',[16,40],'Usually season-ending or close to it. Players often need weeks after returning to look like themselves.','high'],
+ [/surgery|surgical|fracture|broken/i,'Surgery or fracture',[6,12],'Bone and surgical injuries follow a set timeline, so return dates are usually reliable, but expect rust for a week or two.','med'],
+ [/concussion|head/i,'Concussion',[1,6],'The least predictable injury in hockey. Players must clear the league’s protocol, and setbacks are common.','high'],
+ [/mcl|knee/i,'Knee',[3,8],'Sprains heal on a fairly steady curve. Skaters can lose a step early on.','med'],
+ [/high.ankle|ankle/i,'Ankle',[2,7],'High-ankle sprains linger far longer than regular ones.','med'],
+ [/groin|hip|abdom|core|oblique/i,'Groin, hip or core',[1,5],'These tend to nag and re-aggravate if rushed. Common in skaters with heavy minutes.','med'],
+ [/hamstring|quad|calf|thigh/i,'Muscle strain',[1,4],'Usually short, but the same muscle is often hurt again.','med'],
+ [/shoulder|collarbone|clavicle/i,'Shoulder',[2,10],'Ranges from a short sprain to a long separation. Shooting power can be down at first.','med'],
+ [/hand|wrist|finger|thumb|forearm/i,'Hand or wrist',[2,8],'Players can skate while hurt but struggle to shoot and pass. Scoring may lag after the return.','med'],
+ [/foot|toe/i,'Foot',[1,6],'Blocked-shot injuries. Often short, but fractures take six weeks or more.','med'],
+ [/back|neck/i,'Back or neck',[1,4],'Can flare up again later in the season.','med'],
+ [/illness|flu|sick|covid/i,'Illness',[0,1],'Short-term. Usually a game or two.','low'],
+ [/lower.body/i,'Lower body (undisclosed)',[1,4],'Teams hide the details. Anything from a bruise to a sprain.','med'],
+ [/upper.body/i,'Upper body (undisclosed)',[1,4],'Teams hide the details. Anything from a bruise to a shoulder sprain.','med'],
+ [/personal|family/i,'Personal leave',[0,2],'Not a physical injury. Return depends on the situation.','low']];
+function doctorH(p){if(!frogsOK())return '';const i=injOf(p),tag=injTag(p);if(!i||!tag||tag==='Not playing')return '';
+ const T=ymd(new Date()),txt=`${i.type||''} ${i.note||''}`,dx=DX.find(x=>x[0].test(txt))||[null,'Undisclosed',[1,4],'The team hasn’t said much, so treat the return date as a best guess.','med'];
+ const ret=i.ret&&i.ret>=T?i.ret:null,since=PULSE?.injuries?.[p.id]?.d||null,out=[];
+ const wk=ret?Math.max(0,Math.round(dDiff(T,ret)/7*10)/10):null,miss=ret?tGames(p.t,T,dayBefore(ret)):null,after=ret?tGames(p.t,ret):null;
+ const noteOk=i.note&&!/^(out|ir|day-to-day|injured reserve)$/i.test(i.note.trim());
+ // what this means for your matchups
+ const W=league?.weeks||{},w1=D.season?.w1,wkOf=d=>w1?Math.floor(dDiff(w1,d)/7)+1:null,cw=wkOf(T),rw=ret?wkOf(ret):null;
+ if(ret){out.push(`<b>Expected back:</b> ${nice(ret)}${wk!=null?` (about ${wk<1?'a few days':wk===1?'a week':wk+' weeks'})`:''}. He’ll miss about ${pl(miss,'game')}${rw&&cw&&rw>cw?`, covering ${rw-cw===1?'the rest of this week and next':`the rest of this week and ${rw-cw} more`}`:''}.`)}
+ else out.push(`<b>No return date yet.</b> For this kind of injury the usual absence is ${dx[2][0]===dx[2][1]?dx[2][0]+' weeks':`${dx[2][0]}–${dx[2][1]} weeks`}.`);
+ if(ret&&wk!=null){const [lo,hi]=dx[2];out.push(wk<lo?`<b>Timeline check:</b> that’s on the quick side for a ${dx[1].toLowerCase()} injury (usually ${lo}–${hi} weeks). Treat the date as optimistic.`:wk>hi?`<b>Timeline check:</b> longer than usual for a ${dx[1].toLowerCase()} injury (${lo}–${hi} weeks), so something more serious may be involved.`:`<b>Timeline check:</b> in line with a typical ${dx[1].toLowerCase()} injury (${lo}–${hi} weeks).`)}
+ out.push(`<b>What it is:</b> ${dx[3]}`);
+ if(since)out.push(`<b>Listed since:</b> ${nice(since)}${dDiff(since,T)>0?` (${pl(dDiff(since,T),'day')} ago)`:''}.`);
+ if(after!=null&&ret)out.push(`<b>After he’s back:</b> about ${after} games left before our fantasy season ends${after<10?', so this is close to a lost season for fantasy':''}.`);
+ const st=isIR(p)?'He’s in one of your IR slots, so he isn’t costing you a roster spot.':tag==='IR-eligible'?'He’s IR-eligible. Move him to an IR slot if one is open to free up a roster spot.':tag==='Day-to-day'?'Day-to-day: check before each game. Don’t bench him early on a light schedule.':'';
+ if(st&&status(p)==='mine')out.push(`<b>Your move:</b> ${st}`);
+ const risk={high:'High: setbacks and slow returns are common.',med:'Moderate: watch his first few games back.',low:'Low.'}[dx[4]];
+ return `<div class="panel doc"><h3>🩺 Team Doctor <span class="act ${dx[4]==='high'?'a-sell':dx[4]==='low'?'a-add':'a-watch'}">${esc(dx[1])}</span></h3>
+ ${noteOk?`<p class="docq">“${esc(i.note)}”<small>ESPN injury report</small></p>`:''}
+ <ul class="myb">${out.map(x=>`<li>${x}</li>`).join('')}<li><b>Setback risk:</b> ${risk}</li></ul>
+ <p class="mute" style="font-size:12px;margin:6px 0 0">Built from ESPN’s injury report, the team’s listed return date and typical recovery times for this kind of injury. Not medical advice, just fantasy math.</p></div>`}
 function keepCutH(p){const k=keepCut(p);if(!k)return '';return `<div class="panel kc"><h3>Keep or cut? <span class="act ${k.cls}">${k.lean}</span></h3><ul class="myb">${k.why.map(x=>`<li>${x}</li>`).join('')}</ul><p class="mute" style="font-size:12px;margin:6px 0 0">Scout’s lean, not a rule. The math assumes you’d actually play a pickup in his spot.</p></div>`}
 function keeperInfo(p){const k=KR(),dr=D?.draft?.[p.id],st=status(p);
  // a player keeps the round he was drafted in, whoever drafted him; undrafted players use the free-agent round
@@ -2095,6 +2132,7 @@ function openCard(id){
  <div id="cOver" ${ct==='over'?'':'hidden'}>
  ${injP}
  ${(()=>{const [vt,vc]=verdictOf(p);return `<div class="panel verdictp" data-v="${vc}"><div class="vt">${esc(vt)}</div><div class="take">${esc(note(p))}</div>${protectedWhy(p)?`<p class="vwhy">🔒 ${esc(protectedWhy(p))}</p>`:''}${quipFor(p)}</div>`})()}
+ ${doctorH(p)}
  ${keepCutH(p)}
  <div id="cL5"></div>
  ${pnewsH(p)}
@@ -2196,7 +2234,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797100191';
+const BUILD='1797100423';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
