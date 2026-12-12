@@ -566,7 +566,7 @@ function protectedWhy(p){if(status(p)!=='mine')return null;
  if(dr?.k===1&&kv.ok)return 'You kept him last year';
  if(myKeeperIds().has(p.id))return 'Keeper candidate';
  if(p.age&&p.age<=23&&((kv.ok&&kv.sur>=-1)||(p.proj??0)>=repl[p.pos]-.3))return 'Young player with keeper upside';
- if(dr&&dr.r<=6&&!dr.k&&(!dr.team||dr.team===myTeam()))return `Your round ${dr.r} pick`;
+ if(dr&&dr.r<=6&&!dr.k)return dr.team===myTeam()?`Your round ${dr.r} pick`:`Drafted in round ${dr.r} (his keeper value came with him)`;
  return null}
 const droppable=p=>!protectedWhy(p);
 // pick a phrase per player (stable, so the same card doesn't change wording on every refresh)
@@ -1063,7 +1063,7 @@ function keepCut(p){if(status(p)!=='mine'||!linked())return null;const T=ymd(new
  const outUntil=ret||null,gAfter=ret?tGames(p.t,ret):0,deadEnd=ret?dayBefore(ret):null;
  const deadFrom=T,deadTo=irEligible&&slotFree&&(!deadEnd||slotFree<=deadEnd)?dayBefore(slotFree):deadEnd;
  const gDead=deadTo&&deadTo>=deadFrom?tGames(fa.t,deadFrom,deadTo):0;
- const proj=p.proj,keep=keeperVal(p),keeperish=keep.sur>=.5,prot=protectedWhy(p),small=p.gp<15;
+ const proj=p.proj,keep=keeperVal(p),keeperish=keep.sur>=.5,pw=protectedWhy(p),prot=pw&&!/round \d/i.test(pw)?pw:null,small=p.gp<15;
  let net=null;if(ret){const after=(proj-fa.proj)*gAfter,cost=fa.proj*gDead;net=after-cost;
   why.push(`<b>Timeline:</b> ${tag==='Day-to-day'?'day-to-day':'out'}${inj?.type?` (${esc(inj.type.toLowerCase())})`:''}, expected back around <b>${nice(ret)}</b>. That leaves about ${gAfter} ${esc(p.t)} games before our fantasy season ends.`);
   if(irEligible&&slotFree&&slotFree<ret)why.push(onIR?`<b>He’s in an IR slot</b>, so holding him costs you nothing right now.`:`<b>IR slot:</b> ${slotFree===T?'you have one open now. Move him there and holding costs nothing.':`yours are full, but one should open around ${nice(slotFree)} when ${esc(irMates.find(x=>injOf(x)?.ret===slotFree)?.n||'a player')} returns. Until then he ties up a bench spot (~${pl(tGames(fa.t,T,dayBefore(slotFree)),'game')} a pickup could play).`}`);
@@ -1080,12 +1080,13 @@ function keepCut(p){if(status(p)!=='mine'||!linked())return null;const T=ymd(new
  const pn=D.pnotes?.[p.n];if(pn&&ageDays(pn.date)<=4)why.push(`<b>Latest:</b> ${esc(pn.head)}.`);
  if(small)why.push(`<b>Small sample:</b> only ${pl(p.gp,'game')} this season, so his projection is shaky in both directions.`);
  if(prot)why.unshift(`🔒 <b>Protected:</b> ${esc(prot)}. The Scout never suggests cutting him.`);
+ else if(pw)why.push(`<b>Draft slot:</b> ${esc(pw.toLowerCase().startsWith('your')?pw:pw)}. That keeps him off the Scout’s drop suggestions, but this one’s your call.`);
  const band=Math.max(12,ret?.1*fa.proj*gAfter:12)*(small?1.6:1);
  let lean,cls;if(prot){lean='Keep him';cls='a-add'}else if(keeperish&&(net==null||net>-25)){lean='Lean: hold him';cls='a-add'}else if(net==null){lean=hurt(p)?'Toss-up: wait for a return date':'Toss-up';cls='a-watch'}else if(net>=band){lean='Lean: hold him';cls='a-add'}else if(net<=-band){lean='Lean: cut him';cls='a-sell'}else{lean='Toss-up';cls='a-watch'}
  if(!prot&&net!=null&&Math.abs(net)<band)why.push(`<b>Why it’s close:</b> the gap is small enough that it comes down to how you feel about his role when he’s back${small?' and how real his small sample is':''}.`);
  return {lean,cls,why,net,fa}}
 function renderTough(){const l=P.filter(p=>status(p)==='mine').map(p=>({p,k:keepCut(p)})).filter(x=>x.k).sort((a,b)=>Math.abs(a.k.net??0)-Math.abs(b.k.net??0));$('tcS').hidden=!l.length;
- $('tc').innerHTML=l.map(({p,k})=>`<button class="row" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${esc(p.n)}</span><span class="act ${k.cls}">${k.lean.replace('Lean: ','')}</span></span><span class="meta">${esc(injTag(p)||'Slumping')}${injOf(p)?.ret?` · back ~${nice(injOf(p).ret)}`:''}${protectedWhy(p)?' · 🔒 protected':k.net!=null?` · holding ≈ ${k.net>=0?'+':'−'}${Math.round(Math.abs(k.net))} pts`:''}</span></span><span class="val">›</span></button>`).join('')}
+ $('tc').innerHTML=l.map(({p,k})=>`<button class="row" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${esc(p.n)}</span><span class="act ${k.cls}">${k.lean.replace('Lean: ','')}</span></span><span class="meta">${esc(injTag(p)||'Slumping')}${injOf(p)?.ret?` · back ~${nice(injOf(p).ret)}`:''}${protectedWhy(p)&&!/round \d/i.test(protectedWhy(p))?' · 🔒 protected':k.net!=null?` · holding ≈ ${k.net>=0?'+':'−'}${Math.round(Math.abs(k.net))} pts`:''}</span></span><span class="val">›</span></button>`).join('')}
 function keepCutH(p){const k=keepCut(p);if(!k)return '';return `<div class="panel kc"><h3>Keep or cut? <span class="act ${k.cls}">${k.lean}</span></h3><ul class="myb">${k.why.map(x=>`<li>${x}</li>`).join('')}</ul><p class="mute" style="font-size:12px;margin:6px 0 0">Scout’s lean, not a rule. The math assumes you’d actually play a pickup in his spot.</p></div>`}
 function keeperInfo(p){const k=KR(),dr=D?.draft?.[p.id],st=status(p);
  // a player keeps the round he was drafted in, whoever drafted him; undrafted players use the free-agent round
@@ -1743,7 +1744,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797091182';
+const BUILD='1797091211';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
