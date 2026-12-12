@@ -176,7 +176,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 
 
 <section class="view" id="v-players">
- <div class="seg2" id="plTab" role="group" aria-label="Player sections"><button data-v="fa" aria-pressed="true">Free agents</button><button data-v="all">All players</button><button data-v="st">Streaming</button></div>
+ <div class="seg2" id="plTab" role="group" aria-label="Player sections"><button data-v="fa" aria-pressed="true">Free agents</button><button data-v="all">All</button><button data-v="st">Streaming</button><button data-v="wl">Watch list</button></div>
  <div id="wWire">
  <div class="sh"><div><h2>Free agents</h2><p id="wSub">Best available, by fantasy points per game</p></div></div>
  <div class="chips" id="wPos"><button data-v="F" aria-pressed="true">Forwards</button><button data-v="D">Defense</button><button data-v="G">Goalies</button></div>
@@ -189,6 +189,12 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div class="chips" id="pF"><button data-v="all" aria-pressed="true">All</button><button data-v="F">Forwards</button><button data-v="D">Defense</button><button data-v="G">Goalies</button><button data-v="mine">My team</button><button data-v="free">Available</button></div>
  <div class="chips" id="pS"><button data-v="ppg" aria-pressed="true">Best now</button><button data-v="wk">This week</button><button data-v="hot">Trending up</button><button data-v="brk">Breakout signs</button><button data-v="sell">Sell-high</button><button data-v="ros">Rest of season</button><button data-v="young">Young guns</button><button data-v="edge">Tracking</button></div>
  <div class="box" id="pList"></div>
+ </div>
+ <div id="wWatch" hidden>
+ <div class="sh"><div><h2>Watch list</h2><p id="wlSub"></p></div></div>
+ <div class="chips" id="wlS"><button data-v="alert" aria-pressed="true">Latest</button><button data-v="free">Available</button><button data-v="ppg">Best now</button><button data-v="new">Recently added</button></div>
+ <div class="box" id="wlLog"></div>
+ <div class="box" id="wlList" style="margin-top:12px"></div>
  </div>
  <div id="wPlan" hidden>
  <div class="sec"><div class="sh"><div><h2>Streaming planner</h2><p id="wpP">Pick a week to plan streamers and see the schedule</p></div></div>
@@ -218,6 +224,13 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 @keyframes ldot{70%{box-shadow:0 0 0 8px rgba(47,191,113,0)}100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}}
 @media (prefers-reduced-motion:reduce){.ldot{animation:none}}
 .crs-t{padding:14px 14px 6px;font-size:13px;font-weight:700;color:var(--ink2);border-bottom:1px solid var(--line)}
+.cbt{display:flex;gap:8px;flex:none}
+#cw{width:38px;padding:0;font-size:19px;border-radius:50%;line-height:1}#cw.on{background:#f5b841;border-color:#f5b841;color:#1b1300}
+.wst{font-style:normal;color:#f5b841;margin-right:4px;font-size:.9em}
+.wln{display:flex;gap:7px;align-items:baseline;font-size:13px;line-height:1.35;color:var(--ink2);margin-top:3px;text-align:left}
+.wln i{flex:none;width:7px;height:7px;border-radius:50%;transform:translateY(-1px);background:currentColor}
+.wln i.d-a-add{background:#2fbf71}.wln i.d-a-sell{background:#e5484d}.wln i.d-a-watch{background:#f5b841}.wln i.d-a-buy{background:#4fa3ff}.wln i.d-a-drop{background:#8aa0b5}
+#plTab button{white-space:nowrap}[data-skin=hud] #plTab button,#plTab button{font-size:14px;padding:0 4px}
 #toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;max-width:min(92vw,420px);background:#0f2236;color:#eaf2f8;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.35;box-shadow:0 8px 28px rgba(0,0,0,.35);transition:opacity .25s,transform .25s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -381,7 +394,7 @@ dialog::backdrop{background:rgba(5,15,25,.55)}
 .quip b{font-style:normal;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--red);display:block;margin-bottom:2px}
 </style>
 <dialog id="sheet" aria-label="Story"><div class="shh"><button id="shx" aria-label="Close">✕</button></div><div id="shb"></div></dialog>
-<dialog id="card" aria-labelledby="cn"><div class="ch" id="chd"><div class="r1"><span class="mono" id="cmo"></span><div class="nmw"><h2 id="cn"></h2><p id="cm"></p></div><button id="cx" aria-label="Close">✕</button></div><div class="badges" id="cbd"></div><div class="ss" id="css"></div></div><div class="cb" id="cb"></div></dialog>
+<dialog id="card" aria-labelledby="cn"><div class="ch" id="chd"><div class="r1"><span class="mono" id="cmo"></span><div class="nmw"><h2 id="cn"></h2><p id="cm"></p></div><div class="cbt"><button id="cw" aria-pressed="false" aria-label="Add to watch list">☆</button><button id="cx" aria-label="Close">✕</button></div></div><div class="badges" id="cbd"></div><div class="ss" id="css"></div></div><div class="cb" id="cb"></div></dialog>
 
 <script>
 {
@@ -605,7 +618,7 @@ function row(p,withNote,right){
  const s=status(p),st=s==='mine'?'':s==='free'?(guessed(p)?'Likely available':(p.espn?.own!=null?`${p.espn.own}% rostered${p.espn.chg>=3?' ▲':''}`:'')):linked()?esc(league.owner[p.id]):'';
  const bits=[esc(TEAM[p.t]?p.t:p.t)];if(SHOWK){if(p.age)bits.push('Age '+p.age);bits.push(kTag(p))}if(WK.has)bits.push(p.gw?pl(p.gw,'game')+' this week':'no games this week');
  if(p.pos==='G'){if(GST[p.id])bits.push(`<b class="up">${GST[p.id]==='confirmed'?'Starting today':GST[p.id]==='projected'?'Projected to start':'Likely starting'}</b>`);else if(GTEAM[p.t])bits.push('Backup today')}if(st)bits.push(st);
- return `<button class="row" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${esc(p.n)}</span>${injTag(p)?`<span class="act a-ir">${injTag(p)}</span>`:actH(p)}</span><span class="meta">${bits.join(' · ')}</span>${withNote?`<span class="note">${esc(note(p))}</span>`:''}</span><span class="val">${right||`<b>${f1(p.ppg)}</b>${trendH(p)}`}</span></button>`;
+ return `<button class="row" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${watched(p.id)?'<i class="wst" aria-label="On your watch list">★</i>':''}${esc(p.n)}</span>${injTag(p)?`<span class="act a-ir">${injTag(p)}</span>`:actH(p)}</span><span class="meta">${bits.join(' · ')}</span>${withNote?`<span class="note">${esc(note(p))}</span>`:''}</span><span class="val">${right||`<b>${f1(p.ppg)}</b>${trendH(p)}`}</span></button>`;
 }
 const WKR={h:'Proj. total',f:p=>`<b>${f1(p.wk)}</b><small class="mute">pts · ${pl(p.gw,'game')} left</small>`};
 const listH=(arr,withNote,right)=>arr.length?HEAD.replace('Pts/G · 2 wk',right?right.h:'Pts/game')+arr.map(p=>row(p,withNote,right&&right.f(p))).join(''):'';
@@ -644,6 +657,10 @@ function myBriefing(){const mt=myTeam();if(!mt||!linked())return [];const out=[]
  {const bl=P.filter(p=>status(p)==='taken'&&p.pos!=='G'&&p.gp>=15&&(p.due||0)>=.5&&p.rank<=70&&!hurt(p)).sort((a,b)=>(b.proj-b.ppg)-(a.proj-a.ppg))[0];if(bl)add(4,`<b>Buy-low target:</b> <a data-id="${esc(bl.id)}">${esc(bl.n)}</a> (${esc(league.owner[bl.id])}) has ${bl.s.G} goals on chances worth about ${f1(bl.xg)}. His price may never be lower.`)}
  // young keeper sleeper on waivers
  {const yk=P.filter(p=>status(p)==='free'&&!hurt(p)&&p.age&&p.age<=22&&p.gp>=10&&(p.proj??0)>=repl[p.pos]-.2).sort((a,b)=>b.proj-a.proj)[0];if(yk)add(3,`<b>Keeper sleeper:</b> <a data-id="${esc(yk.id)}">${esc(yk.n)}</a>, ${yk.age}, is free. Grab him now and he’d cost a round ${keeperInfo(yk).cost} pick to keep.`)}
+ // watch list
+ {const w=WL(),T0=Date.now(),ev=(ui.wlog||[]).filter(x=>w[x.id]&&byId[x.id]&&T0-Date.parse(x.t)<2*864e5);const av=ev.filter(x=>x.k==='avail'&&status(byId[x.id])==='free');
+  if(av.length)add(8.5,`<b>From your watch list:</b> ${av.slice(0,2).map(x=>`<a data-id="${esc(x.id)}">${esc(byId[x.id].n)}</a>`).join(' and ')} ${av.length>1?'were':'was'} dropped and ${av.length>1?'are':'is'} available.`);
+  else{const up=ev.find(x=>x.k==='up');if(up)add(4.2,`<b>Watch list:</b> <a data-id="${esc(up.id)}">${esc(byId[up.id].n)}</a>. ${esc(up.txt)}`)}}
  return out.sort((a,b)=>b.sc-a.sc).slice(0,5)}
 function renderBrief(){
  const mb=myBriefing(),b=D.briefing;
@@ -1277,11 +1294,62 @@ function mixH(p){
  const neg=p.pos==='G'?s.GA*w.GA:0;
  return `<div class="mix">${pos.map(x=>`<i style="width:${x[1]/tot*100}%;background:${x[2]}"></i>`).join('')}</div><div class="mixl">${pos.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]}<b>${Math.round(x[1])}</b></span>`).join('')}${neg?`<span><i style="background:var(--line)"></i>Goals against<b class="down">−${Math.round(-neg)}</b></span>`:''}</div>`;
 }
+// ---------- watch list (up to 50, saved on this phone) ----------
+const WMAX=50;
+const WL=()=>ui.watch||(ui.watch={});
+const watched=id=>!!WL()[id];
+function wSnap(p){return {o:linked()?(league.owner[p.id]||'free'):'',inj:injTag(p)||'',pp:p.pp?.u||'',gs:GST[p.id]==='confirmed'?ymd(new Date()):''}}
+function toggleWatch(id){const p=byId[id];if(!p)return;const w=WL();
+ if(w[id]){delete w[id];toast(`Removed <b>${esc(p.n)}</b> from your watch list`)}
+ else{if(Object.keys(w).length>=WMAX){toast(`Your watch list is full (${WMAX}). Remove someone first.`);return}
+  w[id]={at:new Date().toISOString(),ppg:+f1(p.ppg),proj:+f1(p.proj),own:p.espn?.own??null,s:wSnap(p)};toast(`★ Watching <b>${esc(p.n)}</b>. You’ll see here when anything changes.`)}
+ save();cardStar(p);refresh()}
+function cardStar(p){const b=$('cw'),on=watched(p.id);b.textContent=on?'★':'☆';b.setAttribute('aria-label',on?'Remove from watch list':'Add to watch list');b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)}
+function wLog(id,kind,txt){(ui.wlog=ui.wlog||[]).unshift({id,k:kind,t:new Date().toISOString(),txt});ui.wlog=ui.wlog.filter(x=>Date.now()-Date.parse(x.t)<7*864e5).slice(0,150)}
+// compare each watched player with what we saw last time and log anything that changed
+function watchDiff(){const w=WL(),pops=[];
+ for(const id in w){const p=byId[id];if(!p)continue;const o=w[id].s||{},n=wSnap(p);
+  if(linked()&&o.o){if(o.o!=='free'&&n.o==='free'){wLog(id,'avail',`Dropped by ${o.o}. Available now.`);pops.push(`<b>${esc(p.n)}</b> was dropped and is available`)}
+   else if(o.o==='free'&&n.o!=='free')wLog(id,'gone',n.o===myTeam()?'Added to your team.':`Picked up by ${n.o}.`);
+   else if(o.o!=='free'&&n.o!=='free'&&o.o!==n.o)wLog(id,'move',n.o===myTeam()?`Traded to your team from ${o.o}.`:`Traded from ${o.o} to ${n.o}.`)}
+  if(o.inj!==n.inj){if(!n.inj)wLog(id,'up','Back from injury.');else wLog(id,'hurt',`Injury update: ${n.inj}.`)}
+  if(o.pp!==n.pp&&(o.pp==='PP1'||n.pp==='PP1'))wLog(id,n.pp==='PP1'?'up':'down',n.pp==='PP1'?'Promoted to the top power play.':'Dropped off the top power play.');
+  if(n.gs&&o.gs!==n.gs){wLog(id,'up','Confirmed to start in net today.');if(n.o==='free'||n.o===myTeam())pops.push(`<b>${esc(p.n)}</b> confirmed to start`)}
+  w[id].s=n}
+ if(pops.length)setTimeout(()=>toast('★ '+pops.slice(0,3).join(' · ')),500)}
+// what is worth knowing about a watched player right now (best first)
+function watchNotes(p){const out=[],T=Date.now(),w=WL()[p.id]||{},free=status(p)==='free';
+ for(const x of (ui.wlog||[]))if(x.id===p.id&&T-Date.parse(x.t)<3*864e5)out.push({sc:x.k==='avail'?10:x.k==='hurt'?7:x.k==='up'?6:4,txt:x.txt,cls:x.k==='avail'||x.k==='up'?'a-add':x.k==='hurt'||x.k==='down'?'a-sell':'a-drop'});
+ if(GST[p.id]&&!out.some(o=>/start in net/.test(o.txt)))out.push({sc:5,txt:`${gsWord(GST[p.id])} to start today.`,cls:gsCls(GST[p.id])});
+ const pn=D.pnotes?.[p.n];if(pn&&ageDays(pn.date)<=2)out.push({sc:5.5,txt:pn.head,cls:'a-buy',news:1});
+ else{const nw=(freshNews()||[]).find(x=>x.player===p.n&&ageDays(x.date)<=2);if(nw)out.push({sc:5,txt:nw.text,cls:nw.impact==='down'?'a-sell':nw.impact==='up'?'a-add':'a-watch',news:1})}
+ if(p.trend!=null&&p.trend>=.8)out.push({sc:4.5,txt:`Heating up: ${f1(p.recPpg)} pts a game over the last 2 weeks.`,cls:'a-add'});
+ else if(p.trend!=null&&p.trend<=-.8)out.push({sc:3,txt:`Cooling off: ${f1(Math.max(0,p.recPpg))} pts a game over the last 2 weeks.`,cls:'a-sell'});
+ if(free&&(p.espn?.chg||0)>=3)out.push({sc:4,txt:`Others are noticing: rostered in ${p.espn.own}% of ESPN leagues, up ${f1(p.espn.chg)} this week.`,cls:'a-watch'});
+ if(free&&linked()&&myTeam()){const wk=myActive().filter(x=>x.pos===p.pos&&droppable(x)).sort((a,b)=>a.form-b.form)[0];if(wk&&p.form-wk.form>=.45&&!hurt(p))out.push({sc:6.5,txt:`Better than your ${esc(wk.n)} right now.`,cls:'a-add'})}
+ return out.sort((a,b)=>b.sc-a.sc)}
+function renderWatch(){if(!D||$('wWatch').hidden&&ui.pl!=='wl')return;
+ const w=WL(),ids=Object.keys(w).filter(id=>byId[id]),n=ids.length,srt=ui.wls||'alert';setP('wlS',srt);
+ $('wlSub').textContent=n?`${n} of ${WMAX} players · saved on this phone`:`Up to ${WMAX} players · saved on this phone`;
+ if(!n){$('wlLog').innerHTML='';$('wlList').innerHTML=`<div class="empty" style="text-align:left;line-height:1.5"><b>Tap ☆ on any player’s card.</b><br>This list keeps an eye on them for you: it flags when one is dropped and available, gets hurt or comes back, moves onto the top power play, is confirmed in net, heats up, or has fresh news. You’ll also see when he’d be an upgrade on your roster.</div>`;$('wlLog').hidden=true;return}
+ // timeline
+ const log=(ui.wlog||[]).filter(x=>w[x.id]&&byId[x.id]&&Date.now()-Date.parse(x.t)<3*864e5).slice(0,8);
+ $('wlLog').hidden=!log.length;
+ $('wlLog').innerHTML=log.length?`<div class="crs-t" style="border-bottom:1px solid var(--line)">What changed</div>`+log.map(x=>{const p=byId[x.id];return `<button class="row wlc" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${esc(p.n)}</span></span><span class="meta">${esc(x.txt)}</span></span><span class="val"><small class="mute">${ago(x.t)}</small></span></button>`}).join(''):'';
+ let l=ids.map(id=>byId[id]);const top=p=>watchNotes(p)[0]?.sc||0;
+ if(srt==='free')l=l.filter(p=>status(p)==='free').sort((a,b)=>b.form-a.form);
+ else if(srt==='ppg')l.sort((a,b)=>b.form-a.form);
+ else if(srt==='new')l.sort((a,b)=>Date.parse(w[b.id].at)-Date.parse(w[a.id].at));
+ else l.sort((a,b)=>top(b)-top(a)||b.form-a.form);
+ $('wlList').innerHTML=l.length?l.map(p=>{const ns=watchNotes(p),st=status(p),own=st==='mine'?'Your team':st==='free'?'Available':linked()?esc(league.owner[p.id]):'Rostered',ww=w[p.id],days=(Date.now()-Date.parse(ww.at))/864e5,dl=p.ppg-(ww.ppg??p.ppg);
+  const meta=[esc(p.t),`<b class="${st==='free'?'up':''}">${own}</b>`];if(WK.has)meta.push(p.gw?pl(p.gw,'game')+' this wk':'no games this wk');if(days>=3&&Math.abs(dl)>=.1)meta.push(`<span class="${dl>0?'up':'down'}">${dl>0?'+':'−'}${f1(Math.abs(dl))} pts/g since you added him</span>`);
+  return `<button class="row" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${esc(p.n)}</span>${injTag(p)?`<span class="act a-ir">${injTag(p)}</span>`:''}</span><span class="meta">${meta.join(' · ')}</span>${ns.slice(0,2).map(x=>`<span class="wln"><i class="d-${x.cls}"></i>${esc(x.txt)}</span>`).join('')}</span><span class="val"><b>${f1(p.ppg)}</b>${trendH(p)}</span></button>`}).join(''):'<div class="empty">Nobody on your watch list is available right now.</div>';
+}
 function openCard(id){
  const p=byId[id];if(!p)return;const g=p.pos==='G',s=status(p),a=action(p);
  const tc=TC[p.t]||['#0b1f33','#174a7c'],posN=g?'Goalie':p.pos==='D'?'Defenseman':({C:'Center',L:'Left wing',R:'Right wing'}[p.sl]||'Forward');
  $('chd').style.background=`linear-gradient(135deg,${tc[0]} 0%,${tc[0]} 45%,${tc[1]} 140%)`;
- $('cmo').textContent=p.t;$('cn').textContent=p.n;
+ $('cmo').textContent=p.t;$('cn').textContent=p.n;$('cw').dataset.id=p.id;cardStar(p);
  $('cm').textContent=`${posN}${p.age?` · Age ${p.age}`:''} · ${TEAM[p.t]?TEAM[p.t].replace(/^the /,'').replace(/^./,c=>c.toUpperCase()):p.t}`;
  const own=s==='mine'?'On your team':s==='free'?(guessed(p)?'Likely available':'Available'):linked()?esc(league.owner[p.id]):'Likely rostered';
  const it=injTag(p);
@@ -1343,7 +1411,7 @@ function route(){
  if(v==='home'&&D){countUp($('mu'));wpEffects()}
 }
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
-function refresh(){compute();if(!D)return;$('asof').innerHTML=myTeam()?`<span class="vw">Viewing as <b>${esc(myTeam())}</b> ▾</span> · updated ${ASOF}`:`updated ${ASOF}`;{const ts=$('teamSel'),tt=teams();ts.hidden=!tt.length;ts.classList.toggle('ov',!!myTeam());if(tt.length)ts.innerHTML=`<option value="">Pick your team</option>`+tt.map(t=>`<option value="${esc(t)}"${t===myTeam()?' selected':''}>${t===myTeam()?'Viewing as ':''}${esc(t)}</option>`).join('')}$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';renderHome();renderWaivers();renderPlayers();renderTrade();renderNews();save()}
+function refresh(){compute();if(!D)return;try{watchDiff()}catch(e){}$('asof').innerHTML=myTeam()?`<span class="vw">Viewing as <b>${esc(myTeam())}</b> ▾</span> · updated ${ASOF}`:`updated ${ASOF}`;{const ts=$('teamSel'),tt=teams();ts.hidden=!tt.length;ts.classList.toggle('ov',!!myTeam());if(tt.length)ts.innerHTML=`<option value="">Pick your team</option>`+tt.map(t=>`<option value="${esc(t)}"${t===myTeam()?' selected':''}>${t===myTeam()?'Viewing as ':''}${esc(t)}</option>`).join('')}$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';renderHome();renderWaivers();renderPlayers();renderTrade();renderNews();renderWatch();save()}
 
 document.addEventListener('click',e=>{
  if(e.target.closest('a[href]'))return;
@@ -1363,7 +1431,7 @@ $('wkSel').addEventListener('change',e=>{ui.wk=e.target.value;renderPlanner();sa
 $('teamSel').addEventListener('change',e=>{ui.team=e.target.value||null;refresh()});chip('wFil','wfil',renderWaivers);chip('pF','pf',renderPlayers);chip('pS','ps',renderPlayers);
 const ntab=v=>{setP('nTab',v);$('nNews').hidden=v!=='news';$('nPP').hidden=v!=='pp';$('nGS').hidden=v!=='gs';$('nRM').hidden=v!=='rm'};
 const ttab=v=>{ui.tt=v;setP('tTab',v);$('tRoster').hidden=v!=='roster';$('tReport').hidden=v!=='report';$('tTrades').hidden=v!=='trades';$('tMoves').hidden=v!=='moves';save()};
-const pltab=v=>{ui.pl=v;setP('plTab',v);$('wWire').hidden=v!=='fa';$('plAll').hidden=v!=='all';$('wPlan').hidden=v!=='st';save()};
+const pltab=v=>{ui.pl=v;setP('plTab',v);$('wWire').hidden=v!=='fa';$('plAll').hidden=v!=='all';$('wPlan').hidden=v!=='st';$('wWatch').hidden=v!=='wl';if(v==='wl')renderWatch();save()};
 const wtab=v=>pltab(v==='plan'?'st':'fa');
 $('tTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ttab(b.dataset.v)});
 $('plTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pltab(b.dataset.v)});
@@ -1375,6 +1443,8 @@ $('nTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)n
 $('rmF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.rmf=b.dataset.v;renderRumors();save()});
 $('q').addEventListener('input',()=>{ui.lim=40;renderPlayers()});
 $('cx').addEventListener('click',()=>$('card').close());
+$('cw').addEventListener('click',()=>toggleWatch($('cw').dataset.id));
+$('wlS').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.wls=b.dataset.v;save();renderWatch()});
 $('card').addEventListener('change',e=>{if(e.target.id!=='cmpSel')return;const p=byId[$('card').dataset.id],d=byId[e.target.value];if(!p||!d)return;(ui.cmp??={})[p.pos]=d.id===cmpPool(p)[0]?.id?null:d.id;save();$('cmpBox').innerHTML=cmpH(p,d)});
 $('card').addEventListener('click',e=>{
  if(e.target===$('card')){$('card').close();return}
@@ -1398,7 +1468,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797087079';
+const BUILD='1797087497';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai])=>{
