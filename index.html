@@ -1371,7 +1371,12 @@ function doctorH(p){if(!frogsOK())return '';const i=injOf(p),tag=injTag(p);if(!i
  if(since)out.push(`<b>Listed since:</b> ${nice(since)}${dDiff(since,T)>0?` (${pl(dDiff(since,T),'day')} ago)`:''}.`);
  if(after!=null&&ret)out.push(after<1?`<b>After he’s back:</b> his return lands after our fantasy season ends. For fantasy, this season is over.`:`<b>After he’s back:</b> about ${after} games left before our fantasy season ends${after<10?', so this is close to a lost season for fantasy':''}.`);
  const st=isIR(p)?'He’s in one of your IR slots, so he isn’t costing you a roster spot.':tag==='IR-eligible'?'He’s IR-eligible. Move him to an IR slot if one is open to free up a roster spot.':tag==='Day-to-day'?'Day-to-day: check before each game. Don’t bench him early on a light schedule.':'';
- if(st&&status(p)==='mine')out.push(`<b>Your move:</b> ${st}`);
+ if(status(p)==='mine'){const k=keepCut(p);let dm='';
+  if(k){const pw=protectedWhy(p),hard=pw&&!/round \d/i.test(pw);
+   dm=hard?`Don’t drop him: ${esc(pw.toLowerCase())}.`:/cut/i.test(k.lean)?`<b>Consider dropping him.</b> Holding him costs you about ${Math.round(Math.abs(k.net||0))} pts over the rest of the season compared with <a data-id="${esc(k.fa.id)}">${esc(k.fa.n)}</a>, the best available ${p.pos==='D'?'defenseman':p.pos==='G'?'goalie':'forward'}.`
+    :/hold/i.test(k.lean)?`<b>Hold him.</b> He’s worth about ${Math.round(Math.abs(k.net||0))} more pts than the best pickup (<a data-id="${esc(k.fa.id)}">${esc(k.fa.n)}</a>) once he’s back.`
+    :`<b>Drop or hold is a toss-up.</b> Once he’s back he’s worth about the same as <a data-id="${esc(k.fa.id)}">${esc(k.fa.n)}</a>, the best available ${p.pos==='D'?'defenseman':p.pos==='G'?'goalie':'forward'}, so it comes down to his role when he returns. The Keep or cut? breakdown is just below.`}
+  out.push(`<b>Your move:</b> ${[st,dm].filter(Boolean).join(' ')}`)}
  const risk={high:'High: setbacks and slow returns are common.',med:'Moderate: watch his first few games back.',low:'Low.'}[dx[4]];
  return `<div class="panel doc"><h3>🩺 Team Doctor <span class="act ${dx[4]==='high'?'a-sell':dx[4]==='low'?'a-add':'a-watch'}">${esc(dx[1])}</span></h3>
  ${noteOk?`<p class="docq">“${esc(i.note)}”<small>ESPN injury report</small></p>`:''}
@@ -2238,7 +2243,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797100441';
+const BUILD='1797100641';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
