@@ -475,6 +475,10 @@ const hurt=p=>{const t=injTag(p);return t==='IR'||t==='Out'||t==='Not playing'||
 const active=arr=>arr.filter(p=>!isIR(p));
 const myActive=()=>active(P.filter(p=>status(p)==='mine'));
 
+function sellable(p){if(p.pos==='G'||p.tier==='Elite'||p.rank<=(p.pos==='D'?20:40))return false;
+ try{if(locks().has(p.id))return false}catch(e){}
+ if(p.age&&p.age<=23&&(p.trend??0)>0)return false;
+ return p.vor>.3&&p.ppg-(p.proj??p.ppg)>=.3&&(p.gap<=-3||(p.A.pdo||1)>=1.035)&&p.sell>.6}
 function action(p){
  const s=status(p),hot=p.trend!=null&&p.trend>.8,cold=p.trend!=null&&p.trend<-.3,elite=p.tier==='Elite',G=p.pos==='G';
  const under=!G&&p.gap>=2&&(p.pc.sc??.5)>=.5;
@@ -484,7 +488,8 @@ function action(p){
   return null}
  if(s==='mine'){
   if(isIR(p))return['ir',injTag(p)||'IR'];
-  if(!G&&p.vor>.3&&(p.gap<=-3||(p.A.pdo||1)>=1.03)&&p.sell>.6)return['sell','Sell high'];
+  // sell high only for mid-tier guys playing over their heads, never your stars, keepers or untouchables
+  if(sellable(p))return['sell','Sell high'];
   if(p.vor<-.6&&!(p.brk>.8)&&!under)return['drop','Drop'];
   return null}
  if(!G&&p.vor>0&&under&&!hot&&(cold||p.trend==null||p.trend<.3))return['buy','Buy low'];
@@ -873,7 +878,7 @@ function lineup(ps){const by=k=>ps.filter(p=>p.pos===k).map(tal).sort((a,b)=>b-a
 function findTrades(){
  const mine=myActive(),L=locks(),base=lineup(mine),out=[];
  const others=active(P.filter(p=>status(p)==='taken'&&(p.pos==='G'?(p.s.GP||p.gp)>=8:p.gp>=10)));
- for(const g of mine){if(g.pos==='G'||L.has(g.id)||unlucky(g))continue;
+ for(const g of mine){if(g.pos==='G'||g.tier==='Elite'||L.has(g.id)||unlucky(g))continue;
   for(const t of others){if(t.pos!==g.pos||lucky(t)||t.ppg<g.ppg-.2)continue;
    if(t.trend!=null&&g.trend!=null&&t.trend<g.trend-1.5)continue;
    const edge=tal(t)-tal(g),sg=seen_(g),st=seen_(t);
@@ -890,7 +895,7 @@ function findTrades(){
 function tradeWhy(x){const {g,t}=x,ln=n=>n.split(' ').slice(-1)[0],r=[];
  if(unlucky(t))r.push(`${ln(t.n)} has ${f1(t.gap)} fewer goals than his chances say, so points should pick up`);
  else if(t.pos==='G')r.push(`${ln(t.n)} gets more of his team’s starts`);
- if(lucky(g))r.push(`${ln(g.n)} is scoring above his chances, so sell while it looks good`);
+ if(lucky(g))r.push(`${ln(g.n)} is scoring above his chances, so his value is at its peak`);
  if(t.pos!=='G'&&t.pp?.u==='PP1'&&g.pp?.u!=='PP1')r.push(`${ln(t.n)} is on the top power play`);
  if(t.pos!=='G'&&(t.trend||0)>.5&&r.length<2)r.push(`${ln(t.n)} is trending up`);
  if(!r.length)r.push(`${ln(t.n)}’s underlying numbers are stronger`);
@@ -1131,7 +1136,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797041739';
+const BUILD='1797043293';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{

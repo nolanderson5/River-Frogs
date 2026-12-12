@@ -522,7 +522,7 @@ def main():
     isadd = lambda p: p['_vor'] >= .2 or (p['_brk'] > 1 and p['_vor'] > -.4) or p['id'] in chg
     lists = {'add': sorted([p for p in sk if p['_free']], key=lambda p: -((2 if isadd(p) else 0) + p['_vor'] + .4 * p['_sig']['trend']))[:8],
              'brk': sorted([p for p in sk if p['_brk'] > .6 and not p['_elite']], key=lambda p: -p['_brk'])[:8],
-             'sell': sorted([p for p in sk if p['_vor'] > 0 and p['_sell'] > .4], key=lambda p: -p['_sell'])[:8]}
+             'sell': sorted([p for p in sk if p['_vor'] > 0 and p['_sell'] > .4 and not p['_elite']], key=lambda p: -p['_sell'])[:8]}
     for t, arr in lists.items():
         for p in arr:
             if (T, p['id'], t) not in have:
