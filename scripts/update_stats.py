@@ -442,11 +442,21 @@ def main():
             log.append(f'ESPN activity unavailable: {str(e)[:80]}')
         # ---------- ESPN projections + ownership (credible, in this league's exact scoring) ----------
         try:
-            flt = {'players': {'filterStatus': {'value': ['FREEAGENT', 'WAIVERS', 'ONTEAM']}, 'limit': 1100,
-                               'sortPercOwned': {'sortPriority': 1, 'sortAsc': False}}}
-            kj = json.loads(get(f"{url.split('?')[0]}?view=kona_player_info", tries=2, headers={'X-Fantasy-Filter': json.dumps(flt)}))
+            kplayers = []
+            for off in range(0, 1000, 100):
+                flt = {'players': {'filterStatus': {'value': ['FREEAGENT', 'WAIVERS', 'ONTEAM']}, 'limit': 100, 'offset': off,
+                                   'sortPercOwned': {'sortPriority': 1, 'sortAsc': False}}}
+                try:
+                    kj = json.loads(get(f"{url.split('?')[0]}?view=kona_player_info", tries=2, headers={'X-Fantasy-Filter': json.dumps(flt)}))
+                except Exception as e:
+                    log.append(f'ESPN players page {off} failed: {str(e)[:60]}'); break
+                page = kj.get('players') or []
+                kplayers += page
+                if len(page) < 100:
+                    break
+            log.append(f'ESPN player pages: {len(kplayers)} players, {sum(1 for e in kplayers if (e.get("player") or {}).get("stats"))} with stats')
             n_es = 0
-            for e in kj.get('players') or []:
+            for e in kplayers:
                 pl = e.get('player') or {}
                 pid = espn2pid.get(pl.get('id'))
                 nm = pl.get('fullName')
