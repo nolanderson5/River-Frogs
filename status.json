@@ -1,6 +1,6 @@
 {
  "ok": false,
- "ran": "2026-12-12T15:53:44+00:00",
+ "ran": "2026-12-12T17:51:58+00:00",
  "log": [
   "Traceback (most recent call last):\n  File \"/home/runner/work/River-Frogs/River-Frogs/scripts/update_stats.py\", line 813, in <module>\n    main()\n  File \"/home/runner/work/River-Frogs/River-Frogs/scripts/update_stats.py\", line 147, in main\n    prev = json.load(open(DATA, encoding='utf-8')) if os.path.exists(DATA) else {}\n                                                      ^^\nUnboundLocalError: cannot access local variable 'os' where it is not associated with a value\n"
  ]
