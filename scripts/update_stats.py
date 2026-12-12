@@ -471,7 +471,6 @@ def main():
                         names_seen.append(nm)
             log.append('Activity names not in player list: ' + ', '.join(names_seen[:25]))
             log.append(f'ESPN activity: {len(unknown)} unknown players, {sum(1 for u in unknown if u in espn2pid)} resolved by lookup')
-            from datetime import datetime, timezone
             for ms, it in raw:
                 pid = espn2pid.get(it.get('playerId'))
                 if not pid or not ms:
