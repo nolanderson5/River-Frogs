@@ -266,7 +266,8 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .lgr.po .tlg{box-shadow:0 0 0 2px #2fbf71}.lgr .tlg{width:34px;height:34px;font-size:10.5px}
 .lgm{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}.lgm:last-child{border:0}.lgm.me{background:color-mix(in srgb,#4fa3ff 10%,transparent)}
 .lgm>div{display:flex;align-items:center;gap:8px;min-width:0}.lgm span{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgm b{font-size:17px;font-variant-numeric:tabular-nums;color:var(--mute)}.lgm b.w{color:var(--ink)}
-.doc h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.docq{margin:0 0 10px;padding:10px 12px;border-left:3px solid #4fa3ff;background:var(--soft);border-radius:0 10px 10px 0;font-size:13.5px;line-height:1.45}.docq small{display:block;margin-top:4px;color:var(--mute);font-size:11.5px}
+.doc h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.docx{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#4fa3ff 10%,transparent);font-size:13.5px;line-height:1.45}.docx p{margin:4px 0}.docx small{color:var(--mute);font-size:11.5px}.docx a{color:inherit}
+.docq{margin:0 0 10px;padding:10px 12px;border-left:3px solid #4fa3ff;background:var(--soft);border-radius:0 10px 10px 0;font-size:13.5px;line-height:1.45}.docq small{display:block;margin-top:4px;color:var(--mute);font-size:11.5px}
 .kc h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kc .myb li{margin-bottom:6px}
 .scoutbar{margin-top:10px}
 .asgpick,.asgon{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.asgpick>span,.asgon>span{display:block;font-size:13.5px;font-weight:600;margin-bottom:8px}
@@ -1361,18 +1362,21 @@ function doctorH(p){if(!frogsOK())return '';const i=injOf(p),tag=injTag(p);if(!i
  const noteOk=i.note&&!/^(out|ir|day-to-day|injured reserve)$/i.test(i.note.trim());
  // what this means for your matchups
  const W=league?.weeks||{},w1=D.season?.w1,wkOf=d=>w1?Math.floor(dDiff(w1,d)/7)+1:null,cw=wkOf(T),rw=ret?wkOf(ret):null;
- if(ret){out.push(`<b>Expected back:</b> ${nice(ret)}${wk!=null?` (about ${wk<1?'a few days':wk===1?'a week':wk+' weeks'})`:''}. He’ll miss about ${pl(miss,'game')}${rw&&cw&&rw>cw?`, covering ${rw-cw===1?'the rest of this week and next':`the rest of this week and ${rw-cw} more`}`:''}.`)}
+ if(ret){out.push(`<b>Expected back:</b> ${nice(ret)}${wk!=null?` (${wk<1?'a few days':wk===1?'about a week':'about '+wk+' weeks'})`:''}. He’ll miss about ${pl(miss,'game')}${rw&&cw&&rw>cw?`, covering ${rw-cw===1?'the rest of this week and next':`the rest of this week and ${rw-cw} more`}`:''}.`)}
  else out.push(`<b>No return date yet.</b> For this kind of injury the usual absence is ${dx[2][0]===dx[2][1]?dx[2][0]+' weeks':`${dx[2][0]}–${dx[2][1]} weeks`}.`);
- if(ret&&wk!=null){const [lo,hi]=dx[2];out.push(wk<lo?`<b>Timeline check:</b> that’s on the quick side for a ${dx[1].toLowerCase()} injury (usually ${lo}–${hi} weeks). Treat the date as optimistic.`:wk>hi?`<b>Timeline check:</b> longer than usual for a ${dx[1].toLowerCase()} injury (${lo}–${hi} weeks), so something more serious may be involved.`:`<b>Timeline check:</b> in line with a typical ${dx[1].toLowerCase()} injury (${lo}–${hi} weeks).`)}
+ const stated=noteOk&&/(week|month|day|season)/i.test(i.note);
+ if(ret&&wk!=null&&stated)out.push(`<b>Timeline check:</b> the team gave a specific timeline, so trust the date more than usual.`);
+ else if(ret&&wk!=null){const [lo,hi]=dx[2];out.push(wk<lo?`<b>Timeline check:</b> that’s on the quick side for a ${dx[1].toLowerCase()} injury (usually ${lo}–${hi} weeks). Treat the date as optimistic.`:wk>hi?`<b>Timeline check:</b> longer than usual for a ${dx[1].toLowerCase()} injury (${lo}–${hi} weeks), so something more serious may be involved.`:`<b>Timeline check:</b> in line with a typical ${dx[1].toLowerCase()} injury (${lo}–${hi} weeks).`)}
  out.push(`<b>What it is:</b> ${dx[3]}`);
  if(since)out.push(`<b>Listed since:</b> ${nice(since)}${dDiff(since,T)>0?` (${pl(dDiff(since,T),'day')} ago)`:''}.`);
- if(after!=null&&ret)out.push(`<b>After he’s back:</b> about ${after} games left before our fantasy season ends${after<10?', so this is close to a lost season for fantasy':''}.`);
+ if(after!=null&&ret)out.push(after<1?`<b>After he’s back:</b> his return lands after our fantasy season ends. For fantasy, this season is over.`:`<b>After he’s back:</b> about ${after} games left before our fantasy season ends${after<10?', so this is close to a lost season for fantasy':''}.`);
  const st=isIR(p)?'He’s in one of your IR slots, so he isn’t costing you a roster spot.':tag==='IR-eligible'?'He’s IR-eligible. Move him to an IR slot if one is open to free up a roster spot.':tag==='Day-to-day'?'Day-to-day: check before each game. Don’t bench him early on a light schedule.':'';
  if(st&&status(p)==='mine')out.push(`<b>Your move:</b> ${st}`);
  const risk={high:'High: setbacks and slow returns are common.',med:'Moderate: watch his first few games back.',low:'Low.'}[dx[4]];
  return `<div class="panel doc"><h3>🩺 Team Doctor <span class="act ${dx[4]==='high'?'a-sell':dx[4]==='low'?'a-add':'a-watch'}">${esc(dx[1])}</span></h3>
  ${noteOk?`<p class="docq">“${esc(i.note)}”<small>ESPN injury report</small></p>`:''}
  <ul class="myb">${out.map(x=>`<li>${x}</li>`).join('')}<li><b>Setback risk:</b> ${risk}</li></ul>
+ ${(()=>{const x=D.injx?.[p.n];if(!x||ageDays(x.date)>7)return '';return `<div class="docx"><b>🩻 Expert opinion</b><p>${esc(x.take)}</p>${(x.src||[]).length?`<small>${x.src.map(s_=>s_.url?`<a href="${esc(s_.url)}" target="_blank" rel="noopener">${esc(s_.name)}</a>`:esc(s_.name)).join(' · ')} · ${esc(x.date)}</small>`:''}</div>`})()}
  <p class="mute" style="font-size:12px;margin:6px 0 0">Built from ESPN’s injury report, the team’s listed return date and typical recovery times for this kind of injury. Not medical advice, just fantasy math.</p></div>`}
 function keepCutH(p){const k=keepCut(p);if(!k)return '';return `<div class="panel kc"><h3>Keep or cut? <span class="act ${k.cls}">${k.lean}</span></h3><ul class="myb">${k.why.map(x=>`<li>${x}</li>`).join('')}</ul><p class="mute" style="font-size:12px;margin:6px 0 0">Scout’s lean, not a rule. The math assumes you’d actually play a pickup in his spot.</p></div>`}
 function keeperInfo(p){const k=KR(),dr=D?.draft?.[p.id],st=status(p);
@@ -2234,12 +2238,12 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797100423';
+const BUILD='1797100441';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
  // AI-written keys (news, lines, goalies, rumors, briefing, experts, write-ups) live in ai.json so they never collide with the stats bot
- AI_TS=ai?.ts||'';if(ai)for(const k of ['lines','linechg','news','goalies','rumors','briefing','experts','pnotes'])if(ai[k]!=null)d[k]=ai[k];
+ AI_TS=ai?.ts||'';if(ai)for(const k of ['lines','linechg','news','goalies','rumors','briefing','experts','pnotes','injx'])if(ai[k]!=null)d[k]=ai[k];
  // line combos come from the free lines bot (Daily Faceoff, several times a day)
  mergeLines(d,lb);
  D=d;P=d.players||[];byId=Object.fromEntries(P.map(p=>[p.id,p]));league=d.league;W={...W0,...(d.weights||{})};applyLines();weeks();
