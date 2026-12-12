@@ -21,8 +21,17 @@ def get(url):
 
 
 def rows(report, since):
+    # the NHL API stops at 10,000 rows per query, so ask one week at a time
+    out, d0, end = [], datetime.date.fromisoformat(since), datetime.date.today() + datetime.timedelta(days=1)
+    while d0 <= end:
+        d1 = d0 + datetime.timedelta(days=7)
+        out += rows_window(report, f'seasonId={SEASON} and gameTypeId=2 and gameDate>="{d0.isoformat()}" and gameDate<"{d1.isoformat()}"')
+        d0 = d1
+    return out
+
+
+def rows_window(report, exp):
     out, start = [], 0
-    exp = f'seasonId={SEASON} and gameTypeId=2 and gameDate>="{since}"'
     while True:
         q = {'isAggregate': 'false', 'isGame': 'true', 'start': start, 'limit': 100, 'cayenneExp': exp,
              'sort': json.dumps([{'property': 'gameDate', 'direction': 'ASC'}, {'property': 'playerId', 'direction': 'ASC'}])}
@@ -30,7 +39,7 @@ def rows(report, since):
         data = js.get('data') or []
         out += data
         start += 100
-        if len(data) < 100 or start >= (js.get('total') or 0) or start > 60000:
+        if len(data) < 100 or start >= (js.get('total') or 0) or start >= 9900:
             break
         time.sleep(0.15)
     return out
@@ -41,6 +50,8 @@ def main():
         old = json.load(open('gamelog.json'))
     except Exception:
         old = {}
+    if old.get('v') != 2:
+        old = {}  # rebuild once (first version was cut off at 10,000 rows)
     sk, gk = old.get('s') or {}, old.get('g') or {}
     last = old.get('last') or '2026-09-01'
     # re-pull the last 2 days too, so late stat corrections land
@@ -69,7 +80,7 @@ def main():
         newest = max(newest, row[0])
     if not summ and not goal and old:
         print('No new games'); return
-    out = {'ts': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'last': newest, 's': sk, 'g': gk}
+    out = {'v': 2, 'ts': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'last': newest, 's': sk, 'g': gk}
     json.dump(out, open('gamelog.json', 'w'), separators=(',', ':'))
     print(f'gamelog.json: {len(sk)} skaters, {len(gk)} goalies, through {newest}; pulled {len(summ)} skater games, {len(goal)} goalie games since {since}')
 
