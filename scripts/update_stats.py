@@ -588,6 +588,17 @@ def main():
     except Exception as e:
         log.append(f'Injury report failed, keeping the last one: {e}')
 
+    # ---------- NHL EDGE probe ----------
+    try:
+        for u in (f'https://api-web.nhle.com/v1/edge/skater-detail/8478402/{SEASON}/2', 'https://api-web.nhle.com/v1/edge/skater-detail/8478402/now', f'https://api-web.nhle.com/v1/edge/goalie-detail/8476945/{SEASON}/2'):
+            try:
+                t = get(u, tries=1)
+                log.append('EDGE ' + u.split('/v1/')[1] + ' :: ' + t[:1800].replace('\n', ' '))
+            except Exception as e:
+                log.append('EDGE fail ' + u.split('/v1/')[1] + ' ' + str(e)[:80])
+    except Exception as e:
+        log.append(f'EDGE probe error {e}')
+
     nb = 0
     for p in players:
         b = bios.get(p.get('nhl'))
