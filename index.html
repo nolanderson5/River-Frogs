@@ -263,6 +263,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .lgr.po .tlg{box-shadow:0 0 0 2px #2fbf71}.lgr .tlg{width:34px;height:34px;font-size:10.5px}
 .lgm{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}.lgm:last-child{border:0}.lgm.me{background:color-mix(in srgb,#4fa3ff 10%,transparent)}
 .lgm>div{display:flex;align-items:center;gap:8px;min-width:0}.lgm span{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgm b{font-size:17px;font-variant-numeric:tabular-nums;color:var(--mute)}.lgm b.w{color:var(--ink)}
+.hh{font-size:13px;font-weight:700;color:var(--ink2);padding:14px 14px 6px;margin:0;border-bottom:1px solid var(--line)}
 .lgrec{display:flex;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line)}.lgrec:last-child{border:0}.lgrec>span{font-size:20px;line-height:1.2}.lgrec b{font-size:14px}.lgrec p{margin:2px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.4}
 #toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;max-width:min(92vw,420px);background:#0f2236;color:#eaf2f8;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.35;box-shadow:0 8px 28px rgba(0,0,0,.35);transition:opacity .25s,transform .25s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -917,6 +918,18 @@ function renderLeague(){if(!D||!league?.teams)return;const T=league.teams,mt=myT
  const wk=weekScores();$('lgTow').innerHTML=Object.keys(wk).map(Number).sort((a,b)=>b-a).map(w=>{const e=Object.entries(wk[w]).sort((a,b)=>b[1]-a[1])[0];return lgRow(e[0],`Week ${w}`,`<b>${Math.round(e[1])}</b>`)}).join('');
 }
 // ---------- History (history.json from the free history bot) ----------
+function seasonDetail(S,mine,key){const done=S.filter(s=>s.teams?.length);if(!done.length)return '';
+ const yr=done.some(s=>s.yr===ui.hy)?ui.hy:done[0].yr,s=done.find(x=>x.yr===yr),ys=y=>`${y-1}–${String(y).slice(-2)}`;
+ const tn=id=>s.teams.find(t=>t.id===id),myT=mine?s.teams.find(t=>key(t)===mine.k):null;
+ const chips=`<div class="chips" id="hyS" style="margin:0 0 10px">${done.map(x=>`<button data-v="${x.yr}" aria-pressed="${x.yr===yr}">${ys(x.yr)}</button>`).join('')}</div>`;
+ const fin=[...s.teams].sort((a,b)=>(a.final||99)-(b.final||99)||b.w-a.w).map(t=>`<div class="lgr ${myT&&t.id===myT.id?'me':''}"><span class="tlg ph" style="--h:${tHue(t.name)}">${t.final===1?'🏆':t.final||'–'}</span><div class="who"><b>${esc(t.name)}</b><span>${esc((t.mgr||[]).join(' & '))} · ${t.w}–${t.l}${t.t?'–'+t.t:''} · ${Math.round(t.pf)} PF</span></div></div>`).join('');
+ let dr='';const P_=(s.draft||[]).filter(p=>p[3]);
+ if(P_.length){const withPts=P_.filter(p=>p[5]!=null),rk=[...withPts].sort((a,b)=>b[5]-a[5]),rankOf=p=>rk.indexOf(p)+1;
+  const steals=withPts.filter(p=>p[0]>=6).sort((a,b)=>b[5]-a[5]).slice(0,5),busts=P_.filter(p=>p[0]<=3&&!p[4]).sort((a,b)=>(a[5]??-1)-(b[5]??-1)).slice(0,5);
+  const pk=p=>`<div class="lgr"><span class="tlg ph" style="--h:${tHue(tn(p[2])?.name||'')}">R${p[0]}</span><div class="who"><b>${esc(p[3])}${p[4]?' <span class="mute">(keeper)</span>':''}</b><span>${esc(tn(p[2])?.name||'')} · pick ${p[1]}</span></div><div class="rt"><b>${p[5]!=null?Math.round(p[5]):'—'}</b><small>${p[5]!=null?'pts':'gone by year-end'}</small></div></div>`;
+  dr=`${steals.length?`<h3 class="hh">Steals (round 6 or later)</h3>${steals.map(pk).join('')}`:''}${busts.length?`<h3 class="hh">Busts (rounds 1–3)</h3>${busts.map(pk).join('')}`:''}<h3 class="hh">Round 1</h3>${P_.filter(p=>p[0]===1).sort((a,b)=>a[1]-b[1]).map(pk).join('')}`}
+ const ro=myT&&s.rosters?.[myT.id]?`<h3 class="hh">Your roster at season’s end (${esc(myT.name)})</h3>${s.rosters[myT.id].slice(0,15).map(([n,v,pos])=>`<div class="lgr"><span class="tlg ph">${esc(pos||'')}</span><div class="who"><b>${esc(n)}</b></div><div class="rt"><b>${Math.round(v)}</b><small>pts for you</small></div></div>`).join('')}`:'';
+ return `<div class="sec" id="hySec"><div class="sh"><div><h2>Season by season</h2><p>Final standings, the draft and your roster</p></div></div>${chips}<div class="box"><h3 class="hh" style="margin-top:4px">Final standings</h3>${fin}${dr}${ro}</div></div>`}
 function renderArchive(){const box=$('lgArc');box.innerHTML='<div class="empty">Loading league history…</div>';
  loadHist().then(H=>{const S=(H?.seasons||[]).filter(x=>x.teams?.length);if(ui.lgt!=='arc')return;
   if(!S.length){box.innerHTML=`<div class="sec"><div class="box" style="padding:16px 16px 6px"><h3 style="margin:0 0 6px">The archive is locked by ESPN</h3><p style="margin:0 0 10px;color:var(--ink2);line-height:1.5">ESPN only shares past seasons and uploaded team logos with someone logged into the league. Once the history bot has a league member’s ESPN login, it fills this in automatically: every champion, everyone’s old team names and finishes, all-time records and head-to-head history. It also fixes the team logos for everyone.</p><p class="mute" style="font-size:13px;margin:0 0 10px">Ask Claude how to connect it. It takes two values from your browser and about 3 minutes.</p></div></div>`;return}
@@ -939,6 +952,7 @@ function renderArchive(){const box=$('lgArc');box.innerHTML='<div class="empty">
   ${champs?`<div class="sec"><div class="sh"><div><h2>Champions</h2><p>Every title since ${Math.min(...yrs)-1}</p></div></div><div class="box">${champs}</div></div>`:''}
   <div class="sec"><div class="sh"><div><h2>All-time standings</h2><p>Every manager, ${span}, including this season</p></div></div><div class="box">${tbl.map(m=>`<div class="lgr ${m===mine?'me':''}">${m.cur?tlogo(m.cur):`<span class="tlg ph">${esc((m.mgr||'?')[0])}</span>`}<div class="who"><b>${esc(m.mgr||m.names[0].name)}</b><span>${m.seasons} ${m.seasons===1?'season':'seasons'}${m.best<99?` · best: ${ordn(m.best)}`:''}${m.cur?' · now '+esc(m.cur):''}</span></div><div class="rt"><b>${m.titles.length?'🏆'.repeat(Math.min(3,m.titles.length))+(m.titles.length>3?'×'+m.titles.length:''):''} ${m.w}–${m.l}</b><small>${Math.round(m.w/Math.max(1,m.w+m.l)*100)}%</small></div></div>`).join('')}</div></div>
   ${rec?`<div class="sec"><div class="sh"><div><h2>All-time records</h2></div></div><div class="box">${rec}</div></div>`:''}
+  ${seasonDetail(S,mine,key)}
   ${h2h?`<div class="sec"><div class="sh"><div><h2>Your head-to-head</h2><p>All-time record against each manager</p></div></div><div class="box">${h2h}</div></div>`:''}`});
 }
 function renderMatchup(){
@@ -1654,6 +1668,7 @@ $('rmF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('q').addEventListener('input',()=>{ui.lim=40;renderPlayers()});
 $('cx').addEventListener('click',()=>$('card').close());
 $('cw').addEventListener('click',()=>toggleWatch($('cw').dataset.id));
+document.addEventListener('click',e=>{const b=e.target.closest('#hyS button');if(!b)return;ui.hy=+b.dataset.v;save();renderArchive()});
 $('lgTab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.lgt=b.dataset.v;save();renderLeague()});
 $('wlS').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.wls=b.dataset.v;save();renderWatch()});
 $('card').addEventListener('change',e=>{if(e.target.id!=='cmpSel')return;const p=byId[$('card').dataset.id],d=byId[e.target.value];if(!p||!d)return;(ui.cmp??={})[p.pos]=d.id===cmpPool(p)[0]?.id?null:d.id;save();$('cmpBox').innerHTML=cmpH(p,d)});
@@ -1681,7 +1696,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797089882';
+const BUILD='1797090173';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{

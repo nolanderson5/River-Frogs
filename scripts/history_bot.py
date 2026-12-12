@@ -28,7 +28,7 @@ def get(url, raw=False):
 
 
 def season(yr):
-    views = '?view=mTeam&view=mMatchupScore&view=mSettings'
+    views = '?view=mTeam&view=mMatchupScore&view=mSettings&view=mDraftDetail&view=mRoster'
     for url in (f'{BASE}/seasons/{yr}/segments/0/leagues/{LEAGUE_ID}{views}', f'{BASE}/leagueHistory/{LEAGUE_ID}?seasonId={yr}{views.replace("?", "&")}'):
         try:
             js = get(url)
@@ -62,7 +62,36 @@ def pack(js, yr):
             continue  # skip consolation games
         games.append([g.get('matchupPeriodId'), h['teamId'], round(h.get('totalPoints', 0) or 0, 1), a['teamId'], round(a.get('totalPoints', 0) or 0, 1), 1 if po else 0])
     done = any(t['final'] for t in teams)
-    return {'yr': yr, 'done': done, 'teams': teams, 'games': games}
+    # end-of-season rosters with each player's fantasy points for that team, and the draft
+    names, rosters = {}, {}
+    for t in js.get('teams') or []:
+        r = []
+        for e in (t.get('roster') or {}).get('entries') or []:
+            pe = e.get('playerPoolEntry') or {}
+            pl = pe.get('player') or {}
+            if pl.get('id') is None:
+                continue
+            names[pl['id']] = pl.get('fullName') or ''
+            r.append([pl.get('fullName') or '', round(pe.get('appliedStatTotal') or 0, 1), {1: 'C', 2: 'LW', 3: 'RW', 4: 'D', 5: 'G'}.get(pl.get('defaultPositionId'), '')])
+        if r:
+            rosters[t['id']] = sorted(r, key=lambda x: -x[1])
+    picks = []
+    for p in ((js.get('draftDetail') or {}).get('picks') or []):
+        picks.append([p.get('roundId'), p.get('overallPickNumber'), p.get('teamId'), p.get('playerId'), 1 if p.get('keeper') else 0])
+    if picks:
+        missing = [p[3] for p in picks if p[3] not in names]
+        if missing:
+            try:
+                req = urllib.request.Request(f'{BASE}/seasons/{yr}/players?view=players_wl', headers={**headers(), 'X-Fantasy-Filter': json.dumps({'filterActive': None})})
+                with urllib.request.urlopen(req, timeout=60) as r_:
+                    for pl in json.loads(r_.read()):
+                        if pl.get('id') in missing:
+                            names[pl['id']] = pl.get('fullName') or ''
+            except Exception as e:
+                print(yr, 'player names failed:', str(e)[:60])
+        pts = {n: v for r in rosters.values() for n, v, _ in r}
+        picks = [[rd, ov, tid, names.get(pid, ''), kp, pts.get(names.get(pid, ''))] for rd, ov, tid, pid, kp in picks]
+    return {'yr': yr, 'done': done, 'teams': teams, 'games': games, 'rosters': {str(k): v for k, v in rosters.items()}, 'draft': picks}
 
 
 def main():
@@ -76,7 +105,7 @@ def main():
     # past seasons: fetch any we don't have yet (finished seasons never change)
     misses = 0
     for yr in range(CUR - 1, CUR - 21, -1):
-        if yr in seasons and seasons[yr].get('done'):
+        if yr in seasons and seasons[yr].get('done') and 'draft' in seasons[yr]:
             continue
         js = season(yr)
         if not js:
