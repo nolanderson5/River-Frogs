@@ -84,8 +84,11 @@ def note_first(first, d, g):
     t = g.get('startTimeUTC')
     if not t:
         return
-    if d not in first or t < first[d]['t0']:
-        first[d] = {'t0': t, 'f0': [g['awayTeam']['abbrev'], g['homeTeam']['abbrev']]}
+    e = first.setdefault(d, {})
+    e.setdefault('tm', {})[g['awayTeam']['abbrev'] + '@' + g['homeTeam']['abbrev']] = t  # every game's start time
+    if 't0' not in e or t < e['t0']:
+        e['t0'] = t
+        e['f0'] = [g['awayTeam']['abbrev'], g['homeTeam']['abbrev']]
 
 
 def rescue(nm, pl, pool, norm, build_skater, build_goalie, players):

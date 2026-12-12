@@ -936,8 +936,12 @@ function gnScoreboard(){const T=ymd(new Date()).replace(/-/g,'');fetch(`https://
  GNSB={ts:Date.now(),games:(j.events||[]).map(ev=>{const c=ev.competitions?.[0]||{},st=ev.status||c.status||{},tm=x=>{const ab=x?.team?.abbreviation||'';return {ab:ESPN_AB[ab]||ab,sc:+x?.score||0}};const h=tm((c.competitors||[]).find(x=>x.homeAway==='home')),a=tm((c.competitors||[]).find(x=>x.homeAway==='away'));
   return {id:ev.id,state:st.type?.state||'pre',det:st.type?.shortDetail||'',t:ev.date,h,a}})};if(gnOpen())openGN(true)}).catch(()=>{})}
 function gnSetBoard(sb){GNSB=sb}
-function gnGameOf(team){return GNSB?.games?.find(g=>g.h.ab===team||g.a.ab===team)||null}
-function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatchup();return}gnLoad();if(!GNSB&&!re)gnScoreboard();
+function gnGameOf(team){const g=GNSB?.games?.find(g=>g.h.ab===team||g.a.ab===team);if(g)return g;
+ // no live scoreboard: work it out from each game's start time (in progress for ~2h50m after puck drop)
+ const T=ymd(new Date()),day=(D?.season?.days||[]).find(x=>x.d===T);if(!day)return null;const gm=day.g?.find(x=>x[0]===team||x[1]===team);if(!gm)return null;
+ const t=day.tm?.[gm[0]+'@'+gm[1]]||(day.f0&&day.f0[0]===gm[0]&&day.f0[1]===gm[1]?day.t0:null);if(!t)return null;const el=(Date.now()-Date.parse(t))/6e4;
+ return {id:'',state:el<0?'pre':el<170?'in':'post',det:el<0?'':el<170?'In progress':'Final',t,h:{ab:gm[1],sc:null},a:{ab:gm[0],sc:null},est:1}}
+function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatchup();return}gnLoad();if((!GNSB||Date.now()-GNSB.ts>6e4)&&!re)gnScoreboard();
  const E=byEid(),sc=curScores(),a0=+sc[mt]||0,b0=+sc[opp]||0,T=ymd(new Date()),frogs=frogsOK();
  const a=a0+lineupProj(mt),b=b0+lineupProj(opp),lead=a-b,rem=Math.max(1,a+b-a0-b0),sd=8+.2*rem,wp=Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-1.7*lead/sd)))));
  // tonight's rosters: ESPN snapshot when we have it, otherwise the active roster with games today
@@ -951,7 +955,7 @@ function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatc
  const SLOT={0:'C',1:'LW',2:'RW',3:'F',4:'D',5:'G',6:'UTIL',7:'BN',8:'IR'},ORD={0:1,1:2,2:3,3:4,4:5,6:6,5:7,7:8,8:9};
  const gStat=p=>{if(hurt(p))return {k:'none',t:esc(injTag(p))};const g=gnGameOf(p.t);if(g){const home=g.h.ab===p.t,o=home?g.a.ab:g.h.ab,us=home?g.h.sc:g.a.sc,them=home?g.a.sc:g.h.sc;
    if(g.state==='pre')return {k:'pre',t:`${home?'vs':'@'} ${o} · ${new Date(g.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`};
-   if(g.state==='in')return {k:'in',t:`${home?'vs':'@'} ${o} · ${esc(g.det)} · ${us}–${them}`};return {k:'post',t:`${us>them?'W':'L'} ${us}–${them} ${home?'vs':'@'} ${o}`}}
+   if(g.state==='in')return {k:'in',t:`${home?'vs':'@'} ${o} · ${esc(g.det)}${us!=null?` · ${us}–${them}`:''}`};return {k:'post',t:us!=null?`${us>them?'W':'L'} ${us}–${them} ${home?'vs':'@'} ${o}`:`Final ${home?'vs':'@'} ${o}`}}
   const day=(D.season?.days||[]).find(x=>x.d===T),gm=day?.g?.find(x=>x[0]===p.t||x[1]===p.t);return gm?{k:'pre',t:`${gm[1]===p.t?'vs':'@'} ${gm[1]===p.t?gm[0]:gm[1]}`}:{k:'none',t:'No game today'}};
  function lineup(w){const team=w==='me'?mt:opp;let l=Object.values(GN.snap).filter(x=>x.who===w).map(x=>({x,p:E[Object.keys(GN.snap).find(k=>GN.snap[k]===x)]})).filter(o=>o.p).map(o=>({p:o.p,slot:o.x.slot,tot:+o.x.tot||0}));
   if(!l.length){const ro=P.filter(p=>league.owner[p.id]===team),act=new Set(active(ro).map(p=>p.id));l=ro.map(p=>({p,slot:isIR(p)?8:!act.has(p.id)?7:{C:0,L:1,R:2,LW:1,RW:2,D:4,G:5}[p.sl]??(p.pos==='D'?4:p.pos==='G'?5:3),tot:0}))}
@@ -963,7 +967,7 @@ function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatc
   return `<div class="panel lup"><h3>Lineups today <span class="mute" style="font-weight:500;font-size:12.5px">points today</span></h3>${h}</div>`}
  const L1=left('me'),L2=left('opp'),todayPts=w=>tonight.filter(o=>o.x.who===w).reduce((s,o)=>s+(+o.x.tot||0),0);
  const t30=Date.now()-30*6e4,m30=w=>GN.ev.filter(e=>e.who===w&&Date.parse(e.t)>=t30).reduce((s,e)=>s+e.pts,0);
- const games=GNSB?.games||[],allDone=games.length&&tonight.length&&tonight.every(o=>st(o.p)==='post');
+ const games=GNSB?.games?.length?GNSB.games:(((D.season?.days||[]).find(x=>x.d===T)?.g)||[]).map(gm=>gnGameOf(gm[0])).filter(Boolean),allDone=games.length&&tonight.length&&tonight.every(o=>st(o.p)==='post');
  // swing callout
  let swing='';if(GN.wp.length>=2){let best=null;for(let i=1;i<GN.wp.length;i++){const d=GN.wp[i][1]-GN.wp[i-1][1];if(!best||Math.abs(d)>Math.abs(best.d))best={d,t:GN.wp[i][0]}}if(best&&Math.abs(best.d)>=5)swing=`Biggest swing tonight: <b class="${best.d>0?'up':'down'}">${best.d>0?'+':''}${best.d}%</b> at ${new Date(best.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`}
  const spark=GN.wp.length>=2?(()=>{const W_=300,H=44,xs=GN.wp.map((_,i)=>i/(GN.wp.length-1)*W_),ys=GN.wp.map(x=>H-x[1]/100*H);return `<svg viewBox="0 0 ${W_} ${H}" class="gnsp" preserveAspectRatio="none"><line x1="0" x2="${W_}" y1="${H/2}" y2="${H/2}" class="mid"/><polyline points="${xs.map((x,i)=>x.toFixed(1)+','+ys[i].toFixed(1)).join(' ')}"/></svg>`})():'';
@@ -971,7 +975,7 @@ function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatc
   return `<div class="panel gnrc"><h3>🔔 Final buzzer</h3><p><b>Tonight: you ${f1(me)}, ${esc(opp)} ${f1(them)}.</b> ${me>=them?`You gained ${f1(me-them)} on them.`:`They gained ${f1(them-me)} on you.`}</p>${mvp?`<p>🏆 <b>Frogs MVP:</b> <a data-id="${esc(mvp.p.id)}">${esc(mvp.p.n)}</a>, ${f1(mvp.x.tot)} pts.</p>`:''}${dud&&dud!==mvp?`<p>🥶 <b>Quiet night:</b> ${esc(dud.p.n)}, ${f1(dud.x.tot)} pts.</p>`:''}<p class="mute">Win chance now ${wp}%.</p></div>`})():'';
  const board=games.filter(g=>tonight.some(o=>o.p.t===g.h.ab||o.p.t===g.a.ab)).sort((x,y)=>({in:0,pre:1,post:2}[x.state]-{in:0,pre:1,post:2}[y.state])||x.t.localeCompare(y.t)).map(g=>{const ps=tonight.filter(o=>o.p.t===g.h.ab||o.p.t===g.a.ab).sort((x,y)=>(y.x.tot||0)-(x.x.tot||0));
   const chip=o=>`<span class="gnp ${o.x.who}" data-id="${esc(o.p.id)}">${esc(o.p.n.split(' ').slice(-1)[0])} <b>${f1(o.x.tot||0)}</b></span>`;
-  return `<div class="gng ${g.state}"><div class="gngh"><b>${esc(g.a.ab)} ${g.state==='pre'?'':g.a.sc}</b><span>@</span><b>${esc(g.h.ab)} ${g.state==='pre'?'':g.h.sc}</b><em>${g.state==='in'?'<i class="live"></i>':''}${esc(g.state==='pre'?new Date(g.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):g.det)}</em></div><div class="gnps">${ps.map(chip).join('')}</div></div>`}).join('');
+  return `<div class="gng ${g.state}"><div class="gngh"><b>${esc(g.a.ab)} ${g.state==='pre'?'':g.a.sc??''}</b><span>@</span><b>${esc(g.h.ab)} ${g.state==='pre'?'':g.h.sc??''}</b><em>${g.state==='in'?'<i class="live"></i>':''}${esc(g.state==='pre'?new Date(g.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):g.det)}</em></div><div class="gnps">${ps.map(chip).join('')}</div></div>`}).join('');
  const feed=GN.ev.slice(0,40).map(e=>`<li class="${e.who}"><span class="ge">${e.emo}</span><div><b>${e.pid?`<a data-id="${esc(e.pid)}">${esc(e.n)}</a>`:esc(e.n)}</b> ${esc(e.txt)}<small>${new Date(e.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</small></div><b class="gp">${e.pts>0?'+':''}${f1(e.pts)}</b></li>`).join('');
  const need=frogs&&!allDone?(()=>{const myLeft=L1.now+L1.later,thLeft=L2.now+L2.later,threats=L2.all.filter(o=>st(o.p)!=='post').sort((x,y)=>y.p.proj-x.p.proj).slice(0,2);
   return `<div class="panel gnedge"><h3>🧠 Frogs edge</h3><ul class="myb"><li>${a0>=b0?`Up <b>${f1(a0-b0)}</b>`:`Down <b>${f1(b0-a0)}</b>`} with ${pl(myLeft,'player')} still to play vs their ${thLeft}.</li>${threats.length?`<li><b>Their threats still to play:</b> ${threats.map(o=>`${esc(o.p.n)} (${f1(o.p.proj)} proj)`).join(', ')}.</li>`:''}<li>Rest of the week projects <b>${Math.round(a)}–${Math.round(b)}</b>.</li></ul></div>`})():'';
@@ -2191,7 +2195,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797099722';
+const BUILD='1797099865';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
