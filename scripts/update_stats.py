@@ -372,6 +372,40 @@ def main():
                     pts = side.get('totalPointsLive', side.get('totalPoints'))
                     if pts is not None:
                         scores[teams[side['teamId']]] = round(f(pts), 1)
+        # ---------- team identity + season story: logos, managers, records, results, rivalry history ----------
+        tinfo, results, hist = {}, [], []
+        try:
+            mem = {m.get('id'): (m.get('firstName') or m.get('displayName') or '').strip() for m in js.get('members') or []}
+            for tm in js.get('teams', []):
+                rec = ((tm.get('record') or {}).get('overall') or {})
+                tinfo[teams[tm['id']]] = {
+                    'id': tm['id'], 'abbrev': tm.get('abbrev') or '', 'logo': tm.get('logo') or '',
+                    'mgr': [mem.get(o) for o in (tm.get('owners') or []) if mem.get(o)][:2],
+                    'w': rec.get('wins', 0), 'l': rec.get('losses', 0), 't': rec.get('ties', 0),
+                    'pf': round(f(rec.get('pointsFor', 0)), 1), 'pa': round(f(rec.get('pointsAgainst', 0)), 1),
+                    'seed': tm.get('playoffSeed'), 'streak': f"{(rec.get('streakType') or '')[:1]}{rec.get('streakLength') or ''}"}
+            for g in js.get('schedule', []):
+                h, aw = g.get('home') or {}, g.get('away') or {}
+                if g.get('winner') in (None, 'UNDECIDED') or h.get('teamId') not in teams or aw.get('teamId') not in teams:
+                    continue
+                results.append([g.get('matchupPeriodId'), teams[h['teamId']], round(f(h.get('totalPoints', 0)), 1), teams[aw['teamId']], round(f(aw.get('totalPoints', 0)), 1)])
+            # earlier seasons (team ids stay the same, so map them to this year's names)
+            for yr in range(int(ESPN_SEASON) - 1, int(ESPN_SEASON) - 6, -1):
+                try:
+                    hj = json.loads(get(f'https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/{yr}/segments/0/leagues/{LEAGUE_ID}?view=mMatchupScore&view=mTeam', tries=1))
+                except Exception:
+                    break
+                n0 = len(hist)
+                for g in hj.get('schedule', []) or []:
+                    h, aw = g.get('home') or {}, g.get('away') or {}
+                    if g.get('winner') in (None, 'UNDECIDED') or h.get('teamId') not in teams or aw.get('teamId') not in teams:
+                        continue
+                    hist.append([yr, g.get('matchupPeriodId'), teams[h['teamId']], round(f(h.get('totalPoints', 0)), 1), teams[aw['teamId']], round(f(aw.get('totalPoints', 0)), 1), 1 if g.get('playoffTierType') not in (None, 'NONE') else 0])
+                if len(hist) == n0:
+                    break
+            log.append(f'ESPN teams: {len(tinfo)} with logos {sum(1 for t in tinfo.values() if t["logo"])}; results this season {len(results)}; past-season games {len(hist)}')
+        except Exception as e:
+            log.append(f'team info failed: {e}')
         # ---------- recent activity: ESPN's transaction log for the last ~3 weeks ----------
         try:
             base = url.split('?')[0]
@@ -485,7 +519,8 @@ def main():
             log.append(f'ESPN projections unavailable: {str(e)[:80]}')
         if teams and owner:
             me = next((n for n in teams.values() if 'riverfrogs' in n.lower().replace(' ', '')), None)
-            league = {'me': me, 'owner': owner, 'inj': inj, 'matchups': matchups, 'scores': scores, 'weeks': allwk, 'cur': cur}
+            league = {'me': me, 'owner': owner, 'inj': inj, 'matchups': matchups, 'scores': scores, 'weeks': allwk, 'cur': cur,
+                      'teams': tinfo, 'results': results, 'hist': hist}
             log.append(f'ESPN: {len(teams)} teams, {len(owner)} rostered players')
         else:
             log.append('ESPN: no roster data (league probably private)')
