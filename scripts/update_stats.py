@@ -391,9 +391,19 @@ def main():
                 results.append([g.get('matchupPeriodId'), teams[h['teamId']], round(f(h.get('totalPoints', 0)), 1), teams[aw['teamId']], round(f(aw.get('totalPoints', 0)), 1)])
             # earlier seasons (team ids stay the same, so map them to this year's names)
             for yr in range(int(ESPN_SEASON) - 1, int(ESPN_SEASON) - 6, -1):
-                try:
-                    hj = json.loads(get(f'https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/{yr}/segments/0/leagues/{LEAGUE_ID}?view=mMatchupScore&view=mTeam', tries=1))
-                except Exception:
+                hj = None
+                for u in (f'https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/{yr}/segments/0/leagues/{LEAGUE_ID}?view=mMatchupScore&view=mTeam',
+                          f'https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/leagueHistory/{LEAGUE_ID}?seasonId={yr}&view=mMatchupScore&view=mTeam'):
+                    try:
+                        hj = json.loads(get(u, tries=1))
+                        if isinstance(hj, list):
+                            hj = hj[0] if hj else None
+                        if hj and hj.get('schedule'):
+                            break
+                    except Exception as e:
+                        log.append(f'history {yr}: {str(e)[:60]}')
+                        hj = None
+                if not hj:
                     break
                 n0 = len(hist)
                 for g in hj.get('schedule', []) or []:
