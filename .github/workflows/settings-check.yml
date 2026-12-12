@@ -1,0 +1,18 @@
+name: Settings check (temporary)
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s 'https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/2027/segments/0/leagues/1116025547?view=mSettings' | python3 -c "
+          import json,sys
+          s=json.load(sys.stdin)['settings']
+          sc=s['scoringSettings']
+          print('ITEMS', [(i['statId'], i['points'], i.get('pointsOverrides')) for i in sc['scoringItems']])
+          r=s['rosterSettings'];print('SLOTS', r.get('lineupSlotCounts'))
+          print('SCHED', {k:v for k,v in s['scheduleSettings'].items() if k in ('matchupPeriodCount','playoffTeamCount','playoffMatchupPeriodLength','matchupPeriodLength')})
+          print('ACQ', {k:v for k,v in s.get('acquisitionSettings',{}).items() if k in ('waiverHours','acquisitionLimit','matchupAcquisitionLimit','isUsingAcquisitionBudget')})
+          print('KEEP', s.get('draftSettings',{}).get('keeperCount'), s.get('draftSettings',{}).get('keeperOrderType'))
+          print('NAME', s.get('name'))
+          "
