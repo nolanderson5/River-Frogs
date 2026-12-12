@@ -1831,11 +1831,9 @@ function fillGL(p){if(!p||$('card').dataset.id!==p.id)return;const rows=glRows(p
  ${n>10?`<button class="link glmore" data-glall="1">${ui.glall?'Show last 10 only':`Show all ${n} games`}</button>`:''}</div>`}
 // ---------- 🔭 Scouting journey: a few seconds of extra digging, all free (ESPN public data + what the bots already collect) ----------
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const SRANKS=[[0,'Rookie scout'],[5,'Area scout'],[15,'Regional scout'],[30,'Head scout'],[60,'Director of scouting']];
-function scoutRank(){const n=ui.mis||0;let r=SRANKS[0],nx=null;for(const x of SRANKS){if(n>=x[0])r=x;else{nx=x;break}}return {t:r[1],next:nx}}
 async function scoutJourney(p){if(!p||!frogsOK())return;const tok=(scoutJourney.t=(scoutJourney.t||0)+1),g=p.pos==='G',ln=p.n.split(' ').slice(-1)[0];
  const steps=[['📰','Reading the beat reporters'],['🗺️','Checking the splits'],['🎞️','Watching the tape'],['📋','Checking the depth chart'],['🧮','Running the numbers']];
- const mno=(ui.mis||0)+1;openSheet(`<div class="sht"><span>Scouting mission #${mno} · ${esc(scoutRank().t)}</span></div><h2 class="shh2">🔭 ${esc(p.n)} <span class="mute" style="font-weight:500">· ${esc(p.t)}</span></h2><p class="mute" style="margin:-4px 0 6px;font-size:13px">Scout dispatched to ${esc(TEAM[p.t]||p.t)}…</p><ol class="sj">${steps.map(([e,t],i)=>`<li id="sj${i}"><i>${e}</i><span>${t}…</span><b class="sjd"></b></li>`).join('')}</ol><div id="sjOut"></div>`);
+ const mno=(ui.mis||0)+1;openSheet(`<div class="sht"><span>Scouting mission · Frogs scouting staff</span></div><h2 class="shh2">🔭 ${esc(p.n)} <span class="mute" style="font-weight:500">· ${esc(p.t)}</span></h2><p class="mute" style="margin:-4px 0 6px;font-size:13px">Your scouts are on it in ${esc(TEAM[p.t]||p.t)}…</p><ol class="sj">${steps.map(([e,t],i)=>`<li id="sj${i}"><i>${e}</i><span>${t}…</span><b class="sjd"></b></li>`).join('')}</ol><div id="sjOut"></div>`);
  const done=(i,txt)=>{const li=$('sj'+i);if(li){li.classList.add('ok');li.querySelector('.sjd').textContent=txt||'✓'}};
  const notes=[],risks=[],plus=[],T=ymd(new Date());
  // 1 news
@@ -1876,10 +1874,10 @@ async function scoutJourney(p){if(!p||!frogsOK())return;const tok=(scoutJourney.
  if(p.espn?.own!=null&&status(p)==='free'&&p.espn.chg>=3)notes.push(`<b>Others are noticing:</b> ${p.espn.own}% rostered in ESPN leagues, up ${f1(p.espn.chg)} this week.`);
  await sleep(700);if(tok!==scoutJourney.t)return;done(4,`proj ${f1(p.proj)}`);
  // report
- const before=scoutRank().t;ui.mis=mno;(ui.misLog=ui.misLog||[]).unshift({id:p.id,t:new Date().toISOString()});ui.misLog=ui.misLog.slice(0,30);save();const after=scoutRank(),promo=after.t!==before;
+ ui.mis=mno;(ui.misLog=ui.misLog||[]).unshift({id:p.id,t:new Date().toISOString()});ui.misLog=ui.misLog.slice(0,30);save();
  const [vt,vc]=verdictOf(p),kc=keepCut(p);
  const nw=[...(pn&&ageDays(pn.date)<=5?[`<li><b>${esc(pn.head)}</b> <span class="mute">${esc(pn.date)}</span></li>`]:[]),...news.slice(0,3).map(x=>`<li>${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.h)}</a>`:esc(x.h)}${x.d?` <span class="mute">${ago(x.d)}</span>`:''}</li>`),...(!news.length?wire.slice(0,2).map(x=>`<li>${esc(x.head||'')} <span class="mute">${ago(x.t)}</span></li>`):[])];
- $('sjOut').innerHTML=`<div class="mdone ${promo?'promo':''}">${promo?`🎉 <b>Promoted to ${esc(after.t)}!</b>`:`✅ <b>Mission complete.</b>`} <span>${pl(mno,'mission')} run${after.next?` · ${after.next[0]-mno} more to ${esc(after.next[1])}`:''}</span></div><div class="panel verdictp sjr" data-v="${vc}"><div class="vt">${esc(kc?kc.lean.replace('Lean: ',''):vt)}</div><div class="take">${esc(note(p))}</div></div>
+ $('sjOut').innerHTML=`<div class="mdone">✅ <b>Report\u2019s in.</b></div><div class="panel verdictp sjr" data-v="${vc}"><div class="vt">${esc(kc?kc.lean.replace('Lean: ',''):vt)}</div><div class="take">${esc(note(p))}</div></div>
  ${plus.length?`<div class="panel"><h3>👍 Working for him</h3><ul class="myb">${plus.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
  ${risks.length?`<div class="panel"><h3>⚠️ The risk</h3><ul class="myb">${risks.slice(0,3).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
  ${notes.length?`<div class="panel"><h3>📌 Good to know</h3><ul class="myb">${notes.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
@@ -2003,7 +2001,7 @@ function openCard(id){
  </div>
  ${linked()?'':`<div class="panel"><h3>Roster status ${guessed(p)?'· currently a guess':''}</h3><div class="seg" role="group" aria-label="Roster status">${['mine','taken','free'].map(k=>`<button data-st="${k}" aria-pressed="${s===k&&!guessed(p)}">${k==='mine'?'Mine':k==='taken'?'Taken':'Available'}</button>`).join('')}</div></div>`}
  ${(()=>{const L=D.lines?.[p.t],u=L?.url||`https://www.dailyfaceoff.com/teams/${DFO_SLUG[p.t]||''}/line-combinations`;return DFO_SLUG[p.t]||L?.url?`<p class="dfo"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(p.t)} lines on Daily Faceoff ↗</a>${L?.upd?` <span>· updated ${esc(L.upd)}</span>`:''}</p>`:''})()}
- <div class="scoutbar">${frogsOK()?`<button class="scoutbtn" data-scout="1"><span class="sb1">🔭</span><span><b>Send a scouting mission</b><small>${scoutRank().t} · ${pl(ui.mis||0,'mission')} run</small></span><span class="sb2">›</span></button>${asgBtnH(p)}`:''}
+ <div class="scoutbar">${frogsOK()?`<button class="scoutbtn" data-scout="1"><span class="sb1">🔭</span><span><b>Send a scouting mission</b><small>Your scouting staff digs into him</small></span><span class="sb2">›</span></button>${asgBtnH(p)}`:''}
  <div class="acts2">${s==='mine'&&myTeam()?`<button data-tr="give">🔁 Shop him in a trade</button><button data-lock="1" class="${locks().has(id)?'on':''}">${locks().has(id)?'🔒 Untouchable':'🔓 Mark untouchable'}</button>`:s==='taken'&&linked()?`<button data-tr="get">🔁 Build a trade for him</button>`:''}</div></div>`;
  $('card').dataset.id=id;if(!$('card').open)$('card').showModal();countUp($('css'));$('cb').scrollTop=0;loadGL().then(()=>fillGL(p));
 }
@@ -2088,7 +2086,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797097909';
+const BUILD='1797099053';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
