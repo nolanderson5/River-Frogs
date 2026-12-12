@@ -233,6 +233,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .wln i.d-a-add{background:#2fbf71}.wln i.d-a-sell{background:#e5484d}.wln i.d-a-watch{background:#f5b841}.wln i.d-a-buy{background:#4fa3ff}.wln i.d-a-drop{background:#8aa0b5}
 #plTab button{white-space:nowrap}[data-skin=hud] #plTab button,#plTab button{font-size:14px;padding:0 4px}
 .tlg.ph{background:hsl(var(--h,210) 55% 38%);color:#fff;letter-spacing:.02em}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 .btn2{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
 .tlg{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;background:var(--soft);display:inline-grid;place-items:center;font:700 10px/1 Barlow,sans-serif;color:var(--ink2);vertical-align:middle}
 .tlg.big{width:52px;height:52px;font-size:14px;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--line)}
@@ -358,7 +359,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
    <div><b>Better than waivers</b>How many more points per game he gives you than the best player you could likely pick up (the 120th forward, 66th defenseman or 30th goalie).</div>
    <div><b>Actions</b><span>Add · Watch · Hold · Sell high · Buy low · Drop — suggestions from the numbers above, not orders.</span></div>
   </div></div>
- <div class="sec" id="lgSet" hidden><div class="sh"><div><h2>Team logo</h2><p id="lgP">Pick a logo for your team on this phone.</p></div></div><div class="box" style="padding:12px 14px;display:flex;gap:14px;align-items:center"><span id="lgPrev"></span><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn2" for="lgFile">Choose from Photos</label><input id="lgFile" type="file" accept="image/*" hidden><button class="btn2" id="lgClr" hidden>Remove</button></div></div></div>
+ <div class="sec" id="lgSet" hidden><div class="sh"><div><h2>Team logo</h2><p id="lgP">Pick a logo for your team on this phone.</p></div></div><div class="box" style="padding:12px 14px;display:flex;gap:14px;align-items:center"><span id="lgPrev"></span><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn2" for="lgFile">Choose from Photos</label><input id="lgFile" type="file" accept="image/*" class="vh"><button class="btn2" id="lgClr" hidden>Remove</button></div></div></div>
  <div class="sec"><div class="sh"><div><h2>Look</h2><p>Auto uses the light theme during the day and dark at night.</p></div></div><div class="box" style="padding:12px 14px"><div class="seg" id="toneSeg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-tone="auto">Auto</button><button data-tone="day">Light</button><button data-tone="night">Dark</button></div><div class="seg" id="skinSeg" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px"><button data-skin="hud">Arena</button><button data-skin="classic">Classic</button></div></div></div></div>
  <div class="sec"><div class="sh"><div><h2>Trash talk</h2><p>A rare roast when the numbers earn it. Never more than a few a day.</p></div></div><div class="box" style="padding:12px 14px"><div class="seg" id="funSeg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-fun="1">On</button><button data-fun="0">Off</button></div></div></div>
  <div class="sec"><div class="sh"><div><h2>First puck drop reminders</h2><p>A calendar with each day's first NHL game and a heads-up 30 minutes before, so you set streamers in time</p></div></div><div class="box" style="padding:12px 14px;font-size:14px;color:var(--ink2)"><a class="btn" id="calLink" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="#">Add to my phone's calendar</a><p class="hint" style="margin-top:10px">On iPhone, tap Subscribe, then turn off <b>Remove Alerts</b> so the 30-minute heads-up actually buzzes. It updates itself with schedule changes.</p></div></div>
@@ -1443,10 +1444,14 @@ function renderNews(){renderGS();renderRumors();
 function renderLogoSet(){const mt=myTeam();$('lgSet').hidden=!(mt&&linked());if(!mt)return;const mine=(ui.mylogo||{})[mt];
  $('lgPrev').innerHTML=tlogo(mt,'big');$('lgClr').hidden=!mine;
  $('lgP').textContent=mine?'Saved on this phone. Want everyone to see it? Send the image to Claude and it\u2019ll add it to the app.':(TI(mt)?.logo&&!logoUrl(mt)?'ESPN only shows your uploaded logo to logged-in ESPN users, so pick it here. It\u2019s saved on this phone.':'Pick a logo for your team on this phone.')}
-$('lgFile').addEventListener('change',e=>{const f=e.target.files?.[0],mt=myTeam();if(!f||!mt)return;const img=new Image(),url=URL.createObjectURL(f);
- img.onload=()=>{const c=document.createElement('canvas'),S=160;c.width=c.height=S;const x=c.getContext('2d'),k=Math.max(S/img.width,S/img.height),w=img.width*k,h=img.height*k;x.drawImage(img,(S-w)/2,(S-h)/2,w,h);
-  try{(ui.mylogo=ui.mylogo||{})[mt]=c.toDataURL('image/jpeg',.86);save();toast('Logo saved on this phone');refresh();renderLogoSet()}catch(err){toast('Couldn\u2019t use that image')}URL.revokeObjectURL(url)};
- img.onerror=()=>toast('Couldn\u2019t read that image');img.src=url;e.target.value=''});
+$('lgFile').addEventListener('change',e=>{const f=e.target.files?.[0],mt=myTeam();if(!f){return}if(!mt){toast('Pick your team first (tap “Viewing as” at the top)');return}
+ toast('Reading your photo…');const rd=new FileReader();
+ rd.onerror=()=>toast('Couldn’t read that photo. Try a screenshot of the logo instead.');
+ rd.onload=()=>{const img=new Image();img.onerror=()=>toast('That image type didn’t work. Try a screenshot of the logo instead.');
+  img.onload=()=>{try{const c=document.createElement('canvas'),S=160;c.width=c.height=S;const x=c.getContext('2d'),k=Math.max(S/img.naturalWidth,S/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;x.fillStyle='#fff';x.fillRect(0,0,S,S);x.drawImage(img,(S-w)/2,(S-h)/2,w,h);
+   (ui.mylogo=ui.mylogo||{})[mt]=c.toDataURL('image/jpeg',.86);save();refresh();renderLogoSet();toast('Logo saved on this phone ✓')}catch(err){toast('Couldn’t save that logo: '+String(err.message||err).slice(0,60))}};
+  img.src=rd.result};
+ rd.readAsDataURL(f);e.target.value=''});
 $('lgClr').addEventListener('click',()=>{const mt=myTeam();if(ui.mylogo)delete ui.mylogo[mt];save();refresh();renderLogoSet()});
 function renderSet(){try{renderLogoSet()}catch(e){}try{setP('toneSeg',ui.tone||'auto')}catch(e){}$('kFA').value=+ui.kfa||22;$('kPen').value=+ui.kpen||2;
  const inp=(g,k,l,v)=>`<label>${l}<input id="w-${g}-${k}" data-g="${g}" data-k="${k}" type="number" inputmode="decimal" step="0.05" value="${esc(v)}"></label>`;
@@ -1676,7 +1681,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797089360';
+const BUILD='1797089882';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
