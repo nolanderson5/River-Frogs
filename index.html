@@ -494,6 +494,8 @@ function protectedWhy(p){if(status(p)!=='mine')return null;
  if(dr&&dr.r<=6&&!dr.k)return `Your round ${dr.r} pick`;
  return null}
 const droppable=p=>!protectedWhy(p);
+// pick a phrase per player (stable, so the same card doesn't change wording on every refresh)
+function vary(p,key,arr){let h=2166136261;const s=key+'|'+(p.n||p.id||'');for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return arr[(h>>>0)%arr.length]}
 function action(p){
  const s=status(p),hot=p.trend!=null&&p.trend>.8,cold=p.trend!=null&&p.trend<-.3,elite=p.tier==='Elite',G=p.pos==='G';
  const under=!G&&p.gap>=2&&(p.pc.sc??.5)>=.5;
@@ -566,13 +568,13 @@ function note(p){
  }
  const r=p.rec;
  const big=p.pos==='D'?1320:1110,mid=p.pos==='D'?1110:900;
- let role=p.line?`Skates on ${poss(team)} ${ORD[p.line.i]} ${p.line.k==='F'?'line':'pair'}${p.line.mates.length?' with '+p.line.mates.map(m=>m.split(' ').slice(-1)[0]).join(' and '):''}${p.pp?.u==='PP1'?' and the top power play':p.pp?.u==='PP2'?' and the second power-play unit':''}`:p.pp?.u==='PP1'?`Plays on ${poss(team)} top power-play unit`:p.toi>=big?`Plays big minutes for ${team} (${mmss(p.toi)} a night)`:p.toi>=mid?`Plays a ${p.pos==='D'?'second-pair':'middle-six'} role for ${team}`:`Plays a depth role for ${team}`;
+ let role=p.line?`${vary(p,'open',['Skates on','Lines up on','Plays on'])} ${poss(team)} ${ORD[p.line.i]} ${p.line.k==='F'?'line':'pair'}${p.line.mates.length?' with '+p.line.mates.map(m=>m.split(' ').slice(-1)[0]).join(' and '):''}${p.pp?.u==='PP1'?' and the top power play':p.pp?.u==='PP2'?' and the second power-play unit':''}`:p.pp?.u==='PP1'?`Plays on ${poss(team)} top power-play unit`:p.toi>=big?`Plays big minutes for ${team} (${mmss(p.toi)} a night)`:p.toi>=mid?`Plays a ${p.pos==='D'?'second-pair':'middle-six'} role for ${team}`:`Plays a depth role for ${team}`;
  if(p.chg)role=`${p.chg.dir==='up'?'Just moved up':'Just dropped'} to the ${esc(p.chg.to)} — `+role.charAt(0).toLowerCase()+role.slice(1);
- if(p.trend!=null&&p.trend>.8)role+=` and is hot, with ${pl(r.g,'goal')} and ${pl(r.a,'assist')} in his last ${r.gp} games`;
- else if(p.trend!=null&&p.trend<-1)role+=`, but has cooled off (${pl(r.g+r.a,'point')} in his last ${r.gp})`;
+ if(p.trend!=null&&p.trend>.8)role+=vary(p,'hot',[`, and he\u2019s been on it lately with ${pl(r.g+r.a,'point')} in ${r.gp} games`,`. Recent form is excellent: ${r.g}G and ${r.a}A over his last ${r.gp}`,`, and he\u2019s scored in bunches lately (${pl(r.g,'goal')} in ${r.gp} games)`,` and is rolling: ${pl(r.g,'goal')} and ${pl(r.a,'assist')} in his last ${r.gp} games`,`, with ${pl(r.g+r.a,'point')} in his last ${r.gp} games`,` and is producing well above his usual pace (${pl(r.g,'goal')}, ${pl(r.a,'assist')} in ${r.gp} games)`,`, and his last ${r.gp} games (${r.g}G, ${r.a}A) are his best stretch of the season`]);
+ else if(p.trend!=null&&p.trend<-1)role+=vary(p,'cold',[`, but has cooled off (${pl(r.g+r.a,'point')} in his last ${r.gp})`,`, though he\u2019s been quiet lately (${pl(r.g+r.a,'point')} in ${r.gp} games)`,`, but the production has dipped: ${pl(r.g+r.a,'point')} in his last ${r.gp}`]);
  out.push(role+'.');
- if(p.gap>=2)out.push(p.hasXG?`His chances say he should have about ${f1(p.xg)} goals, not ${p.s.G}, so more goals should come.`:`Only ${pct(p.shp)} of his shots are going in (normal is about ${pct(p.norm)}), so more goals should come.`);
- else if(p.gap<=-3)out.push(p.hasXG?`He has ${p.s.G} goals on chances worth about ${f1(p.xg)}, so expect the goal pace to slow.`:`He's scoring on ${pct(p.shp)} of his shots, well above the usual ${pct(p.norm)} — expect the goal pace to slow.`);
+ if(p.gap>=2)out.push(p.hasXG?vary(p,'due',[`His chances say he should have about ${f1(p.xg)} goals, not ${p.s.G}, so more goals should come.`,`He\u2019s been unlucky: ${p.s.G} goals on chances worth about ${f1(p.xg)}. That usually evens out.`,`The quality of his looks is better than his ${p.s.G} goals show (about ${f1(p.xg)} expected). Buy the underlying game.`]):`Only ${pct(p.shp)} of his shots are going in (normal is about ${pct(p.norm)}), so more goals should come.`);
+ else if(p.gap<=-3)out.push(p.hasXG?vary(p,'lucky',[`He has ${p.s.G} goals on chances worth about ${f1(p.xg)}, so expect the goal pace to slow.`,`He\u2019s finishing well above his chances (${p.s.G} goals vs about ${f1(p.xg)} expected), which rarely lasts all season.`,`Some puck luck is baked in: ${p.s.G} goals from about ${f1(p.xg)} expected. Enjoy it, but don\u2019t bank on that pace.`]):`He's scoring on ${pct(p.shp)} of his shots, well above the usual ${pct(p.norm)} — expect the goal pace to slow.`);
  else if(p.pc.sc>=.85&&p.A.sc60)out.push(`Generates a ton of scoring chances (${f1(p.A.sc60)} per 60 minutes, top ${Math.max(1,Math.round((1-p.pc.sc)*100))}% at his position).`);
  else if(p.toiTr!=null&&p.toiTr>=90)out.push(`His ice time is up ${mmss(Math.round(p.toiTr))} a night over the last two weeks.`);
  else if(p.spg>=3)out.push(`Fires ${f1(p.spg)} shots a game, which alone is worth about ${f1(p.spg*ui.sc.sk.SOG)} fantasy points a night.`);
@@ -653,7 +655,7 @@ function projAt(team,at,wm){wm=wm||weekMap();const w={},AT=ymd(at);
  return lineupProj(team,wm.days,w)}
 function gamesLeft(team){const wm=weekMap(),now=new Date(),T=ymd(now);let n=0;const ro=active(P.filter(p=>league.owner[p.id]===team&&p.pos!=='G'));
  for(const k of Object.keys(wm.days)){if(k<T)continue;if(k===T&&wm.meta[k]&&now>wm.meta[k])continue;n+=ro.filter(p=>wm.days[k].has(p.t)).length}return Math.min(n,Object.keys(wm.days).filter(k=>k>=T).length*15)}
-const mood=wp=>wp>=92?['Lock it up','🔒']:wp>=75?['In control','😎']:wp>=55?['Slight edge','📈']:wp>=45?['Coin flip','🪙']:wp>=25?['Need a heater','🔥']:wp>=8?['Long shot','😬']:['Pray to the hockey gods','🙏'];
+const mood=wp=>wp>=92?['Lock it up','🔒']:wp>=75?['In control','😎']:wp>=55?['Slight edge','📈']:wp>=45?['Coin flip','🪙']:wp>=25?['Need a big push','🔥']:wp>=8?['Long shot','😬']:['Pray to the hockey gods','🙏'];
 function wpChart(mt,opp,wm){
  const t0=wm.mon,t1=new Date(+t0+7*864e5),pts=[];const at=t=>({a:projAt(mt,t,wm),b:projAt(opp,t,wm)});
  {const p=at(t0);pts.push([t0,winP(0,0,p.a,p.b)])}
@@ -820,7 +822,7 @@ function newsFor(p){const out=[],ln=p.n;
  const inj=injOf(p);if(inj&&(inj.note||inj.st))out.push({d:inj.ret?'':'',k:'inj',t:`${INJ[inj.st]||'Injured'}${inj.type?` (${inj.type})`:''}${inj.ret?`, expected back ${mdShort(inj.ret)}`:''}.${inj.note&&inj.note.length>20?' '+inj.note:''}`});
  else if(injTag(p)==='Not playing')out.push({k:'inj',t:'Hasn’t played in two weeks while his team has. Likely hurt, scratched or sent down.'});
  for(const m of (D?.moves||[]).filter(m=>m.id===p.id).slice(-3).reverse())out.push({d:m.d,k:'move',t:m.type==='drop'?`Dropped by ${m.team} in Ode to Pain.`:m.type==='add'?`Added by ${m.team} in Ode to Pain.`:`Traded from ${m.team} to ${m.to} in Ode to Pain.`});
- if(p.pos!=='G'&&p.rec&&p.trend!=null&&Math.abs(p.trend)>=1.1)out.push({k:p.trend>0?'up':'down',t:p.trend>0?`On a heater: ${p.rec.g||0} goals and ${p.rec.a||0} assists in his last ${p.rec.gp} games, about ${f1(p.recPpg)} fantasy pts a game.`:`Cold stretch: ${p.rec.g||0} goals and ${p.rec.a||0} assists in his last ${p.rec.gp} games.`});
+ if(p.pos!=='G'&&p.rec&&p.trend!=null&&Math.abs(p.trend)>=1.1)out.push({k:p.trend>0?'up':'down',t:p.trend>0?`${vary(p,'tl+',['Hot stretch','Rolling','Best run of his season','Producing'])}: ${p.rec.g||0} goals and ${p.rec.a||0} assists in his last ${p.rec.gp} games, about ${f1(p.recPpg)} fantasy pts a game.`:`${vary(p,'tl-',['Cold stretch','Quiet lately','In a dip'])}: ${p.rec.g||0} goals and ${p.rec.a||0} assists in his last ${p.rec.gp} games.`});
  if(p.espn?.chg>=3)out.push({k:'up',t:`Trending in fantasy: ESPN ownership up ${p.espn.chg}% this week to ${p.espn.own}%.`});
  for(const r of D?.rumors||[])if((r.players||[]).includes(ln))out.push({d:r.date,k:'rumor',t:`${r.headline}. ${r.fantasy||''}`,src:r.source,url:r.url});
  return {pn,items:out}}
@@ -842,7 +844,7 @@ function skillWords(p){const ax=p._ax||[];if(!ax.length)return '';const who=p.po
 // ---------- one clear verdict per player ----------
 function verdictOf(p){const s=status(p),a=action(p),it=injTag(p),pw=protectedWhy(p);
  if(s==='mine'){if(isIR(p))return ['Keep him on IR','a-ir'];if(it==='Out'||it==='Not playing')return ['Bench him until he’s back','a-ir'];if(a?.[0]==='sell')return ['Sell high','a-sell'];if(a?.[0]==='drop')return ['Drop him','a-drop'];
-  if(p.pos!=='G'&&(p.due||0)>=.5)return ['Hold, he’s due','a-buy'];if(p.trend!=null&&p.trend>=1.1)return ['Keep riding him','a-add'];return ['Keep him','a-add']}
+  if(p.pos!=='G'&&(p.due||0)>=.5)return ['Hold, he’s due','a-buy'];return ['Keep him','a-add']}
  if(s==='free'){if(hurt(p))return ['Wait, he’s hurt','a-ir'];if(linked()&&myTeam()){const w=myActive().filter(x=>x.pos===p.pos&&droppable(x)).sort((a,b)=>a.form-b.form)[0];if(w){const g=p.form-w.form;if(g>=.45)return [`Add him, drop ${w.n.split(' ').slice(-1)[0]}`,'a-add'];if(g>=.15)return ['Worth a look','a-watch'];if(WK.has&&p.gw>=3&&g>-.3)return ['Stream him','a-buy'];return ['Pass for now','a-drop']}}if(a?.[0]==='add')return ['Add him','a-add'];if(WK.has&&p.gw>=3&&p.form>-.2)return ['Stream him','a-buy'];if(a?.[0]==='watch')return ['Watch list','a-watch'];return ['Pass for now','a-drop']}
  if(a?.[0]==='buy')return ['Trade target','a-buy'];if(a?.[0]==='sell')return ['Sell-high candidate','a-watch'];return [`On ${linked()?league.owner[p.id]:'another team'}`,'a-drop']}
 // ---------- skin + boot ----------
@@ -1139,7 +1141,7 @@ function openCard(id){
  $('cm').textContent=`${posN}${p.age?` · Age ${p.age}`:''} · ${TEAM[p.t]?TEAM[p.t].replace(/^the /,'').replace(/^./,c=>c.toUpperCase()):p.t}`;
  const own=s==='mine'?'On your team':s==='free'?(guessed(p)?'Likely available':'Available'):linked()?esc(league.owner[p.id]):'Likely rostered';
  const it=injTag(p);
- $('cbd').innerHTML=`${it?`<span class="bd hurt">${it}</span>`:''}${edgeTags(p).map(t=>`<span class="bd edge">${t}</span>`).join('')}<span class="bd tier">${p.tier}</span><span class="bd">#${p.rank} ${p.pos==='G'?'G':p.pos==='D'?'D':'F'}</span>${p.pp?.u==='PP1'?'<span class="bd">PP1</span>':''}<span class="bd ${s==='free'?'free':''}">${own}</span>${D.draft?`<span class="bd">${kTag(p)}</span>`:''}${protectedWhy(p)?`<span class="bd">🔒 ${esc(protectedWhy(p))}</span>`:''}`;
+ $('cbd').innerHTML=`${it?`<span class="bd hurt">${it}</span>`:''}${edgeTags(p).map(t=>`<span class="bd edge">${t}</span>`).join('')}${p.tier==='Elite'?'<span class="bd tier">Elite</span>':''}<span class="bd">#${p.rank} ${p.pos==='G'?'G':p.pos==='D'?'D':'F'}</span>${p.pp?.u==='PP1'?'<span class="bd">PP1</span>':''}<span class="bd ${s==='free'?'free':''}">${own}</span>${D.draft?`<span class="bd">${kTag(p)}</span>`:''}`;
  const S=p.s,cell=(v,l)=>{const n=typeof v==='number'||/^[+-]?\d+(\.\d+)?$/.test(String(v));const num=parseFloat(v);return n&&!/^\./.test(String(v))?`<div><b class="cnt" data-to="${num}" data-dec="${String(v).includes('.')?1:0}" data-pre="${String(v).startsWith('+')?'+':''}" data-suf="">${v}</b><span>${l}</span></div>`:`<div><b>${v}</b><span>${l}</span></div>`};
  $('css').innerHTML=g?cell(S.GP||p.gp,'GP')+cell(S.W||0,'W')+cell('.'+String(Math.round((p.svp||0)*1000)).padStart(3,'0'),'SV%')+cell(S.GP?f1(S.GA/S.GP).replace(/^0/,''):'—','GA/GP')+cell(S.SO||0,'SO')
   :cell(p.gp,'GP')+cell(S.G,'G')+cell(S.A,'A')+cell(S.G+S.A,'PTS')+cell((S.PM>0?'+':'')+S.PM,'+/−')+cell(f1(p.ppg),'FP/G');
@@ -1248,7 +1250,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797084177';
+const BUILD='1797084602';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
