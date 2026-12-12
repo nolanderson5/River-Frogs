@@ -680,9 +680,21 @@ def main():
         if prev_edge.get(p['id']):
             p['edge'] = prev_edge[p['id']]
 
+    bad = []
     for p in players:
-        if espn_info.get(p['id']):
-            p['espn'] = espn_info[p['id']]
+        e = espn_info.get(p['id'])
+        if not e:
+            continue
+        # guard against same-name mix-ups (e.g. two Elias Petterssons): ESPN's actual average must match ours
+        mine = None
+        st = p.get('s') or {}
+        if p['pos'] != 'G' and (p.get('gp') or 0) >= 5:
+            mine = sum(SC[k] * st.get(k, 0) for k in SC) / p['gp']
+        if mine is not None and e.get('act') is not None and abs(mine - e['act']) > .5:
+            bad.append(p['n']); continue
+        p['espn'] = e
+    if bad:
+        log.append('ESPN match skipped (name mix-up): ' + ', '.join(bad[:10]))
     # sanity check: our fantasy pts/game vs ESPN's actual average in this league's scoring
     def _ppg(p):
         st = p.get('s') or {}
