@@ -13,13 +13,9 @@ jobs:
           print('next_data',bool(m))
           if m:
               d=json.loads(m.group(1));pp=d['props']['pageProps'];print('keys',list(pp)[:30])
-              def walk(o,path,depth=0):
-                  if depth>4:return
-                  if isinstance(o,dict):
-                      for k,v in o.items():walk(v,path+'.'+k,depth+1)
-                  elif isinstance(o,list) and o:
-                      print('LIST',path,len(o),json.dumps(o[0])[:1500]);
-              walk(pp,'pp')
+              g=pp['data'];print('KEYS',[k for k in g[0] if not k.startswith('home')])
+              print('date',pp.get('date'))
+              for x in g:print('G',x.get('dateGmt') or x.get('date'),x['awayTeamAbbreviation'],x.get('awayGoalieName'),x.get('awayNewsStrengthName'),'@',x['homeTeamAbbreviation'],x.get('homeGoalieName'),x.get('homeNewsStrengthName'),'|',(x.get('homeNewsSourceName') or ''),(x.get('homeNewsCreatedAt') or ''),(x.get('homeNewsDetails') or '')[:120])
           else:
               print(s[:3000])
           PY
