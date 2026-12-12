@@ -264,6 +264,18 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .lgm{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}.lgm:last-child{border:0}.lgm.me{background:color-mix(in srgb,#4fa3ff 10%,transparent)}
 .lgm>div{display:flex;align-items:center;gap:8px;min-width:0}.lgm span{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgm b{font-size:17px;font-variant-numeric:tabular-nums;color:var(--mute)}.lgm b.w{color:var(--ink)}
 .kc h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kc .myb li{margin-bottom:6px}
+.scoutbar{margin-top:10px}
+.mdone{margin:0 0 12px;padding:11px 14px;border-radius:12px;background:color-mix(in srgb,#2fbf71 14%,transparent);font-size:14px}.mdone span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}.mdone.promo{background:color-mix(in srgb,#f5b841 20%,transparent)}
+.scoutbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#1e5fbf,#4fa3ff);color:#fff;text-align:left;box-shadow:0 6px 18px rgba(79,163,255,.28);cursor:pointer}
+.scoutbtn .sb1{font-size:26px}.scoutbtn b{display:block;font-size:17px}.scoutbtn small{display:block;font-size:12.5px;opacity:.85}.scoutbtn .sb2{margin-left:auto;font-size:24px;opacity:.8}
+.scoutbtn:active{transform:scale(.985)}
+.acts2{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.acts2 button{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink2);font-weight:600;font-size:13.5px;padding:0 10px;white-space:nowrap}.acts2 button.on{border-color:#f5b841;color:#f5b841}
+.sj{list-style:none;padding:0;margin:6px 0 14px}.sj li{display:flex;align-items:center;gap:10px;padding:9px 4px;color:var(--mute);font-size:14.5px;border-bottom:1px solid var(--line);opacity:.45;transition:opacity .3s,color .3s}
+.sj li i{font-style:normal;font-size:18px;width:24px;text-align:center}.sj li .sjd{margin-left:auto;font-size:12.5px;font-weight:600;color:#2fbf71;white-space:nowrap}
+.sj li.go{opacity:1;color:var(--ink)}.sj li.go:not(.ok) span::after{content:'';display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#4fa3ff;animation:sjp .8s infinite alternate}
+.sj li.ok{opacity:1;color:var(--ink2)}
+@keyframes sjp{from{opacity:.2}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sj li.go span::after{animation:none}}
 .hh{font-size:13px;font-weight:700;color:var(--ink2);padding:14px 14px 6px;margin:0;border-bottom:1px solid var(--line)}
 .lgrec{display:flex;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line)}.lgrec:last-child{border:0}.lgrec>span{font-size:20px;line-height:1.2}.lgrec b{font-size:14px}.lgrec p{margin:2px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.4}
 #toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;max-width:min(92vw,420px);background:#0f2236;color:#eaf2f8;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.35;box-shadow:0 8px 28px rgba(0,0,0,.35);transition:opacity .25s,transform .25s}
@@ -1613,6 +1625,63 @@ function fillGL(p){if(!p||$('card').dataset.id!==p.id)return;const rows=glRows(p
  <p class="mute" style="font-size:12.5px;margin:10px 0 0">Best game: <b>${f1(best)}</b> on ${gld(rows[bi][0])} ${rows[bi][2]?'vs':'at'} ${esc(rows[bi][1])}. Points use your league’s scoring${g?'':', including hits and blocks'}.</p></div>
  <div class="panel" style="padding:12px 0 6px"><h3 style="padding:0 14px">Game log <span class="mute" style="font-weight:500;font-size:13px">${n} games</span></h3><div class="glt"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
  ${n>10?`<button class="link glmore" data-glall="1">${ui.glall?'Show last 10 only':`Show all ${n} games`}</button>`:''}</div>`}
+// ---------- 🔭 Scouting journey: a few seconds of extra digging, all free (ESPN public data + what the bots already collect) ----------
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const SRANKS=[[0,'Rookie scout'],[5,'Area scout'],[15,'Regional scout'],[30,'Head scout'],[60,'Director of scouting']];
+function scoutRank(){const n=ui.mis||0;let r=SRANKS[0],nx=null;for(const x of SRANKS){if(n>=x[0])r=x;else{nx=x;break}}return {t:r[1],next:nx}}
+async function scoutJourney(p){if(!p||myTeam()!=='RiverFrogs')return;const tok=(scoutJourney.t=(scoutJourney.t||0)+1),g=p.pos==='G',ln=p.n.split(' ').slice(-1)[0];
+ const steps=[['📰','Reading the beat reporters'],['🗺️','Checking the splits'],['🎞️','Watching the tape'],['📋','Checking the depth chart'],['🧮','Running the numbers']];
+ const mno=(ui.mis||0)+1;openSheet(`<div class="sht"><span>Scouting mission #${mno} · ${esc(scoutRank().t)}</span></div><h2 class="shh2">🔭 ${esc(p.n)} <span class="mute" style="font-weight:500">· ${esc(p.t)}</span></h2><p class="mute" style="margin:-4px 0 6px;font-size:13px">Scout dispatched to ${esc(TEAM[p.t]||p.t)}…</p><ol class="sj">${steps.map(([e,t],i)=>`<li id="sj${i}"><i>${e}</i><span>${t}…</span><b class="sjd"></b></li>`).join('')}</ol><div id="sjOut"></div>`);
+ const done=(i,txt)=>{const li=$('sj'+i);if(li){li.classList.add('ok');li.querySelector('.sjd').textContent=txt||'✓'}};
+ const notes=[],risks=[],plus=[],T=ymd(new Date());
+ // 1 news
+ $('sj0')?.classList.add('go');let news=[];
+ try{if(p.eid){const r=await fetch(`https://site.web.api.espn.com/apis/common/v3/sports/hockey/nhl/athletes/${p.eid}/news?limit=6`);if(r.ok){const j=await r.json();news=(j.feed||j.articles||[]).map(a=>({h:a.headline||a.title||'',d:a.published||a.lastModified||'',u:a.links?.web?.href||a.link||''})).filter(x=>x.h)}}}catch(e){}
+ const pn=D.pnotes?.[p.n],wire=(typeof wireFor==='function'?wireFor(p):[])||[];
+ await sleep(650);if(tok!==scoutJourney.t)return;done(0,news.length||pn||wire.length?`${news.length+wire.length+(pn?1:0)} found`:'quiet');
+ // 2 splits
+ $('sj1')?.classList.add('go');await loadGL();const rows=glRows(p)||[],pts=rows.map(r=>glPts(p,r)),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+ let split='';if(rows.length>=6){const hm=avg(pts.filter((_,i)=>rows[i][2])),rd=avg(pts.filter((_,i)=>!rows[i][2]));if(Math.abs(hm-rd)>=1)notes.push(`${hm>rd?'Much better at home':'Better on the road'}: ${f1(Math.max(hm,rd))} vs ${f1(Math.min(hm,rd))} pts a game.`);split=`home ${f1(hm)} · road ${f1(rd)}`}
+ const opps=[];for(const d of Object.keys(WK.days||{}).sort())if(d>=T){for(const day of (D.season?.days||[]).filter(x=>x.d===d))for(const [a,h] of day.g){if(a===p.t)opps.push('@'+h);if(h===p.t)opps.push(a)}}
+ if(opps.length){const vs=rows.filter(r=>opps.some(o=>o.replace('@','')===r[1]));notes.push(`<b>Rest of this week:</b> ${opps.join(', ')} (${pl(opps.length,'game')}).${vs.length?` He’s averaged ${f1(avg(vs.map(r=>glPts(p,r))))} pts against those teams this year.`:''}`)}
+ await sleep(650);if(tok!==scoutJourney.t)return;done(1,split||'done');
+ // 3 tape
+ $('sj2')?.classList.add('go');let tape='';
+ if(pts.length>=5){const sa=avg(pts),l5=avg(pts.slice(-5)),l10=avg(pts.slice(-10));tape=`last 5: ${f1(l5)} · season ${f1(sa)}`;
+  if(l5>sa*1.3)plus.push(`<b>Heating up:</b> ${f1(l5)} pts a game over his last 5, vs ${f1(sa)} on the season.`);else if(l5<sa*.7)risks.push(`<b>Cold stretch:</b> ${f1(l5)} pts a game over his last 5, vs ${f1(sa)} on the season.`);
+  const zeros=pts.slice(-10).filter(x=>x<(g?1:1)).length;if(!g&&zeros>=4)risks.push(`<b>Boom or bust:</b> ${zeros} of his last 10 games were near-zeros.`);
+  const floor=pts.filter(x=>x>=(g?3:2)).length/pts.length;if(floor>=.75)plus.push(`<b>Steady floor:</b> ${Math.round(floor*100)}% of his games hit ${g?3:2}+ pts.`);
+  if(!g){const r10=rows.slice(-10),toiN=avg(r10.map(r=>r[11])),toiS=avg(rows.map(r=>r[11]));if(toiN-toiS>=60)plus.push(`<b>Ice time rising:</b> ${glT(toiN)} a night lately vs ${glT(toiS)} on the season.`);else if(toiS-toiN>=75)risks.push(`<b>Ice time falling:</b> ${glT(toiN)} a night lately vs ${glT(toiS)}.`)}}
+ await sleep(700);if(tok!==scoutJourney.t)return;done(2,tape||'not enough games');
+ // 4 depth chart
+ $('sj3')?.classList.add('go');let dc='';const L=D.lines?.[p.t];
+ if(L&&!g){const li=(L.f||[]).findIndex(l=>l.includes(p.n)),di=(L.d||[]).findIndex(l=>l.includes(p.n)),pp=(L.pp1||[]).includes(p.n)?'PP1':(L.pp2||[]).includes(p.n)?'PP2':'';
+  const where=li>=0?`line ${li+1}`:di>=0?`pair ${di+1}`:(L.ir||[]).includes(p.n)?'injured list':'not in the lineup';dc=`${where}${pp?' · '+pp:''}`;
+  const mates=li>=0?L.f[li].filter(n=>n!==p.n):di>=0?L.d[di].filter(n=>n!==p.n):[];
+  notes.push(`<b>Role:</b> ${where}${mates.length?` with ${mates.map(esc).join(' and ')}`:''}${pp?`, ${pp}`:', no power play'}${L.upd?` (as of ${esc(L.upd)}, ${esc(L.src||'Daily Faceoff')})`:''}.`);
+  if(pp==='PP1')plus.push(`<b>Top power play:</b> the most valuable spot in points leagues.`);else if(!pp&&p.pos!=='G')risks.push(`<b>No power play:</b> his ceiling is capped without PP time.`);
+  if(p.chg)(p.chg.dir==='up'?plus:risks).push(`<b>${p.chg.dir==='up'?'Just promoted':'Just demoted'}:</b> ${esc(p.chg.from)} → ${esc(p.chg.to)}.`)}
+ else if(g){const st=GST[p.id];dc=st?`${gsWord(st).toLowerCase()} today`:'';notes.push(`<b>Crease:</b> starts about ${Math.round(p.sp*100)}% of ${esc(p.t)}’s games${st?`, and he ${gsLine(st)} today`:GTEAM[p.t]?', backup today':''}.`);if(p.sp<.45)risks.push(`<b>Shared crease:</b> only about ${Math.round(p.sp*100)}% of starts.`)}
+ await sleep(650);if(tok!==scoutJourney.t)return;done(3,dc||'checked');
+ // 5 numbers
+ $('sj4')?.classList.add('go');
+ if(!g&&p.gp>=8){if(p.gap>1.5)plus.push(`<b>Due for more goals:</b> his chances say about ${f1(p.xg)} goals vs ${p.s.G} actual.`);else if(p.gap<-2)risks.push(`<b>Running hot:</b> ${p.s.G} goals on chances worth about ${f1(p.xg)}. Some cooling is likely.`)}
+ if(g&&p.adv?.gsax!=null)(p.adv.gsax>=3?plus:p.adv.gsax<=-3?risks:notes).push(`<b>Goals saved above expected:</b> ${p.adv.gsax>=0?'+':''}${f1(p.adv.gsax)}.`);
+ const it=injTag(p);if(it&&it!=='Not playing')risks.unshift(`<b>${esc(it)}:</b> ${esc(injOf(p)?.note||'')}${injOf(p)?.ret?` Back around ${nice(injOf(p).ret)}.`:''}`);
+ const kv=keeperVal(p);if(kv.ok&&kv.sur>=.5)plus.push(`<b>Keeper value:</b> would cost a round ${kv.cost} pick next year. That’s a bargain.`);
+ if(p.espn?.own!=null&&status(p)==='free'&&p.espn.chg>=3)notes.push(`<b>Others are noticing:</b> ${p.espn.own}% rostered in ESPN leagues, up ${f1(p.espn.chg)} this week.`);
+ await sleep(700);if(tok!==scoutJourney.t)return;done(4,`proj ${f1(p.proj)}`);
+ // report
+ const before=scoutRank().t;ui.mis=mno;(ui.misLog=ui.misLog||[]).unshift({id:p.id,t:new Date().toISOString()});ui.misLog=ui.misLog.slice(0,30);save();const after=scoutRank(),promo=after.t!==before;
+ const [vt,vc]=verdictOf(p),kc=keepCut(p);
+ const nw=[...(pn&&ageDays(pn.date)<=5?[`<li><b>${esc(pn.head)}</b> <span class="mute">${esc(pn.date)}</span></li>`]:[]),...news.slice(0,3).map(x=>`<li>${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.h)}</a>`:esc(x.h)}${x.d?` <span class="mute">${ago(x.d)}</span>`:''}</li>`),...(!news.length?wire.slice(0,2).map(x=>`<li>${esc(x.head||'')} <span class="mute">${ago(x.t)}</span></li>`):[])];
+ $('sjOut').innerHTML=`<div class="mdone ${promo?'promo':''}">${promo?`🎉 <b>Promoted to ${esc(after.t)}!</b>`:`✅ <b>Mission complete.</b>`} <span>${pl(mno,'mission')} run${after.next?` · ${after.next[0]-mno} more to ${esc(after.next[1])}`:''}</span></div><div class="panel verdictp sjr" data-v="${vc}"><div class="vt">${esc(kc?kc.lean.replace('Lean: ',''):vt)}</div><div class="take">${esc(note(p))}</div></div>
+ ${plus.length?`<div class="panel"><h3>👍 Working for him</h3><ul class="myb">${plus.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+ ${risks.length?`<div class="panel"><h3>⚠️ The risk</h3><ul class="myb">${risks.slice(0,3).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+ ${notes.length?`<div class="panel"><h3>📌 Good to know</h3><ul class="myb">${notes.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+ ${nw.length?`<div class="panel"><h3>📰 Latest on ${esc(ln)}</h3><ul class="myb">${nw.join('')}</ul></div>`:''}
+ <p class="mute" style="font-size:12px;margin:4px 2px 10px">Built from ESPN news, NHL game logs, Daily Faceoff lines and the Scout’s projections. No guesses, just what the data says.</p>`;
+ $('sjOut').querySelector('.sjr')?.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
 function openCard(id){
  const p=byId[id];if(!p)return;const g=p.pos==='G',s=status(p),a=action(p);
  const tc=TC[p.t]||['#0b1f33','#174a7c'],posN=g?'Goalie':p.pos==='D'?'Defenseman':({C:'Center',L:'Left wing',R:'Right wing'}[p.sl]||'Forward');
@@ -1668,7 +1737,8 @@ function openCard(id){
  <div class="panel"><h3>${g?'Underlying numbers':'Underlying numbers · is it real?'}</h3>${under}</div>
  </div>
  ${linked()?'':`<div class="panel"><h3>Roster status ${guessed(p)?'· currently a guess':''}</h3><div class="seg" role="group" aria-label="Roster status">${['mine','taken','free'].map(k=>`<button data-st="${k}" aria-pressed="${s===k&&!guessed(p)}">${k==='mine'?'Mine':k==='taken'?'Taken':'Available'}</button>`).join('')}</div></div>`}
- <div class="acts">${s==='mine'&&myTeam()?`<button data-lock="1">${locks().has(id)?'Untouchable ✓':'Untouchable'}</button>`:''}<button data-tr="get">Trade for</button><button data-tr="give">Trade away</button></div>`;
+ <div class="scoutbar">${myTeam()==='RiverFrogs'?`<button class="scoutbtn" data-scout="1"><span class="sb1">🔭</span><span><b>Send a scouting mission</b><small>${scoutRank().t} · ${pl(ui.mis||0,'mission')} run</small></span><span class="sb2">›</span></button>`:''}
+ <div class="acts2">${s==='mine'&&myTeam()?`<button data-tr="give">🔁 Shop him in a trade</button><button data-lock="1" class="${locks().has(id)?'on':''}">${locks().has(id)?'🔒 Untouchable':'🔓 Mark untouchable'}</button>`:s==='taken'&&linked()?`<button data-tr="get">🔁 Build a trade for him</button>`:''}</div></div>`;
  $('card').dataset.id=id;if(!$('card').open)$('card').showModal();countUp($('css'));$('cb').scrollTop=0;loadGL().then(()=>fillGL(p));
 }
 
@@ -1727,8 +1797,9 @@ $('card').addEventListener('click',e=>{
  if(b.dataset.ct){ui.ct=b.dataset.ct;save();$('cOver').hidden=ui.ct!=='over';$('cDeep').hidden=ui.ct!=='deep';$('cLog').hidden=ui.ct!=='log';[...$('cTab').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.ct===ui.ct));return}
  if(b.dataset.glall){ui.glall=!ui.glall;fillGL(byId[id]);return}
  if(b.dataset.golog){ui.ct='log';save();$('cOver').hidden=true;$('cDeep').hidden=true;$('cLog').hidden=false;[...$('cTab').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.ct==='log'));$('card').querySelector('.cb')?.scrollTo?.({top:0});return}
- if(b.dataset.lock){const L=locks();L.has(id)?L.delete(id):L.add(id);ui.lock=[...L];save();renderTrade();b.textContent=L.has(id)?'Untouchable ✓':'Untouchable'}
- if(b.dataset.tr){const a=ui[b.dataset.tr],o=ui[b.dataset.tr==='give'?'get':'give'];if(!a.includes(id))a.push(id);const j=o.indexOf(id);if(j>=0)o.splice(j,1);renderTrade();save();b.textContent='Added to trade ✓'}
+ if(b.dataset.lock){const L=locks();L.has(id)?L.delete(id):L.add(id);ui.lock=[...L];save();renderTrade();b.textContent=L.has(id)?'🔒 Untouchable':'🔓 Mark untouchable';b.classList.toggle('on',L.has(id))}
+ if(b.dataset.scout){scoutJourney(byId[id]);return}
+ if(b.dataset.tr){const a=ui[b.dataset.tr],o=ui[b.dataset.tr==='give'?'get':'give'];if(!a.includes(id))a.push(id);const j=o.indexOf(id);if(j>=0)o.splice(j,1);renderTrade();save();b.textContent='Added ✓ Opening the trade checker…';setTimeout(()=>{$('card').close();ui.tt='trades';try{ttab('trades')}catch(e){}go('trade')},500)}
 });
 const addT=(inp,side)=>{const p=P.find(x=>x.n.toLowerCase()===inp.value.trim().toLowerCase());if(!p)return;const a=ui[side],o=ui[side==='give'?'get':'give'];if(!a.includes(p.id))a.push(p.id);const j=o.indexOf(p.id);if(j>=0)o.splice(j,1);inp.value='';renderTrade();save()};
 $('ag').addEventListener('change',e=>addT(e.target,'give'));$('at').addEventListener('change',e=>addT(e.target,'get'));
@@ -1744,7 +1815,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797091211';
+const BUILD='1797091938';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
