@@ -388,7 +388,6 @@ def main():
                     'pf': round(f(rec.get('pointsFor', 0)), 1), 'pa': round(f(rec.get('pointsAgainst', 0)), 1),
                     'seed': tm.get('playoffSeed'), 'streak': f"{(rec.get('streakType') or '')[:1]}{rec.get('streakLength') or ''}"}
             # logos saved in the repo (logos/<ESPN team id>.png|jpg|svg) win: ESPN hides uploaded logos from logged-out viewers
-            import os
             for nm_, t_ in tinfo.items():
                 for ext in ('png', 'jpg', 'jpeg', 'svg', 'webp'):
                     if os.path.exists(f"logos/{t_['id']}.{ext}"):
