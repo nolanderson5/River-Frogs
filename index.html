@@ -292,7 +292,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
    <div><b>Better than waivers</b>How many more points per game he gives you than the best player you could likely pick up (the 120th forward, 66th defenseman or 30th goalie).</div>
    <div><b>Actions</b><span>Add · Watch · Hold · Sell high · Buy low · Drop — suggestions from the numbers above, not orders.</span></div>
   </div></div>
- <div class="sec"><div class="sh"><div><h2>Look</h2><p>HUD is the holographic heads-up display. Classic is the original clean look.</p></div></div><div class="box" style="padding:12px 14px"><div class="seg" id="skinSeg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-skin="hud">HUD</button><button data-skin="classic">Classic</button></div></div></div>
+ <div class="sec"><div class="sh"><div><h2>Look</h2><p>HUD is the holographic heads-up display. Classic is the original clean look.</p></div></div><div class="box" style="padding:12px 14px"><div class="seg" id="skinSeg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-skin="hud">HUD</button><button data-skin="classic">Classic</button></div><div class="seg" id="snowSeg" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px"><button data-snow="on">❄ Snow on</button><button data-snow="off">Snow off</button></div></div></div>
  <div class="sec"><div class="sh"><div><h2>Trash talk</h2><p>A rare roast when the numbers earn it. Never more than a few a day.</p></div></div><div class="box" style="padding:12px 14px"><div class="seg" id="funSeg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-fun="1">On</button><button data-fun="0">Off</button></div></div></div>
  <div class="sec"><div class="sh"><div><h2>First puck drop reminders</h2><p>A calendar with each day's first NHL game and a heads-up 30 minutes before, so you set streamers in time</p></div></div><div class="box" style="padding:12px 14px;font-size:14px;color:var(--ink2)"><a class="btn" id="calLink" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="#">Add to my phone's calendar</a><p class="hint" style="margin-top:10px">On iPhone, tap Subscribe, then turn off <b>Remove Alerts</b> so the 30-minute heads-up actually buzzes. It updates itself with schedule changes.</p></div></div>
  <div class="sec"><div class="sh"><div><h2>Scout track record</h2><p>Every pick is logged and graded two weeks later, and the model re-weights itself from the results</p></div></div><div class="box" id="rcard"></div></div>
@@ -453,6 +453,8 @@ function compute(){KVAL=null;
    if(p.recPpg!=null)x=.8*x+.2*Math.max(0,p.recPpg);x=(x*p.gp+repl[p.pos]*6)/(p.gp+6);
    const top=p.pp?.u==='PP1'||(p.line&&(p.line.k==='F'?p.line.i===0:p.line.i===0)),depth=!top&&p.line&&(p.line.k==='F'?p.line.i>=2:p.line.i>=2);
    p.proj=x*(top?1.03:depth?.94:1)}
+  // blend with ESPN's own projection in this league's scoring (independent second opinion)
+  p.model=p.proj;{const ej=p.espn?.pj??(p.gp>=10?Math.min(p.proj,repl[p.pos]):null);if(ej!=null){const lag=p.espn?.pj&&p.gp>=15&&Math.abs(p.espn.pj-p.ppg)>1.2;p.ewt=lag?.25:.45;p.proj=(1-p.ewt)*p.proj+p.ewt*ej}}
   p.form=p.proj-repl[p.pos];
   p.gw=WK.cur[p.t]||0;p.gn=WK.next[p.t]||0;p.sp=p.pos==='G'?Math.min(1,p.gp/Math.max(1,TGP[p.t]||p.gp)):1;p.wk=p.proj*p.gw*p.sp;
   if(p.pos==='G'){p.brk=(p.svp-.905)*30;p.sell=(p.svp-.915)*30}
@@ -572,7 +574,7 @@ const slotOf=p=>p.pos==='G'?'G':p.pos==='D'?'D':({C:'C',L:'LW',R:'RW'}[p.sl]||'F
 const badge=p=>`<span class="rk ${p.pos.toLowerCase()}" title="#${p.rank} ${POSW[p.pos]}"><b>${slotOf(p)}</b></span>`;
 let SHOWK=false;
 function row(p,withNote,right){
- const s=status(p),st=s==='mine'?'':s==='free'?(guessed(p)?'Likely available':''):linked()?esc(league.owner[p.id]):'';
+ const s=status(p),st=s==='mine'?'':s==='free'?(guessed(p)?'Likely available':(p.espn?.own!=null?`${p.espn.own}% rostered${p.espn.chg>=3?' ▲':''}`:'')):linked()?esc(league.owner[p.id]):'';
  const bits=[esc(TEAM[p.t]?p.t:p.t)];if(SHOWK){if(p.age)bits.push('Age '+p.age);bits.push(kTag(p))}if(WK.has)bits.push(p.gw?pl(p.gw,'game')+' this week':'no games this week');
  if(GST[p.id])bits.push(`<b class="up">${GST[p.id]==='confirmed'?'Starting tonight':'Likely starting'}</b>`);if(st)bits.push(st);
  return `<button class="row" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${esc(p.n)}</span>${injTag(p)?`<span class="act a-ir">${injTag(p)}</span>`:actH(p)}</span><span class="meta">${bits.join(' · ')}</span>${withNote?`<span class="note">${esc(note(p))}</span>`:''}</span><span class="val">${right||`<b>${f1(p.ppg)}</b>${trendH(p)}`}</span></button>`;
@@ -657,7 +659,7 @@ function confetti(el){if(RM)return;const c=document.createElement('div');c.class
  el.appendChild(c);setTimeout(()=>c.remove(),2600)}
 function wpMemory(wp){const k='rf-wp-'+(league.cur||'');let prev=null;try{prev=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
  try{localStorage.setItem(k,JSON.stringify({wp,t:Date.now()}))}catch(e){}return prev}
-function renderMatchup(){
+function renderMatchup(){setTimeout(()=>SNOW.on&&snowAttach(),0);
  const mt=myTeam(),ms=linked()&&league.matchups;let opp=null;
  if(mt&&ms)for(const [a,b] of ms){if(a===mt)opp=b;if(b===mt)opp=a}
  $('muS').hidden=!(opp&&WK.has);if($('muS').hidden)return;
@@ -683,7 +685,7 @@ function wpEffects(){const el=$('mu');if(!el||$('muS').hidden)return;const ring=
  if(prev&&prev.wp!=null){const d=wp-prev.wp;
   if(Math.abs(d)>=5){const t=document.createElement('div');t.className='swtoast '+(d>0?'up':'down');t.innerHTML=`${d>0?'📈':'📉'} Win chance ${d>0?'up':'down'} ${Math.abs(d)} since ${new Date(prev.t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`;el.appendChild(t);setTimeout(()=>t.remove(),5200)}
   if(prev.wp<50&&wp>=50)setTimeout(()=>confetti(el),700)}}
-function renderReport(){if(!window._wpE&&!$('muS').hidden){window._wpE=1;setTimeout(wpEffects,1000)}
+function renderReport(){setTimeout(()=>{setP('snowSeg',snowWanted()||ui.snow==='on'?'on':'off');snowStart()},50);if(!window._wpE&&!$('muS').hidden){window._wpE=1;setTimeout(wpEffects,1000)}
  const r=D.report||{},by=r.by||{},pc=(h,n)=>n?Math.round(h/n*100)+'%':'—',n=(D.picks||[]).length;
  const graded=(D.picks||[]).filter(x=>x.res).slice(-4).reverse();
  $('rcard').innerHTML=`<div class="rc"><div><b>${pc(r.hits||0,r.graded||0)}</b><span>Overall hit rate${r.graded?` (${r.graded} graded)`:''}</span></div><div><b>${pc(...(by.add||[0,0]))}</b><span>Waiver adds</span></div><div><b>${pc(...(by.brk||[0,0]))}</b><span>Breakout calls</span></div></div>
@@ -783,6 +785,35 @@ function edgeH(p){const e=p.edge;if(!e)return '';
  ${row('Hardest shot',e.sht!=null?`${f1(e.sht)} mph`:'—',e.shtP,'His hardest shot on goal.','')}
  ${row('Distance skated',e.dist!=null?`${f1(e.dist)} miles`:'—',e.distP,'Total this season. High numbers mean big minutes and a heavy role.','')}
  </div>`}
+// ---------- sources panel: scout model vs ESPN vs experts ----------
+const expNote=p=>D?.experts?.notes?.[p.n]||null;
+function sourcesH(p){const e=p.espn||{},x=expNote(p);if(!e.pj&&!x&&e.own==null)return '';
+ const r=(l,v,sub)=>`<div class="srcr"><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+ return `<div class="panel"><h3>Sources</h3>
+ ${r('Scout model',f1(p.model??p.proj)+' pts/g','NHL stats, MoneyPuck and NHL EDGE')}
+ ${e.pj?r('ESPN projection',f1(e.pj)+' pts/g',p.ewt<.4?'Far from what he is actually doing, so it counts for less':'Rest of season, in your league’s scoring'):''}
+ ${r('Blended value',f1(p.proj)+' pts/g','What every ranking in the app uses')}
+ ${e.own!=null?r('ESPN leagues',`${e.own}% rostered`,e.chg?`${e.chg>0?'+':''}${e.chg}% this week`:''):''}
+ ${x?`<div class="srcx ${x.v||''}"><b>Expert check${D.experts.date?` · ${esc(D.experts.date)}`:''}:</b> ${esc(x.txt||'')}</div>`:''}
+ </div>`}
+// ---------- winter snow (Dec–Feb, toggle in Settings, pauses when hidden) ----------
+const SNOW={layers:[],raf:0,on:false};
+function snowSeason(){const m=new Date().getMonth();return m===11||m<=1}
+function snowWanted(){return !RM&&(ui.snow==='on'||(ui.snow!=='off'&&snowSeason()))}
+function snowLayer(host,count,opts){if(!host)return null;let c=host.querySelector(':scope>canvas.snow');if(!c){c=document.createElement('canvas');c.className='snow'+(opts.bg?' bg':'');host.prepend(c)}
+ const L={c,ctx:c.getContext('2d'),host,count,opts,fl:[],w:0,h:0};L.resize=()=>{const r=opts.bg?{width:innerWidth,height:innerHeight}:host.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);L.w=r.width;L.h=r.height;c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);L.ctx.setTransform(d,0,0,d,0,0)};L.resize();
+ for(let i=0;i<count;i++)L.fl.push({x:Math.random()*(L.w||360),y:Math.random()*(L.h||400),r:(opts.min||.8)+Math.random()*(opts.max||2.2),v:(opts.speed||.35)+Math.random()*.55,s:Math.random()*6.28,a:.35+Math.random()*.55});return L}
+let SNOWN=0;
+function snowFrame(t){SNOWN++;for(const L of SNOW.layers){if(!L.c.isConnected){L.dead=1;continue}if(SNOWN%30===1&&!L.opts.bg){const r=L.host.getBoundingClientRect();if(Math.abs(r.width-L.w)>1||Math.abs(r.height-L.h)>1){L.resize();for(const f of L.fl){if(f.x>L.w)f.x=Math.random()*L.w;if(f.y>L.h)f.y=Math.random()*L.h}}}const{ctx,w,h}=L;if(!w||!h)continue;ctx.clearRect(0,0,w,h);ctx.fillStyle=L.opts.color||'#fff';
+  for(const f of L.fl){f.y+=f.v;f.s+=.012;f.x+=Math.sin(f.s)*.35+(L.opts.wind||.12);if(f.y>h+4){f.y=-4;f.x=Math.random()*w}if(f.x>w+4)f.x=-4;ctx.globalAlpha=f.a*(L.opts.alpha||1);ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fill()}}
+ SNOW.layers=SNOW.layers.filter(L=>!L.dead);SNOW.raf=SNOW.layers.length?requestAnimationFrame(snowFrame):0}
+function snowAttach(){if(!SNOW.on)return;const want=[[document.querySelector('.top'),30,{min:1,max:2.8,speed:.32}],[document.getElementById('mu'),30,{min:1,max:3,speed:.38,alpha:.9}],[document.body,40,{bg:1,min:.8,max:2.2,speed:.26,alpha:.45}]];
+ for(const [h,n,o] of want){if(!h)continue;if(SNOW.layers.some(L=>L.host===h&&L.c.isConnected))continue;const L=snowLayer(h,n,o);if(L)SNOW.layers.push(L)}
+ if(!SNOW.raf&&SNOW.layers.length)SNOW.raf=requestAnimationFrame(snowFrame)}
+function snowStart(){SNOW.on=snowWanted();document.documentElement.classList.toggle('snowy',SNOW.on);if(!SNOW.on){cancelAnimationFrame(SNOW.raf);SNOW.raf=0;SNOW.layers.forEach(L=>L.c.remove());SNOW.layers=[];return}snowAttach()}
+addEventListener('resize',()=>SNOW.layers.forEach(L=>L.resize()));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'){cancelAnimationFrame(SNOW.raf);SNOW.raf=0}else if(SNOW.on&&!SNOW.raf)SNOW.raf=requestAnimationFrame(snowFrame)});
+$('snowSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.snow=b.dataset.snow;save();setP('snowSeg',ui.snow==='off'?'off':'on');snowStart()});
 // ---------- skin + boot ----------
 const setSkin=k=>{document.documentElement.dataset.skin=k;try{document.querySelector('meta[name=theme-color]')?.setAttribute('content',k==='hud'?'#05080d':'#0b1f33')}catch(e){};[...document.querySelectorAll('#skinSeg button')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skin===k)))};
 setSkin(ui.skin==='classic'?'classic':'hud');
@@ -921,7 +952,7 @@ function renderFinder(){
  const mt=myTeam();$('tfS').hidden=!mt;if(!mt)return;
  const pick=findTrades(),L=[...locks()].map(i=>byId[i]).filter(Boolean);
  const off=`<p class="mute" style="margin:0;padding:10px 14px;font-size:12.5px;border-top:1px solid var(--line)">Off-limits: ${L.length?L.map(p=>esc(p.n)).join(', '):'nobody'}. Open any of your players and tap <b>Untouchable</b> to change this.</p>`;
- $('tf').innerHTML=(pick.length?pick.map(x=>`<div class="tp"><span><b>Give ${esc(x.g.n)}</b> → <b>get ${esc(x.t.n)}</b><br><span class="mute" style="font-size:12.5px">${esc(tradeWhy(x))}<br>From ${esc(league.owner[x.t.id])} · similar numbers on paper (${f1(x.g.ppg)} vs ${f1(x.t.ppg)} pts/g) · about +${f1(x.wk)} pts a week for your lineup</span></span><button data-tfg="${esc(x.g.id)}" data-tft="${esc(x.t.id)}">Analyze</button></div>`).join(''):'<div class="empty">No trades worth making right now. That\u2019s fine: the finder only shows deals that clearly help you.</div>')+off;
+ $('tf').innerHTML=(pick.length?pick.map(x=>`<div class="tp"><span><b>Give ${esc(x.g.n)}</b> → <b>get ${esc(x.t.n)}</b><br><span class="mute" style="font-size:12.5px">${esc(tradeWhy(x))}${expNote(x.t)?.v==='lower'?` <b class="down">Experts are lower on ${esc(x.t.n.split(' ').slice(-1)[0])}.</b>`:''}<br>From ${esc(league.owner[x.t.id])} · similar numbers on paper (${f1(x.g.ppg)} vs ${f1(x.t.ppg)} pts/g) · about +${f1(x.wk)} pts a week for your lineup</span></span><button data-tfg="${esc(x.g.id)}" data-tft="${esc(x.t.id)}">Analyze</button></div>`).join(''):'<div class="empty">No trades worth making right now. That\u2019s fine: the finder only shows deals that clearly help you.</div>')+off;
 }
 function teamEval(){
  const mine=myActive(),el=$('te');
@@ -1079,6 +1110,7 @@ function openCard(id){
  <div id="cOver" ${ct==='over'?'':'hidden'}>
  ${injP}
  <div class="panel"><h3>The take</h3><div class="take">${a?`<span class="act a-${a[0]}">${a[1]}</span>`:''}${esc(note(p))}</div>${quipFor(p)}</div>
+ ${sourcesH(p)}
  <div class="panel"><h3>Skill profile</h3>${radarH(p)}</div>
  ${edgeH(p)}
  <div class="panel"><div class="kn">${kn}</div></div>
@@ -1153,7 +1185,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797043833';
+const BUILD='1797059213';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
@@ -1420,6 +1452,16 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 [data-skin=hud] .stars li b{font-family:"JetBrains Mono",monospace;font-size:14px;color:#ffb547}
 [data-skin=hud] .mood b{font-family:"Rajdhani",sans-serif;text-transform:uppercase;letter-spacing:.1em;color:#e8fbff}
 [data-skin=hud] .swtoast{background:rgba(4,12,20,.95)}
+.srcr{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.srcr:last-of-type{border-bottom:0}.srcr span{font-weight:600}.srcr b{font-variant-numeric:tabular-nums}
+.srcr small{grid-column:1/-1;color:var(--mute);font-size:12px}
+.srcx{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--soft);font-size:13.5px}
+.srcx.lower{border-left:3px solid var(--red)}.srcx.higher{border-left:3px solid #1f9d55}.srcx.agree{border-left:3px solid var(--blue)}
+canvas.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+canvas.snow.bg{position:fixed;z-index:0}
+.top canvas.snow{z-index:0}.top .in{position:relative;z-index:1}
+#mu>canvas.snow{z-index:1}#mu>*:not(canvas){position:relative;z-index:2}#mu>.scan{position:absolute}#mu>.confetti{position:absolute}#mu>.swtoast{position:absolute}
+.snowy main,.snowy .tabs{position:relative;z-index:1}
 </style>
 </body>
 </html>
