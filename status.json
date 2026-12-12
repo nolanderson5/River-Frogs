@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ran": "2026-12-12T02:10:08+00:00",
+ "ran": "2026-12-12T02:14:06+00:00",
  "log": [
   "NHL: 823 skaters, 81 goalies, 698 recent",
   "MoneyPuck: 823 skaters, 81 goalies",
@@ -14,7 +14,7 @@
   "ESPN draft: 264 picks, 264 matched",
   "ESPN: 12 teams, 278 rostered players",
   "League moves logged: 143 in the last 30 days",
-  "Injury report: 63 players",
+  "Injury report: 59 players",
   "Ages for 520 players",
   "Wrote 523 players, 51 picks",
   "Wrote puckdrop.ics"
