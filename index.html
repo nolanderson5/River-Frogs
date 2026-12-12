@@ -232,6 +232,8 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .wln i{flex:none;width:7px;height:7px;border-radius:50%;transform:translateY(-1px);background:currentColor}
 .wln i.d-a-add{background:#2fbf71}.wln i.d-a-sell{background:#e5484d}.wln i.d-a-watch{background:#f5b841}.wln i.d-a-buy{background:#4fa3ff}.wln i.d-a-drop{background:#8aa0b5}
 #plTab button{white-space:nowrap}[data-skin=hud] #plTab button,#plTab button{font-size:14px;padding:0 4px}
+.tlg.ph{background:hsl(var(--h,210) 55% 38%);color:#fff;letter-spacing:.02em}
+.btn2{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
 .tlg{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;background:var(--soft);display:inline-grid;place-items:center;font:700 10px/1 Barlow,sans-serif;color:var(--ink2);vertical-align:middle}
 .tlg.big{width:52px;height:52px;font-size:14px;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--line)}
 .tlg.mu{width:34px;height:34px;display:grid;margin:0 auto 6px;font-size:11px}
@@ -252,6 +254,8 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .glt th:first-child,.glt td:first-child{text-align:left;padding-left:14px}.glt th:nth-child(2),.glt td:nth-child(2){text-align:left}.glt th:last-child,.glt td:last-child{padding-right:14px}.glt td .z{color:var(--mute);opacity:.6}.glt td.fp{border-right:1px solid var(--line);padding-right:9px}.glt th:nth-child(3){padding-right:9px}
 .glt td.hi b{color:#2fbf71}.glt td.lo b{color:var(--mute)}
 .glmore{display:block;margin:8px 14px 4px}
+.mu .sides .tlg.mu,[data-skin=hud] .mu .sides .tlg.mu{display:block;width:34px;height:34px;margin:0 auto 6px;padding:0;text-align:center;text-indent:0;letter-spacing:0!important;text-overflow:clip;border-radius:50%;font:700 10px/34px Barlow,sans-serif!important;color:#fff!important;white-space:nowrap;overflow:hidden;position:relative;z-index:1;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
+.mu .sides span.tlg.ph{background:hsl(var(--h,210) 55% 38%)}
 #toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;max-width:min(92vw,420px);background:#0f2236;color:#eaf2f8;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.35;box-shadow:0 8px 28px rgba(0,0,0,.35);transition:opacity .25s,transform .25s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -336,6 +340,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
    <div><b>Better than waivers</b>How many more points per game he gives you than the best player you could likely pick up (the 120th forward, 66th defenseman or 30th goalie).</div>
    <div><b>Actions</b><span>Add · Watch · Hold · Sell high · Buy low · Drop — suggestions from the numbers above, not orders.</span></div>
   </div></div>
+ <div class="sec" id="lgSet" hidden><div class="sh"><div><h2>Team logo</h2><p id="lgP">Pick a logo for your team on this phone.</p></div></div><div class="box" style="padding:12px 14px;display:flex;gap:14px;align-items:center"><span id="lgPrev"></span><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn2" for="lgFile">Choose from Photos</label><input id="lgFile" type="file" accept="image/*" hidden><button class="btn2" id="lgClr" hidden>Remove</button></div></div></div>
  <div class="sec"><div class="sh"><div><h2>Look</h2><p>Auto uses the light theme during the day and dark at night.</p></div></div><div class="box" style="padding:12px 14px"><div class="seg" id="toneSeg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-tone="auto">Auto</button><button data-tone="day">Light</button><button data-tone="night">Dark</button></div><div class="seg" id="skinSeg" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px"><button data-skin="hud">Arena</button><button data-skin="classic">Classic</button></div></div></div></div>
  <div class="sec"><div class="sh"><div><h2>Trash talk</h2><p>A rare roast when the numbers earn it. Never more than a few a day.</p></div></div><div class="box" style="padding:12px 14px"><div class="seg" id="funSeg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-fun="1">On</button><button data-fun="0">Off</button></div></div></div>
  <div class="sec"><div class="sh"><div><h2>First puck drop reminders</h2><p>A calendar with each day's first NHL game and a heads-up 30 minutes before, so you set streamers in time</p></div></div><div class="box" style="padding:12px 14px;font-size:14px;color:var(--ink2)"><a class="btn" id="calLink" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="#">Add to my phone's calendar</a><p class="hint" style="margin-top:10px">On iPhone, tap Subscribe, then turn off <b>Remove Alerts</b> so the 30-minute heads-up actually buzzes. It updates itself with schedule changes.</p></div></div>
@@ -811,8 +816,11 @@ function openMatchup(){const mt=myTeam();if(!mt||!linked())return;let opp=null;f
 // ---------- personalization: logos, greeting, season story, rivalry, opponent intel ----------
 const TI=n=>league?.teams?.[n]||null;
 const firstName=n=>(TI(n)?.mgr||[])[0]||'';
-function tlogo(n,cls){const t=TI(n),ab=String(t?.abbrev||n||'').replace(/[^A-Za-z0-9]/g,'').slice(0,4).toUpperCase()||'?';
- return t?.logo?`<img class="tlg ${cls||''}" src="${esc(t.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;tlg ph ${cls||''}&quot;>${ab}</span>'">`:`<span class="tlg ph ${cls||''}">${esc(ab)}</span>`}
+const logoUrl=n=>{const m=(ui.mylogo||{})[n];if(m)return m;const u=TI(n)?.logo||'';return /mystique-api\.fantasy\.espn\.com/.test(u)?'':u};
+const tHue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return h};
+function tlogo(n,cls){const t=TI(n),ab=String(t?.abbrev||n||'').replace(/[^A-Za-z0-9]/g,'').slice(0,4).toUpperCase()||'?',u=logoUrl(n),hue=tHue(n);
+ if(!u)return `<span class="tlg ph ${cls||''}" style="--h:${hue}">${esc(ab)}</span>`;
+ return u?`<img class="tlg ${cls||''}" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;tlg ph ${cls||''}&quot; style=&quot;--h:${hue}&quot;>${ab}</span>'">`:`<span class="tlg ph ${cls||''}">${esc(ab)}</span>`}
 function standings(){const T=league?.teams||{};return Object.keys(T).sort((a,b)=>(T[b].w+T[b].t/2)-(T[a].w+T[a].t/2)||T[b].pf-T[a].pf)}
 const ordn=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
 function seasonStory(mt){const T=league?.teams,me=T?.[mt];if(!me)return null;
@@ -843,7 +851,7 @@ function oppIntel(opp){const out=[],T0=Date.now();
  const ti=TI(opp);if(ti)out.unshift(`<b>${esc(opp)}</b>${ti.mgr?.length?` (${esc(ti.mgr.join(' & '))})`:''} is ${ti.w}–${ti.l}${ti.t?'–'+ti.t:''}${ti.streak&&ti.streak.length>1?`, ${ti.streak[0]==='W'?'won':'lost'} ${ti.streak.slice(1)} straight`:''}.`);
  return out}
 function renderHi(){const mt=myTeam(),ti=mt&&linked()?TI(mt):null;$('hiS').hidden=!ti;
- {const L=$('hlogo');if(ti?.logo){if(L.dataset.src!==ti.logo){L.dataset.src=ti.logo;L.innerHTML=`<img src="${esc(ti.logo)}" alt="" referrerpolicy="no-referrer" onerror="const L=this.parentNode;L.textContent='OTP';L.classList.remove('has')">`;L.classList.add('has')}}else if(L.dataset.src){L.dataset.src='';L.textContent='OTP';L.classList.remove('has')}}
+ {const L=$('hlogo'),lu=ti?logoUrl(mt):'';if(lu){if(L.dataset.src!==lu){L.dataset.src=lu;L.innerHTML=`<img src="${esc(lu)}" alt="" referrerpolicy="no-referrer" onerror="const L=this.parentNode;L.textContent='OTP';L.classList.remove('has')">`;L.classList.add('has')}}else if(L.dataset.src){L.dataset.src='';L.textContent='OTP';L.classList.remove('has')}}
  if(!ti)return;const h=new Date().getHours(),nm=firstName(mt);
  const hey=h<5?'Up late':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
  const st=seasonStory(mt),T=ymd(new Date()),tdy=WK.days?.[T],playing=tdy?myActive().filter(p=>tdy.has(p.t)&&!hurt(p)).length:0;
@@ -1015,8 +1023,8 @@ function applyPulse(j){if(!j||!D)return;PULSE=j;
  if(j.injuries&&Object.keys(j.injuries).length)D.injuries=j.injuries;
  if(j.moves?.length){const have=new Set((D.moves||[]).map(m=>m.id+'|'+m.type+'|'+m.d));for(const m of [...j.moves].reverse())if(!have.has(m.id+'|'+m.type+'|'+m.d)){(D.moves=D.moves||[]).push({d:m.d,id:m.id,type:m.type,team:m.team,...(m.to?{to:m.to}:{})});have.add(m.id+'|'+m.type+'|'+m.d)}}}
 let linesTs='';
-function applyLines(d,lb){if(!lb?.lines)return false;linesTs=lb.ts||'';d.lines={...(d.lines||{}),...lb.lines};d.linechg=lb.linechg||[];return true}
-function pollLines(){fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!D||j.ts===linesTs)return;if(applyLines(D,j))refresh()}).catch(()=>{})}
+function mergeLines(d,lb){if(!lb?.lines)return false;linesTs=lb.ts||'';d.lines={...(d.lines||{}),...lb.lines};d.linechg=lb.linechg||[];return true}
+function pollLines(){fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!D||j.ts===linesTs)return;if(mergeLines(D,j)){applyLines();refresh()}}).catch(()=>{})}
 function pollPulse(){pollLines();if(!D){setTimeout(pollPulse,1500);return}fetch('pulse.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.ts===pulseTs)return;pulseTs=j.ts;applyPulse(j);if(D)refresh()}).catch(()=>{})}
 setInterval(()=>{if(document.visibilityState==='visible')pollPulse()},5*60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollPulse()});
@@ -1358,7 +1366,15 @@ function renderNews(){renderGS();renderRumors();
  const by={};for(const p of P)if(p.pp?.u==='PP1')(by[p.t]??=[]).push(p);
  $('ppg').innerHTML=Object.keys(by).sort((a,b)=>(TEAM[a]||a).localeCompare(TEAM[b]||b)).map(t=>`<div class="ppt"><h3>${esc(TEAM[t]||t)}</h3>${by[t].sort((a,b)=>b.pp.pct-a.pp.pct).map(p=>`<button data-id="${esc(p.id)}">${esc(p.n)}<span>${p.pp.pct}% of PP time${status(p)==='free'?' · available':''}</span></button>`).join('')}</div>`).join('');
 }
-function renderSet(){try{setP('toneSeg',ui.tone||'auto')}catch(e){}$('kFA').value=+ui.kfa||22;$('kPen').value=+ui.kpen||2;
+function renderLogoSet(){const mt=myTeam();$('lgSet').hidden=!(mt&&linked());if(!mt)return;const mine=(ui.mylogo||{})[mt];
+ $('lgPrev').innerHTML=tlogo(mt,'big');$('lgClr').hidden=!mine;
+ $('lgP').textContent=mine?'Saved on this phone. Want everyone to see it? Send the image to Claude and it\u2019ll add it to the app.':(TI(mt)?.logo&&!logoUrl(mt)?'ESPN only shows your uploaded logo to logged-in ESPN users, so pick it here. It\u2019s saved on this phone.':'Pick a logo for your team on this phone.')}
+$('lgFile').addEventListener('change',e=>{const f=e.target.files?.[0],mt=myTeam();if(!f||!mt)return;const img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{const c=document.createElement('canvas'),S=160;c.width=c.height=S;const x=c.getContext('2d'),k=Math.max(S/img.width,S/img.height),w=img.width*k,h=img.height*k;x.drawImage(img,(S-w)/2,(S-h)/2,w,h);
+  try{(ui.mylogo=ui.mylogo||{})[mt]=c.toDataURL('image/jpeg',.86);save();toast('Logo saved on this phone');refresh();renderLogoSet()}catch(err){toast('Couldn\u2019t use that image')}URL.revokeObjectURL(url)};
+ img.onerror=()=>toast('Couldn\u2019t read that image');img.src=url;e.target.value=''});
+$('lgClr').addEventListener('click',()=>{const mt=myTeam();if(ui.mylogo)delete ui.mylogo[mt];save();refresh();renderLogoSet()});
+function renderSet(){try{renderLogoSet()}catch(e){}try{setP('toneSeg',ui.tone||'auto')}catch(e){}$('kFA').value=+ui.kfa||22;$('kPen').value=+ui.kpen||2;
  const inp=(g,k,l,v)=>`<label>${l}<input id="w-${g}-${k}" data-g="${g}" data-k="${k}" type="number" inputmode="decimal" step="0.05" value="${esc(v)}"></label>`;
  $('setS').innerHTML=SK.map(([k,l])=>inp('sk',k,l,ui.sc.sk[k])).join('');
  $('setG').innerHTML=GO.map(([k,l])=>inp('go',k,l,ui.sc.go[k])).join('');
@@ -1584,14 +1600,14 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797088804';
+const BUILD='1797089128';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
  // AI-written keys (news, lines, goalies, rumors, briefing, experts, write-ups) live in ai.json so they never collide with the stats bot
  if(ai)for(const k of ['lines','linechg','news','goalies','rumors','briefing','experts','pnotes'])if(ai[k]!=null)d[k]=ai[k];
  // line combos come from the free lines bot (Daily Faceoff, several times a day)
- applyLines(d,lb);
+ mergeLines(d,lb);
  D=d;P=d.players||[];byId=Object.fromEntries(P.map(p=>[p.id,p]));league=d.league;W={...W0,...(d.weights||{})};applyLines();weeks();
  const [y,m,dd]=String(d.asof).split('-').map(Number);
  ASOF=new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'});

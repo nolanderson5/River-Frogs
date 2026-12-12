@@ -384,6 +384,12 @@ def main():
                     'w': rec.get('wins', 0), 'l': rec.get('losses', 0), 't': rec.get('ties', 0),
                     'pf': round(f(rec.get('pointsFor', 0)), 1), 'pa': round(f(rec.get('pointsAgainst', 0)), 1),
                     'seed': tm.get('playoffSeed'), 'streak': f"{(rec.get('streakType') or '')[:1]}{rec.get('streakLength') or ''}"}
+            # logos saved in the repo (logos/<ESPN team id>.png|jpg|svg) win: ESPN hides uploaded logos from logged-out viewers
+            import os
+            for nm_, t_ in tinfo.items():
+                for ext in ('png', 'jpg', 'jpeg', 'svg', 'webp'):
+                    if os.path.exists(f"logos/{t_['id']}.{ext}"):
+                        t_['logo'] = f"logos/{t_['id']}.{ext}"; break
             for g in js.get('schedule', []):
                 h, aw = g.get('home') or {}, g.get('away') or {}
                 if g.get('winner') in (None, 'UNDECIDED') or h.get('teamId') not in teams or aw.get('teamId') not in teams:
