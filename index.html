@@ -169,18 +169,26 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div class="sec" id="muS" hidden><div class="box mu" id="mu"></div></div>
  <div class="sec" id="briefS" hidden><div class="brief" id="brief"><h2><span id="bT">Your edge today</span><span id="bD"></span></h2><ul id="myB" class="myb"></ul><div id="lgB"><button class="bm" id="bMore" hidden>Around the league</button><ul id="bL" class="lgl" hidden></ul></div></div></div>
  <div class="sec" id="tsS" hidden><div class="sh"><div><h2>Top stories</h2><p>Swipe for more. Tap one for the full story.</p></div><button class="link" data-go="news">See all</button></div><div class="ts" id="ts"></div></div>
- <div class="sec"><div class="sh"><div><h2>Best pickups</h2><p>Top available player at each position</p></div><button class="link" data-go="waivers">See all</button></div><div class="box" id="hAdds"></div><p class="hint" id="hAvail"></p></div>
+ <div class="sec"><div class="sh"><div><h2>Best pickups</h2><p>Top available player at each position</p></div><button class="link" data-go="players" data-wt="wire">See all</button></div><div class="box" id="hAdds"></div><p class="hint" id="hAvail"></p></div>
  <div id="rmS" hidden><div id="hRm"></div></div><div id="hNews" hidden></div>
 </section>
 
-<section class="view" id="v-waivers">
- <div class="seg2" id="wTab" role="group" aria-label="Waiver sections"><button data-v="wire" aria-pressed="true">Pickups</button><button data-v="plan">Stream this week</button></div>
+
+
+<section class="view" id="v-players">
+ <div class="seg2" id="plTab" role="group" aria-label="Player sections"><button data-v="fa" aria-pressed="true">Free agents</button><button data-v="all">All players</button><button data-v="st">Streaming</button></div>
  <div id="wWire">
- <div class="sh"><div><h2>Best available</h2><p id="wSub">Best available, by fantasy points per game</p></div></div>
+ <div class="sh"><div><h2>Free agents</h2><p id="wSub">Best available, by fantasy points per game</p></div></div>
  <div class="chips" id="wPos"><button data-v="F" aria-pressed="true">Forwards</button><button data-v="D">Defense</button><button data-v="G">Goalies</button></div>
  <div class="chips" id="wFil"><button data-v="all" aria-pressed="true">Best value</button><button data-v="hot">Trending up</button><button data-v="pp">On top power play</button><button data-v="brk">Breakout signs</button><button data-v="wk">This week</button><button data-v="young">Young guns</button></div>
  <div class="box" id="wList"></div>
  <p class="hint" id="wAvail"></p>
+ </div>
+ <div id="plAll" hidden>
+ <input class="search" id="q" type="search" placeholder="Search a player or team (e.g. Hughes, EDM)" aria-label="Search players">
+ <div class="chips" id="pF"><button data-v="all" aria-pressed="true">All</button><button data-v="F">Forwards</button><button data-v="D">Defense</button><button data-v="G">Goalies</button><button data-v="mine">My team</button><button data-v="free">Available</button></div>
+ <div class="chips" id="pS"><button data-v="ppg" aria-pressed="true">Best now</button><button data-v="wk">This week</button><button data-v="hot">Trending up</button><button data-v="brk">Breakout signs</button><button data-v="sell">Sell-high</button><button data-v="ros">Rest of season</button><button data-v="young">Young guns</button><button data-v="edge">Tracking</button></div>
+ <div class="box" id="pList"></div>
  </div>
  <div id="wPlan" hidden>
  <div class="sec"><div class="sh"><div><h2>Streaming planner</h2><p id="wpP">Pick a week to plan streamers and see the schedule</p></div></div>
@@ -188,13 +196,6 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
   <select class="search" id="wkSel" aria-label="Choose a week"></select>
   <div class="box" id="wpBox"></div></div>
  </div>
-</section>
-
-<section class="view" id="v-players">
- <input class="search" id="q" type="search" placeholder="Search a player or team (e.g. Hughes, EDM)" aria-label="Search players">
- <div class="chips" id="pF"><button data-v="all" aria-pressed="true">All</button><button data-v="F">Forwards</button><button data-v="D">Defense</button><button data-v="G">Goalies</button><button data-v="mine">My team</button><button data-v="free">Available</button></div>
- <div class="chips" id="pS"><button data-v="ppg" aria-pressed="true">Best now</button><button data-v="wk">This week</button><button data-v="hot">Trending up</button><button data-v="brk">Breakout signs</button><button data-v="sell">Sell-high</button><button data-v="ros">Rest of season</button><button data-v="young">Young guns</button><button data-v="edge">Tracking</button></div>
- <div class="box" id="pList"></div>
 </section>
 
 <style>
@@ -291,7 +292,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
    <div><b>Better than waivers</b>How many more points per game he gives you than the best player you could likely pick up (the 120th forward, 66th defenseman or 30th goalie).</div>
    <div><b>Actions</b><span>Add · Watch · Hold · Sell high · Buy low · Drop — suggestions from the numbers above, not orders.</span></div>
   </div></div>
- <div class="sec"><div class="sh"><div><h2>Look</h2><p>HUD is the holographic heads-up display. Classic is the original clean look.</p></div></div><div class="box" style="padding:12px 14px"><div class="seg" id="skinSeg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-skin="hud">HUD</button><button data-skin="classic">Classic</button></div></div></div>
+ <div class="sec"><div class="sh"><div><h2>Look</h2><p>Auto uses the light theme during the day and dark at night.</p></div></div><div class="box" style="padding:12px 14px"><div class="seg" id="toneSeg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-tone="auto">Auto</button><button data-tone="day">Light</button><button data-tone="night">Dark</button></div><div class="seg" id="skinSeg" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px"><button data-skin="hud">Arena</button><button data-skin="classic">Classic</button></div></div></div></div>
  <div class="sec"><div class="sh"><div><h2>Trash talk</h2><p>A rare roast when the numbers earn it. Never more than a few a day.</p></div></div><div class="box" style="padding:12px 14px"><div class="seg" id="funSeg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-fun="1">On</button><button data-fun="0">Off</button></div></div></div>
  <div class="sec"><div class="sh"><div><h2>First puck drop reminders</h2><p>A calendar with each day's first NHL game and a heads-up 30 minutes before, so you set streamers in time</p></div></div><div class="box" style="padding:12px 14px;font-size:14px;color:var(--ink2)"><a class="btn" id="calLink" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="#">Add to my phone's calendar</a><p class="hint" style="margin-top:10px">On iPhone, tap Subscribe, then turn off <b>Remove Alerts</b> so the 30-minute heads-up actually buzzes. It updates itself with schedule changes.</p></div></div>
  <div class="sec"><div class="sh"><div><h2>Scout track record</h2><p>Every pick is logged and graded two weeks later, and the model re-weights itself from the results</p></div></div><div class="box" id="rcard"></div></div>
@@ -317,7 +318,6 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 <nav class="tabs" aria-label="Main"><div class="in">
  <a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</a>
  <a href="#trade"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Team</a>
- <a href="#waivers"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Waivers</a>
  <a href="#players"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Players</a>
  <a href="#news"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>News</a>
 </div></nav>
@@ -773,7 +773,7 @@ function renderMatchup(){
   <div class="wpw"><div class="wpl"><span>100%</span><span>50%</span><span>0%</span></div>${ch.svg}</div>
   ${need?`<p class="need">${need}</p>`:''}
   ${hasSt?`<div class="stars"><div><h4>Tonight · ${esc(mt)}</h4><ul>${tn(st[mt])}</ul></div><div><h4>Tonight · ${esc(opp)}</h4><ul>${tn(st[opp])}</ul></div></div>`:''}`})()}
- <div class="hint" style="margin:0"><b class="mdopen">See the day-by-day breakdown ›</b> ${lead>=0?`Projected to win by ${Math.round(lead)}.`:`Projected to lose by ${Math.round(-lead)} — tap Waivers, then Stream this week.`}${upd?` <span class="upd">Score updated ${upd.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}${ESPN_OK&&lv?' · live from ESPN':''}${lv?'':(upd.toDateString()===new Date().toDateString()?'':' '+upd.toLocaleDateString(undefined,{month:'short',day:'numeric'}))}.</span>`:''}</div>`;
+ <div class="hint" style="margin:0"><b class="mdopen">See the day-by-day breakdown ›</b> ${lead>=0?`Projected to win by ${Math.round(lead)}.`:`Projected to lose by ${Math.round(-lead)} — open Players, then Streaming.`}${upd?` <span class="upd">Score updated ${upd.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}${ESPN_OK&&lv?' · live from ESPN':''}${lv?'':(upd.toDateString()===new Date().toDateString()?'':' '+upd.toLocaleDateString(undefined,{month:'short',day:'numeric'}))}.</span>`:''}</div>`;
 }
 function wpEffects(){const el=$('mu');if(!el||$('muS').hidden)return;const ring=el.querySelector('.wring b[data-to]');if(!ring)return;const wp=+ring.dataset.to,prev=wpMemory(wp);
  if(prev&&prev.wp!=null){const d=wp-prev.wp;
@@ -861,8 +861,11 @@ function renderKeepers(){
  $('keepH').textContent=has?'Value compares where he’d likely go in next year’s draft (points per game, adjusted for age) with the round he’d cost. Young players get a boost, players over 30 a small cut.':'Draft rounds load with the next refresh.';
 }
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function countUp(root){(root||document).querySelectorAll('.cnt[data-to]').forEach(el=>{const to=+el.dataset.to,suf=el.dataset.suf||'',pre=el.dataset.pre||'',dec=+(el.dataset.dec||0);if(RM||!isFinite(to)){el.textContent=pre+to.toFixed(dec)+suf;return}
- const t0=performance.now(),dur=900;const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=pre+(to*e).toFixed(dec)+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+function countUp(root){root=root||document;const els=[...root.querySelectorAll('.cnt[data-to]')],sig=els.map(e=>e.dataset.to).join('|');
+ if(root.__sig===sig){els.forEach(el=>{el.__tok=(el.__tok||0)+1;const to=+el.dataset.to,dec=+(el.dataset.dec||0);el.textContent=(el.dataset.pre||'')+to.toFixed(dec)+(el.dataset.suf||'')});return}
+ root.__sig=sig;
+ els.forEach(el=>{const to=+el.dataset.to,suf=el.dataset.suf||'',pre=el.dataset.pre||'',dec=+(el.dataset.dec||0);if(RM||!isFinite(to)){el.textContent=pre+to.toFixed(dec)+suf;return}
+ const tok=el.__tok=(el.__tok||0)+1,t0=performance.now(),dur=900;const step=t=>{if(el.__tok!==tok)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=pre+(to*e).toFixed(dec)+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
 // ---------- NHL EDGE tracking ----------
 const pctTxt=x=>x==null?'':x>=.5?`top ${Math.max(1,Math.round((1-x)*100))}%`:`bottom ${Math.max(1,Math.round(x*100))}%`;
 function edgeTags(p){const e=p.edge;if(!e||p.pos==='G')return [];const t=[];
@@ -937,6 +940,11 @@ function verdictOf(p){const s=status(p),a=action(p),it=injTag(p),pw=protectedWhy
   if(p.pos!=='G'&&(p.due||0)>=.5)return ['Hold, he’s due','a-buy'];return ['Keep him','a-add']}
  if(s==='free'){if(hurt(p))return ['Wait, he’s hurt','a-ir'];if(linked()&&myTeam()){const w=myActive().filter(x=>x.pos===p.pos&&droppable(x)).sort((a,b)=>a.form-b.form)[0];if(w){const g=p.form-w.form;if(g>=.45)return [`Add him, drop ${w.n.split(' ').slice(-1)[0]}`,'a-add'];if(g>=.15)return ['Worth a look','a-watch'];if(WK.has&&p.gw>=3&&g>-.3)return ['Stream him','a-buy'];return ['Pass for now','a-drop']}}if(a?.[0]==='add')return ['Add him','a-add'];if(WK.has&&p.gw>=3&&p.form>-.2)return ['Stream him','a-buy'];if(a?.[0]==='watch')return ['Watch list','a-watch'];return ['Pass for now','a-drop']}
  if(a?.[0]==='buy')return ['Trade target','a-buy'];if(a?.[0]==='sell')return ['Sell-high candidate','a-watch'];return [`On ${linked()?league.owner[p.id]:'another team'}`,'a-drop']}
+// ---------- day / night theme ----------
+function toneNow(){const t=ui.tone||'auto';if(t!=='auto')return t;const h=new Date().getHours();return h>=7&&h<17?'day':'night'}
+function applyTone(){const t=toneNow();document.documentElement.dataset.tone=t;try{document.querySelector('meta[name=theme-color]')?.setAttribute('content','#0a1626')}catch(e){};try{setP('toneSeg',ui.tone||'auto')}catch(e){}}
+applyTone();setInterval(applyTone,5*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')applyTone()});
+$('toneSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.tone=b.dataset.tone;save();applyTone()});
 // ---------- skin + boot ----------
 const setSkin=k=>{document.documentElement.dataset.skin=k;try{document.querySelector('meta[name=theme-color]')?.setAttribute('content',k==='hud'?'#05080d':'#0b1f33')}catch(e){};[...document.querySelectorAll('#skinSeg button')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skin===k)))};
 setSkin(ui.skin==='classic'?'classic':'hud');
@@ -971,7 +979,7 @@ function renderTodo(){if(!$('todo'))return;
   if(hd)items.splice(items.length&&items[0].includes(' is out<')?1:0,0,`<button class="todo" data-id="${esc(hd.p.id)}">${ic(R,'!')}<span><b>Grab ${esc(hd.p.n)}${hd.v[2]?`, drop ${esc(hd.v[2].n)}`:''}</b><small>Just dropped by ${esc(hd.m.team)} · about +${f1(hd.v[3]*3.5)} pts a week</small></span><span class="go">›</span></button>`)}
  // 3. matchup
  if(WK.has&&league?.matchups){let opp=null;for(const [a,b] of league.matchups){if(a===mt)opp=b;if(b===mt)opp=a}
-  if(opp){const sc=curScores(),a=(+sc[mt]||0)+lineupProj(mt),b=(+sc[opp]||0)+lineupProj(opp);if(a<b)items.push(`<button class="todo" data-go="waivers" data-wt="plan">${ic(Y,'!')}<span><b>Stream to catch ${esc(opp)}</b><small>Projected to lose by ${Math.round(b-a)}. See who plays on your open nights.</small></span><span class="go">›</span></button>`)}}
+  if(opp){const sc=curScores(),a=(+sc[mt]||0)+lineupProj(mt),b=(+sc[opp]||0)+lineupProj(opp);if(a<b)items.push(`<button class="todo" data-go="players" data-wt="plan">${ic(Y,'!')}<span><b>Stream to catch ${esc(opp)}</b><small>Projected to lose by ${Math.round(b-a)}. See who plays on your open nights.</small></span><span class="go">›</span></button>`)}}
  // 4. sell high
  const sell=mine.filter(p=>action(p)?.[0]==='sell').sort((a,b)=>b.sell-a.sell)[0];
  if(sell)items.push(`<button class="todo" data-id="${esc(sell.id)}">${ic(R,'$')}<span><b>Shop ${esc(sell.n)}</b><small>Scoring above his chances. His trade value may never be higher.</small></span><span class="go">›</span></button>`);
@@ -1210,7 +1218,7 @@ function renderNews(){renderGS();renderRumors();
  const by={};for(const p of P)if(p.pp?.u==='PP1')(by[p.t]??=[]).push(p);
  $('ppg').innerHTML=Object.keys(by).sort((a,b)=>(TEAM[a]||a).localeCompare(TEAM[b]||b)).map(t=>`<div class="ppt"><h3>${esc(TEAM[t]||t)}</h3>${by[t].sort((a,b)=>b.pp.pct-a.pp.pct).map(p=>`<button data-id="${esc(p.id)}">${esc(p.n)}<span>${p.pp.pct}% of PP time${status(p)==='free'?' · available':''}</span></button>`).join('')}</div>`).join('');
 }
-function renderSet(){$('kFA').value=+ui.kfa||22;$('kPen').value=+ui.kpen||2;
+function renderSet(){try{setP('toneSeg',ui.tone||'auto')}catch(e){}$('kFA').value=+ui.kfa||22;$('kPen').value=+ui.kpen||2;
  const inp=(g,k,l,v)=>`<label>${l}<input id="w-${g}-${k}" data-g="${g}" data-k="${k}" type="number" inputmode="decimal" step="0.05" value="${esc(v)}"></label>`;
  $('setS').innerHTML=SK.map(([k,l])=>inp('sk',k,l,ui.sc.sk[k])).join('');
  $('setG').innerHTML=GO.map(([k,l])=>inp('go',k,l,ui.sc.go[k])).join('');
@@ -1266,7 +1274,7 @@ function openCard(id){
  $('cb').innerHTML=`<div class="seg2" id="cTab" role="group" aria-label="Card sections"><button data-ct="over" aria-pressed="${ct==='over'}">Overview</button><button data-ct="deep" aria-pressed="${ct==='deep'}">Deep dive</button></div>
  <div id="cOver" ${ct==='over'?'':'hidden'}>
  ${injP}
- ${(()=>{const [vt,vc]=verdictOf(p);return `<div class="panel verdictp ${vc}"><div class="vt">${esc(vt)}</div><div class="take">${esc(note(p))}</div>${protectedWhy(p)?`<p class="vwhy">🔒 ${esc(protectedWhy(p))}</p>`:''}${quipFor(p)}</div>`})()}
+ ${(()=>{const [vt,vc]=verdictOf(p);return `<div class="panel verdictp" data-v="${vc}"><div class="vt">${esc(vt)}</div><div class="take">${esc(note(p))}</div>${protectedWhy(p)?`<p class="vwhy">🔒 ${esc(protectedWhy(p))}</p>`:''}${quipFor(p)}</div>`})()}
  ${pnewsH(p)}
  <div class="panel"><div class="kn">${kn}</div></div>
  <div class="panel"><h3>What he’s good at</h3>${radarH(p)}</div>
@@ -1284,8 +1292,9 @@ function openCard(id){
  $('card').dataset.id=id;if(!$('card').open)$('card').showModal();countUp($('css'));$('cb').scrollTop=0;
 }
 
-const VIEWS=['home','waivers','players','trade','news','settings'];
+const VIEWS=['home','players','trade','news','settings'];
 function route(){
+ if(location.hash==='#waivers'){pltab(ui.pl==='st'?'st':'fa');history.replaceState(null,'','#players')}
  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
  document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -1300,7 +1309,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-rmi]'))return;
  {const u=e.target.closest('[data-url]');if(u){window.open(u.dataset.url,'_blank','noopener');return}}
  const r=e.target.closest('[data-id]');if(r&&!r.closest('dialog')){openCard(r.dataset.id);return}
- const g=e.target.closest('[data-go]');if(g){if(g.dataset.tab)ntab(g.dataset.tab);if(g.dataset.tt)ttab(g.dataset.tt);if(g.dataset.wt)wtab(g.dataset.wt);if(g.dataset.f)ui.pf=g.dataset.f;if(g.dataset.sort)ui.ps=g.dataset.sort;renderPlayers();go(g.dataset.go);return}
+ const g=e.target.closest('[data-go]');if(g){if(g.dataset.tab)ntab(g.dataset.tab);if(g.dataset.tt)ttab(g.dataset.tt);if(g.dataset.wt)wtab(g.dataset.wt);if(g.dataset.f)ui.pf=g.dataset.f;if(g.dataset.go==='players'&&(g.dataset.f||g.dataset.sort))pltab('all');if(g.dataset.sort)ui.ps=g.dataset.sort;renderPlayers();go(g.dataset.go);return}
  if(e.target.id==='more'){ui.lim+=60;renderPlayers()}
  const tb=e.target.closest('[data-team]');if(tb){ui.team=tb.dataset.team;refresh();return}
  if(e.target.id==='chg'){ui.team=null;refresh();go('home')}
@@ -1312,11 +1321,12 @@ $('wkSel').addEventListener('change',e=>{ui.wk=e.target.value;renderPlanner();sa
 $('teamSel').addEventListener('change',e=>{ui.team=e.target.value||null;refresh()});chip('wFil','wfil',renderWaivers);chip('pF','pf',renderPlayers);chip('pS','ps',renderPlayers);
 const ntab=v=>{setP('nTab',v);$('nNews').hidden=v!=='news';$('nPP').hidden=v!=='pp';$('nGS').hidden=v!=='gs';$('nRM').hidden=v!=='rm'};
 const ttab=v=>{ui.tt=v;setP('tTab',v);$('tRoster').hidden=v!=='roster';$('tReport').hidden=v!=='report';$('tTrades').hidden=v!=='trades';$('tMoves').hidden=v!=='moves';save()};
-const wtab=v=>{ui.wt=v;setP('wTab',v);$('wWire').hidden=v!=='wire';$('wPlan').hidden=v!=='plan';save()};
+const pltab=v=>{ui.pl=v;setP('plTab',v);$('wWire').hidden=v!=='fa';$('plAll').hidden=v!=='all';$('wPlan').hidden=v!=='st';save()};
+const wtab=v=>pltab(v==='plan'?'st':'fa');
 $('tTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ttab(b.dataset.v)});
-$('wTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)wtab(b.dataset.v)});
+$('plTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pltab(b.dataset.v)});
 ttab(['roster','report','trades','moves'].includes(ui.tt)?ui.tt:'roster');
-chip('mvF','mvf',renderMoves);wtab(ui.wt==='plan'?'plan':'wire');
+chip('mvF','mvf',renderMoves);pltab(['fa','all','st'].includes(ui.pl)?ui.pl:'fa');
 $('bMore').addEventListener('click',()=>{$('brief').classList.toggle('open');renderBrief()});
 chip('wpPos','wpos',renderWaivers);
 $('nTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ntab(b.dataset.v)});
@@ -1346,7 +1356,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797085170';
+const BUILD='1797086113';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai])=>{
@@ -1665,7 +1675,7 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 [data-skin=hud] small.up,[data-skin=hud] .ss div,[data-skin=hud] .ch .mono{animation:none}
 [data-skin=hud] .mono{background:rgba(255,255,255,.12);border:0;font:800 16px "Barlow Condensed",sans-serif}
 .verdictp .vt{font:800 30px/1 "Barlow Condensed",Inter,sans-serif;letter-spacing:.005em;margin-bottom:8px}
-.verdictp.a-add .vt{color:#1f9d55}.verdictp.a-buy .vt{color:var(--blue)}.verdictp.a-sell .vt,.verdictp.a-ir .vt{color:var(--red)}.verdictp.a-watch .vt{color:#b7791f}.verdictp.a-drop .vt{color:var(--ink2)}
+.verdictp[data-v=a-add] .vt{color:#1f9d55}.verdictp[data-v=a-buy] .vt{color:var(--blue)}.verdictp[data-v=a-sell] .vt,.verdictp[data-v=a-ir] .vt{color:var(--red)}.verdictp[data-v=a-watch] .vt{color:#b7791f}.verdictp[data-v=a-drop] .vt{color:var(--ink2)}
 .verdictp{background:var(--card)!important}
 .vwhy{margin:8px 0 0;font-size:13.5px;color:var(--ink2)}
 .skx{margin:10px 0 8px;font-size:15px;font-weight:600}
@@ -1673,7 +1683,7 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .skl li{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}
 .skl li span{font-size:13.5px;color:var(--ink2)}.skl li b{font-size:13.5px}.skl li small{grid-column:1/-1;font-size:11.5px;color:var(--mute)}
 .skl .g5{color:#1f9d55}.skl .g4{color:#2f855a}.skl .g3{color:var(--ink)}.skl .g2{color:var(--ink2)}.skl .g1{color:var(--red)}
-[data-skin=hud] .verdictp.a-add .vt{color:#5fe6ab}[data-skin=hud] .verdictp.a-buy .vt{color:#8cc4ff}[data-skin=hud] .verdictp.a-sell .vt,[data-skin=hud] .verdictp.a-ir .vt{color:#ff7d8c}[data-skin=hud] .verdictp.a-watch .vt{color:#f7c560}
+[data-skin=hud] .verdictp[data-v=a-add] .vt{color:#5fe6ab}[data-skin=hud] .verdictp[data-v=a-buy] .vt{color:#8cc4ff}[data-skin=hud] .verdictp[data-v=a-sell] .vt,[data-skin=hud] .verdictp[data-v=a-ir] .vt{color:#ff7d8c}[data-skin=hud] .verdictp[data-v=a-watch] .vt{color:#f7c560}
 [data-skin=hud] .skl .g5{color:#5fe6ab}[data-skin=hud] .skl .g4{color:#9be7c4}[data-skin=hud] .skl .g1{color:#ff7d8c}
 .wsum{padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink2)}.wsum b{color:var(--ink)}.wsum.ok b{color:#1f9d55}
 [data-skin=hud] .wsum.ok b{color:#5fe6ab}
@@ -1726,6 +1736,44 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .mbar{display:flex;align-items:center;gap:8px}.mbar i{display:block;height:9px;border-radius:5px;min-width:3px;opacity:.45}.mbar.act i{opacity:1}
 .mbar.a i{background:var(--blue)}.mbar.b i{background:var(--red)}.mbar span{font:700 14px "Barlow Condensed",Inter,sans-serif;color:var(--ink2);min-width:22px}
 .mdlive{color:#f5b841;font:700 17px "Barlow Condensed",Inter,sans-serif}
+/* ================= Day game (light) ================= */
+:root[data-skin=hud][data-tone=day]{color-scheme:light;--bg:#eef3f7;--card:#ffffff;--ink:#0b1b2c;--ink2:#3a4f64;--mute:#6b8095;--line:rgba(11,27,44,.1);--soft:rgba(11,27,44,.045);--blue:#1f6fd6;--red:#d7263d;--good:#138a52;--warn:#b7791f;--amber:#b8730a}
+[data-skin=hud][data-tone=day] body{background:radial-gradient(140% 40% at 50% -10%,#dbe7f2 0%,rgba(238,243,247,0) 60%),#eef3f7;color:var(--ink)}
+[data-skin=hud][data-tone=day] .box,[data-skin=hud][data-tone=day] .panel,[data-skin=hud][data-tone=day] .puck,[data-skin=hud][data-tone=day] .verdict,[data-skin=hud][data-tone=day] .lc,[data-skin=hud][data-tone=day] .ppt,[data-skin=hud][data-tone=day] .tsc{box-shadow:0 1px 2px rgba(11,27,44,.05)}
+[data-skin=hud][data-tone=day] .tabs{background:#fff;border-top:1px solid var(--line)}
+[data-skin=hud][data-tone=day] .tabs a{color:#7a8ea2}[data-skin=hud][data-tone=day] .tabs a[aria-current=page]{color:#0b1b2c}
+[data-skin=hud][data-tone=day] .chips button{color:var(--ink2)}
+[data-skin=hud][data-tone=day] .chips button[aria-pressed=true],[data-skin=hud][data-tone=day] .seg button[aria-pressed=true]{background:#0a1626;color:#fff;border-color:#0a1626}
+[data-skin=hud][data-tone=day] .seg2{background:#e1e8ef}
+[data-skin=hud][data-tone=day] .seg2 button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,27,44,.15)}
+[data-skin=hud][data-tone=day] dialog,[data-skin=hud][data-tone=day] #sheet{background:var(--bg)}
+[data-skin=hud][data-tone=day] dialog::backdrop{background:rgba(10,22,38,.45)}
+[data-skin=hud][data-tone=day] .rk.f{border-color:rgba(31,111,214,.45)}[data-skin=hud][data-tone=day] .rk.f b{color:#1f5fbf}
+[data-skin=hud][data-tone=day] .rk.d{border-color:rgba(19,138,82,.45)}[data-skin=hud][data-tone=day] .rk.d b{color:#127a49}
+[data-skin=hud][data-tone=day] .rk.g{border-color:rgba(183,121,31,.5)}[data-skin=hud][data-tone=day] .rk.g b{color:#9a5f0a}
+[data-skin=hud][data-tone=day] .a-add{background:rgba(19,138,82,.1)!important;color:#127a49}
+[data-skin=hud][data-tone=day] .a-sell,[data-skin=hud][data-tone=day] .a-ir{background:rgba(215,38,61,.1)!important;color:#b81d33}
+[data-skin=hud][data-tone=day] .a-watch{background:rgba(183,121,31,.12)!important;color:#8f5a08}
+[data-skin=hud][data-tone=day] .a-buy,[data-skin=hud][data-tone=day] .a-start{background:rgba(31,111,214,.1)!important;color:#1a5bb5}
+[data-skin=hud][data-tone=day] .a-drop{background:rgba(11,27,44,.06)!important;color:var(--ink2)}
+[data-skin=hud][data-tone=day] .up{color:#127a49}[data-skin=hud][data-tone=day] .down{color:#b81d33}
+[data-skin=hud][data-tone=day] .verdictp[data-v=a-add] .vt{color:#127a49}[data-skin=hud][data-tone=day] .verdictp[data-v=a-buy] .vt{color:#1a5bb5}[data-skin=hud][data-tone=day] .verdictp[data-v=a-sell] .vt,[data-skin=hud][data-tone=day] .verdictp[data-v=a-ir] .vt{color:#b81d33}[data-skin=hud][data-tone=day] .verdictp[data-v=a-watch] .vt{color:#8f5a08}
+[data-skin=hud][data-tone=day] .skl .g5{color:#127a49}[data-skin=hud][data-tone=day] .skl .g4{color:#2f855a}[data-skin=hud][data-tone=day] .skl .g1{color:#b81d33}
+[data-skin=hud][data-tone=day] .tl .up i{color:#127a49}[data-skin=hud][data-tone=day] .tl .down i{color:#b81d33}
+[data-skin=hud][data-tone=day] .wsum.ok b{color:#127a49}
+[data-skin=hud][data-tone=day] .brief{border-left-color:var(--blue)}
+[data-skin=hud][data-tone=day] .puck .pt b{color:var(--amber)}
+[data-skin=hud][data-tone=day] .ss div:last-child b{color:#ffd166}
+[data-skin=hud][data-tone=day] .radar .rp{fill:rgba(31,111,214,.15)}[data-skin=hud][data-tone=day] .radar .rd{fill:#1f6fd6}
+[data-skin=hud][data-tone=day] .search,[data-skin=hud][data-tone=day] .tadd,[data-skin=hud][data-tone=day] .set input,[data-skin=hud][data-tone=day] select{background:#fff!important;color:var(--ink)}
+[data-skin=hud][data-tone=day] .top select{color:#000}
+[data-skin=hud][data-tone=day] .mdsc div{background:#fff}
+[data-skin=hud][data-tone=day] .mbar span{color:var(--ink2)}
+[data-skin=hud][data-tone=day] .kn div,[data-skin=hud][data-tone=day] .cat div,[data-skin=hud][data-tone=day] .rc div,[data-skin=hud][data-tone=day] .vs div{background:#f3f6f9}
+[data-skin=hud][data-tone=day] .um .g i{background:rgba(11,27,44,.1)}
+[data-skin=hud][data-tone=day] #boot.on{background:radial-gradient(120% 70% at 50% 0%,#16304f 0%,#0a1626 55%,#070f1b 100%)}
+[data-skin=hud][data-tone=day] .mu{--ink:#eaf2f8;--ink2:#b5c6d6;--mute:#8aa0b5;--line:rgba(170,198,224,.14);--soft:rgba(170,198,224,.08);--amber:#f5b841;color:#eaf2f8}
+[data-skin=hud][data-tone=day] .mu .mdopen{color:#8cc4ff}
 </style>
 </body>
 </html>
