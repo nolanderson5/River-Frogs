@@ -533,7 +533,11 @@ def main():
         _ai = json.load(open('ai.json'))
     except Exception:
         _ai = {}
-    lines = _ai.get('lines') or prev.get('lines') or {}
+    try:
+        _lb = json.load(open('lines.json'))
+    except Exception:
+        _lb = {}
+    lines = _lb.get('lines') or _ai.get('lines') or prev.get('lines') or {}
     pp1 = {slug(n) for x in lines.values() for n in (x.get('pp1') or [])}
     pp2 = {slug(n) for x in lines.values() for n in (x.get('pp2') or [])}
     for p in players:
@@ -565,7 +569,7 @@ def main():
 
     picks = prev.get('picks') or []
     have = {(x['d'], x['id'], x['type']) for x in picks}
-    chg = {slug(c.get('player', '')) for c in (_ai.get('linechg') or prev.get('linechg') or []) if c.get('dir') == 'up'}
+    chg = {slug(c.get('player', '')) for c in (_lb.get('linechg') or _ai.get('linechg') or prev.get('linechg') or []) if c.get('dir') == 'up'}
     sk = [p for p in players if p['pos'] != 'G' and p['gp'] >= 10]
     isadd = lambda p: p['_vor'] >= .2 or (p['_brk'] > 1 and p['_vor'] > -.4) or p['id'] in chg
     lists = {'add': sorted([p for p in sk if p['_free']], key=lambda p: -((2 if isadd(p) else 0) + p['_vor'] + .4 * p['_sig']['trend']))[:8],

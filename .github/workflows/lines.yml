@@ -1,0 +1,27 @@
+name: Line combos
+on:
+  schedule:
+    - cron: '20 13,15,17,19,21,23 * * *'   # 7:20 AM – 5:20 PM Central, every 2 h (morning skate + pregame)
+    - cron: '50 0 * * *'                    # 6:50 PM Central, right before most puck drops
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: lines
+  cancel-in-progress: true
+jobs:
+  lines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull Daily Faceoff line combinations
+        run: python3 scripts/lines_bot.py
+      - name: Commit lines.json
+        run: |
+          git config user.name "Ode to Pain Scout bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lines.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "Line combos $(date -u +%H:%M)"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 4; done
