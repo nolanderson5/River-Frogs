@@ -1,8 +1,8 @@
 name: News pulse
 on:
   schedule:
-    - cron: '*/30 13-23 * * *'   # 7 AM – 6 PM Central
-    - cron: '*/30 0-5 * * *'     # 6 PM – midnight Central
+    - cron: '*/15 13-23 * * *'   # 7 AM – 6 PM Central
+    - cron: '*/15 0-5 * * *'     # 6 PM – midnight Central
   workflow_dispatch:
 permissions:
   contents: write

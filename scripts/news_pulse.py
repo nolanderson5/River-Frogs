@@ -28,7 +28,7 @@ def main():
         old = json.load(open('pulse.json'))
     except Exception:
         old = {}
-    out = {'ts': now.strftime('%Y-%m-%dT%H:%M:%SZ'), 'news': old.get('news') or [], 'injuries': old.get('injuries') or {}, 'moves': old.get('moves') or []}
+    out = {'ts': now.strftime('%Y-%m-%dT%H:%M:%SZ'), 'news': old.get('news') or [], 'injuries': old.get('injuries') or {}, 'moves': old.get('moves') or [], 'goalies': old.get('goalies')}
 
     # 1) ESPN NHL news wire
     try:
@@ -121,6 +121,48 @@ def main():
         print('league moves (last 2 days):', len(out['moves']))
     except Exception as e:
         print('moves failed:', e)
+
+    # 4) Daily Faceoff starting goalies (today + tomorrow); confirmations land through the day
+    try:
+        ct = now - datetime.timedelta(hours=6)
+        days = [ct.date(), ct.date() + datetime.timedelta(days=1)]
+        res = []
+        for i, day in enumerate(days):
+            url = 'https://www.dailyfaceoff.com/starting-goalies/' + ('' if i == 0 else day.isoformat())
+            try:
+                req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'})
+                html = urllib.request.urlopen(req, timeout=30).read().decode('utf-8', 'ignore')
+                m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)
+                pp = json.loads(m.group(1))['props']['pageProps']
+            except Exception as e:
+                print('goalies', day, 'failed:', e); continue
+            if str(pp.get('date'))[:10] != day.isoformat():
+                print('goalies: page date', pp.get('date'), 'is not', day); continue
+
+            def side(g, k):
+                n = g.get(k + 'GoalieName') or ''
+                sn = (g.get(k + 'NewsStrengthName') or '').lower()
+                st = 'confirmed' if 'confirm' in sn else 'likely' if ('likely' in sn or 'expect' in sn) else 'projected'
+                o = {'n': n, 'id': byname.get(nz(n), ''), 'st': st}
+                note = (g.get(k + 'NewsDetails') or '').strip()
+                if note:
+                    o.update({'note': note[:220], 'src': (g.get(k + 'NewsSourceName') or '')[:60], 'url': g.get(k + 'NewsSourceUrl') or '', 'at': (g.get(k + 'NewsCreatedAt') or '')[:19]})
+                return o
+            games = [{'t': (g.get('dateGmt') or g.get('date') or '')[:19], 'a': g.get('awayTeamAbbreviation'), 'h': g.get('homeTeamAbbreviation'),
+                      'ag': side(g, 'away'), 'hg': side(g, 'home')} for g in pp.get('data') or []]
+            res.append({'date': day.isoformat(), 'games': sorted(games, key=lambda x: x['t'])})
+        if res:
+            g0 = next((r for r in res if r['date'] == days[0].isoformat()), None)
+            g1 = next((r for r in res if r['date'] == days[1].isoformat()), None)
+            og = out['goalies'] or {}
+            if not g0 and og.get('date') == days[0].isoformat():
+                g0 = {'date': og['date'], 'games': og.get('games') or []}
+            out['goalies'] = {**(g0 or {'date': days[0].isoformat(), 'games': []}), 'src': 'Daily Faceoff', 'url': 'https://www.dailyfaceoff.com/starting-goalies/',
+                              'next': g1 or (og.get('next') if (og.get('next') or {}).get('date') == days[1].isoformat() else None)}
+            c = sum(1 for g in out['goalies']['games'] for k in ('ag', 'hg') if g[k]['st'] == 'confirmed')
+            print('goalies:', len(out['goalies']['games']), 'games today,', c, 'confirmed; tomorrow', len((g1 or {}).get('games') or []))
+    except Exception as e:
+        print('goalies failed:', e)
 
     same = json.dumps({k: v for k, v in out.items() if k != 'ts'}, sort_keys=True) == json.dumps({k: v for k, v in old.items() if k != 'ts'}, sort_keys=True)
     if same:
