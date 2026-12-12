@@ -300,6 +300,7 @@ def main():
     # ---------- ESPN league (only works once the league is public) ----------
     league = None
     espn_moves = []
+    espn_info = {}
     draft = prev.get('draft') or {}
     try:
         url = (f'https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/{ESPN_SEASON}/segments/0/leagues/{LEAGUE_ID}'
@@ -439,6 +440,39 @@ def main():
             log.append(f'ESPN draft: {len(dpicks)} picks, {len(draft)} matched')
         except Exception as e:
             log.append(f'ESPN activity unavailable: {str(e)[:80]}')
+        # ---------- ESPN projections + ownership (credible, in this league's exact scoring) ----------
+        try:
+            flt = {'players': {'filterStatus': {'value': ['FREEAGENT', 'WAIVERS', 'ONTEAM']}, 'limit': 1100,
+                               'sortPercOwned': {'sortPriority': 1, 'sortAsc': False}}}
+            kj = json.loads(get(f"{url.split('?')[0]}?view=kona_player_info", tries=2, headers={'X-Fantasy-Filter': json.dumps(flt)}))
+            n_es = 0
+            for e in kj.get('players') or []:
+                pl = e.get('player') or {}
+                pid = espn2pid.get(pl.get('id'))
+                nm = pl.get('fullName')
+                if not pid and nm:
+                    pid = full.get(norm(nm))
+                    if not pid:
+                        parts = nm.split(); c = short.get(norm(parts[0][:1] + parts[-1]), [])
+                        pid = c[0] if len(c) == 1 else None
+                if not pid:
+                    continue
+                own = pl.get('ownership') or {}
+                pj = act = None
+                for st in pl.get('stats') or []:
+                    if st.get('seasonId') == ESPN_SEASON and st.get('statSplitTypeId') == 0:
+                        if st.get('statSourceId') == 1:
+                            pj = st.get('appliedAverage')
+                        elif st.get('statSourceId') == 0:
+                            act = st.get('appliedAverage')
+                rt = ((e.get('ratings') or {}).get('0') or {})
+                espn_info[pid] = {k: v for k, v in {'own': round(own.get('percentOwned') or 0, 1), 'chg': round(own.get('percentChange') or 0, 1),
+                                  'pj': round(pj, 2) if pj else None, 'act': round(act, 2) if act else None,
+                                  'rk': rt.get('totalRanking') or None, 'prk': rt.get('positionalRanking') or None}.items() if v is not None}
+                n_es += 1
+            log.append(f'ESPN projections/ownership: {n_es} players')
+        except Exception as e:
+            log.append(f'ESPN projections unavailable: {str(e)[:80]}')
         if teams and owner:
             me = next((n for n in teams.values() if 'riverfrogs' in n.lower().replace(' ', '')), None)
             league = {'me': me, 'owner': owner, 'inj': inj, 'matchups': matchups, 'scores': scores, 'weeks': allwk, 'cur': cur}
@@ -636,6 +670,26 @@ def main():
         if prev_edge.get(p['id']):
             p['edge'] = prev_edge[p['id']]
 
+    for p in players:
+        if espn_info.get(p['id']):
+            p['espn'] = espn_info[p['id']]
+    # sanity check: our fantasy pts/game vs ESPN's actual average in this league's scoring
+    def _ppg(p):
+        st = p.get('s') or {}
+        if p['pos'] == 'G':
+            n = st.get('GP') or p.get('gp') or 0
+            tot = 3 * st.get('W', 0) - 1.5 * st.get('GA', 0) + .3 * st.get('SV', 0) + 3 * st.get('SO', 0) + 1 * st.get('OTL', 0)
+        else:
+            n = p.get('gp') or 0
+            tot = sum(SC[k] * st.get(k, 0) for k in SC)
+        return tot / n if n else None
+    gaps = sorted([(abs(_ppg(p) - p['espn']['act']), p['n'], round(_ppg(p), 2), p['espn']['act']) for p in players
+                   if p.get('espn', {}).get('act') and _ppg(p) is not None and (p.get('gp') or 0) >= 10])
+    diffs = [g[0] for g in gaps]
+    if gaps:
+        log.append('Biggest scoring gaps vs ESPN: ' + '; '.join(f'{n} ours {a} espn {b}' for _, n, a, b in gaps[-5:]))
+    if diffs:
+        diffs.sort(); log.append(f'Scoring check vs ESPN: median gap {diffs[len(diffs)//2]:.2f} pts/g, 90th pct {diffs[int(len(diffs)*.9)]:.2f} over {len(diffs)} players')
     nb = 0
     for p in players:
         b = bios.get(p.get('nhl'))
