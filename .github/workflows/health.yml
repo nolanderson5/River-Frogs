@@ -1,0 +1,19 @@
+name: Health check
+on:
+  schedule:
+    - cron: '15 14 * * *'   # 8:15 AM Central, after the 6:35 AM Claude sweep and the morning stats run
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check every data source updated
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NTFY_TOPICS: ${{ secrets.NTFY_TOPICS }}
+        run: python3 scripts/health_check.py

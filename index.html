@@ -935,7 +935,10 @@ function applyPulse(j){if(!j||!D)return;PULSE=j;
    if(news.length)setTimeout(()=>toast('🥅 '+news.slice(0,3).join(' · ')),400)}}
  if(j.injuries&&Object.keys(j.injuries).length)D.injuries=j.injuries;
  if(j.moves?.length){const have=new Set((D.moves||[]).map(m=>m.id+'|'+m.type+'|'+m.d));for(const m of [...j.moves].reverse())if(!have.has(m.id+'|'+m.type+'|'+m.d)){(D.moves=D.moves||[]).push({d:m.d,id:m.id,type:m.type,team:m.team,...(m.to?{to:m.to}:{})});have.add(m.id+'|'+m.type+'|'+m.d)}}}
-function pollPulse(){if(!D){setTimeout(pollPulse,1500);return}fetch('pulse.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.ts===pulseTs)return;pulseTs=j.ts;applyPulse(j);if(D)refresh()}).catch(()=>{})}
+let linesTs='';
+function applyLines(d,lb){if(!lb?.lines)return false;linesTs=lb.ts||'';d.lines={...(d.lines||{}),...lb.lines};d.linechg=lb.linechg||[];return true}
+function pollLines(){fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!D||j.ts===linesTs)return;if(applyLines(D,j))refresh()}).catch(()=>{})}
+function pollPulse(){pollLines();if(!D){setTimeout(pollPulse,1500);return}fetch('pulse.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.ts===pulseTs)return;pulseTs=j.ts;applyPulse(j);if(D)refresh()}).catch(()=>{})}
 setInterval(()=>{if(document.visibilityState==='visible')pollPulse()},5*60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollPulse()});
 const JUNK=/highlights|preview|betting|NHL Tonight|matchup against|into matchup|come into|bring .* streak into| vs\.? | takes on |game recap|odds|how to watch/i;
@@ -1468,12 +1471,14 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797087497';
+const BUILD='1797088045';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
-pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai])=>{
+pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
  // AI-written keys (news, lines, goalies, rumors, briefing, experts, write-ups) live in ai.json so they never collide with the stats bot
  if(ai)for(const k of ['lines','linechg','news','goalies','rumors','briefing','experts','pnotes'])if(ai[k]!=null)d[k]=ai[k];
+ // line combos come from the free lines bot (Daily Faceoff, several times a day)
+ applyLines(d,lb);
  D=d;P=d.players||[];byId=Object.fromEntries(P.map(p=>[p.id,p]));league=d.league;W={...W0,...(d.weights||{})};applyLines();weeks();
  const [y,m,dd]=String(d.asof).split('-').map(Number);
  ASOF=new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'});

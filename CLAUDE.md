@@ -10,3 +10,8 @@
 - Keeper rules: 2 keepers per team; keeping costs 2 rounds earlier than this year's round; undrafted pickups count as the last round (22); rounds 1–2 can't be kept.
 - AI-written keys (lines, linechg, news, goalies, rumors, briefing, experts, pnotes) live in `ai.json`, written ONLY by the 6:35 AM Claude scheduled task (trig_018R3ytBkZiAptNrfc5TqK7b). The app merges ai.json over data.json on load. Phones read GitHub, so a sweep that only reaches the artifact reaches nobody; the task verifies its push and its final message starts with "GitHub save: OK/FAILED".
 - Tabs: Today, Players (Free agents / All players / Streaming; old #waivers links redirect), Trade, News, Settings. Theme: data-tone=day|night, Auto switches light 7 AM–5 PM.
+- Line combos: `scripts/lines_bot.py` + `.github/workflows/lines.yml` write `lines.json` (Daily Faceoff, all 32 teams, every 2 h 7 AM–7 PM CT; linechg = real line/PP moves, kept 2 days). The app and update_stats.py prefer lines.json over ai.json lines; the app re-polls it with the pulse. The Claude sweep no longer writes lines.
+- Starting goalies: news_pulse.py also reads Daily Faceoff's starting-goalies feed (today + tomorrow) into pulse.json `goalies` (confirmed/likely/projected). The app's Goalies view and GST/GTEAM use it.
+- Phone alerts: `scripts/alerts.py` runs after each pulse and pushes via ntfy to topics in the GitHub secret NTFY_TOPICS ({"RiverFrogs":"<topic>"}); state in alerts_state.json.
+- Health check: `scripts/health_check.py` + `health.yml` at 8:15 AM CT opens/closes a GitHub issue if any data source is stale.
+- Watch list: ui.watch (≤50, per phone), ui.wlog event log; watchDiff() logs drops/injuries/PP1/goalie confirmations.
