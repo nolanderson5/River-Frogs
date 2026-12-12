@@ -194,7 +194,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 <section class="view" id="v-players">
  <input class="search" id="q" type="search" placeholder="Search a player or team (e.g. Hughes, EDM)" aria-label="Search players">
  <div class="chips" id="pF"><button data-v="all" aria-pressed="true">All</button><button data-v="F">Forwards</button><button data-v="D">Defense</button><button data-v="G">Goalies</button><button data-v="mine">My team</button><button data-v="free">Available</button></div>
- <div class="chips" id="pS"><button data-v="ppg" aria-pressed="true">Best now</button><button data-v="wk">This week</button><button data-v="hot">Trending up</button><button data-v="brk">Breakout signs</button><button data-v="sell">Sell-high</button><button data-v="ros">Rest of season</button><button data-v="young">Young guns</button></div>
+ <div class="chips" id="pS"><button data-v="ppg" aria-pressed="true">Best now</button><button data-v="wk">This week</button><button data-v="hot">Trending up</button><button data-v="brk">Breakout signs</button><button data-v="sell">Sell-high</button><button data-v="ros">Rest of season</button><button data-v="young">Young guns</button><button data-v="edge">Tracking</button></div>
  <div class="box" id="pList"></div>
 </section>
 
@@ -283,6 +283,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
    <div><b>PDO and IPP</b>PDO is on-ice luck (team shooting % plus save %, about 1000 is normal). IPP is the share of on-ice goals he gets a point on. Both help spot hot streaks that won't last.</div>
    <div><b>Goals saved above expected (goalies)</b>Goals allowed compared with an average goalie facing the same shots. The best single measure of goalie quality.</div>
    <div><b>Shooting luck</b>Share of his shots that go in, compared with normal (about 11% for forwards, 5% for defensemen). Well above normal usually cools off; well below usually bounces back.</div>
+   <div><b>Tracking (NHL EDGE)</b>The NHL’s own player and puck tracking: top speed, 20+ mph bursts, hardest shot, distance skated, offensive-zone time and high-danger shots, each ranked against every skater. Tags like ⚡ Burner, Net-front, Zone driver and Cannon mark the top 10%.</div>
    <div><b>Top power play</b>He's on the ice for 60%+ of his team's power-play time, which usually means PP1.</div>
    <div><b>This week</b>Games his team has left in the current fantasy week (Mon–Sun) and the fantasy points that projects to. In head-to-head, more games usually beats a slightly better player.</div>
    <div><b>Week planner</b>Pick any week to see game counts by night and team, your open lineup spots each night, and the free agents who fill them. Blue days on a streamer are nights he’d actually play for you. Once the league is public, it also shows that week’s opponent and a projected score.</div>
@@ -455,7 +456,7 @@ function compute(){KVAL=null;
   p.form=p.proj-repl[p.pos];
   p.gw=WK.cur[p.t]||0;p.gn=WK.next[p.t]||0;p.sp=p.pos==='G'?Math.min(1,p.gp/Math.max(1,TGP[p.t]||p.gp)):1;p.wk=p.proj*p.gw*p.sp;
   if(p.pos==='G'){p.brk=(p.svp-.905)*30;p.sell=(p.svp-.915)*30}
-  else{const due=p.gp?p.gap*ui.sc.sk.G/p.gp:0;p.due=due;p.sig={trend:p.trend??0,due,pp:p.pp?.u==='PP1'?1:0,shots:p.spg-2,chances:p.A.sc60!=null?(p.A.sc60-(p.pos==='F'?2.5:1.2))/2:0};p.brk=W.trend*p.sig.trend+W.due*due+W.pp*p.sig.pp+W.shots*p.sig.shots+(W.chances||0)*p.sig.chances;p.sell=-due*.9-(p.trend??0)*.4}
+  else{const due=p.gp?p.gap*ui.sc.sk.G/p.gp:0;p.due=due;p.sig={trend:p.trend??0,due,pp:p.pp?.u==='PP1'?1:0,shots:p.spg-2,chances:p.A.sc60!=null?(p.A.sc60-(p.pos==='F'?2.5:1.2))/2:0};p.brk=W.trend*p.sig.trend+W.due*due+W.pp*p.sig.pp+W.shots*p.sig.shots+(W.chances||0)*p.sig.chances+(p.edge?.ozP!=null?.5*(p.edge.ozP-.5)+.4*((p.edge.hdP??.5)-.5):0);p.sell=-due*.9-(p.trend??0)*.4}
  }
 }
 const linked=()=>!!(league&&league.owner);
@@ -687,6 +688,22 @@ function renderKeepers(){
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function countUp(root){(root||document).querySelectorAll('.cnt[data-to]').forEach(el=>{const to=+el.dataset.to,suf=el.dataset.suf||'',pre=el.dataset.pre||'',dec=+(el.dataset.dec||0);if(RM||!isFinite(to)){el.textContent=pre+to.toFixed(dec)+suf;return}
  const t0=performance.now(),dur=900;const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=pre+(to*e).toFixed(dec)+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+// ---------- NHL EDGE tracking ----------
+const pctTxt=x=>x==null?'':x>=.5?`top ${Math.max(1,Math.round((1-x)*100))}%`:`bottom ${Math.max(1,Math.round(x*100))}%`;
+function edgeTags(p){const e=p.edge;if(!e||p.pos==='G')return [];const t=[];
+ if(e.spdP>=.9||e.b20P>=.9)t.push('⚡ Burner');if(e.hdP>=.9)t.push('Net-front');if(e.ozP>=.9)t.push('Zone driver');if(e.shtP>=.92)t.push('Cannon');return t.slice(0,2)}
+const edgeScore=p=>{const e=p.edge;return e&&p.pos!=='G'?((e.ozP??.5)+(e.hdP??.5)+(e.b20P??.5)+(e.spdP??.5)*.5)/3.5:null};
+function edgeH(p){const e=p.edge;if(!e)return '';
+ if(p.pos==='G')return `<div class="panel"><h3>Tracking · NHL EDGE</h3>${e.hdsv!=null?um('High-danger save %','.'+String(Math.round(e.hdsv*1000)).padStart(3,'0'),`Saves on shots from right in front, where most goals come from. League average is .${String(Math.round((e.hdsvL||.8)*1000)).padStart(3,'0')}; he’s ${pctTxt(e.hdsvP)}.`,e.hdsvP,e.hdsvP>=.6?'ok':''):''}${e.q!=null?um('Quality starts',`${Math.round(e.q*100)}% of games`,`Share of his games with a .900 save % or better (${pctTxt(e.qP)}). Steady goalies rarely sink your week.`,e.qP,'ok'):''}</div>`;
+ const row=(l,v,x,txt,cls)=>x==null?'':um(l,v,`${txt} ${cap(pctTxt(x))} among skaters.`,x,cls);
+ return `<div class="panel"><h3>Tracking · NHL EDGE</h3>
+ ${row('Offensive-zone time',e.oz!=null?`${Math.round(e.oz*100)}% at even strength`:'—',e.ozP,'How much of his 5-on-5 time is spent in the attacking zone. Players who live there pile up chances.',e.ozP>=.8?'ok':'')}
+ ${row('High-danger shots',e.hd!=null?`${e.hd} (${e.hdG||0} goals)`:'—',e.hdP,'Shots from right in front of the net, the most likely to score.',e.hdP>=.85?'hot':'')}
+ ${row('Top speed',e.spd!=null?`${f1(e.spd)} mph`:'—',e.spdP,'His fastest burst this season.','')}
+ ${row('Speed bursts',e.b20!=null?`${e.b20} over 20 mph`:'—',e.b20P,'How often he hits top gear, a sign of an engaged, attacking player.','')}
+ ${row('Hardest shot',e.sht!=null?`${f1(e.sht)} mph`:'—',e.shtP,'His hardest shot on goal.','')}
+ ${row('Distance skated',e.dist!=null?`${f1(e.dist)} miles`:'—',e.distP,'Total this season. High numbers mean big minutes and a heavy role.','')}
+ </div>`}
 // ---------- skin + boot ----------
 const setSkin=k=>{document.documentElement.dataset.skin=k;try{document.querySelector('meta[name=theme-color]')?.setAttribute('content',k==='hud'?'#05080d':'#0b1f33')}catch(e){};[...document.querySelectorAll('#skinSeg button')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skin===k)))};
 setSkin(ui.skin==='classic'?'classic':'hud');
@@ -696,8 +713,8 @@ $('skinSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(
 // ---------- radar chart for player cards ----------
 function radarH(p){const g=p.pos==='G';const same=P.filter(x=>x.pos===p.pos&&x.gp>=(g?6:8));
  const pctOf=(key)=>{const v=same.map(key).filter(x=>x!=null).sort((a,b)=>a-b);const x=key(p);if(x==null||!v.length)return .5;let i=0;while(i<v.length&&v[i]<=x)i++;return Math.max(.04,i/v.length)};
- const ax=g?[['Save %',pctOf(x=>x.svp)],['Saved vs exp.',p.adv?.gsax!=null?pctOf(x=>x.adv?.gsax??null):.5],['Wins',pctOf(x=>(x.s.W||0)/Math.max(1,x.s.GP||x.gp))],['Workload',pctOf(x=>x.rem)],['Fantasy pts',pctOf(x=>x.ppg)],['Shutouts',pctOf(x=>x.s.SO||0)]]
-  :[['Scoring',pctOf(x=>x.ptsg)],['Shots',pctOf(x=>x.spg)],['Power play',pctOf(x=>x.pp?.pct??0)],['Physical',pctOf(x=>x.hbg)],['Chances',p.A.sc60!=null?pctOf(x=>x.A?.sc60??null):.5],['Ice time',pctOf(x=>x.toi)]];
+ const ax=g?[['Save %',pctOf(x=>x.svp)],['Saved vs exp.',p.adv?.gsax!=null?pctOf(x=>x.adv?.gsax??null):.5],['Wins',pctOf(x=>(x.s.W||0)/Math.max(1,x.s.GP||x.gp))],['Workload',pctOf(x=>x.rem)],['Fantasy pts',pctOf(x=>x.ppg)],[p.edge?.hdsvP!=null?'High danger':'Shutouts',p.edge?.hdsvP!=null?Math.max(.04,p.edge.hdsvP):pctOf(x=>x.s.SO||0)]]
+  :[['Scoring',pctOf(x=>x.ptsg)],['Shots',pctOf(x=>x.spg)],['Power play',pctOf(x=>x.pp?.pct??0)],['Physical',pctOf(x=>x.hbg)],['Chances',p.A.sc60!=null?pctOf(x=>x.A?.sc60??null):.5],['Ice time',pctOf(x=>x.toi)],...(p.edge?.spdP!=null?[['Speed',Math.max(.04,p.edge.spdP)]]:[])];
  const n=ax.length,R=78,cx=120,cy=104,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
  const ring=f=>ax.map((_,i)=>pt(i,R*f).join(',')).join(' ');
  const poly=ax.map(([,v],i)=>pt(i,R*v).join(',')).join(' ');
@@ -778,10 +795,11 @@ function renderPlayers(){
  let l=P.filter(p=>(f==='all'||(f==='mine'||f==='free'?status(p)===f:p.pos===f))&&(!q||p.n.toLowerCase().includes(q)||p.t.toLowerCase()===q));
  if(so==='sell')l=l.filter(p=>p.pos!=='G'&&p.vor>0);
  if(so==='brk')l=l.filter(p=>p.pos!=='G');
+ if(so==='edge')l=l.filter(p=>p.pos!=='G'&&p.edge&&p.gp>=8);
  if(so==='young')l=l.filter(p=>p.age&&p.age<=23&&p.gp>=5);
- const key={young:p=>p.proj*ageAdj(p.age)+(p.trend||0)*.2,wk:p=>p.wk,ppg:p=>p.ppg-(p.gp<6?1:0),hot:p=>p.trend??-99,brk:p=>p.brk,sell:p=>p.sell,ros:p=>p.ros}[so];
+ const key={edge:p=>edgeScore(p)??-1,young:p=>p.proj*ageAdj(p.age)+(p.trend||0)*.2,wk:p=>p.wk,ppg:p=>p.ppg-(p.gp<6?1:0),hot:p=>p.trend??-99,brk:p=>p.brk,sell:p=>p.sell,ros:p=>p.ros}[so];
  l.sort((a,b)=>key(b)-key(a));
- const right=so==='wk'?WKR:so==='ros'?{h:'Proj. pts left',f:p=>`<b>${Math.round(p.ros)}</b><small class="mute">${p.rem} gm</small>`}:so==='sell'?{h:'Shooting %',f:p=>`<b>${pct(p.shp)}</b><small class="mute">norm ${pct(p.norm)}</small>`}:null;
+ const right=so==='edge'?{h:'Tracking',f:p=>`<b>${Math.round(edgeScore(p)*100)}</b><small class="mute">${esc(edgeTags(p)[0]||'EDGE score')}</small>`}:so==='wk'?WKR:so==='ros'?{h:'Proj. pts left',f:p=>`<b>${Math.round(p.ros)}</b><small class="mute">${p.rem} gm</small>`}:so==='sell'?{h:'Shooting %',f:p=>`<b>${pct(p.shp)}</b><small class="mute">norm ${pct(p.norm)}</small>`}:null;
  SHOWK=so==='young';$('pList').innerHTML=(listH(l.slice(0,ui.lim),so==='brk'||so==='sell'||!!q,right)||'<div class="empty">No players match.</div>')+(l.length>ui.lim?'<button class="more" id="more">Show more</button>':'');
  SHOWK=false;setP('pF',f);setP('pS',so);
 }
@@ -951,7 +969,7 @@ function openCard(id){
  $('cm').textContent=`${posN}${p.age?` · Age ${p.age}`:''} · ${TEAM[p.t]?TEAM[p.t].replace(/^the /,'').replace(/^./,c=>c.toUpperCase()):p.t}`;
  const own=s==='mine'?'On your team':s==='free'?(guessed(p)?'Likely available':'Available'):linked()?esc(league.owner[p.id]):'Likely rostered';
  const it=injTag(p);
- $('cbd').innerHTML=`${it?`<span class="bd hurt">${it}</span>`:''}<span class="bd tier">${p.tier}</span><span class="bd">#${p.rank} ${p.pos==='G'?'G':p.pos==='D'?'D':'F'}</span>${p.pp?.u==='PP1'?'<span class="bd">PP1</span>':''}<span class="bd ${s==='free'?'free':''}">${own}</span>${D.draft?`<span class="bd">${kTag(p)}</span>`:''}`;
+ $('cbd').innerHTML=`${it?`<span class="bd hurt">${it}</span>`:''}${edgeTags(p).map(t=>`<span class="bd edge">${t}</span>`).join('')}<span class="bd tier">${p.tier}</span><span class="bd">#${p.rank} ${p.pos==='G'?'G':p.pos==='D'?'D':'F'}</span>${p.pp?.u==='PP1'?'<span class="bd">PP1</span>':''}<span class="bd ${s==='free'?'free':''}">${own}</span>${D.draft?`<span class="bd">${kTag(p)}</span>`:''}`;
  const S=p.s,cell=(v,l)=>{const n=typeof v==='number'||/^[+-]?\d+(\.\d+)?$/.test(String(v));const num=parseFloat(v);return n&&!/^\./.test(String(v))?`<div><b class="cnt" data-to="${num}" data-dec="${String(v).includes('.')?1:0}" data-pre="${String(v).startsWith('+')?'+':''}" data-suf="">${v}</b><span>${l}</span></div>`:`<div><b>${v}</b><span>${l}</span></div>`};
  $('css').innerHTML=g?cell(S.GP||p.gp,'GP')+cell(S.W||0,'W')+cell('.'+String(Math.round((p.svp||0)*1000)).padStart(3,'0'),'SV%')+cell(S.GP?f1(S.GA/S.GP).replace(/^0/,''):'—','GA/GP')+cell(S.SO||0,'SO')
   :cell(p.gp,'GP')+cell(S.G,'G')+cell(S.A,'A')+cell(S.G+S.A,'PTS')+cell((S.PM>0?'+':'')+S.PM,'+/−')+cell(f1(p.ppg),'FP/G');
@@ -983,6 +1001,7 @@ function openCard(id){
  ${injP}
  <div class="panel"><h3>The take</h3><div class="take">${a?`<span class="act a-${a[0]}">${a[1]}</span>`:''}${esc(note(p))}</div>${quipFor(p)}</div>
  <div class="panel"><h3>Skill profile</h3>${radarH(p)}</div>
+ ${edgeH(p)}
  <div class="panel"><div class="kn">${kn}</div></div>
  ${cmp}
  <div class="panel"><h3>Where his ${Math.round(p.tot)} fantasy points come from</h3>${mixH(p)}</div>
@@ -1055,7 +1074,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797033369';
+const BUILD='1797034089';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
@@ -1280,6 +1299,8 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 [data-skin=hud] .radar text{font-family:"Rajdhani",sans-serif;font-size:11px;letter-spacing:.04em;fill:#9fd2e2}
 [data-skin=hud] .radar .rv{fill:#3be8ff}
 [data-skin=hud] .radar .rg:last-of-type{stroke:rgba(59,232,255,.35)}
+.ch .bd.edge{background:rgba(255,209,102,.22);color:#ffe3a3}
+[data-skin=hud] .ch .bd.edge{background:transparent;border:1px solid #ffd166;color:#ffd166;box-shadow:0 0 8px -2px #ffd166}
 </style>
 </body>
 </html>
