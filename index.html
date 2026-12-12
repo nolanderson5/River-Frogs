@@ -313,7 +313,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .gnleft{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.gnleft>div{border-radius:12px;padding:10px;font-size:13px;background:var(--soft)}.gnleft span{display:block;font-size:11px;color:var(--mute);margin-top:2px}.gnleft .me{box-shadow:inset 3px 0 0 #4fa3ff}.gnleft .opp{box-shadow:inset 3px 0 0 #ff5c70}
 .lup{padding:12px 10px}.lup h3{padding:0 4px}.lur{display:grid;grid-template-columns:1fr 34px 1fr;align-items:stretch;border-bottom:1px solid var(--line)}.lur:last-child{border:0}
 .lus{display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--mute);background:var(--soft)}
-.lu{display:flex;align-items:center;gap:6px;padding:8px 6px;min-width:0;cursor:pointer}.lu.opp{flex-direction:row-reverse;text-align:right}.lu>div{flex:1;min-width:0}.lu b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lu small{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden}.lu.opp small{justify-content:flex-end}
+.lu{display:flex;align-items:center;gap:6px;padding:8px 6px;min-width:0;cursor:pointer}.lu.opp{flex-direction:row-reverse;text-align:right}.lu>div{flex:1;min-width:0}.lu b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lu small{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden}.lu.opp small{justify-content:flex-end}.lu small{display:block;text-overflow:ellipsis}.lu small .live{display:inline-block;vertical-align:middle;margin-right:3px}
 .lu em{font-style:normal;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;min-width:30px;text-align:center}.lu.me em{color:#4fa3ff}.lu.opp em{color:#ff5c70}.lu.in small{color:var(--ink)}.lu.none{opacity:.5}.lu.empty{cursor:default}
 .lur.bn{opacity:.7}.luh{font-size:11.5px;font-weight:700;color:var(--mute);padding:10px 6px 4px;text-transform:none}
 .gnmo{display:flex;align-items:center;gap:10px;font-size:13px;margin:0 0 12px;color:var(--mute)}.gnmo b{font-size:15px}.gnmo b.me{color:#4fa3ff}.gnmo b.opp{color:#ff5c70}
@@ -978,7 +978,7 @@ function parseESPN(js){const teams={};for(const tm of js.teams||[])teams[tm.id]=
 function applyLive(nw){const old=LIVE?JSON.stringify([LIVE.scores,LIVE.stars]):'';LIVE={...(LIVEJ||{}),...nw,hist:(LIVEJ&&LIVEJ.cur===nw.cur?LIVEJ.hist:[])||[]};
  if(D&&JSON.stringify([LIVE.scores,LIVE.stars])!==old){renderMatchup();renderTodo();countUp($('mu'));wpEffects()}else if(D)renderMatchup()}
 function pollLive(){
- if(Date.now()-lastJ>4*6e4||!LIVEJ){lastJ=Date.now();fetch('live.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.scores){LIVEJ=j;if(!ESPN_OK)applyLive(j)}}).catch(()=>{})}
+ if(Date.now()-lastJ>4*6e4||!LIVEJ){lastJ=Date.now();fetch('live.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.scores){LIVEJ=j;if(!ESPN_OK){applyLive(j);gnSeed(j)}}}).catch(()=>{})}
  fetch(ESPN_LIVE,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(js=>{const nw=js&&parseESPN(js);if(nw){ESPN_OK=true;applyLive(nw);try{gnIngest(js)}catch(e){}}}).catch(()=>{ESPN_OK=false});
  if(inGameWindow()||gnOpen()||(frogsOK()&&ui.asg&&Object.keys(ui.asg).length))gnScoreboard();
  setTimeout(()=>{try{scoutLive()}catch(e){}},2500);
@@ -1046,7 +1046,7 @@ function gnIngest(js){const {mt,opp}=gnSides();if(!mt||!opp)return;gnLoad();cons
   for(const e of (side.rosterForCurrentScoringPeriod||{}).entries||[]){const pe=e.playerPoolEntry||{},pj=pe.player||{};if(pj.id==null)continue;
    const st=(pj.stats||[]).find(x=>x.scoringPeriodId===spid&&x.statSourceId===0)||{},raw=st.stats||{},tot=Math.round((+pe.appliedStatTotal||0)*100)/100,slot=e.lineupSlotId,act=slot!==7&&slot!==8;
    const k=String(pj.id),prev=old[k]&&old[k].who===who?old[k]:null;nsnap[k]={tot,raw,slot,who,n:pj.fullName,pro:pj.proTeamId};
-   if(!prev||first||!act)continue;const dt=Math.round((tot-prev.tot)*100)/100;if(Math.abs(dt)<.24)continue;
+   if(!prev||first||!act||prev.seed)continue;const dt=Math.round((tot-prev.tot)*100)/100;if(Math.abs(dt)<.24)continue;
    const parts=[];let sum=0;const isG=!!E[pj.id]&&E[pj.id].pos==='G';
    for(const id in GN_STAT){const dv=(+raw[id]||0)-(+prev.raw?.[id]||0);if(dv<=0)continue;const [key,emo,word]=GN_STAT[id],w=(isG?W.go:W.sk)?.[key]??0;if(key==='PPP'||key==='SHP'){sum+=dv*w;parts.push({key,emo,txt:`${pl(dv,word)}`,dv});continue}sum+=dv*w;parts.push({key,emo,txt:key==='SV'?`${dv} saves`:pl(dv,word),dv})}
    const p=E[pj.id],ok=parts.length&&Math.abs(sum-dt)<.3,top=ok?parts.find(x=>['G','SO','W','A','SHP','PPP'].includes(x.key))||parts[0]:null;
@@ -1059,6 +1059,11 @@ function gnIngest(js){const {mt,opp}=gnSides();if(!mt||!opp)return;gnLoad();cons
  const lastWp=GN.wp[GN.wp.length-1];if(!lastWp||lastWp[1]!==wp||Date.now()-Date.parse(lastWp[0])>10*6e4)GN.wp.push([now,wp,Math.round(a0),Math.round(b0)]);
  gnSave();if(big&&document.visibilityState==='visible'&&navigator.vibrate)try{navigator.vibrate([90,60,90])}catch(e){}
  if(gnOpen())openGN(true)}
+function gnSeed(j){try{if(!j?.ln||!league||j.cur!==league.cur||ymd(new Date(j.ts))!==ymd(new Date()))return;const {mt,opp}=gnSides();if(!mt||!opp)return;gnLoad();
+ if(Object.keys(GN.snap).length&&!Object.values(GN.snap).some(x=>x.seed))return; // real ESPN snapshot wins
+ const E=byEid(),ns={};for(const [tm,rows] of Object.entries(j.ln)){const who=TT(tm)===TT(mt)?'me':TT(tm)===TT(opp)?'opp':null;if(!who)continue;
+  for(const [id,slot,pts] of rows){if(id==null)continue;ns[String(id)]={tot:+pts||0,raw:{},slot,who,n:E[id]?.n||'',seed:1}}}
+ if(Object.keys(ns).length){GN.snap=ns;gnSave();if(gnOpen())openGN(true)}}catch(e){}}
 function gnScoreboard(){const T=ymd(new Date()).replace(/-/g,'');fetch(`https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=${T}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;
  GNSB={ts:Date.now(),games:(j.events||[]).map(ev=>{const c=ev.competitions?.[0]||{},st=ev.status||c.status||{},tm=x=>{const ab=x?.team?.abbreviation||'';return {ab:ESPN_AB[ab]||ab,sc:+x?.score||0}};const h=tm((c.competitors||[]).find(x=>x.homeAway==='home')),a=tm((c.competitors||[]).find(x=>x.homeAway==='away'));
   return {id:ev.id,state:st.type?.state||'pre',det:st.type?.shortDetail||'',t:ev.date,h,a}})};if(gnOpen())openGN(true)}).catch(()=>{})}
@@ -1068,7 +1073,7 @@ function gnGameOf(team){const g=GNSB?.games?.find(g=>g.h.ab===team||g.a.ab===tea
  const T=ymd(new Date()),day=(D?.season?.days||[]).find(x=>x.d===T);if(!day)return null;const gm=day.g?.find(x=>x[0]===team||x[1]===team);if(!gm)return null;
  const t=day.tm?.[gm[0]+'@'+gm[1]]||(day.f0&&day.f0[0]===gm[0]&&day.f0[1]===gm[1]?day.t0:null);if(!t)return null;const el=(Date.now()-Date.parse(t))/6e4;
  return {id:'',state:el<0?'pre':el<170?'in':'post',det:el<0?'':el<170?'In progress':'Final',t,h:{ab:gm[1],sc:null},a:{ab:gm[0],sc:null},est:1}}
-function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatchup();return}gnLoad();if((!GNSB||Date.now()-GNSB.ts>6e4)&&!re)gnScoreboard();
+function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatchup();return}gnLoad();if(!ESPN_OK&&LIVEJ&&!Object.keys(GN.snap).length)gnSeed(LIVEJ);if((!GNSB||Date.now()-GNSB.ts>6e4)&&!re)gnScoreboard();
  const E=byEid(),sc=curScores(),a0=+sc[mt]||0,b0=+sc[opp]||0,T=ymd(new Date()),frogs=frogsOK();
  const a=a0+lineupProj(mt),b=b0+lineupProj(opp),lead=a-b,rem=Math.max(1,a+b-a0-b0),sd=8+.2*rem,wp=Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-1.7*lead/sd)))));
  // tonight's rosters: ESPN snapshot when we have it, otherwise the active roster with games today
@@ -1112,7 +1117,7 @@ function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatc
  <div class="gnmeter"><i style="width:${wp}%"></i></div>${spark}${swing?`<p class="gnsw">${swing}</p>`:''}
  ${recap}
  <div class="gnleft"><div class="me">${cnt(L1)}<span>${esc(mt)} today</span></div><div class="opp">${cnt(L2)}<span>${esc(opp)} today</span></div></div>
- <div class="gnmo"><span>Last 30 min</span><b class="me">+${f1(m30('me'))}</b><b class="opp">+${f1(m30('opp'))}</b></div>
+ ${!ESPN_OK&&LIVE?.ts?`<p class="mute" style="margin:0 2px 8px;font-size:12px">⚠️ Couldn’t reach ESPN directly, so this is the backup feed from ${new Date(LIVE.ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. It catches up every few minutes.</p>`:''}<div class="gnmo"><span>Last 30 min</span><b class="me">+${f1(m30('me'))}</b><b class="opp">+${f1(m30('opp'))}</b></div>
  ${need}
  ${lineupsH()}
  ${feed||gnTonight()?`<div class="panel"><h3>Live feed</h3>${feed?`<ol class="gnfeed">${feed}</ol>`:`<p class="mute" style="margin:0">${tonight.length?'Waiting for the first scoring play. Leave this open: it updates every 30 seconds.':'None of your players or theirs play today.'}</p>`}</div>`:''}
@@ -2332,7 +2337,7 @@ function openCard(id){
  ${linked()?'':`<div class="panel"><h3>Roster status ${guessed(p)?'· currently a guess':''}</h3><div class="seg" role="group" aria-label="Roster status">${['mine','taken','free'].map(k=>`<button data-st="${k}" aria-pressed="${s===k&&!guessed(p)}">${k==='mine'?'Mine':k==='taken'?'Taken':'Available'}</button>`).join('')}</div></div>`}
  ${(()=>{const L=D.lines?.[p.t],u=L?.url||`https://www.dailyfaceoff.com/teams/${DFO_SLUG[p.t]||''}/line-combinations`;return DFO_SLUG[p.t]||L?.url?`<p class="dfo"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(p.t)} lines on Daily Faceoff ↗</a>${L?.upd?` <span>· updated ${esc(L.upd)}</span>`:''}</p>`:''})()}
  <div class="scoutbar">${frogsOK()?`<button class="scoutbtn" data-scout="1"><span class="sb1">🔭</span><span><b>Send a scouting mission</b><small>Your scouting staff digs into him</small></span><span class="sb2">›</span></button>${asgBtnH(p)}`:''}
- <div class="acts2">${s==='mine'&&myTeam()?`<button data-tr="give">🔁 Shop him in a trade</button><button data-lock="1" class="${locks().has(id)?'on':''}">${locks().has(id)?'🔒 Untouchable':'🔓 Mark untouchable'}</button>`:s==='taken'&&linked()?`<button data-tr="get">🔁 Build a trade for him</button>`:''}</div></div>`;
+ <div class="acts2">${s==='mine'&&myTeam()?`<button data-tr="give">🔁 Shop him in a trade</button><button data-lock="1" class="${locks().has(id)?'on':''}">${locks().has(id)?'🔒 Untouchable':'🔓 Mark untouchable'}</button>`:s==='taken'&&linked()?`<button data-tr="get">🎯 Build a trade package for him</button>`:''}</div></div>`;
  $('card').dataset.id=id;if(!$('card').open)$('card').showModal();countUp($('css'));$('cb').scrollTop=0;loadGL().then(()=>fillGL(p));
 }
 
@@ -2418,7 +2423,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797109034';
+const BUILD='1797116588';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{

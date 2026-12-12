@@ -28,7 +28,7 @@ def main():
                 if pts is not None:
                     scores[teams[side['teamId']]] = round(float(pts), 1)
     # tonight's player points, per fantasy team (best effort)
-    stars = {}
+    stars, lns = {}, {}
     try:
         for g in js.get('schedule', []):
             if g.get('matchupPeriodId') != cur:
@@ -45,6 +45,10 @@ def main():
                         rows.append([nm, round(float(pts), 1), 1 if e.get('lineupSlotId') in (7, 8) else 0])
                 if tm and rows:
                     stars[tm] = sorted(rows, key=lambda r: -r[1])[:6]
+                # full lineup for the app's matchup screen when it can't reach ESPN itself: [espn id, slot, pts today]
+                if tm:
+                    lns[tm] = [[(e.get('playerPoolEntry') or {}).get('player', {}).get('id'), e.get('lineupSlotId'),
+                                round(float((e.get('playerPoolEntry') or {}).get('appliedStatTotal') or 0), 2)] for e in ents]
         print('stars teams:', len(stars), (list(stars.items())[:1]))
     except Exception as e:
         print('stars failed', e)
@@ -54,14 +58,14 @@ def main():
         old = json.load(open('live.json'))
     except Exception:
         old = {}
-    if old.get('scores') == scores and old.get('cur') == cur and old.get('stars') == stars:
+    if old.get('scores') == scores and old.get('cur') == cur and old.get('stars') == stars and old.get('ln') == lns:
         print('Scores unchanged'); return
     ts = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     hist = old.get('hist') if old.get('cur') == cur else []
     hist = (hist or [])
     if not hist or hist[-1].get('s') != scores:
         hist.append({'t': ts, 's': scores})
-    out = {'ts': ts, 'cur': cur, 'scores': scores, 'matchups': matchups, 'stars': stars, 'hist': hist[-500:]}
+    out = {'ts': ts, 'cur': cur, 'scores': scores, 'matchups': matchups, 'stars': stars, 'ln': lns, 'sp': js.get('scoringPeriodId'), 'hist': hist[-500:]}
     json.dump(out, open('live.json', 'w'), separators=(',', ':'))
     print('Wrote live.json', out['ts'], len(scores), 'teams')
 
