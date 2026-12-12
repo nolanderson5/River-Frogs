@@ -880,6 +880,59 @@ async function shopTrade(p){if(!p)return;const tok=(shopTrade.t=(shopTrade.t||0)
  <p class="mute" style="font-size:12px;margin:4px 2px 10px">Ideas, not orders. They use projections and each team’s best lineup; the other manager may see it differently.</p>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-shg]');if(!b)return;
  ui.give=b.dataset.shg.split(',').filter(Boolean);ui.get=b.dataset.sht.split(',').filter(Boolean);save();$('sheet').close();try{$('card').close()}catch(x){}ui.tt='trades';try{renderTrade()}catch(x){}try{ttab('trades')}catch(x){}go('trade');setTimeout(()=>$('tv')?.scrollIntoView({behavior:'smooth',block:'center'}),350)});
+// ---------- 🎯 Build a trade for him: scouts + AGM work out what it would realistically take to get another team's player ----------
+function buyIdeas(t){const T=league.owner[t.id];if(!linked()||!t||!T)return {offers:[],T,keep:false};
+ const mine=myActive(),base=lineup(mine),L=locks(),grp=x=>x.pos==='D'?'D':x.pos==='G'?'G':'F';
+ const theirs=active(P.filter(x=>league.owner[x.id]===T)),tb=lineup(theirs),keep=theirKeep(T).has(t.id),need=teamNeed(T);
+ const lg={};for(const k of Object.keys(league.teams||{})){const n=teamNeed(k);for(const q in n)(lg[q]=lg[q]||[]).push(n[q])}const avg={};for(const q in lg)avg[q]=lg[q].reduce((a,b)=>a+b,0)/lg[q].length;
+ const weak=Object.keys(need).filter(k=>need[k]<avg[k]-.12);
+ const cands=mine.filter(x=>droppable(x)&&!L.has(x.id)&&!hurt(x)&&x.vor>-.6).sort((a,b)=>b.rosv-a.rosv).slice(0,12);
+ const tv=t.rosv,out=[];
+ const test=give=>{const g=new Set(give.map(x=>x.id));
+  const me=(lineup(mine.filter(x=>!g.has(x.id)).concat(t))-base)*3.5,them=(lineup(theirs.filter(x=>x.id!==t.id).concat(give))-tb)*3.5,gv=give.reduce((s,x)=>s+x.rosv,0);
+  if(them<-.2||me<-.3)return;                 // both lineups have to hold up
+  if(gv<tv*.85-3)return;                      // they won't take less than he's worth
+  if(gv>tv*1.4+8)return;                      // and don't overpay
+  if(give.length===1&&grp(give[0])!==grp(t)&&!weak.includes(grp(give[0]))&&them<.4)return; // cross-position only if it fills a need
+  const fills=give.some(x=>weak.includes(grp(x)));
+  out.push({give,me,them,gv,fills,yes:them>=.5?'Likely yes':'Worth a call',sc:them*.8+me*.5+(fills?.8:0)-Math.max(0,gv-tv)/Math.max(20,tv)*2-(give.length-1)*.3})};
+ for(const a of cands)test([a]);
+ for(let i=0;i<cands.length;i++)for(let j=i+1;j<cands.length;j++)test([cands[i],cands[j]]);
+ out.sort((a,b)=>b.sc-a.sc);const used={},pick=[];
+ for(const o of out){if(o.give.some(x=>(used[x.id]||0)>=2))continue;o.give.forEach(x=>used[x.id]=(used[x.id]||0)+1);pick.push(o);if(pick.length>=5)break}
+ return {offers:pick,T,keep,weak,blocked:mine.filter(x=>!droppable(x)||L.has(x.id)).length}}
+function buyWhy(o,t,weak){const ln=n=>n.split(' ').slice(-1)[0],PW={F:'forwards',D:'defense',G:'goaltending'},grp=x=>x.pos==='D'?'D':x.pos==='G'?'G':'F',you=[],them=[];
+ if(o.me>=.5)you.push(`your lineup projects about +${f1(o.me)} pts a week with ${ln(t.n)}`);
+ if(unlucky(t))you.push(`he’s owed about ${Math.round(t.gap)} goals by his chances`);
+ if(t.pos!=='G'&&t.pp?.u==='PP1')you.push(`he runs the top power play`);
+ if((t.trend||0)>.5)you.push(`he’s heating up`);
+ const kv=keeperVal(t);if(kv.ok&&kv.sur>=.5)you.push(`he’d be a round ${kv.cost} keeper for you next year`);
+ if(o.give.length>1)you.push(`you turn two roster spots into one better player and open a spot for a pickup`);
+ if(!you.length)you.push(o.me>=0?`it doesn’t cost your lineup anything`:`it costs your lineup a little now (${f1(-o.me)} pts a week)`);
+ const w=[...new Set(o.give.map(grp))].filter(k=>(weak||[]).includes(k));if(w.length)them.push(`they’re thin at ${w.map(k=>PW[k]).join(' and ')}`);
+ if(o.give.length>1)them.push(`they get two starters for one`);
+ const hot=o.give.find(x=>x.ppg>(x.proj??x.ppg)+.25||lucky(x));if(hot)them.push(`${ln(hot.n)}’s ${f1(hot.ppg)} pts a game looks great on paper`);
+ if(o.them>=.5)them.push(`their lineup projects +${f1(o.them)} a week`);
+ if(!them.length)them.push(`it’s close to even for them`);
+ return {you:you.slice(0,2),them:them.slice(0,2)}}
+async function buyTrade(t){if(!t)return;const tok=(buyTrade.t=(buyTrade.t||0)+1),F=frogsOK(),T=league.owner[t.id]||'his team';
+ const steps=[['🔭',`Scouts checking ${esc(T)}’s roster`],['📞',`Calling ${esc(TI(T)?.mgr?.[0]||'their GM')}`],['⚖️','Pricing him fairly'],['📋',F?'Your Assistant GM builds the offers':'Checking both lineups']];
+ openSheet(`<div class="sht"><span>Trade target${F?' · Frogs front office':''}</span></div><h2 class="shh2">🎯 ${esc(t.n)} <span class="mute" style="font-weight:500">· ${esc(t.pos)} · ${f1(t.ppg)} pts/g</span></h2><p class="mute" style="margin:-4px 0 6px;font-size:13px">${F?`Your scouts and Assistant GM are working out what it takes to pry him from ${esc(T)}…`:`Working out what ${esc(T)} would realistically take…`}</p><ol class="sj">${steps.map(([e,s],i)=>`<li id="by${i}"><i>${e}</i><span>${s}…</span><b class="sjd"></b></li>`).join('')}</ol><div id="byOut"></div>`);
+ const st=i=>$('by'+i)?.classList.add('go'),done=(i,s)=>{const li=$('by'+i);if(li){li.classList.add('ok');li.querySelector('.sjd').textContent=s||'✓'}},alive=()=>tok===buyTrade.t&&$('sheet').open;
+ st(0);let r;try{r=buyIdeas(t)}catch(e){console.error(e);r={offers:[],T,keep:false}}
+ await sleep(600);if(!alive())return;done(0,r.weak?.length?`thin at ${r.weak.map(k=>({F:'F',D:'D',G:'G'}[k])).join('/')}`:'checked');st(1);
+ await sleep(600);if(!alive())return;done(1,'reached');st(2);
+ await sleep(550);if(!alive())return;done(2,`~${Math.round(t.ros)} pts left`);st(3);
+ await sleep(550);if(!alive())return;done(3,`${r.offers.length} offer${r.offers.length===1?'':'s'}`);
+ const nm=a=>a.map(x=>`<a data-pid="${esc(x.id)}">${esc(x.n)}</a>`).join(' + '),cls={'Likely yes':'a-add','Worth a call':'a-buy'};
+ $('byOut').innerHTML=`${r.keep?`<div class="mdone promo">🔒 <b>Heads up:</b> he looks like one of ${esc(T)}’s stars or keepers, so they may not move him at any price. These offers are what a fair deal would look like.</div>`:''}
+ ${r.offers.length?`<div class="mdone">✅ <b>${r.offers.length} offer${r.offers.length===1?'':'s'} that could work.</b><span>Built only from players you can spare. Your keepers, young risers and untouchables are never offered.</span></div>`+r.offers.map(o=>{const w=buyWhy(o,t,r.weak);return `<div class="panel"><div class="lgr" style="padding:0 0 8px">${tlogo(r.T)}<div class="who"><b>Offer ${esc(r.T)}</b><span>${esc((TI(r.T)?.mgr||[]).join(', '))}</span></div><span class="act ${cls[o.yes]}">${o.yes}</span></div>
+  <p style="margin:0 0 8px;font-size:14.5px">Give ${nm(o.give)} → get ${nm([t])}</p>
+  <ul class="myb" style="margin:0 0 10px"><li><b>${F?'🔭 Scouts':'For you'}:</b> ${esc(w.you.join('; '))}.</li><li><b>${F?'📋 AGM':'For them'}:</b> they’d say yes because ${esc(w.them.join(' and '))}.</li></ul>
+  <p class="mute" style="margin:0 0 10px;font-size:12.5px">Your lineup ${o.me>=0?'+':'−'}${f1(Math.abs(o.me))} pts/wk · theirs ${o.them>=0?'+':'−'}${f1(Math.abs(o.them))} pts/wk</p>
+  <div class="acts2"><button data-shg="${esc(o.give.map(y=>y.id).join(','))}" data-sht="${esc(t.id)}">Open in trade checker</button></div></div>`}).join(''):`<div class="panel"><p style="margin:0">No fair offer from the players you can spare. ${r.blocked?`Getting him would probably take one of your protected players (keepers, young risers or untouchables), so try building it yourself if you’re willing to part with one.`:'He may just be worth more than your depth right now.'}</p></div>`}
+ <div class="acts2" style="margin:4px 0 10px"><button data-shg="" data-sht="${esc(t.id)}">Build my own trade</button></div>
+ <p class="mute" style="font-size:12px;margin:4px 2px 10px">Ideas, not orders. They use projections and each team’s best lineup; the other manager may see it differently.</p>`}
 function renderBrief(){try{renderAGM()}catch(e){}
  const mb=myBriefing(),b=D.briefing;
  // league-wide notes, minus any sell-high call on a star
@@ -2295,6 +2348,7 @@ $('card').addEventListener('click',e=>{
  if(b.dataset.asg){assign(byId[id],+b.dataset.asg);return}
  if(b.dataset.asgview){loadGL().then(()=>openAsg(id));return}
  if(b.dataset.tr==='give'&&linked()){shopTrade(byId[id]);return}
+ if(b.dataset.tr==='get'&&linked()){buyTrade(byId[id]);return}
  if(b.dataset.tr){const a=ui[b.dataset.tr],o=ui[b.dataset.tr==='give'?'get':'give'];if(!a.includes(id))a.push(id);const j=o.indexOf(id);if(j>=0)o.splice(j,1);renderTrade();save();b.textContent='Added ✓ Opening the trade checker…';setTimeout(()=>{$('card').close();ui.tt='trades';try{ttab('trades')}catch(e){}go('trade')},500)}
 });
 const addT=(inp,side)=>{const p=P.find(x=>x.n.toLowerCase()===inp.value.trim().toLowerCase());if(!p)return;const a=ui[side],o=ui[side==='give'?'get':'give'];if(!a.includes(p.id))a.push(p.id);const j=o.indexOf(p.id);if(j>=0)o.splice(j,1);inp.value='';renderTrade();save()};
@@ -2311,7 +2365,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797104596';
+const BUILD='1797108351';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
