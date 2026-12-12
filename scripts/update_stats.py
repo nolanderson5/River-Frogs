@@ -470,7 +470,7 @@ def main():
                 own = pl.get('ownership') or {}
                 pj = act = None
                 for st in pl.get('stats') or []:
-                    if st.get('seasonId') == ESPN_SEASON and st.get('statSplitTypeId') == 0:
+                    if str(st.get('seasonId')) == str(ESPN_SEASON) and st.get('statSplitTypeId') == 0:
                         if st.get('statSourceId') == 1:
                             pj = st.get('appliedAverage')
                         elif st.get('statSourceId') == 0:
