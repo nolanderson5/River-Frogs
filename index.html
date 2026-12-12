@@ -170,8 +170,8 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div class="sec" id="todoS" hidden><div class="sh"><div><h2>Your to-do list</h2><p>The moves worth making today</p></div></div><div class="box" id="todo"></div></div>
  <div class="sec" id="briefS" hidden><div class="brief" id="brief"><h2><span id="bT">Today's scout briefing</span><span id="bD"></span></h2><ul id="bL"></ul><button class="bm" id="bMore" hidden>Show all</button></div></div>
  <div class="sec"><div class="sh"><div><h2>Best pickups</h2><p>Top available player at each position</p></div><button class="link" data-go="waivers">See all</button></div><div class="box" id="hAdds"></div><p class="hint" id="hAvail"></p></div>
- <div class="sec" id="rmS" hidden><div class="sh"><div><h2>Trade rumors</h2><p>The hottest talk around the NHL</p></div><button class="link" data-go="news" data-tab="rm">See all</button></div><div class="box" id="hRm"></div></div>
- <div class="sec"><div class="sh"><div><h2>Latest news</h2></div><button class="link" data-go="news">See all</button></div><div class="box" id="hNews"></div></div>
+ <div class="sec" id="tsS" hidden><div class="sh"><div><h2>Top stories</h2><p>Swipe for more. Tap one for the full story.</p></div><button class="link" data-go="news">See all</button></div><div class="ts" id="ts"></div></div>
+ <div id="rmS" hidden><div id="hRm"></div></div><div id="hNews" hidden></div>
 </section>
 
 <section class="view" id="v-waivers">
@@ -372,6 +372,7 @@ dialog::backdrop{background:rgba(5,15,25,.55)}
 .quip{margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--red);background:var(--soft);border-radius:0 8px 8px 0;font-size:13.5px;font-style:italic;color:var(--ink2)}
 .quip b{font-style:normal;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--red);display:block;margin-bottom:2px}
 </style>
+<dialog id="sheet" aria-label="Story"><div class="shh"><button id="shx" aria-label="Close">✕</button></div><div id="shb"></div></dialog>
 <dialog id="card" aria-labelledby="cn"><div class="ch" id="chd"><div class="r1"><span class="mono" id="cmo"></span><div class="nmw"><h2 id="cn"></h2><p id="cm"></p></div><button id="cx" aria-label="Close">✕</button></div><div class="badges" id="cbd"></div><div class="ss" id="css"></div></div><div class="cb" id="cb"></div></dialog>
 
 <script>
@@ -730,7 +731,7 @@ function renderHome(){renderPuck();renderBrief();renderMatchup();renderReport();
  $('hAvail').textContent=availNote();
  const mineAll=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg),mine=active(mineAll),irs=mineAll.filter(isIR);
  $('hMine').innerHTML=linked()&&!myTeam()?teamPick():mineAll.length?[['F','Forwards'],['D','Defense'],['G','Goalies']].map(([k,h])=>{const g=mine.filter(p=>p.pos===k);return g.length?`<div class="lh"${k!=='F'?' style="border-top:1px solid var(--line)"':''}><span></span><span>${h} · ${g.length}</span><span>Pts/game</span></div>`+g.map(p=>row(p,false)).join(''):''}).join('')+(irs.length?`<div class="lh" style="border-top:1px solid var(--line)"><span></span><span>Injured reserve · ${irs.length}</span><span>Pts/G</span></div>`+irs.map(p=>row(p,false)).join(''):''):`<div class="empty">${linked()?'No players found for your team yet.':'Open the Players tab, find each of your players and tap <b>Mine</b>. Once the league is public, you\u2019ll just pick your team.'}</div>`;
- renderTodo();requestAnimationFrame(()=>countUp($('mu')));
+ renderTodo();renderStories();requestAnimationFrame(()=>countUp($('mu')));
  const n=(D.news||[]).slice(0,3);
  $('hNews').innerHTML=n.length?n.map(newsH).join(''):'<div class="empty">Beat writer news for all 32 teams posts with the morning refresh.</div>';
 }
@@ -1044,7 +1045,7 @@ function renderTrade(){teamEval();renderFinder();renderMoves();
  <p class="mute" style="margin:0;font-size:13px">The verdict compares value above a waiver pickup${ui.give.length!==ui.get.length?', so the extra roster spot in an uneven deal is accounted for':''}.</p>`;
  renderKeepers();
 }
-function newsH(x){return `<div class="nw"><div class="h"><b>${esc(x.player||x.team)}${x.player&&x.team?` <span class="mute" style="font-weight:500">· ${esc(x.team)}</span>`:''}</b>${x.impact?`<span class="act ${x.impact==='up'?'a-add':x.impact==='down'?'a-sell':'a-watch'}">${x.impact==='up'?'Value up':x.impact==='down'?'Value down':'Monitor'}</span>`:''}</div><p>${esc(x.text)}</p><time>${esc(x.date||'')}</time>${x.url&&/^https:\/\//.test(x.url)?` · <a href="${esc(x.url)}">${esc(x.source||'Source')}</a>`:''}</div>`}
+function newsH(x){const p=x.player?byId[slug(x.player)]:null;return `<div class="nw ${ageDays(x.date)>=2?'old':''}" ${p?`data-id="${esc(p.id)}"`:''}><div class="h"><b>${esc(x.player||x.team)}${x.player&&x.team?` <span class="mute" style="font-weight:500">· ${esc(x.team)}</span>`:''}</b>${x.impact?`<span class="act ${x.impact==='up'?'a-add':x.impact==='down'?'a-sell':'a-watch'}">${x.impact==='up'?'Value up':x.impact==='down'?'Value down':'Monitor'}</span>`:''}</div><p>${esc(x.text)}</p>${newTag(x.date)}<time>${esc(x.date||'')}</time>${p?' · <span class="more">Full story ›</span>':''}${x.url&&/^https:\/\//.test(x.url)?` · <a href="${esc(x.url)}">${esc(x.source||'Source')}</a>`:''}</div>`}
 function renderGS(){
  const g=D.goalies,today=ymd(new Date());
  if(!g||!(g.starts||[]).length){$('gsD').textContent='';$('gsL').innerHTML='<div class="empty">Tonight\u2019s starting goalies post with the morning refresh.</div>';return}
@@ -1055,10 +1056,37 @@ const INS=/friedman|dreger|lebrun|seravalli|pagnotta|kypreos|mckenzie|johnston|g
 function rumorH(x){
  const heat={hot:'Hot',warm:'Warm',cold:'Long shot'}[x.heat]||'Warm';
  const pl=(x.players||[]).map(n=>{const p=byId[slug(n)];return p?`<button data-id="${esc(p.id)}">${esc(n)}</button>`:`<button disabled>${esc(n)}</button>`}).join('');
- return `<div class="rm"><span class="hb ${esc(x.heat||'warm')}"></span><div><div class="top"><span class="act ${x.heat==='hot'?'a-sell':x.heat==='cold'?'a-drop':'a-watch'}">${heat}</span><span>${esc(x.date||'')}</span></div><h3>${esc(x.headline||'')}</h3>${x.text?`<p>${esc(x.text)}</p>`:''}${pl?`<div class="pl">${pl}</div>`:''}${x.fantasy?`<div class="fa"><b>Fantasy angle:</b> ${esc(x.fantasy)}</div>`:''}<div class="src">${esc(x.source||'')}${x.url&&/^https:\/\//.test(x.url)?` · <a href="${esc(x.url)}">Read</a>`:''}</div></div></div>`;
+ return `<div class="rm ${ageDays(x.date)>=3?'old':''}" data-rmi="${freshRumors().indexOf(x)}"><span class="hb ${esc(x.heat||'warm')}"></span><div><div class="top"><span class="act ${x.heat==='hot'?'a-sell':x.heat==='cold'?'a-drop':'a-watch'}">${heat}</span>${newTag(x.date)}<span>${esc(x.date||'')}</span></div><h3>${esc(x.headline||'')}</h3>${x.text?`<p>${esc(x.text)}</p>`:''}${pl?`<div class="pl">${pl}</div>`:''}${x.fantasy?`<div class="fa"><b>Fantasy angle:</b> ${esc(x.fantasy)}</div>`:''}<div class="src">${esc(x.source||'')}${x.url&&/^https:\/\//.test(x.url)?` · <a href="${esc(x.url)}">Read</a>`:''}</div></div></div>`;
 }
+// ---------- freshness + tap-for-more ----------
+function ageDays(d){if(!d)return 99;let x;if(/^\d{4}-\d\d-\d\d/.test(d))x=pdate(d.slice(0,10));else{x=new Date(d+' '+new Date().getFullYear());if(x>new Date(Date.now()+864e5*2))x.setFullYear(x.getFullYear()-1)}if(isNaN(x))return 99;const t=new Date();t.setHours(0,0,0,0);x.setHours(0,0,0,0);return Math.round((t-x)/864e5)}
+const NEWS_DAYS=3,RUMOR_DAYS=10;
+const freshNews=()=>(D.news||[]).filter(x=>ageDays(x.date)<=NEWS_DAYS);
+const freshRumors=()=>(D.rumors||[]).filter(x=>ageDays(x.date)<=RUMOR_DAYS);
+const newTag=d=>ageDays(d)<=0?'<span class="newb">New</span>':'';
+function openSheet(html){$('shb').innerHTML=html;if(!$('sheet').open)$('sheet').showModal();$('shb').scrollTop=0}
+$('shx').addEventListener('click',()=>$('sheet').close());
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet')){$('sheet').close();return}const b=e.target.closest('[data-pid]');if(b){$('sheet').close();openCard(b.dataset.pid)}});
+function rumorSheet(x){const heat={hot:'Hot',warm:'Warm',cold:'Long shot'}[x.heat]||'Warm';
+ const ps=(x.players||[]).map(n=>byId[slug(n)]).filter(Boolean);
+ openSheet(`<div class="sht"><span class="act ${x.heat==='hot'?'a-sell':x.heat==='cold'?'a-drop':'a-watch'}">${heat} rumor</span><span>${esc(x.date||'')}</span></div>
+ <h2 class="shh2">${esc(x.headline||'')}</h2>${x.text?`<p class="shp">${esc(x.text)}</p>`:''}
+ ${x.fantasy?`<div class="panel"><h3>What it means for fantasy</h3><p class="shp" style="margin:0">${esc(x.fantasy)}</p></div>`:''}
+ ${ps.length?`<div class="panel"><h3>Players involved</h3>${ps.map(p=>`<button class="shpl" data-pid="${esc(p.id)}">${badge(p)}<span><b>${esc(p.n)}</b><small>${esc(TEAM[p.t]||p.t)} · ${f1(p.ppg)} pts/g · ${status(p)==='mine'?'On your team':status(p)==='free'?'Available':esc(linked()?league.owner[p.id]:'Rostered')}</small></span><span class="go">›</span></button>`).join('')}</div>`:''}
+ <p class="shsrc">${esc(x.source||'')}${x.url&&/^https:\/\//.test(x.url)?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">Read the original</a>`:''}</p>`)}
+function storyCards(){const out=[],my=new Set(P.filter(p=>status(p)==='mine').map(p=>p.n));
+ for(const [n,x] of Object.entries(D.pnotes||{}))if(ageDays(x.date)<=2)out.push({k:'pn',w:(my.has(n)?3:1)+(ageDays(x.date)<=0?1:0),n,x});
+ for(const x of freshNews())if(x.player&&!(D.pnotes||{})[x.player])out.push({k:'news',w:(my.has(x.player)?2.5:.5)+(ageDays(x.date)<=0?1:0),n:x.player,x});
+ for(const [i,x] of freshRumors().entries())out.push({k:'rm',w:(x.heat==='hot'?2:.8)+((x.players||[]).some(n=>my.has(n))?2:0)-ageDays(x.date)*.1,i,x});
+ return out.sort((a,b)=>b.w-a.w).slice(0,10)}
+function renderStories(){const c=storyCards();$('tsS').hidden=!c.length;
+ $('ts').innerHTML=c.map(({k,n,x,i})=>{const p=n?byId[slug(n)]:null;
+  if(k==='rm')return `<button class="tsc rmc" data-rmi="${i}"><span class="tsk">${x.heat==='hot'?'🔥 Hot rumor':'Rumor'}${newTag(x.date)}</span><b>${esc(x.headline||'')}</b><small>${esc((x.players||[]).join(', '))}</small></button>`;
+  const head=k==='pn'?(x.head||'Scout report'):x.text,sub=k==='pn'?x.text:'';
+  return `<button class="tsc ${k}" ${p?`data-id="${esc(p.id)}"`:''}><span class="tsk">${p&&status(p)==='mine'?'Your player':k==='pn'?'Scout report':'News'}${newTag(x.date)}</span><b>${esc(n||'')}</b><p>${esc(head)}</p>${sub?`<small>${esc(sub.slice(0,110))}…</small>`:''}</button>`}).join('')}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-rmi]');if(r){const x=freshRumors()[+r.dataset.rmi];if(x)rumorSheet(x)}},true);
 function renderRumors(){
- const all=D.rumors||[],f=ui.rmf||'all';
+ const all=freshRumors(),f=ui.rmf||'all';
  const l=f==='hot'?all.filter(x=>x.heat==='hot'):f==='fried'?all.filter(x=>/friedman/i.test(x.source||'')):f==='ins'?all.filter(x=>INS.test(x.source||'')):all;
  $('rmL').innerHTML=l.length?l.map(rumorH).join(''):`<div class="empty">${all.length?'Nothing in this filter right now.':'Trade rumors post with the morning refresh.'}</div>`;
  setP('rmF',f);
@@ -1080,7 +1108,7 @@ function renderNews(){renderGS();renderRumors();
  {const ds=[D.briefing?.date,...(D.news||[]).map(x=>x.date),...(D.rumors||[]).map(x=>x.date)].filter(x=>/^\d{4}-\d\d-\d\d/.test(x||'')).sort(),last=ds[ds.length-1];
   if(last){const days=Math.round((pdate(ymd(new Date()))-pdate(last.slice(0,10)))/864e5),lab=pdate(last.slice(0,10)).toLocaleDateString(undefined,{month:'short',day:'numeric'});
    $('nUpd').innerHTML=days>=2?`<b class="down">Last updated ${lab}.</b> The morning news sweep hasn\u2019t run since then. Stats, schedule, injuries and your league still refresh on their own.`:`News, rumors and lines updated ${days?'yesterday':'this morning'} (${lab}).`}else $('nUpd').textContent=''}
- const n=D.news||[];
+ const n=freshNews();
  $('nList').innerHTML=n.length?n.map(newsH).join(''):'<div class="empty">The first sweep of all 32 teams’ beat writers hasn’t posted yet. It runs every morning at 6:35.</div>';
  renderLines();return;
  const by={};for(const p of P)if(p.pp?.u==='PP1')(by[p.t]??=[]).push(p);
@@ -1172,6 +1200,8 @@ const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 function refresh(){compute();if(!D)return;$('asof').innerHTML=myTeam()?`<span class="vw">Viewing as <b>${esc(myTeam())}</b> ▾</span> · updated ${ASOF}`:`updated ${ASOF}`;{const ts=$('teamSel'),tt=teams();ts.hidden=!tt.length;ts.classList.toggle('ov',!!myTeam());if(tt.length)ts.innerHTML=`<option value="">Pick your team</option>`+tt.map(t=>`<option value="${esc(t)}"${t===myTeam()?' selected':''}>${t===myTeam()?'Viewing as ':''}${esc(t)}</option>`).join('')}$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';renderHome();renderWaivers();renderPlayers();renderTrade();renderNews();save()}
 
 document.addEventListener('click',e=>{
+ if(e.target.closest('a[href]'))return;
+ if(e.target.closest('[data-rmi]'))return;
  const r=e.target.closest('[data-id]');if(r&&!r.closest('dialog')){openCard(r.dataset.id);return}
  const g=e.target.closest('[data-go]');if(g){if(g.dataset.tab)ntab(g.dataset.tab);if(g.dataset.tt)ttab(g.dataset.tt);if(g.dataset.wt)wtab(g.dataset.wt);if(g.dataset.f)ui.pf=g.dataset.f;if(g.dataset.sort)ui.ps=g.dataset.sort;renderPlayers();go(g.dataset.go);return}
  if(e.target.id==='more'){ui.lim+=60;renderPlayers()}
@@ -1219,7 +1249,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797083541';
+const BUILD='1797083999';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
@@ -1556,6 +1586,30 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .tl .tld{display:inline-block;font-size:12px;font-weight:600;color:var(--mute);margin-right:6px}
 .tl a,.pnote a{color:var(--blue);font-weight:600}
 [data-skin=hud] .tl .up i{color:#5fe6ab}[data-skin=hud] .tl .down i{color:#ff7d8c}
+.ts{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
+.ts::-webkit-scrollbar{display:none}
+.tsc{flex:0 0 78%;max-width:300px;scroll-snap-align:start;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;min-height:150px;color:var(--ink)}
+.tsc .tsk{font-size:12.5px;font-weight:600;color:var(--mute);display:flex;gap:6px;align-items:center}
+.tsc b{font-size:17px;line-height:1.25}.tsc p{margin:0;font-size:14.5px;line-height:1.4}.tsc small{font-size:13px;color:var(--mute);line-height:1.4}
+.tsc.rmc{border-left:3px solid var(--red)}.tsc.pn{border-left:3px solid var(--blue)}
+.newb{display:inline-block;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;margin:0 6px 0 0;vertical-align:1px}
+.nw.old,.rm.old{opacity:.72}
+.nw[data-id],.rm[data-rmi]{cursor:pointer}
+.nw .more{color:var(--blue);font-weight:600;font-size:13px}
+#sheet{width:min(560px,100%);max-height:88vh;margin:auto auto 0;border:0;border-radius:18px 18px 0 0;padding:0;background:var(--bg);color:var(--ink)}
+#sheet::backdrop{background:rgba(5,15,25,.55)}
+#sheet[open]{animation:sheet .3s cubic-bezier(.2,.9,.25,1)}
+.shh{display:flex;justify-content:flex-end;padding:12px 14px 0;position:sticky;top:0}
+#shx{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#shb{padding:0 16px 24px;overflow:auto;max-height:calc(88vh - 50px)}
+.sht{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute)}
+.shh2{font:800 28px/1.1 "Barlow Condensed",Inter,sans-serif;margin:10px 0 8px}
+.shp{font-size:15.5px;line-height:1.55;margin:0 0 14px}
+.shpl{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left}
+.shpl:last-child{border-bottom:0}.shpl b{display:block}.shpl small{color:var(--mute);font-size:13px}.shpl .go{margin-left:auto;color:var(--mute);font-size:20px}
+.shsrc{font-size:13.5px;color:var(--mute)}.shsrc a{color:var(--blue);font-weight:600}
+[data-skin=hud] #sheet{background:#0a1626}
+[data-skin=hud] .tsc{background:var(--card)}
 </style>
 </body>
 </html>
