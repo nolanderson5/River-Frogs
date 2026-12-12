@@ -1,9 +1,0 @@
-name: DFO probe
-on: workflow_dispatch
-jobs:
-  p:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          for u in "https://api-web.nhle.com/v1/player/8478402/game-log/20262027/2" "https://site.web.api.espn.com/apis/common/v3/sports/hockey/nhl/athletes/3895074/gamelog" "https://api.nhle.com/stats/rest/en/skater/realtime?cayenneExp=seasonId=20262027%20and%20gameTypeId=2%20and%20playerId=8478402&isGame=true&limit=3"; do
-            echo "URL $u"; curl -s -D - -o body.json -H "Origin: https://nolanderson5.github.io" "$u" | grep -iE "^HTTP|access-control-allow-origin|content-length"; head -c 900 body.json; echo; done

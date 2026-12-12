@@ -1,0 +1,27 @@
+name: Game logs
+on:
+  schedule:
+    - cron: '40 10 * * *'   # 4:40 AM Central, after last night's games are final
+    - cron: '40 18 * * *'   # 12:40 PM Central, catches stat corrections and afternoon games
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: gamelog
+  cancel-in-progress: false
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull per-game stats from the NHL
+        run: python3 scripts/gamelog_bot.py
+      - name: Commit gamelog.json
+        run: |
+          git config user.name "Ode to Pain Scout bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gamelog.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "Game logs $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 4; done
