@@ -1373,7 +1373,7 @@ function doctorH(p){if(!frogsOK())return '';const i=injOf(p),tag=injTag(p);if(!i
  const st=isIR(p)?'He’s in one of your IR slots, so he isn’t costing you a roster spot.':tag==='IR-eligible'?'He’s IR-eligible. Move him to an IR slot if one is open to free up a roster spot.':tag==='Day-to-day'?'Day-to-day: check before each game. Don’t bench him early on a light schedule.':'';
  if(status(p)==='mine'){const k=keepCut(p);let dm='';
   if(k){const pw=protectedWhy(p),hard=pw&&!/round \d/i.test(pw);
-   dm=hard?`Don’t drop him: ${esc(pw.toLowerCase())}.`:/cut/i.test(k.lean)?`<b>Consider dropping him.</b> Holding him costs you about ${Math.round(Math.abs(k.net||0))} pts over the rest of the season compared with <a data-id="${esc(k.fa.id)}">${esc(k.fa.n)}</a>, the best available ${p.pos==='D'?'defenseman':p.pos==='G'?'goalie':'forward'}.`
+   dm=hard?`<b>Don’t drop him.</b> ${esc(pw)}.`:/cut/i.test(k.lean)?`<b>Consider dropping him.</b> Holding him costs you about ${Math.round(Math.abs(k.net||0))} pts over the rest of the season compared with <a data-id="${esc(k.fa.id)}">${esc(k.fa.n)}</a>, the best available ${p.pos==='D'?'defenseman':p.pos==='G'?'goalie':'forward'}.`
     :/hold/i.test(k.lean)?`<b>Hold him.</b> He’s worth about ${Math.round(Math.abs(k.net||0))} more pts than the best pickup (<a data-id="${esc(k.fa.id)}">${esc(k.fa.n)}</a>) once he’s back.`
     :`<b>Drop or hold is a toss-up.</b> Once he’s back he’s worth about the same as <a data-id="${esc(k.fa.id)}">${esc(k.fa.n)}</a>, the best available ${p.pos==='D'?'defenseman':p.pos==='G'?'goalie':'forward'}, so it comes down to his role when he returns. The Keep or cut? breakdown is just below.`}
   out.push(`<b>Your move:</b> ${[st,dm].filter(Boolean).join(' ')}`)}
@@ -2243,7 +2243,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797100641';
+const BUILD='1797100654';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
