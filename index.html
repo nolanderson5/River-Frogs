@@ -605,8 +605,25 @@ function lineupProj(team,days,wts){days=days||WK.days;
 let LIVE=null;
 const liveNow=()=>!!(LIVE&&league&&LIVE.cur===league.cur&&(!D.league_ts||new Date(LIVE.ts)>new Date(D.league_ts)));
 const curScores=()=>liveNow()?LIVE.scores:(league?.scores||{});
-function pollLive(){fetch('live.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.scores)return;const ch=!LIVE||LIVE.ts!==j.ts;LIVE=j;if(ch&&D){renderMatchup();renderTodo();countUp($('mu'));wpEffects()}}).catch(()=>{})}
-setInterval(()=>{if(document.visibilityState==='visible')pollLive()},60000);
+// straight from ESPN (truly live; ESPN allows this site to read the public league), with live.json as backup + week history
+const ESPN_LIVE='https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/2027/segments/0/leagues/1116025547?view=mTeam&view=mMatchupScore&view=mBoxscore';
+let LIVEJ=null,ESPN_OK=false,lastJ=0;
+function parseESPN(js){const teams={};for(const tm of js.teams||[])teams[tm.id]=tm.name||`${tm.location||''} ${tm.nickname||''}`.trim()||`Team ${tm.id}`;
+ const cur=(js.status||{}).currentMatchupPeriod||js.scoringPeriodId,scores={},stars={};
+ for(const g of js.schedule||[]){if(g.matchupPeriodId!==cur)continue;for(const side of [g.home||{},g.away||{}]){const tm=teams[side.teamId];if(!tm)continue;
+  const pts=side.totalPointsLive??side.totalPoints;if(pts!=null)scores[tm]=Math.round(+pts*10)/10;
+  const rows=((side.rosterForCurrentScoringPeriod||{}).entries||[]).map(e=>{const pe=e.playerPoolEntry||{};return [(pe.player||{}).fullName,Math.round((+pe.appliedStatTotal||0)*10)/10]}).filter(r=>r[0]&&r[1]);
+  if(rows.length)stars[tm]=rows.sort((a,b)=>b[1]-a[1]).slice(0,6)}}
+ return Object.keys(scores).length?{ts:new Date().toISOString(),cur,scores,stars}:null}
+function applyLive(nw){const old=LIVE?JSON.stringify([LIVE.scores,LIVE.stars]):'';LIVE={...(LIVEJ||{}),...nw,hist:(LIVEJ&&LIVEJ.cur===nw.cur?LIVEJ.hist:[])||[]};
+ if(D&&JSON.stringify([LIVE.scores,LIVE.stars])!==old){renderMatchup();renderTodo();countUp($('mu'));wpEffects()}else if(D)renderMatchup()}
+function pollLive(){
+ if(Date.now()-lastJ>4*6e4||!LIVEJ){lastJ=Date.now();fetch('live.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.scores){LIVEJ=j;if(!ESPN_OK)applyLive(j)}}).catch(()=>{})}
+ fetch(ESPN_LIVE,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(js=>{const nw=js&&parseESPN(js);if(nw){ESPN_OK=true;applyLive(nw)}}).catch(()=>{ESPN_OK=false});
+}
+const inGameWindow=()=>{const td=(D?.season?.days||[]).find(x=>x.d===ymd(new Date()));return !!(td?.t0&&Date.now()>new Date(td.t0)-15*6e4&&todayLeft()>0)};
+setInterval(()=>{if(document.visibilityState==='visible'&&inGameWindow())pollLive()},30000);
+setInterval(()=>{if(document.visibilityState==='visible'&&!inGameWindow())pollLive()},5*60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollLive()});
 // ---------- win probability over the week ----------
 const winP=(a0,b0,pa,pb)=>{const lead=a0+pa-(b0+pb),sd=8+.2*Math.max(1,pa+pb);return Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-1.7*lead/sd)))))};
@@ -660,7 +677,7 @@ function renderMatchup(){
   <div class="wpw"><div class="wpl"><span>100%</span><span>50%</span><span>0%</span></div>${ch.svg}</div>
   ${need?`<p class="need">${need}</p>`:''}
   ${hasSt?`<div class="stars"><div><h4>Tonight · ${esc(mt)}</h4><ul>${tn(st[mt])}</ul></div><div><h4>Tonight · ${esc(opp)}</h4><ul>${tn(st[opp])}</ul></div></div>`:''}`})()}
- <div class="hint" style="margin:0">${lead>=0?`Projected to win by ${Math.round(lead)}.`:`Projected to lose by ${Math.round(-lead)} — tap Waivers, then Stream this week.`}${upd?` <span class="upd">Score updated ${upd.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}${lv?'':(upd.toDateString()===new Date().toDateString()?'':' '+upd.toLocaleDateString(undefined,{month:'short',day:'numeric'}))}.</span>`:''}</div>`;
+ <div class="hint" style="margin:0">${lead>=0?`Projected to win by ${Math.round(lead)}.`:`Projected to lose by ${Math.round(-lead)} — tap Waivers, then Stream this week.`}${upd?` <span class="upd">Score updated ${upd.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}${ESPN_OK&&lv?' · live from ESPN':''}${lv?'':(upd.toDateString()===new Date().toDateString()?'':' '+upd.toLocaleDateString(undefined,{month:'short',day:'numeric'}))}.</span>`:''}</div>`;
 }
 function wpEffects(){const el=$('mu');if(!el||$('muS').hidden)return;const ring=el.querySelector('.wring b[data-to]');if(!ring)return;const wp=+ring.dataset.to,prev=wpMemory(wp);
  if(prev&&prev.wp!=null){const d=wp-prev.wp;
@@ -1136,7 +1153,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797043293';
+const BUILD='1797043833';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
