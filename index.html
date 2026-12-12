@@ -811,6 +811,26 @@ function sourcesH(p){const e=p.espn||{},x=expNote(p);if(!e.pj&&!x&&e.own==null)r
  ${e.own!=null?r('ESPN leagues',`${e.own}% rostered`,e.chg?`${e.chg>0?'+':''}${e.chg}% this week`:''):''}
  ${x?`<div class="srcx ${x.v||''}"><b>Expert check${D.experts.date?` · ${esc(D.experts.date)}`:''}:</b> ${esc(x.txt||'')}</div>`:''}
  </div>`}
+// ---------- player news: scout write-up + timeline ----------
+const mdShort=d=>{try{const x=/^\d{4}-/.test(d)?pdate(d):new Date(d+' '+new Date().getFullYear());return isNaN(x)?d:x.toLocaleDateString(undefined,{month:'short',day:'numeric'})}catch(e){return d}};
+function newsFor(p){const out=[],ln=p.n;
+ const pn=D?.pnotes?.[ln];
+ for(const x of D?.news||[])if(x.player===ln)out.push({d:x.date,k:'news',imp:x.impact,t:x.text,src:x.source,url:x.url});
+ for(const x of D?.linechg||[])if(x.player===ln)out.push({d:x.date,k:x.dir==='up'?'up':'down',t:`${x.dir==='up'?'Moved up':'Moved down'}: ${x.from} → ${x.to}.`});
+ const inj=injOf(p);if(inj&&(inj.note||inj.st))out.push({d:inj.ret?'':'',k:'inj',t:`${INJ[inj.st]||'Injured'}${inj.type?` (${inj.type})`:''}${inj.ret?`, expected back ${mdShort(inj.ret)}`:''}.${inj.note&&inj.note.length>20?' '+inj.note:''}`});
+ else if(injTag(p)==='Not playing')out.push({k:'inj',t:'Hasn’t played in two weeks while his team has. Likely hurt, scratched or sent down.'});
+ for(const m of (D?.moves||[]).filter(m=>m.id===p.id).slice(-3).reverse())out.push({d:m.d,k:'move',t:m.type==='drop'?`Dropped by ${m.team} in Ode to Pain.`:m.type==='add'?`Added by ${m.team} in Ode to Pain.`:`Traded from ${m.team} to ${m.to} in Ode to Pain.`});
+ if(p.pos!=='G'&&p.rec&&p.trend!=null&&Math.abs(p.trend)>=1.1)out.push({k:p.trend>0?'up':'down',t:p.trend>0?`On a heater: ${p.rec.g||0} goals and ${p.rec.a||0} assists in his last ${p.rec.gp} games, about ${f1(p.recPpg)} fantasy pts a game.`:`Cold stretch: ${p.rec.g||0} goals and ${p.rec.a||0} assists in his last ${p.rec.gp} games.`});
+ if(p.espn?.chg>=3)out.push({k:'up',t:`Trending in fantasy: ESPN ownership up ${p.espn.chg}% this week to ${p.espn.own}%.`});
+ for(const r of D?.rumors||[])if((r.players||[]).includes(ln))out.push({d:r.date,k:'rumor',t:`${r.headline}. ${r.fantasy||''}`,src:r.source,url:r.url});
+ return {pn,items:out}}
+function pnewsH(p){const {pn,items}=newsFor(p);if(!pn&&!items.length)return '';
+ const ic={news:'📰',up:'▲',down:'▼',inj:'🩹',move:'⇄',rumor:'🔥'};
+ const src=(a)=>(Array.isArray(a)?a:[]).map(x=>x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name||'Source')}</a>`:esc(x.name||'')).join(' · ');
+ return `<div class="panel newsp"><h3>Latest</h3>
+ ${pn?`<div class="pnote"><div class="pnh"><b>${esc(pn.head||'Scout report')}</b><span>${esc(pn.date||'')}</span></div><p>${esc(pn.text||'')}</p>${pn.src?.length?`<p class="pns">Sources: ${src(pn.src)}</p>`:''}</div>`:''}
+ ${items.length?`<ul class="tl">${items.slice(0,8).map(x=>`<li class="${x.k}${x.imp?' '+x.imp:''}"><i>${ic[x.k]||'•'}</i><div>${x.d?`<span class="tld">${esc(mdShort(x.d))}</span>`:''}${esc(x.t)}${x.url?` <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.src||'Source')}</a>`:''}</div></li>`).join('')}</ul>`:''}
+ </div>`}
 // ---------- plain-English skill summary ----------
 const gradeOf=v=>v>=.9?['Elite','g5']:v>=.75?['Great','g4']:v>=.55?['Above average','g3']:v>=.4?['Average','g2']:['Below average','g1'];
 const topTxt=v=>v>=.5?`top ${Math.max(1,Math.round((1-v)*100))}%`:`bottom ${Math.max(1,Math.round(v*100))}%`;
@@ -1123,6 +1143,7 @@ function openCard(id){
  <div id="cOver" ${ct==='over'?'':'hidden'}>
  ${injP}
  ${(()=>{const [vt,vc]=verdictOf(p);return `<div class="panel verdictp ${vc}"><div class="vt">${esc(vt)}</div><div class="take">${esc(note(p))}</div>${protectedWhy(p)?`<p class="vwhy">🔒 ${esc(protectedWhy(p))}</p>`:''}${quipFor(p)}</div>`})()}
+ ${pnewsH(p)}
  <div class="panel"><div class="kn">${kn}</div></div>
  <div class="panel"><h3>What he’s good at</h3>${radarH(p)}</div>
  ${cmp}
@@ -1198,7 +1219,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797083445';
+const BUILD='1797083541';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
@@ -1527,6 +1548,14 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 [data-skin=hud] .skl .g5{color:#5fe6ab}[data-skin=hud] .skl .g4{color:#9be7c4}[data-skin=hud] .skl .g1{color:#ff7d8c}
 .wsum{padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink2)}.wsum b{color:var(--ink)}.wsum.ok b{color:#1f9d55}
 [data-skin=hud] .wsum.ok b{color:#5fe6ab}
+.newsp .pnote{padding:2px 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.pnh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.pnh b{font-size:16px}.pnh span{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.pnote p{margin:6px 0 0;font-size:14.5px;line-height:1.5}.pnote .pns{font-size:12.5px;color:var(--mute)}
+.tl{list-style:none;margin:0;padding:0}.tl li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}.tl li:last-child{border-bottom:0}
+.tl i{font-style:normal;width:20px;flex:none;text-align:center}.tl .up i,.tl .news.up i{color:#1f9d55}.tl .down i,.tl .news.down i{color:var(--red)}
+.tl .tld{display:inline-block;font-size:12px;font-weight:600;color:var(--mute);margin-right:6px}
+.tl a,.pnote a{color:var(--blue);font-weight:600}
+[data-skin=hud] .tl .up i{color:#5fe6ab}[data-skin=hud] .tl .down i{color:#ff7d8c}
 </style>
 </body>
 </html>
