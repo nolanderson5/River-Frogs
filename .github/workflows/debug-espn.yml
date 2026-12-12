@@ -1,0 +1,12 @@
+name: debug-espn (temporary)
+on: workflow_dispatch
+jobs:
+  grab:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s -A "Mozilla/5.0" "https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/2027/segments/0/leagues/1116025547?view=mTeam&view=mMatchupScore&view=mBoxscore" -o espn.json
+          curl -s "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard" -o sb.json
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with: {name: espn, path: "*.json"}
