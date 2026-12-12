@@ -1,12 +1,13 @@
 {
  "ok": true,
- "ran": "2026-12-12T15:08:00+00:00",
+ "ran": "2026-12-12T15:10:50+00:00",
  "log": [
   "NHL: 824 skaters, 81 goalies, 690 recent",
   "MoneyPuck: 824 skaters, 81 goalies",
   "Schedule: 14 days",
   "Season schedule failed: cannot access local variable 'datetime' where it is not associated with a value",
   "ESPN lineup slots: {3: 108, 4: 59, 5: 24, 6: 12, 7: 57, 8: 19}; injured/IR: 33",
+  "ESPN teams: 12 with logos 12; results this season 60; past-season games 0",
   "player list returned 1732",
   "Activity names not in player list: ",
   "ESPN activity: 85 unknown players, 85 resolved by lookup",
@@ -21,7 +22,7 @@
   "Biggest scoring gaps vs ESPN: Matt Boldy ours 6.15 espn 6.32; Sam Bennett ours 4.7 espn 4.88; Logan Cooley ours 5.81 espn 6.02; Brady Tkachuk ours 7.19 espn 7.48; Cutter Gauthier ours 7.23 espn 7.61",
   "Scoring check vs ESPN: median gap 0.00 pts/g, 90th pct 0.01 over 472 players",
   "Ages for 520 players",
-  "Wrote 523 players, 82 picks",
+  "Wrote 523 players, 83 picks",
   "Wrote puckdrop.ics"
  ]
 }
