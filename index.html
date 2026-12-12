@@ -167,7 +167,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 <section class="view" id="v-home">
  <div class="sec" id="puckS" hidden><div class="puck" id="puck"></div></div>
  <div class="sec" id="muS" hidden><div class="box mu" id="mu"></div></div>
- <div class="sec" id="briefS" hidden><div class="brief" id="brief"><h2><span id="bT">Today's scout briefing</span><span id="bD"></span></h2><ul id="bL"></ul><button class="bm" id="bMore" hidden>Show all</button></div></div>
+ <div class="sec" id="briefS" hidden><div class="brief" id="brief"><h2><span id="bT">Your edge today</span><span id="bD"></span></h2><ul id="myB" class="myb"></ul><div id="lgB"><button class="bm" id="bMore" hidden>Around the league</button><ul id="bL" class="lgl" hidden></ul></div></div></div>
  <div class="sec" id="tsS" hidden><div class="sh"><div><h2>Top stories</h2><p>Swipe for more. Tap one for the full story.</p></div><button class="link" data-go="news">See all</button></div><div class="ts" id="ts"></div></div>
  <div class="sec"><div class="sh"><div><h2>Best pickups</h2><p>Top available player at each position</p></div><button class="link" data-go="waivers">See all</button></div><div class="box" id="hAdds"></div><p class="hint" id="hAvail"></p></div>
  <div id="rmS" hidden><div id="hRm"></div></div><div id="hNews" hidden></div>
@@ -601,11 +601,49 @@ const listH=(arr,withNote,right)=>arr.length?HEAD.replace('Pts/G · 2 wk',right?
 const teamPick=()=>`<div class="empty" style="color:var(--ink)"><b>Which team is yours?</b><div class="chips" style="flex-wrap:wrap;padding-top:8px">${teams().map(t=>`<button data-team="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
 const availNote=()=>linked()?'Availability is live from your ESPN league.':'Availability is a best guess until your ESPN league is public. If a player is on someone’s roster, open him and tap Taken.';
 
+// ---------- briefing: tailored to the selected team, ranked by how many points each insight can swing ----------
+function myBriefing(){const mt=myTeam();if(!mt||!linked())return [];const out=[],add=(sc,h)=>out.push({sc,h}),ln=n=>n.split(' ').slice(-1)[0],T=ymd(new Date());
+ const mine=myActive(),mineAll=P.filter(p=>status(p)==='mine');
+ // matchup leverage
+ let opp=null;for(const [a,b] of league.matchups||[]){if(a===mt)opp=b;if(b===mt)opp=a}
+ if(opp&&WK.has){const sc=curScores(),a0=+sc[mt]||0,b0=+sc[opp]||0,a=a0+lineupProj(mt),b=b0+lineupProj(opp),gl=gamesLeft(mt),go=gamesLeft(opp),lead=a-b;
+  const st=P.filter(p=>status(p)==='free'&&!hurt(p)&&p.pos!=='G'&&p.gw>=2).sort((x,y)=>y.wk-x.wk)[0];
+  if(lead<0)add(9,`<b>You trail ${esc(opp)} by about ${Math.round(-lead)} projected.</b> You have ${gl} skater games left to their ${go}.${st?` Best streamer: <a data-id="${esc(st.id)}">${esc(st.n)}</a>, ${pl(st.gw,'game')} left, about ${f1(st.wk)} pts.`:''}`);
+  else add(lead<15?7:3,`<b>You lead ${esc(opp)} by about ${Math.round(lead)} projected.</b> ${gl>=go?`You also have more games left (${gl} vs ${go}).`:`They have more games left (${go} vs ${gl}), so keep your lineup full.`}`)}
+ // your injured or idle players
+ const hurtMine=mineAll.filter(p=>['IR','Out','Not playing'].includes(injTag(p)));
+ if(hurtMine.length)add(8,`<b>Lineup check:</b> ${hurtMine.slice(0,3).map(p=>{const i=injOf(p);return `<a data-id="${esc(p.id)}">${esc(ln(p.n))}</a> (${injTag(p)==='Not playing'?'not playing lately':esc(INJ[i?.st]||injTag(p))}${i?.ret?`, back ~${mdShort(i.ret)}`:''})`}).join(', ')}. Make sure none of them is taking an active spot.`);
+ // a player another team just dropped that would help you
+ {const hd=hotDrops(3).filter(x=>x.v[1]==='Priority add').sort((a,b)=>b.v[3]-a.v[3])[0];if(hd)add(7.5+hd.v[3],`<b>Just dropped:</b> <a data-id="${esc(hd.p.id)}">${esc(hd.p.n)}</a> (by ${esc(hd.m.team)}) would beat ${esc(hd.v[2]?.n||'your weakest player')} by about ${f1(hd.v[3]*3.5)} pts a week.`)}
+ // a real waiver upgrade
+ for(const k of ['F','D','G']){const w=mine.filter(p=>p.pos===k&&droppable(p)).sort((a,b)=>a.form-b.form)[0];if(!w)continue;const fa=P.filter(p=>p.pos===k&&status(p)==='free'&&!hurt(p)&&p.gp>=6).sort((a,b)=>b.form-a.form)[0];
+  if(fa&&fa.form-w.form>=.45)add(7+(fa.form-w.form),`<b>Real upgrade:</b> <a data-id="${esc(fa.id)}">${esc(fa.n)}</a> over ${esc(w.n)}, about +${f1((fa.form-w.form)*3.5)} pts a week.${fa.espn?.own!=null?` ${fa.espn.own}% rostered in ESPN leagues.`:''}`)}
+ // your goalies tonight
+ if(D.goalies?.date===T){const gs=D.goalies.starts||[],myG=mineAll.filter(p=>p.pos==='G'&&!isIR(p));const on=myG.filter(p=>gs.some(x=>x.name===p.n)),off=myG.filter(p=>p.gw&&!gs.some(x=>x.name===p.n)&&gs.some(x=>x.team===p.t));
+  if(on.length||off.length)add(6,`<b>Goalies tonight:</b> ${on.map(p=>`${esc(ln(p.n))} ${gs.find(x=>x.name===p.n).status==='confirmed'?'confirmed':'expected'} to start`).concat(off.map(p=>`${esc(ln(p.n))} is not starting`)).join('; ')}.`)}
+ // news about your players
+ const myNames=new Set(mineAll.map(p=>p.n));
+ for(const x of (D.linechg||[]).filter(c=>myNames.has(c.player)).slice(0,2)){const p=byId[slug(x.player)];add(x.dir==='up'?6:6.5,`<b>${x.dir==='up'?'Role boost':'Role cut'}:</b> <a data-id="${esc(p?.id||'')}">${esc(x.player)}</a> moved from ${esc(x.from)} to ${esc(x.to)}.`)}
+ for(const x of freshNews().filter(n=>myNames.has(n.player)&&ageDays(n.date)<=1).slice(0,2)){const p=byId[slug(x.player)];add(5.5,`<b><a data-id="${esc(p?.id||'')}">${esc(x.player)}</a>:</b> ${esc(x.text)}`)}
+ // opponent intel
+ if(opp){const oh=P.filter(p=>league.owner[p.id]===opp&&['IR','Out','Not playing'].includes(injTag(p))&&p.vor>0);if(oh.length)add(4.5,`<b>Scouting ${esc(opp)}:</b> they’re without ${oh.slice(0,3).map(p=>`<a data-id="${esc(p.id)}">${esc(p.n)}</a>`).join(', ')}.`)}
+ // sell high, only when it is real
+ {const sh=mine.filter(sellable).sort((a,b)=>b.sell-a.sell)[0];if(sh)add(5,`<b>Sell-high window:</b> <a data-id="${esc(sh.id)}">${esc(sh.n)}</a> is outscoring his chances and isn’t a keeper piece. Worth shopping.`)}
+ // buy low on another team
+ {const bl=P.filter(p=>status(p)==='taken'&&p.pos!=='G'&&p.gp>=15&&(p.due||0)>=.5&&p.rank<=70&&!hurt(p)).sort((a,b)=>(b.proj-b.ppg)-(a.proj-a.ppg))[0];if(bl)add(4,`<b>Buy-low target:</b> <a data-id="${esc(bl.id)}">${esc(bl.n)}</a> (${esc(league.owner[bl.id])}) has ${bl.s.G} goals on chances worth about ${f1(bl.xg)}. His price may never be lower.`)}
+ // young keeper sleeper on waivers
+ {const yk=P.filter(p=>status(p)==='free'&&!hurt(p)&&p.age&&p.age<=22&&p.gp>=10&&(p.proj??0)>=repl[p.pos]-.2).sort((a,b)=>b.proj-a.proj)[0];if(yk)add(3,`<b>Keeper sleeper:</b> <a data-id="${esc(yk.id)}">${esc(yk.n)}</a>, ${yk.age}, is free. Grab him now and he’d cost a round ${keeperInfo(yk).cost} pick to keep.`)}
+ return out.sort((a,b)=>b.sc-a.sc).slice(0,5)}
 function renderBrief(){
- const b=D.briefing;$('briefS').hidden=!(b&&b.points&&b.points.length);if($('briefS').hidden)return;
- $('bT').textContent=b.title||"Today's scout briefing";
- const [y,m,dd]=String(b.date||D.asof).split('-').map(Number);$('bD').textContent=new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'});
- $('bL').innerHTML=b.points.map((x,i)=>`<li class="${i>2?'x':''}">${esc(x)}</li>`).join('');$('bMore').hidden=b.points.length<=3;$('bMore').textContent=$('brief').classList.contains('open')?'Show less':`Show all ${b.points.length}`;
+ const mb=myBriefing(),b=D.briefing;
+ // league-wide notes, minus any sell-high call on a star
+ const pts=(b?.points||[]).filter(x=>{if(!/sell/i.test(x))return true;return !P.some(p=>x.includes(p.n)&&!sellable(p)&&(p.tier==='Elite'||p.rank<=40))});
+ $('briefS').hidden=!(mb.length||pts.length);if($('briefS').hidden)return;
+ $('bT').textContent=mb.length?'Your edge today':'Today’s scout briefing';$('bD').textContent=myTeam()||'';
+ $('myB').innerHTML=mb.map(x=>`<li>${x.h}</li>`).join('');$('myB').hidden=!mb.length;
+ $('bL').innerHTML=pts.map(x=>`<li>${esc(x)}</li>`).join('');
+ if(!mb.length){$('bL').hidden=false;$('bMore').hidden=true;return}
+ $('bMore').hidden=!pts.length;$('bL').hidden=!$('brief').classList.contains('open');$('bMore').textContent=$('brief').classList.contains('open')?'Hide league notes':`Around the league (${pts.length})`;
 }
 function todayLeft(){const T=ymd(new Date()),td=(D?.season?.days||[]).find(x=>x.d===T);if(!td?.t0)return 1;const el=(Date.now()-new Date(td.t0))/36e5;return el<=0?1:Math.max(0,1-el/3.2)}
 function lineupProj(team,days,wts){days=days||WK.days;
@@ -1250,7 +1288,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797084602';
+const BUILD='1797084828';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
@@ -1611,6 +1649,10 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .shsrc{font-size:13.5px;color:var(--mute)}.shsrc a{color:var(--blue);font-weight:600}
 [data-skin=hud] #sheet{background:#0a1626}
 [data-skin=hud] .tsc{background:var(--card)}
+.myb{margin:8px 0 6px;padding-left:18px}.myb li{margin:0 0 9px;line-height:1.45;font-size:15px}.myb li b{color:var(--ink)}
+.myb a,.lgl a{color:var(--blue);font-weight:600;cursor:pointer}
+.lgl{margin:6px 0 0;padding-left:18px;color:var(--ink2);font-size:14px}.lgl li{margin:0 0 6px}
+[data-skin=hud] .myb li{color:var(--ink2)}[data-skin=hud] .myb li b{color:var(--ink)}
 </style>
 </body>
 </html>
