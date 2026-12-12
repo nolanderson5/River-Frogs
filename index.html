@@ -27,6 +27,9 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .mute{color:var(--mute)}.up{color:var(--good)}.down{color:var(--red)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mcr{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:start;padding:10px 14px;border-top:1px solid var(--line)}.mcr b{font-size:14px;font-weight:600}.mcr>div>span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.mcg{display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 4px;border-radius:8px;color:#fff;font-weight:800;font-size:13px}.mcn{background:transparent;color:var(--mute)}
+.mchl{margin:0 14px 10px;border-radius:12px;background:color-mix(in srgb,#2fbf71 10%,transparent)}.mchl.bad{background:color-mix(in srgb,#c8102e 9%,transparent)}.mchl>span{display:block;padding:8px 14px 0;font-size:12px;font-weight:700;color:var(--ink2)}.mchl .mcr{border:0}
 </style>
 </head>
 <body>
@@ -342,6 +345,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
   <div class="verdict" id="tv"></div>
  </div>
  <div id="tMoves" hidden>
+  <div class="sec" id="mcS" hidden><div class="sh"><div><h2>🧾 Move report card</h2><p>Every add, drop and trade, graded by what happened next</p></div><button class="link" id="mcLB">League ›</button></div><div class="box" id="mc"></div></div>
   <div class="sec" id="dropS"><div class="sh"><div><h2>Worth grabbing</h2><p>Players other teams dropped who would help you</p></div></div><div class="box" id="dropL"></div></div>
   <div class="sec"><div class="sh"><div><h2>League activity</h2><p>Every add, drop and trade in Ode to Pain, last 30 days</p></div></div><div class="chips" id="mvF"><button data-v="all" aria-pressed="true">All</button><button data-v="drop">Drops</button><button data-v="add">Adds</button><button data-v="trade">Trades</button></div><div class="box" id="mvL"></div><p class="hint">Rosters are checked twice a day, so a player added and dropped between checks won’t show up.</p></div>
  </div>
@@ -1405,6 +1409,55 @@ function dropVerdict(p){
 function hotDrops(days){const T=ymd(new Date()),S=ymd(new Date(Date.now()-(days||4)*864e5)),seen=new Set();
  return (D.moves||[]).filter(m=>m.type==='drop'&&m.d>=S&&m.team!==myTeam()).reverse().map(m=>({m,p:byId[m.id]})).filter(x=>x.p&&!seen.has(x.p.id)&&seen.add(x.p.id)).map(x=>({...x,v:dropVerdict(x.p)}))}
 const mdate=d=>pdate(d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+// ---------- 🧾 Move report card: every add, drop and trade graded by what happened next (free: ledger + game logs) ----------
+function ledgerMoves(){const seen=new Set(),out=[];for(const m of [...(D.ledger||[]),...allMoves()]){const k=[m.d,m.id,m.type,TT(m.team)].join('|');if(seen.has(k))continue;seen.add(k);out.push(m)}return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+const idName=id=>byId[id]?.n||String(id).split('-').map(w=>w?w[0].toUpperCase()+w.slice(1):w).join(' ');
+function ptsWin(id,from,to){const p=byId[id];if(!p)return null;const r=glRows(p);if(!r)return null;let s=0,g=0;for(const x of r)if(x[0]>from&&x[0]<=to){s+=glPts(p,x);g++}return {s,g}}
+const MCG=n=>n>=20?'A+':n>=10?'A':n>=4?'B':n>-4?'C':n>-10?'D':'F',MCC=g=>({'A+':'#0b6b3f',A:'#0e7a48',B:'#1f5fbf',C:'#6b7b8a',D:'#b45309',F:'#c8102e',TBD:'#8a97a6'})[g];
+function moveCard(T){const L=ledgerMoves(),tt=TT(T),today=ymd(new Date()),mine=L.filter(m=>TT(m.team)===tt||(m.to&&TT(m.to)===tt));
+ const leftAt=(id,d)=>{const x=L.find(m=>m.id===id&&m.d>d&&TT(m.team)===tt&&(m.type==='drop'||m.type==='trade'));return x?x.d:today};
+ const byD={};for(const m of mine)(byD[m.d]=byD[m.d]||[]).push(m);const items=[];
+ for(const d of Object.keys(byD).sort()){const ms=byD[d];
+  const ad=ms.filter(m=>m.type==='add'&&TT(m.team)===tt).map(m=>m.id),dr=ms.filter(m=>m.type==='drop'&&TT(m.team)===tt).map(m=>m.id),both=new Set(ad.filter(i=>dr.includes(i)));
+  const adds=ad.filter(i=>!both.has(i)),drops=dr.filter(i=>!both.has(i)),tr=ms.filter(m=>m.type==='trade');
+  const got=tr.filter(m=>m.to&&TT(m.to)===tt),gave=tr.filter(m=>TT(m.team)===tt);
+  if(got.length||gave.length)items.push({kind:'trade',d,get:got.map(m=>m.id),give:gave.map(m=>m.id),w:got[0]?.team||gave[0]?.to||''});
+  for(let i=0;i<Math.max(adds.length,drops.length);i++)items.push({kind:adds[i]&&drops[i]?'swap':adds[i]?'add':'drop',d,get:adds[i]?[adds[i]]:[],give:drops[i]?[drops[i]]:[]})}
+ for(const it of items){const ends=it.get.map(id=>leftAt(id,it.d));it.end=ends.length?ends.reduce((a,b)=>a>b?a:b):today;
+  const g=it.get.map((id,i)=>ptsWin(id,it.d,ends[i])),v=it.give.map(id=>ptsWin(id,it.d,it.end));
+  it.gp=g.some(x=>!x)?null:g.reduce((a,x)=>a+x.s,0);it.vp=v.some(x=>!x)?null:v.reduce((a,x)=>a+x.s,0);
+  it.days=Math.round((pdate(it.end)-pdate(it.d))/864e5);it.gone=it.get.length&&it.end<today;
+  it.net=it.gp!=null&&it.vp!=null?it.gp-it.vp:null;it.graded=(it.kind==='swap'||it.kind==='trade')&&it.net!=null;
+  it.grade=!it.graded?null:it.days<4&&!it.gone?'TBD':MCG(it.net)}
+ const gr=items.filter(x=>x.graded&&x.grade!=='TBD'),net=gr.reduce((a,x)=>a+x.net,0),avg=gr.length?net/gr.length:0;
+ const rec=[gr.filter(x=>x.net>=4).length,gr.filter(x=>x.net<=-4).length,gr.filter(x=>x.net>-4&&x.net<4).length];
+ const grade=!gr.length?'TBD':avg>=10?'A+':avg>=6?'A':avg>=2?'B':avg>-2?'C':avg>-6?'D':'F';
+ const best=[...gr].sort((a,b)=>b.net-a.net)[0],worst=[...gr].sort((a,b)=>a.net-b.net)[0];
+ return {T,items:items.reverse(),net,avg,rec,grade,n:gr.length,best,worst,since:L[0]?.d}}
+function mcLine(it){const nm=a=>a.map(id=>byId[id]?`<a data-id="${esc(id)}">${esc(idName(id))}</a>`:esc(idName(id))).join(' + ');
+ const h=it.kind==='trade'?`Traded ${nm(it.give)} to ${esc(it.w)} for ${nm(it.get)}`:it.kind==='swap'?`Added ${nm(it.get)}, dropped ${nm(it.give)}`:it.kind==='add'?`Added ${nm(it.get)}`:`Dropped ${nm(it.give)}`;
+ const f=x=>x==null?'—':f1(x),gone=it.gone?` (until ${gld(it.end)})`:'';
+ const s=it.kind==='drop'?`He’s scored ${f(it.vp)} pts since`:it.kind==='add'?`${f(it.gp)} pts while on the roster${gone}`:`${f(it.gp)} pts for you${gone} vs ${f(it.vp)} for what you gave up`;
+ const g=it.grade;return `<div class="mcr">${g?`<span class="mcg" style="background:${MCC(g)}">${g}</span>`:'<span class="mcg mcn">·</span>'}<div><b>${h}</b><span>${gld(it.d)} · ${s}${it.graded&&g!=='TBD'?` · <b class="${it.net>=0?'up':'down'}">${it.net>=0?'+':'−'}${f1(Math.abs(it.net))}</b>`:g==='TBD'?' · too early to grade':''}</span></div></div>`}
+function mcBoard(){return Object.keys(league.teams||{}).map(moveCard).sort((a,b)=>b.net-a.net)}
+function mcHead(c,rank,n){return `<div class="tg"><div class="gr" style="background:${MCC(c.grade)}">${c.grade==='TBD'?'–':c.grade}</div><div><h3>${c.n?`${c.net>=0?'+':'−'}${Math.round(Math.abs(c.net))} pts from ${c.n} graded move${c.n===1?'':'s'}`:'No graded moves yet'}</h3><p>${c.n?`Record ${c.rec[0]}-${c.rec[1]}-${c.rec[2]} (wins, losses, pushes)${rank?` · ${rank}${['th','st','nd','rd'][rank%100>10&&rank%100<14?0:rank%10]||'th'} of ${n} front offices`:''}.`:'Swaps and trades get graded once there are a few days of games to judge.'}</p></div></div>`}
+function renderMC(){const el=$('mc');if(!el)return;const mt=myTeam();$('mcS').hidden=!linked()||!mt;if($('mcS').hidden)return;
+ if(!GL){el.innerHTML='<div class="empty">Loading game logs…</div>';loadGL().then(()=>GL&&renderMC());return}
+ const b=mcBoard(),c=b.find(x=>x.T===mt)||moveCard(mt),rank=b.indexOf(c)+1,all=ui.mcAll;
+ el.innerHTML=mcHead(c,rank,b.length)+`${c.best&&c.best.net>=4?`<div class="mchl"><span>🏆 Best move</span>${mcLine(c.best)}</div>`:''}${c.worst&&c.worst.net<=-4?`<div class="mchl bad"><span>😬 One that got away</span>${mcLine(c.worst)}</div>`:''}
+ <div class="mcl">${(all?c.items:c.items.slice(0,8)).map(mcLine).join('')||'<div class="empty">No moves yet.</div>'}</div>
+ ${c.items.length>8?`<button class="more" data-mcall="1">${all?'Show fewer':`Show all ${c.items.length} moves`}</button>`:''}
+ <p class="mute" style="margin:0;padding:10px 14px;font-size:12.5px;border-top:1px solid var(--line)">Points use your league’s scoring and count every game while a player was on the roster, bench included. Each side is judged over the same days.${c.since?` Moves since ${gld(c.since)}.`:''}</p>`}
+function openMCBoard(focus){const b=mcBoard(),mt=myTeam();
+ const one=focus?b.find(x=>x.T===focus):null;
+ openSheet(`<div class="sht"><span>🧾 Move report cards · Ode to Pain</span></div><h2 class="shh2">${one?esc(one.T):'Best front offices'}</h2>
+ ${one?`<div class="panel" style="padding:0">${mcHead(one,b.indexOf(one)+1,b.length)}<div class="mcl">${one.items.map(mcLine).join('')||'<div class="empty">No moves yet.</div>'}</div></div><div class="acts2" style="margin:4px 0 12px"><button data-mcboard="">← All teams</button></div>`:
+ `<p class="mute" style="margin:-4px 0 8px;font-size:13px">Ranked by net points from swaps and trades: what the new guys scored minus what the old guys scored over the same days.</p><div class="panel" style="padding:4px 0">${b.map((c,i)=>`<div class="lgr" data-mcboard="${esc(c.T)}" style="cursor:pointer;${c.T===mt?'background:color-mix(in srgb,var(--ink) 6%,transparent)':''}"><b style="width:22px;text-align:center">${i+1}</b>${tlogo(c.T)}<div class="who"><b>${esc(c.T)}</b><span>${c.n?`${c.rec[0]}-${c.rec[1]}-${c.rec[2]} · ${c.n} graded`:'no graded moves'}</span></div><span class="mcg" style="background:${MCC(c.grade)}">${c.grade==='TBD'?'–':c.grade}</span><b class="${c.net>=0?'up':'down'}" style="min-width:48px;text-align:right">${c.n?`${c.net>=0?'+':'−'}${Math.round(Math.abs(c.net))}`:'—'}</b></div>`).join('')}</div>`}
+ <p class="mute" style="font-size:12px;margin:4px 2px 10px">Free: built from the league’s transaction log and NHL game logs. Bench points count, so it grades the pickup, not your lineup choices.</p>`)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-mcall]');if(a){ui.mcAll=!ui.mcAll;save();renderMC();return}
+ if(e.target.closest('#mcLB')){loadGL().then(()=>openMCBoard());return}
+ const t=e.target.closest('[data-mcboard]');if(t){openMCBoard(t.dataset.mcboard||null);return}
+ const s=e.target.closest('#shb [data-id]');if(s&&$('shb').querySelector('.mcl')){$('sheet').close();openCard(s.dataset.id)}});
 function renderMoves(){
  if(!$('mvL'))return;const mv=(D.moves||[]).slice().reverse(),f=ui.mvf||'all';setP('mvF',f);
  const drops=myTeam()?hotDrops(7).filter(x=>x.v[1]==='Priority add'||x.v[1]==='Worth a look').sort((a,b)=>(b.v[3]||0)-(a.v[3]||0)):[];
@@ -1830,7 +1883,7 @@ function teamEval(){
   ${ups.length?`<div class="sh" style="margin-top:16px"><div><h2>Upgrades on waivers</h2><p>Clear upgrades over your weakest droppable player. Keepers and young risers are never suggested as drops.</p></div></div><div class="box">${ups.slice(0,4).map(u=>`<div class="tp" data-id="${esc(u.fa.id)}" style="cursor:pointer"><span><b>Add ${esc(u.fa.n)}</b> <span class="mute">${esc(u.fa.t)}</span><br><span class="mute" style="font-size:12.5px">${u.worst?`Drop ${esc(u.worst.n)} · +${f1(u.g)} pts/game`:`Fills an open ${POSW[u.fa.pos].replace(/s$|men$/,m=>m==='men'?'man':'')} spot · ${f1(u.fa.ppg)} pts/game`}${u.fa.gw?` · ${u.fa.gw} gm this wk`:''}</span></span><span class="act a-add">Add</span></div>`).join('')}</div>`:''}
   ${flags.length?`<div class="sh" style="margin-top:16px"><div><h2>Roster alerts</h2></div></div><div class="box">${flags.slice(0,6).map(([c,l,p,t])=>`<div class="fl" data-id="${esc(p.id)}" style="cursor:pointer"><span class="act ${c}">${l}</span><span><b>${esc(p.n)}</b> — ${esc(t)}</span></div>`).join('')}</div>`:''}`;
 }
-function renderTrade(){teamEval();renderFinder();renderMoves();
+function renderTrade(){teamEval();renderFinder();renderMoves();try{renderMC()}catch(e){console.error(e)}
  const li=(id,side)=>{const p=byId[id];return p?`<div class="tp"><span><b>${esc(p.n)}</b><br><span class="mute" style="font-size:12.5px">${esc(p.t)} · ${f1(p.ppg)} pts/g · ~${Math.round(p.ros)} pts left</span></span><button data-rm="${esc(id)}" data-s="${side}" aria-label="Remove ${esc(p.n)}">Remove</button></div>`:''};
  $('tg').innerHTML=ui.give.map(i=>li(i,'give')).join('');$('tt').innerHTML=ui.get.map(i=>li(i,'get')).join('');
  const sum=(a,k)=>a.map(i=>byId[i]).filter(Boolean).reduce((s,p)=>s+p[k],0),g=sum(ui.give,'rosv'),t=sum(ui.get,'rosv'),net=t-g;
@@ -2365,7 +2418,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797108351';
+const BUILD='1797109034';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{

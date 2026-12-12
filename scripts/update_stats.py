@@ -429,7 +429,8 @@ def main():
             base = url.split('?')[0]
             sp = int(js.get('scoringPeriodId') or 0)
             raw = []
-            for per in range(max(1, sp - 21), sp + 1):
+            # first run with the season ledger: backfill every scoring period once; after that, the last ~3 weeks
+            for per in range(1 if not prev.get('ledger') else max(1, sp - 21), sp + 1):
                 try:
                     tj = json.loads(get(f'{base}?view=mTransactions2&scoringPeriodId={per}', tries=1))
                 except Exception:
@@ -546,6 +547,7 @@ def main():
 
     # ---------- league transactions: diff rosters against the last refresh ----------
     moves = prev.get('moves') or []
+    ledger = prev.get('ledger') or []
     try:
         old = ((prev.get('league') or {}).get('owner')) or {}
         new = (league or {}).get('owner') or {}
@@ -576,6 +578,14 @@ def main():
         cut = (today - timedelta(days=30)).isoformat()
         moves = [m for m in moves if m['d'] >= cut][-300:]
         log.append(f'League moves logged: {len(moves)} in the last 30 days')
+        # season-long ledger (never trimmed) for the app's move report card
+        lk = lambda m: (m['d'], m['id'], m['type'], m['team'])
+        ledger = list(prev.get('ledger') or []); lh = {lk(m) for m in ledger}
+        for m in list(moves) + espn_moves:
+            if lk(m) not in lh:
+                lh.add(lk(m)); ledger.append(m)
+        ledger.sort(key=lambda m: m['d'])
+        log.append(f'Season ledger: {len(ledger)} moves')
     except Exception as e:
         log.append(f'Move tracking skipped: {e}')
 
@@ -794,7 +804,7 @@ def main():
             del p[k]
 
     out = dict(prev)
-    out.update({'asof': T, 'players': players, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report, 'injuries': injuries, 'moves': moves, 'draft': draft, 'edge_ts': edge_ts,
+    out.update({'asof': T, 'players': players, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report, 'injuries': injuries, 'moves': moves, 'ledger': ledger, 'draft': draft, 'edge_ts': edge_ts,
                 'league': league if league else (prev.get('league') if prev.get('league_ts', '') >= (today - timedelta(days=2)).isoformat() else None),
                 'note': 'NHL stats API and MoneyPuck advanced stats, refreshed automatically each morning.'})
     if league:
