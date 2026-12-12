@@ -542,10 +542,11 @@ const INJMAP={'out':'OUT','day-to-day':'DAY_TO_DAY','injured reserve':'INJURY_RE
 const injOf=p=>{const l=linked()&&league.inj&&league.inj[p.id];const x=D&&D.injuries&&D.injuries[p.id];if(!l&&!x)return null;const o={...(x?{st:INJMAP[String(x.st||'').toLowerCase()]||'OUT',note:x.note,ret:x.ret,type:x.type}:{}),...(l||{})};if(o.st==='INJURY_RESERVE')o.ir=o.ir||(status(p)!=='mine'?1:0);return o};
 // no games in the last two weeks while his team played several: hurt, scratched or sent down
 const idle=p=>{if(p.pos==='G'||injOf(p)||p.rec||p.gp<5||!D?.season?.days)return false;const T=ymd(new Date()),S=ymd(new Date(Date.now()-14*864e5));let n=0;for(const d of D.season.days)if(d.d>=S&&d.d<T&&d.g.some(g=>g.includes(p.t)))n++;return n>=4};
-const isIR=p=>{const i=injOf(p);return !!(i&&(i.ir||i.st==='INJURY_RESERVE'))||!!p.stub};
-const INJ={INJURY_RESERVE:'IR',OUT:'Out',DAY_TO_DAY:'Day-to-day',SUSPENSION:'Suspended'};
+// fantasy IR = the player is actually in an ESPN IR slot (NHL injured-reserve status alone just makes him IR-eligible)
+const isIR=p=>{if(linked()&&league.inj)return !!league.inj[p.id]?.ir;const i=injOf(p);return !!(i&&(i.ir||i.st==='INJURY_RESERVE'))||!!p.stub};
+const INJ={INJURY_RESERVE:'IR-eligible',OUT:'Out',DAY_TO_DAY:'Day-to-day',SUSPENSION:'Suspended'};
 const injTag=p=>{const i=injOf(p);if(i&&i.ir)return 'IR';if(i&&i.st)return INJ[i.st]||'Injured';if(p.stub)return 'Out';return idle(p)?'Not playing':''};
-const hurt=p=>{const t=injTag(p);return t==='IR'||t==='Out'||t==='Not playing'||t==='Suspended'};
+const hurt=p=>{const t=injTag(p);return t==='IR'||t==='IR-eligible'||t==='Out'||t==='Not playing'||t==='Suspended'};
 const active=arr=>arr.filter(p=>!isIR(p));
 const myActive=()=>active(P.filter(p=>status(p)==='mine'));
 
@@ -683,7 +684,7 @@ function myBriefing(){const mt=myTeam();if(!mt||!linked())return [];const out=[]
   if(lead<0)add(9,`<b>You trail ${esc(opp)} by about ${Math.round(-lead)} projected.</b> You have ${gl} skater games left to their ${go}.${st?` Best streamer: <a data-id="${esc(st.id)}">${esc(st.n)}</a>, ${pl(st.gw,'game')} left, about ${f1(st.wk)} pts.`:''}`);
   else add(lead<15?7:3,`<b>You lead ${esc(opp)} by about ${Math.round(lead)} projected.</b> ${gl>=go?`You also have more games left (${gl} vs ${go}).`:`They have more games left (${go} vs ${gl}), so keep your lineup full.`}`)}
  // your injured or idle players
- const hurtMine=mineAll.filter(p=>['IR','Out','Not playing'].includes(injTag(p)));
+ const hurtMine=mineAll.filter(p=>['IR','IR-eligible','Out','Not playing'].includes(injTag(p)));
  if(hurtMine.length)add(8,`<b>Lineup check:</b> ${hurtMine.slice(0,3).map(p=>{const i=injOf(p);return `<a data-id="${esc(p.id)}">${esc(ln(p.n))}</a> (${injTag(p)==='Not playing'?'not playing lately':esc(INJ[i?.st]||injTag(p))}${i?.ret?`, back ~${mdShort(i.ret)}`:''})`}).join(', ')}. Make sure none of them is taking an active spot.`);
  // a player another team just dropped that would help you
  {const hd=hotDrops(3).filter(x=>x.v[1]==='Priority add').sort((a,b)=>b.v[3]-a.v[3])[0];if(hd)add(7.5+hd.v[3],`<b>Just dropped:</b> <a data-id="${esc(hd.p.id)}">${esc(hd.p.n)}</a> (by ${esc(hd.m.team)}) would beat ${esc(hd.v[2]?.n||'your weakest player')} by about ${f1(hd.v[3]*3.5)} pts a week.`)}
@@ -698,7 +699,7 @@ function myBriefing(){const mt=myTeam();if(!mt||!linked())return [];const out=[]
  for(const w of wire().filter(w=>(w.pids||[]).some(id=>status(byId[id]||{})==='mine')&&Date.now()-new Date(w.t)<24*36e5).slice(0,2)){const p=byId[w.pids.find(id=>status(byId[id]||{})==='mine')];add(6.2,`<b><a data-id="${esc(p.id)}">${esc(p.n)}</a> (${esc(ago(w.t))}):</b> ${esc(w.head)}`)}
  for(const x of freshNews().filter(n=>myNames.has(n.player)&&ageDays(n.date)<=1).slice(0,2)){const p=byId[slug(x.player)];add(5.5,`<b><a data-id="${esc(p?.id||'')}">${esc(x.player)}</a>:</b> ${esc(x.text)}`)}
  // opponent intel
- if(opp){const oh=P.filter(p=>league.owner[p.id]===opp&&['IR','Out','Not playing'].includes(injTag(p))&&p.vor>0);if(oh.length)add(4.5,`<b>Scouting ${esc(opp)}:</b> they’re without ${oh.slice(0,3).map(p=>`<a data-id="${esc(p.id)}">${esc(p.n)}</a>`).join(', ')}.`)}
+ if(opp){const oh=P.filter(p=>league.owner[p.id]===opp&&['IR','IR-eligible','Out','Not playing'].includes(injTag(p))&&p.vor>0);if(oh.length)add(4.5,`<b>Scouting ${esc(opp)}:</b> they’re without ${oh.slice(0,3).map(p=>`<a data-id="${esc(p.id)}">${esc(p.n)}</a>`).join(', ')}.`)}
  // sell high, only when it is real
  {const sh=mine.filter(sellable).sort((a,b)=>b.sell-a.sell)[0];if(sh)add(5,`<b>Sell-high window:</b> <a data-id="${esc(sh.id)}">${esc(sh.n)}</a> is outscoring his chances and isn’t a keeper piece. Worth shopping.`)}
  // buy low on another team
@@ -725,7 +726,7 @@ function todayLeft(){const T=ymd(new Date()),td=(D?.season?.days||[]).find(x=>x.
 function lineupProj(team,days,wts){days=days||WK.days;
  const roster=active(P.filter(p=>linked()&&league.owner[p.id]===team));let tot=0;const T=ymd(new Date()),tl=liveNow()?todayLeft():1;
  for(const d of Object.keys(days).sort()){const w=wts?(wts[d]??0):d===T?tl:1;if(!w)continue;const t0=tot;
-  const play=roster.filter(p=>days[d].has(p.t));
+  const play=roster.filter(p=>days[d].has(p.t)&&!(hurt(p)&&!(injOf(p)?.ret&&d>=injOf(p).ret)));
   const best=(pos,n)=>play.filter(p=>p.pos===pos).map(p=>p.ppg*(pos==='G'?p.sp:1)).sort((a,b)=>b-a).slice(0,n);
   const F=play.filter(p=>p.pos==='F').sort((a,b)=>b.ppg-a.ppg),Dd=play.filter(p=>p.pos==='D').sort((a,b)=>b.ppg-a.ppg);
   const util=[...F.slice(9),...Dd.slice(5)].sort((a,b)=>b.ppg-a.ppg).slice(0,1);
@@ -867,7 +868,7 @@ function oppIntel(opp){const out=[],T0=Date.now();
  if(adds.length)out.push(`<b>Recent adds:</b> ${adds.slice(0,4).map(lk).join(', ')}.`);
  if(drops.length)out.push(`<b>Recent drops:</b> ${drops.slice(0,4).map(lk).join(', ')}${drops.some(p=>status(p)==='free'&&p.form>.5)?' (one may be worth a look)':''}.`);
  const theirs=P.filter(p=>linked()&&league.owner[p.id]===opp);
- const hurtP=theirs.filter(p=>['IR','Out','Not playing','Day-to-day'].includes(injTag(p))&&p.vor>0).sort((a,b)=>b.proj-a.proj);if(hurtP.length)out.push(`<b>Banged up:</b> ${hurtP.slice(0,3).map(p=>`${lk(p)} (${injTag(p)})`).join(', ')}.`);
+ const hurtP=theirs.filter(p=>['IR','IR-eligible','Out','Not playing','Day-to-day'].includes(injTag(p))&&p.vor>0).sort((a,b)=>b.proj-a.proj);if(hurtP.length)out.push(`<b>Banged up:</b> ${hurtP.slice(0,3).map(p=>`${lk(p)} (${injTag(p)})`).join(', ')}.`);
  const hot=theirs.filter(p=>p.trend!=null&&p.trend>=.8&&!hurt(p)).sort((a,b)=>b.trend-a.trend);if(hot.length)out.push(`<b>Running hot:</b> ${hot.slice(0,2).map(p=>`${lk(p)} (${f1(p.recPpg)} pts/g lately)`).join(', ')}.`);
  const cold=theirs.filter(p=>p.trend!=null&&p.trend<=-.8&&p.rank<=120&&!hurt(p)).sort((a,b)=>a.trend-b.trend);if(cold.length)out.push(`<b>Slumping:</b> ${cold.slice(0,2).map(lk).join(', ')}.`);
  const ti=TI(opp);if(ti)out.unshift(`<b>${esc(opp)}</b>${ti.mgr?.length?` (${esc(ti.mgr.join(' & '))})`:''} is ${ti.w}–${ti.l}${ti.t?'–'+ti.t:''}${ti.streak&&ti.streak.length>1?`, ${ti.streak[0]==='W'?'won':'lost'} ${ti.streak.slice(1)} straight`:''}.`);
@@ -1097,7 +1098,7 @@ function sourcesH(p){const e=p.espn||{},x=expNote(p);if(!e.pj&&!x&&e.own==null)r
  ${x?`<div class="srcx ${x.v||''}"><b>Expert check${D.experts.date?` · ${esc(D.experts.date)}`:''}:</b> ${esc(x.txt||'')}</div>`:''}
  </div>`}
 // ---------- news pulse (pulse.json, refreshed every 30 min by a free GitHub job) ----------
-let PULSE=null,pulseTs='',GTEAM={};
+let PULSE=null,pulseTs='',GTEAM={},ROSTER_TS='';
 const GSR={confirmed:3,likely:2,expected:2,projected:1};
 const gsWord=st=>({confirmed:'Confirmed',likely:'Likely',expected:'Likely'})[st]||'Projected';
 const gsCls=st=>st==='confirmed'?'a-add':st==='projected'?'a-drop':'a-watch';
@@ -1105,6 +1106,10 @@ const gsLine=st=>st==='confirmed'?'is confirmed to start':st==='projected'?'is p
 function toast(msg){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.innerHTML=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),6000)}
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t))/6e4));return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} hr ago`:`${Math.round(m/1440)} d ago`};
 function applyPulse(j){if(!j||!D)return;PULSE=j;
+ if(j.roster?.owner&&league&&Date.parse(j.roster.ts)>Date.parse(D.league_ts||0)){const o=j.roster.owner,ir=new Set(j.roster.ir||[]),known=new Set(Object.keys(o));
+  for(const id in league.owner)if(!known.has(id)&&byId[id]?.eid)delete league.owner[id];Object.assign(league.owner,o);
+  league.inj=league.inj||{};for(const id in o){const x=league.inj[id];if(ir.has(id))league.inj[id]={...(x||{}),ir:1};else if(x?.ir){delete x.ir;if(!Object.keys(x).length)delete league.inj[id]}}
+  ROSTER_TS=j.roster.ts}
  if(j.goalies?.games){const old=D.gl&&D.gl.date===j.goalies.date?D.gl:null;D.gl=j.goalies;
   if(old){const was={};for(const x of old.games)for(const k of ['ag','hg'])if(x[k]?.id)was[x[k].id]=x[k].st;
    const news=[];for(const x of j.goalies.games)for(const k of ['ag','hg']){const z=x[k],p=z&&byId[z.id];if(!p||z.st!=='confirmed'||was[z.id]==='confirmed')continue;const st=status(p);if(st==='mine'||st==='free')news.push(`<b>${esc(p.n)}</b> confirmed to start${st==='free'?' (available)':''}`)}
@@ -1696,7 +1701,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797090173';
+const BUILD='1797090814';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{

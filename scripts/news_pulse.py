@@ -28,7 +28,7 @@ def main():
         old = json.load(open('pulse.json'))
     except Exception:
         old = {}
-    out = {'ts': now.strftime('%Y-%m-%dT%H:%M:%SZ'), 'news': old.get('news') or [], 'injuries': old.get('injuries') or {}, 'moves': old.get('moves') or [], 'goalies': old.get('goalies')}
+    out = {'ts': now.strftime('%Y-%m-%dT%H:%M:%SZ'), 'news': old.get('news') or [], 'injuries': old.get('injuries') or {}, 'moves': old.get('moves') or [], 'goalies': old.get('goalies'), 'roster': old.get('roster')}
 
     # 1) ESPN NHL news wire
     try:
@@ -122,6 +122,26 @@ def main():
     except Exception as e:
         print('moves failed:', e)
 
+    # 5) every team's current roster and lineup slots (IR = slot 8), so moves show up within 15 minutes
+    try:
+        rj = get(LEAGUE + '?view=mRoster&view=mTeam')
+        tn = {t['id']: (t.get('name') or f"{t.get('location', '')} {t.get('nickname', '')}".strip()) for t in rj.get('teams') or []}
+        e2p = {p['eid']: p['id'] for p in players if p.get('eid')}
+        own, slots = {}, {}
+        for t in rj.get('teams') or []:
+            for e in (t.get('roster') or {}).get('entries') or []:
+                pl = ((e.get('playerPoolEntry') or {}).get('player') or {})
+                pid = e2p.get(pl.get('id')) or byname.get(nz(pl.get('fullName')))
+                if not pid:
+                    continue
+                own[pid] = tn.get(t['id'], '')
+                slots[pid] = e.get('lineupSlotId')
+        if len(own) >= 100:
+            out['roster'] = {'ts': now.strftime('%Y-%m-%dT%H:%M:%SZ'), 'owner': own, 'ir': sorted(p for p, sl in slots.items() if sl == 8)}
+        print('rosters:', len(own), 'players,', len(out['roster']['ir']) if out.get('roster') else 0, 'on IR')
+    except Exception as e:
+        print('rosters failed:', e)
+
     # 4) Daily Faceoff starting goalies (today + tomorrow); confirmations land through the day
     try:
         ct = now - datetime.timedelta(hours=6)
@@ -164,7 +184,8 @@ def main():
     except Exception as e:
         print('goalies failed:', e)
 
-    same = json.dumps({k: v for k, v in out.items() if k != 'ts'}, sort_keys=True) == json.dumps({k: v for k, v in old.items() if k != 'ts'}, sort_keys=True)
+    strip = lambda o: {k: ({kk: vv for kk, vv in v.items() if kk != 'ts'} if k == 'roster' and v else v) for k, v in o.items() if k != 'ts'}
+    same = json.dumps(strip(out), sort_keys=True) == json.dumps(strip(old), sort_keys=True)
     if same:
         print('No changes'); return
     json.dump(out, open('pulse.json', 'w'), separators=(',', ':'))
