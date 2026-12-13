@@ -1,9 +1,9 @@
 {
  "ok": true,
- "ran": "2026-12-13T11:32:40+00:00",
+ "ran": "2026-12-13T14:53:02+00:00",
  "log": [
   "NHL: 825 skaters, 81 goalies, 684 recent",
-  "MoneyPuck: 824 skaters, 81 goalies",
+  "MoneyPuck: 825 skaters, 81 goalies",
   "Schedule: 14 days",
   "Season schedule: 185 game days from 2026-09-29",
   "ESPN lineup slots: {3: 107, 4: 59, 5: 24, 6: 12, 7: 59, 8: 19}; injured/IR: 36",
@@ -21,12 +21,11 @@
   "League moves logged: 232 in the last 30 days",
   "Season ledger: 640 moves",
   "Injury report: 59 players",
-  "NHL EDGE: 518 players refreshed",
   "ESPN match skipped (name mix-up): Elias Pettersson, Anders Lee",
   "Biggest scoring gaps vs ESPN: Matt Boldy ours 6.02 espn 6.19; Sam Bennett ours 4.55 espn 4.73; Logan Cooley ours 5.73 espn 5.93; Brady Tkachuk ours 7.06 espn 7.34; Cutter Gauthier ours 7.21 espn 7.58",
   "Scoring check vs ESPN: median gap 0.00 pts/g, 90th pct 0.01 over 472 players",
   "Ages for 519 players",
-  "Wrote 522 players, 120 picks",
+  "Wrote 522 players, 121 picks",
   "Wrote puckdrop.ics"
  ]
 }
