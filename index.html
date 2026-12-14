@@ -2082,9 +2082,17 @@ const NEWS_DAYS=3,RUMOR_DAYS=10;
 const freshNews=()=>(D.news||[]).filter(x=>ageDays(x.date)<=NEWS_DAYS);
 const freshRumors=()=>(D.rumors||[]).filter(x=>ageDays(x.date)<=RUMOR_DAYS);
 const newTag=d=>ageDays(d)<=0?'<span class="newb">New</span>':'';
+// Phones: a tap that stops a scroll (or lands right after one) used to count as a click — it closed sheets or opened a player
+// from inside Shop him / Build a trade. Ignore taps inside the pop-ups within 350 ms of a scroll, and only close a pop-up
+// when the tap is really outside its box.
+var LAST_SCROLL=0;
+document.addEventListener('scroll',()=>{LAST_SCROLL=Date.now()},{capture:true,passive:true});
+document.addEventListener('touchmove',()=>{LAST_SCROLL=Date.now()},{capture:true,passive:true});
+document.addEventListener('click',e=>{if(Date.now()-LAST_SCROLL<350&&e.target.closest&&e.target.closest('dialog')){e.stopPropagation();e.preventDefault()}},true);
+const outsideBox=(dlg,e)=>{if(e.target!==dlg)return false;const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom||(e.clientX===0&&e.clientY===0)};
 function openSheet(html){$('shb').dataset.wr='';$('shb').innerHTML=html;if(!$('sheet').open)$('sheet').showModal();$('shb').scrollTop=0}
 $('shx').addEventListener('click',()=>$('sheet').close());
-$('sheet').addEventListener('click',e=>{if(e.target===$('sheet')){$('sheet').close();return}const b=e.target.closest('[data-pid]');if(b){$('sheet').close();openCard(b.dataset.pid)}});
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet')){if(outsideBox($('sheet'),e))$('sheet').close();return}const b=e.target.closest('[data-pid]');if(b){$('sheet').close();openCard(b.dataset.pid)}});
 function rumorSheet(x){const heat={hot:'Hot',warm:'Warm',cold:'Long shot'}[x.heat]||'Warm';
  const ps=(x.players||[]).map(n=>byId[slug(n)]).filter(Boolean);
  openSheet(`<div class="sht"><span class="act ${x.heat==='hot'?'a-sell':x.heat==='cold'?'a-drop':'a-watch'}">${heat} rumor</span><span>${esc(x.date||'')}</span></div>
@@ -2597,7 +2605,7 @@ $('lgTab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('wlS').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.wls=b.dataset.v;save();renderWatch()});
 $('card').addEventListener('change',e=>{if(e.target.id!=='cmpSel')return;const p=byId[$('card').dataset.id],d=byId[e.target.value];if(!p||!d)return;(ui.cmp??={})[p.pos]=d.id===cmpPool(p)[0]?.id?null:d.id;save();$('cmpBox').innerHTML=cmpH(p,d)});
 $('card').addEventListener('click',e=>{
- if(e.target===$('card')){$('card').close();return}
+ if(e.target===$('card')){if(outsideBox($('card'),e))$('card').close();return}
  const id=$('card').dataset.id,b=e.target.closest('button');if(!b)return;
  if(b.dataset.st){ui.status[id]=b.dataset.st;refresh();openCard(id)}
  if(b.dataset.ct){ui.ct=b.dataset.ct;save();$('cOver').hidden=ui.ct!=='over';$('cDeep').hidden=ui.ct!=='deep';$('cLog').hidden=ui.ct!=='log';[...$('cTab').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.ct===ui.ct));return}
@@ -2625,7 +2633,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797280268';
+const BUILD='1797280411';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
