@@ -101,3 +101,5 @@
 1. Trim dead code left from removed features (Scouting HQ / Radar UI, scoutJourney leftovers, rbChat remnants, old toad/lily-pad paths) so index.html is smaller and starts faster. Test every tab after.
 2. Build the Riverbank lazily: don't render the scene until the Team tab (or Explore) is actually opened.
 3. Review how the first real game night looked on the pond (warm-up drill, live game, goals, walking to the cabin) and fix anything Nolan reports.
+- Removed the static fireflies (looked like yellow dots on the ice once animations stopped) and the red center-ice dot.
+4. (Idea, Dec 14) Drive the pond from real game events, free: ESPN's game summary/play-by-play (already read for live scouting via bxParse) → when one of your players gets a shot, hit, block, penalty, assist or goal in the real game, his frog does that on the ice (shoots on net, checks, blocks, sits in a penalty box). No AI needed per move.
