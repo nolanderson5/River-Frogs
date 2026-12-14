@@ -1518,12 +1518,16 @@ function rbState(p){const inj=injTag(p);if(isIR(p)||(inj&&hurt(p)))return {k:'hu
  if(gm?.state==='in')return {k:'swim',pts,det:gm.det,vs};if(gm?.state==='post')return {k:'done',pts,vs,sc:`${gm.a.sc}–${gm.h.sc}`};return {k:'wait',vs,t:gm?.t}}
 const rbOkL=(x,y)=>y>=146&&y<=211&&x>46&&x<rbL(y)-24&&!(x<64&&y<194);
 const rbOkR=(x,y)=>y>=160&&y<=211&&x>rbR(y)+20&&x<372;
-function rbSpot(k,i,n){const r=(a,b)=>a+Math.random()*(b-a);
- if(k==='hurt')return [30+(i%3)*13,196+Math.floor(i/3)*11];
- if(k==='wait'){if(i<6){const y=150+i*11;return [rbL(y)-10,y]}k='rest'}
+// how much room a spot has: 1 = a frog-and-label's width from the nearest other critter (scaled for distance)
+function rbGap(x,y,self){let m=9;const chk=(F,wx,wy)=>{const s=(rbScale(y)+rbScale(F.y))/2,d=Math.hypot((x-F.x)/(wx*s),(y-F.y)/(wy*s));if(d<m)m=d};
+ for(const F of Object.values(RB.frogs))if(F.el&&F.id!==self&&!F.busy&&F.k!=='swim')chk(F,26,16);for(const F of Object.values(RB.ofr||{}))chk(F,18,13);return m}
+function rbSpot(k,i,n,self){const r=(a,b)=>a+Math.random()*(b-a);
+ if(k==='hurt')return [26+(i%3)*25,197+Math.floor(i/3)*12];
+ if(k==='wait'){if(i<5){const y=150+i*14;return [rbL(y)-8-(i%2)*14,y]}k='rest'}
  if(k==='swim')return rbMid((((i*0.137)+Math.random()*0.05)%0.85)+0.02);
- const right=k==='done'||Math.random()<.58;
- for(let a=0;a<40;a++){const y=r(right?160:146,211),x=right?r(rbR(y)+20,372):r(46,rbL(y)-24);if(right?rbOkR(x,y):rbOkL(x,y))return [x,y]}return right?[350,200]:[90,205]}
+ let best=null,bs=-1;for(let a=0;a<80;a++){const right=k==='done'||Math.random()<.62,y=r(right?160:146,211),x=right?r(rbR(y)+20,372):r(46,rbL(y)-24);
+  if(!(right?rbOkR(x,y):rbOkL(x,y)))continue;const g=rbGap(x,y,self);if(g>bs){bs=g;best=[x,y]}if(g>=1.15)break}
+ return best||(k==='done'?[350,200]:[90,205])}
 function rbFrogSVG(p,st){const tc=TC[p.t]||['#0b1f33','#174a7c'],nm=(p.n.split(' ').slice(1).join(' ')||p.n),lab=nm.length>8?nm.slice(0,7)+'.':nm;
  const glow=st.k==='done'&&st.pts!=null&&st.pts>=(p.pos==='G'?10:8);
  return `<g class="rbin">${st.k==='swim'?'<ellipse cx="0" cy="5" rx="11" ry="3" fill="#4c9b47"/><ellipse class="rbrip" cx="0" cy="5" rx="14" ry="3.6"/>':''}${glow?'<circle cx="0" cy="-1" r="15" fill="url(#rbGlow)"/>':''}
@@ -1553,15 +1557,15 @@ function renderRB(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked()
  const live=!!ROSTER_TS,prev=live?(ui.rbIds||null):null,names=ui.rbNames||{},added=prev?mine.filter(p=>!prev.includes(p.id)):[],gone=prev?prev.filter(id=>!now.has(id)):[];
  for(const p of mine){const st=rbState(p),i=cnt[st.k]=(cnt[st.k]||0)+1;let F=RB.frogs[p.id];const sk=JSON.stringify([st.k,st.pts!=null?f1(st.pts):null]);
   if(!F||!F.el||F.sk!==sk){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbf');g.dataset.rbf=p.id;g.innerHTML=`<title>${esc(p.n)}</title>`+rbFrogSVG(p,st);
-   const keep=F&&F.el&&F.k===st.k;const [x,y]=keep?[F.x,F.y]:rbSpot(st.k,i-1,mine.length);
+   const keep=F&&F.el&&F.k===st.k;const [x,y]=keep?[F.x,F.y]:rbSpot(st.k,i-1,mine.length,p.id);
    if(F?.el)F.el.remove();F={...(F||{}),id:p.id,k:st.k,st,sk,el:g};RB.frogs[p.id]=F;L.appendChild(g);
-   if(added.some(a=>a.id===p.id)){rbPlace(F,-12,y,false);requestAnimationFrame(()=>{rbHop(F,x,y);setTimeout(()=>rbBubble(F,'New Frog!',p.n,false,true),900)})}else rbPlace(F,x,y,false)}
+   rbPlace(F,x,y,false)}
   else F.st=st;
+  if(added.some(a=>a.id===p.id)&&!F.busy&&!F.came){F.came=1;rbArrive(F,F.x,F.y,p.n)}
   const pv=RB.RBP[p.id];if(st.pts!=null&&pv!=null&&st.pts-pv>=.25)rbSplash(F,st.pts-pv);RB.RBP[p.id]=st.pts}
- const bye=new Set();for(const id in RB.frogs)if(!now.has(id)&&live){bye.add(id);const F=RB.frogs[id];if(F.el){rbBubble(F,'See ya!',names[id]||'',false,true);const el=F.el;setTimeout(()=>{rbHop(F,410,F.y);setTimeout(()=>el.remove(),1200)},1200)}delete RB.frogs[id]}
+ const bye=new Set();for(const id in RB.frogs)if(!now.has(id)&&live){bye.add(id);const F=RB.frogs[id];if(F.el)rbLeave(F,names[id]||'');delete RB.frogs[id]}
  for(const id of gone)if(!bye.has(id)&&names[id]&&!document.querySelector(`[data-rbf="${CSS.escape(id)}"]`)){/* dropped while the app was closed: show a quick goodbye frog */
-  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbf');g.innerHTML=rbFrogSVG({n:names[id],t:'',pos:'F'},{k:'rest'});L.appendChild(g);const F={id,el:g,x:0,y:0};rbPlace(F,90,200,false);
-  setTimeout(()=>rbBubble(F,'See ya!',names[id],false,true),400);setTimeout(()=>{rbHop(F,410,200);setTimeout(()=>g.remove(),1300)},2200)}
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbf');g.innerHTML=rbFrogSVG({n:names[id],t:'',pos:'F'},{k:'rest'});L.appendChild(g);const F={id,el:g,x:0,y:0};const [sx,sy]=rbSpot('rest',0,0,id);rbPlace(F,sx,sy,false);setTimeout(()=>rbLeave(F,names[id]),600)}
  if(live){ui.rbIds=[...now];ui.rbNames=Object.fromEntries(mine.map(p=>[p.id,p.n]));try{localStorage.setItem(KEY,JSON.stringify(ui))}catch(e){}}else for(const id in RB.frogs)if(!now.has(id)){RB.frogs[id].el?.remove();delete RB.frogs[id]}
  const n=k=>mine.filter(p=>RB.frogs[p.id]?.k===k).length,sw=n('swim'),wt=n('wait'),dn=n('done');
  $('rbC').textContent=(W?`${W.t}° ${RB_WXW[W.k]} · `:'')+(sw?`${sw} in the water now`:wt?`${wt} waiting on the pier for tonight`:dn?`Back on the far bank after tonight’s games`:`Everyone’s hanging out on the bank`);
@@ -1570,14 +1574,28 @@ function rbSplash(F,v,c){const L=$('rbFrogs');if(!L)return;const g=document.crea
  g.innerHTML=`<circle r="5" class="rbspl"/><text y="-14" text-anchor="middle" class="rbplus ${c||''}">+${f1(v)}</text>`;L.appendChild(g);setTimeout(()=>g.remove(),2600)}
 // the life: resting frogs wander, waiting frogs fidget, swimmers drift downstream (to the game) and loop back upstream
 function rbStart(){if(RB.tick)return;
- RB.tick=setInterval(()=>{if(document.hidden||$('rb')?.hidden||!$('v-trade')?.classList.contains('on'))return;const fs=Object.values(RB.frogs).filter(F=>F.el&&(F.k==='rest'||F.k==='done'));
-  for(let i=0;i<2&&fs.length;i++){const F=fs[Math.floor(Math.random()*fs.length)];const [x,y]=rbSpot(F.k,0,0);const nx=F.x+Math.max(-34,Math.min(34,x-F.x)),ny=F.y+Math.max(-16,Math.min(16,y-F.y));
-   const ok=F.k==='done'?rbOkR(nx,ny):(F.x>200?rbOkR(nx,ny):rbOkL(nx,ny));if(ok)rbHop(F,nx,ny)}
+ RB.tick=setInterval(()=>{if(document.hidden||$('rb')?.hidden||!$('v-trade')?.classList.contains('on'))return;const fs=Object.values(RB.frogs).filter(F=>F.el&&!F.busy&&(F.k==='rest'||F.k==='done'));
+  for(let i=0;i<2&&fs.length;i++){const F=fs[Math.floor(Math.random()*fs.length)];const [x,y]=rbSpot(F.k,0,0,F.id);const nx=F.x+Math.max(-34,Math.min(34,x-F.x)),ny=F.y+Math.max(-16,Math.min(16,y-F.y));
+   const ok=F.k==='done'?rbOkR(nx,ny):(F.x>200?rbOkR(nx,ny):rbOkL(nx,ny));if(ok&&rbGap(nx,ny,F.id)>=Math.min(1,rbGap(F.x,F.y,F.id)))rbHop(F,nx,ny)}
   const wf=Object.values(RB.frogs).filter(F=>F.el&&F.k==='wait');if(wf.length&&Math.random()<.5){const F=wf[Math.floor(Math.random()*wf.length)];F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop')}
   const os=Object.values(RB.ofr||{}).filter(F=>F.el);if(os.length&&Math.random()<.45){const F=os[Math.floor(Math.random()*os.length)];F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop')}},2600);
- RB.swim=setInterval(()=>{if(document.hidden||$('rb')?.hidden)return;for(const F of Object.values(RB.frogs)){if(!F.el||F.k!=='swim')continue;F.t=((F.t??Math.random()*.85)+0.005)%0.88;const [x,y]=rbMid(F.t);
+ RB.swim=setInterval(()=>{if(document.hidden||$('rb')?.hidden)return;for(const F of Object.values(RB.frogs)){if(!F.el||F.busy||F.k!=='swim')continue;F.t=((F.t??Math.random()*.85)+0.005)%0.88;const [x,y]=rbMid(F.t);
   const side=(F.side??=((Math.random()*2-1)*0.5));const w=rbR(y)-rbL(y);rbPlace(F,x+side*w*0.6,y,F.t>0.01)}},700)}
 function rbStop(){clearInterval(RB.tick);clearInterval(RB.swim);RB.tick=RB.swim=null}
+// ---------- comings and goings: a pickup floats in on a raft under the bridge and hops onto the pier; a dropped player packs a bindle and rafts away downstream ----------
+const RB_RAFT='<g class="rbraft"><ellipse class="rbrip" cx="0" cy="7" rx="15" ry="3.4"/><rect x="-12" y="3.5" width="24" height="5" rx="2.2" fill="#9b6b3d"/><path d="M-6 3.5 V8.5 M0 3.5 V8.5 M6 3.5 V8.5" stroke="#6e4a29" stroke-width=".6"/></g>';
+const RB_BINDLE='<g class="rbbin" transform="translate(5,-3)"><line x1="0" y1="0" x2="6" y2="-10" stroke="#6b4a2e" stroke-width="1"/><circle cx="6.4" cy="-10.6" r="2.8" fill="#d6363b"/><circle cx="5.6" cy="-11.4" r=".55" fill="#fff"/><circle cx="7.2" cy="-10" r=".55" fill="#fff"/></g>';
+function rbAdd(el,html,first){const n=el.querySelector('.rbin');if(!n)return null;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=html;const c=g.firstChild;first?n.insertBefore(c,n.firstChild):n.appendChild(c);return c}
+function rbSet(el,x,y,tr){const s=rbScale(y);el.style.transition=tr;el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`;el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${s.toFixed(3)})`)}
+// ride the river from t0 to t1, hugging the left (pier) side; calls done when there
+function rbRide(el,t0,t1,done){let t=t0;const at=t=>{const [mx,my]=rbMid(t),w=rbR(my)-rbL(my);return [mx-.36*w,my]};rbSet(el,...at(t),'none');
+ const iv=setInterval(()=>{if(!el.isConnected){clearInterval(iv);return}t+=.018;const [x,y]=at(Math.min(t,t1));rbSet(el,x,y,'transform .3s linear');if(t>=t1){clearInterval(iv);setTimeout(done,320)}},280)}
+const RB_PIER=[158,183];
+function rbArrive(F,x,y,name){const el=F.el;F.busy=1;const raft=rbAdd(el,RB_RAFT,1);
+ rbRide(el,.01,.56,()=>{raft?.remove();F.x=RB_PIER[0]+8;F.busy=1;el.style.transition='';rbHop(F,...RB_PIER);
+  setTimeout(()=>{rbBubble(F,'New Frog!',name,false,true);setTimeout(()=>{rbHop(F,x,y);F.busy=0},1800)},1000)})}
+function rbLeave(F,name){const el=F.el;F.busy=1;rbBubble(F,'See ya!',name,false,true);
+ setTimeout(()=>{el.style.transition='';rbHop(F,...RB_PIER);setTimeout(()=>{rbAdd(el,RB_BINDLE);rbAdd(el,RB_RAFT,1);rbRide(el,.56,1.12,()=>el.remove())},1300)},1400)}
 // ---------- Riverbank, interactive: score sign, the pier (tonight's lineup), the hut (who's hurt), this week's opponent across the bridge, full-screen explore ----------
 function rbSign(){return `<g class="rbx" data-rbx="score" transform="translate(100,141)"><title>This week’s matchup</title><rect x="-1.3" y="0" width="2.6" height="15" fill="#6b4a2e"/><rect x="-38" y="-22" width="76" height="24" rx="3" fill="#a8774a"/><rect x="-36" y="-20" width="72" height="20" rx="2" fill="#ecd09b"/>
  <text id="rbScW" x="0" y="-13" text-anchor="middle" class="rbsw"></text><text id="rbScV" x="0" y="-4.2" text-anchor="middle" class="rbsv"></text></g>`}
@@ -2947,7 +2965,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797284455';
+const BUILD='1797284880';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
