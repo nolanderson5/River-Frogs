@@ -182,6 +182,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 
 
 <section class="view" id="v-players">
+ <div class="acts2" id="evB" style="margin:0 0 10px" hidden><button data-evb="1">📊 Player Evaluator (test) ›</button></div>
  <div class="seg2" id="plTab" role="group" aria-label="Player sections"><button data-v="fa" aria-pressed="true">Free agents</button><button data-v="all">All</button><button data-v="st">Streaming</button><button data-v="wl">Watch list</button></div>
  <div id="wWire">
  <div class="sh"><div><h2>Free agents</h2><p id="wSub">Best available, by fantasy points per game</p></div></div>
@@ -812,7 +813,7 @@ function agmAuto(){if(!frogsOK()||ui.agmAuto===false)return;const T=ymd(new Date
  const wk=myActive().filter(p=>droppable(p)&&p.pos!=='G').sort((a,b)=>a.proj-b.proj)[0];if(!wk){save();return}
  const picks=P.filter(p=>status(p)==='free'&&!A[p.id]&&!hurt(p)&&p.pos!=='G'&&p.gp>=8&&p.proj>=wk.proj+.2).sort((a,b)=>(b.form+b.proj)-(a.form+a.proj)).slice(0,Math.min(2,4-active));
  for(const p of picks){assign(p,7);A[p.id].by='agm'}save();if(picks.length)setTimeout(()=>toast(`📞 Your AGM sent scouts to ${picks.map(p=>`<b>${esc(p.n)}</b>`).join(' and ')}`),1200)}
-function renderAGM(){const on=frogsOK();$('agmS').hidden=!on;if(!on)return;try{agmAuto()}catch(e){}const m=agmMemo();
+function renderAGM(){const on=frogsOK();$('evB').hidden=!on;$('agmS').hidden=!on;if(!on)return;try{agmAuto()}catch(e){}const m=agmMemo();
  $('agm').innerHTML=m.length?`<ul class="agml">${m.slice(0,3).map(x=>`<li><span>${x.emo}</span><div><b>${x.h}</b><p>${x.t}</p></div></li>`).join('')}</ul>`:'<div class="empty">Nothing urgent. Your AGM will flag moves as they come up.</div>'}
 function openGMOffice(){if(!frogsOK())return;const bl=buyLows(),m=agmMemo();
  openSheet(`<div class="sht"><span>📞 GM office · Frogs only</span></div><h2 class="shh2">Your Assistant GM</h2>
@@ -2187,61 +2188,95 @@ function fillGL(p){if(!p||$('card').dataset.id!==p.id)return;const rows=glRows(p
  <p class="mute" style="font-size:12.5px;margin:10px 0 0">Best game: <b>${f1(best)}</b> on ${gld(rows[bi][0])} ${rows[bi][2]?'vs':'at'} ${esc(rows[bi][1])}. Points use your league’s scoring${g?'':', including hits and blocks'}.</p></div>
  <div class="panel" style="padding:12px 0 6px"><h3 style="padding:0 14px">Game log <span class="mute" style="font-weight:500;font-size:13px">${n} games</span></h3><div class="glt"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
  ${n>10?`<button class="link glmore" data-glall="1">${ui.glall?'Show last 10 only':`Show all ${n} games`}</button>`:''}</div>`}
-// ---------- 🔭 Scouting journey: a few seconds of extra digging, all free (ESPN public data + what the bots already collect) ----------
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function scoutJourney(p){if(!p||!frogsOK())return;const tok=(scoutJourney.t=(scoutJourney.t||0)+1),g=p.pos==='G',ln=p.n.split(' ').slice(-1)[0];
- const steps=[['📰','Reading the beat reporters'],['🗺️','Checking the splits'],['🎞️','Watching the tape'],['📋','Checking the depth chart'],['🧮','Running the numbers']];
- const mno=(ui.mis||0)+1;openSheet(`<div class="sht"><span>Scouting mission · Frogs scouting staff</span></div><h2 class="shh2">🔭 ${esc(p.n)} <span class="mute" style="font-weight:500">· ${esc(p.t)}</span></h2><p class="mute" style="margin:-4px 0 6px;font-size:13px">Your scouts are on it in ${esc(TEAM[p.t]||p.t)}…</p><ol class="sj">${steps.map(([e,t],i)=>`<li id="sj${i}"><i>${e}</i><span>${t}…</span><b class="sjd"></b></li>`).join('')}</ol><div id="sjOut"></div>`);
- const done=(i,txt)=>{const li=$('sj'+i);if(li){li.classList.add('ok');li.querySelector('.sjd').textContent=txt||'✓'}};
- const notes=[],risks=[],plus=[],T=ymd(new Date());
- // 1 news
- $('sj0')?.classList.add('go');let news=[];
- try{if(p.eid){const r=await fetch(`https://site.web.api.espn.com/apis/common/v3/sports/hockey/nhl/athletes/${p.eid}/news?limit=6`);if(r.ok){const j=await r.json();news=(j.feed||j.articles||[]).map(a=>({h:a.headline||a.title||'',d:a.published||a.lastModified||'',u:a.links?.web?.href||a.link||''})).filter(x=>x.h)}}}catch(e){}
- const pn=D.pnotes?.[p.n],wire=(typeof wireFor==='function'?wireFor(p):[])||[];
- await sleep(650);if(tok!==scoutJourney.t)return;done(0,news.length||pn||wire.length?`${news.length+wire.length+(pn?1:0)} found`:'quiet');
- // 2 splits
- $('sj1')?.classList.add('go');await loadGL();const rows=glRows(p)||[],pts=rows.map(r=>glPts(p,r)),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
- let split='';if(rows.length>=6){const hm=avg(pts.filter((_,i)=>rows[i][2])),rd=avg(pts.filter((_,i)=>!rows[i][2]));if(Math.abs(hm-rd)>=1)notes.push(`${hm>rd?'Much better at home':'Better on the road'}: ${f1(Math.max(hm,rd))} vs ${f1(Math.min(hm,rd))} pts a game.`);split=`home ${f1(hm)} · road ${f1(rd)}`}
- const opps=[];for(const d of Object.keys(WK.days||{}).sort())if(d>=T){for(const day of (D.season?.days||[]).filter(x=>x.d===d))for(const [a,h] of day.g){if(a===p.t)opps.push('@'+h);if(h===p.t)opps.push(a)}}
- if(opps.length){const vs=rows.filter(r=>opps.some(o=>o.replace('@','')===r[1]));notes.push(`<b>Rest of this week:</b> ${opps.join(', ')} (${pl(opps.length,'game')}).${vs.length?` He’s averaged ${f1(avg(vs.map(r=>glPts(p,r))))} pts against those teams this year.`:''}`)}
- await sleep(650);if(tok!==scoutJourney.t)return;done(1,split||'done');
- // 3 tape
- $('sj2')?.classList.add('go');let tape='';
- if(pts.length>=5){const sa=avg(pts),l5=avg(pts.slice(-5)),l10=avg(pts.slice(-10));tape=`last 5: ${f1(l5)} · season ${f1(sa)}`;
-  if(l5>sa*1.3)plus.push(`<b>Heating up:</b> ${f1(l5)} pts a game over his last 5, vs ${f1(sa)} on the season.`);else if(l5<sa*.7)risks.push(`<b>Cold stretch:</b> ${f1(l5)} pts a game over his last 5, vs ${f1(sa)} on the season.`);
-  const zeros=pts.slice(-10).filter(x=>x<(g?1:1)).length;if(!g&&zeros>=4)risks.push(`<b>Boom or bust:</b> ${zeros} of his last 10 games were near-zeros.`);
-  const floor=pts.filter(x=>x>=(g?3:2)).length/pts.length;if(floor>=.75)plus.push(`<b>Steady floor:</b> ${Math.round(floor*100)}% of his games hit ${g?3:2}+ pts.`);
-  if(!g){const r10=rows.slice(-10),toiN=avg(r10.map(r=>r[11])),toiS=avg(rows.map(r=>r[11]));if(toiN-toiS>=60)plus.push(`<b>Ice time rising:</b> ${glT(toiN)} a night lately vs ${glT(toiS)} on the season.`);else if(toiS-toiN>=75)risks.push(`<b>Ice time falling:</b> ${glT(toiN)} a night lately vs ${glT(toiS)}.`)}}
- await sleep(700);if(tok!==scoutJourney.t)return;done(2,tape||'not enough games');
- // 4 depth chart
- $('sj3')?.classList.add('go');let dc='';const L=D.lines?.[p.t];
- if(L&&!g){const li=(L.f||[]).findIndex(l=>l.includes(p.n)),di=(L.d||[]).findIndex(l=>l.includes(p.n)),pp=(L.pp1||[]).includes(p.n)?'PP1':(L.pp2||[]).includes(p.n)?'PP2':'';
-  const where=li>=0?`line ${li+1}`:di>=0?`pair ${di+1}`:(L.ir||[]).includes(p.n)?'injured list':'not in the lineup';dc=`${where}${pp?' · '+pp:''}`;
-  const mates=li>=0?L.f[li].filter(n=>n!==p.n):di>=0?L.d[di].filter(n=>n!==p.n):[];
-  notes.push(`<b>Role:</b> ${where}${mates.length?` with ${mates.map(esc).join(' and ')}`:''}${pp?`, ${pp}`:', no power play'}${L.upd?` (as of ${esc(L.upd)}, ${esc(L.src||'Daily Faceoff')})`:''}.`);
-  if(pp==='PP1')plus.push(`<b>Top power play:</b> the most valuable spot in points leagues.`);else if(!pp&&p.pos!=='G')risks.push(`<b>No power play:</b> his ceiling is capped without PP time.`);
-  if(p.chg)(p.chg.dir==='up'?plus:risks).push(`<b>${p.chg.dir==='up'?'Just promoted':'Just demoted'}:</b> ${esc(p.chg.from)} → ${esc(p.chg.to)}.`)}
- else if(g){const st=GST[p.id];dc=st?`${gsWord(st).toLowerCase()} today`:'';notes.push(`<b>Crease:</b> starts about ${Math.round(p.sp*100)}% of ${esc(p.t)}’s games${st?`, and he ${gsLine(st)} today`:GTEAM[p.t]?', backup today':''}.`);if(p.sp<.45)risks.push(`<b>Shared crease:</b> only about ${Math.round(p.sp*100)}% of starts.`)}
- await sleep(650);if(tok!==scoutJourney.t)return;done(3,dc||'checked');
- // 5 numbers
- $('sj4')?.classList.add('go');
- if(!g&&p.gp>=8){if(p.gap>1.5)plus.push(`<b>Due for more goals:</b> his chances say about ${f1(p.xg)} goals vs ${p.s.G} actual.`);else if(p.gap<-2)risks.push(`<b>Running hot:</b> ${p.s.G} goals on chances worth about ${f1(p.xg)}. Some cooling is likely.`)}
- if(g&&p.adv?.gsax!=null)(p.adv.gsax>=3?plus:p.adv.gsax<=-3?risks:notes).push(`<b>Goals saved above expected:</b> ${p.adv.gsax>=0?'+':''}${f1(p.adv.gsax)}.`);
- const it=injTag(p);if(it&&it!=='Not playing')risks.unshift(`<b>${esc(it)}:</b> ${esc(injOf(p)?.note||'')}${injOf(p)?.ret?` Back around ${nice(injOf(p).ret)}.`:''}`);
- const kv=keeperVal(p);if(kv.ok&&kv.sur>=.5)plus.push(`<b>Keeper value:</b> would cost a round ${kv.cost} pick next year. That’s a bargain.`);
- if(p.espn?.own!=null&&status(p)==='free'&&p.espn.chg>=3)notes.push(`<b>Others are noticing:</b> ${p.espn.own}% rostered in ESPN leagues, up ${f1(p.espn.chg)} this week.`);
- await sleep(700);if(tok!==scoutJourney.t)return;done(4,`proj ${f1(p.proj)}`);
- // report
- ui.mis=mno;(ui.misLog=ui.misLog||[]).unshift({id:p.id,t:new Date().toISOString()});ui.misLog=ui.misLog.slice(0,30);save();
- const [vt,vc]=verdictOf(p),kc=keepCut(p);
- const nw=[...(pn&&ageDays(pn.date)<=5?[`<li><b>${esc(pn.head)}</b> <span class="mute">${esc(pn.date)}</span></li>`]:[]),...news.slice(0,3).map(x=>`<li>${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.h)}</a>`:esc(x.h)}${x.d?` <span class="mute">${ago(x.d)}</span>`:''}</li>`),...(!news.length?wire.slice(0,2).map(x=>`<li>${esc(x.head||'')} <span class="mute">${ago(x.t)}</span></li>`):[])];
- $('sjOut').innerHTML=`<div class="mdone">✅ <b>Report\u2019s in.</b></div><div class="panel verdictp sjr" data-v="${vc}"><div class="vt">${esc(kc?kc.lean.replace('Lean: ',''):vt)}</div><div class="take">${esc(note(p))}</div></div>
- ${plus.length?`<div class="panel"><h3>👍 Working for him</h3><ul class="myb">${plus.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
- ${risks.length?`<div class="panel"><h3>⚠️ The risk</h3><ul class="myb">${risks.slice(0,3).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
- ${notes.length?`<div class="panel"><h3>📌 Good to know</h3><ul class="myb">${notes.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
- ${nw.length?`<div class="panel"><h3>📰 Latest on ${esc(ln)}</h3><ul class="myb">${nw.join('')}</ul></div>`:''}
- <p class="mute" style="font-size:12px;margin:4px 2px 10px">Built from ESPN news, NHL game logs, Daily Faceoff lines and the Scout’s projections. No guesses, just what the data says.</p>`;
- $('sjOut').querySelector('.sjr')?.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
+// ---------- 📊 Player Evaluator (Frogs only, testing): role, chances, results and luck, ranked against the same position ----------
+const evPer60=(p,v)=>p.gp&&p.toi?v/(p.gp*p.toi/3600):0;
+const EVM={
+ sk:[['role','Ice time a game',p=>p.toi,v=>glT(v)],['role','Power-play share',p=>p.pp?.pct||0,v=>Math.round(v)+'%'],
+  ['ch','Shots per 60 min',p=>evPer60(p,p.s.SOG),f1],['ch','Shot attempts per 60',p=>p.adv?.icf60,f1],['ch','Scoring chances per 60',p=>p.adv?.sc60,f1],['ch','Best-area chances per 60',p=>p.adv?.hd60,v=>v.toFixed(2)],
+  ['res','Fantasy points a game',p=>p.ppg,f1]],
+ g:[['role','Share of team games',p=>p.sp,v=>Math.round(v*100)+'%'],['ch','Goals saved above expected',p=>p.adv?.gsax,f1],['ch','Saved above expected per 60',p=>p.adv?.gsax60,v=>v.toFixed(2)],['res','Fantasy points a game',p=>p.ppg,f1]]};
+function evData(p){const g=p.pos==='G',pool=P.filter(x=>x.pos===p.pos&&x.gp>=(g?5:8));
+ const rows=EVM[g?'g':'sk'].map(([grp,label,get,fmt])=>{const v=get(p);if(v==null||!isFinite(v))return null;const all=pool.map(get).filter(x=>x!=null&&isFinite(x));
+  return {grp,label,txt:fmt(v),pct:all.length?Math.round(100*(all.filter(x=>x<v).length+all.filter(x=>x===v).length/2)/all.length):50}}).filter(Boolean);
+ const av=k=>{const a=rows.filter(r=>r.grp===k);return a.length?Math.round(a.reduce((t,r)=>t+r.pct,0)/a.length):null};
+ const role=av('role'),ch=av('ch'),res=av('res'),parts=[[role,.4],[ch,.4],[res,.2]].filter(x=>x[0]!=null),
+  score=Math.round(parts.reduce((t,x)=>t+x[0]*x[1],0)/(parts.reduce((t,x)=>t+x[1],0)||1));
+ const small=p.gp<(g?5:10);let luck='fair',why='His results match how he’s playing.';
+ if(!g){const pdo=p.adv?.pdo;if(p.hasXG&&p.gap>=1.5){luck='cold';why=`${p.s.G} goals on chances worth about ${f1(p.xg)}. More should come.`}
+  else if(p.hasXG&&p.gap<=-2.5){luck='hot';why=`${p.s.G} goals on chances worth about ${f1(p.xg)}. Expect some cooling.`}
+  else if(pdo>=1.05){luck='hot';why='The puck is going in unusually often while he’s on the ice.'}
+  else if(pdo&&pdo<=.96){luck='cold';why='The puck isn’t going in for him or his linemates right now.'}}
+ return {rows,role,ch,res,score,luck,why,small,g}}
+function evCall(p,e){const st=status(p),core=((e.role??50)+(e.ch??50))/2,who=st==='mine'?0:st==='taken'?1:2,pick=(a,b,c)=>[a,b,c][who];
+ if(e.small)return ['Too early to say','mute',`Only ${pl(p.gp,'game')} played. Don’t read much into these numbers yet.`];
+ if(core>=65&&e.luck==='cold')return [pick('Hold him','Buy low','Add him'),'good','Big role and lots of chances, but the goals and points haven’t fully caught up.'];
+ if(core>=65&&e.luck==='hot')return [pick('Keep him','Fair price only','Add him'),'good','Strong role and chances, though he’s scoring a bit above his usual level.'];
+ if(core>=65)return [pick('Keep him','Trade target','Add him'),'good','Strong role and plenty of chances.'];
+ if(e.luck==='hot'&&core<55)return [pick('Sell high','Don’t pay up','Don’t chase'),'bad','The points are running ahead of his role and chances.'];
+ if(core>=45)return [pick('Solid, keep','Only if cheap','Worth watching'),'warn','Useful, but nothing here says star.'];
+ return [pick('Replaceable','Pass','Pass'),'bad','Small role or few chances.']}
+const evCol=n=>n==null?'var(--mute)':n>=70?'#2fbf71':n>=40?'#e8a33d':'#e5534b';
+// expected points a game: same production with the luck taken out (goals pulled toward chances, assists adjusted for teammate shooting luck)
+function evX(p){if(p.pos==='G'||!p.gp||!p.hasXG)return null;const w=ui.sc.sk,g=p.s.G/p.gp,xg=(.6*p.xg+.4*p.s.G)/p.gp,pdo=p.adv?.pdo||1,adj=Math.max(.9,Math.min(1.1,1-(pdo-1)));
+ return p.ppg+(w.G||0)*(xg-g)+(w.A||0)*(p.s.A/p.gp)*(adj-1)}
+const evVal=p=>{const x=evX(p);return x==null?p.proj:(p.proj+x)/2};
+let evPO=null;const evWeeks=()=>{const k=ymd(new Date())+BUILD;if(evPO?.k!==k){let w=null;try{w=poWeeks()}catch(e){}evPO={k,w}}return evPO.w};
+function evSched(p){const T=ymd(new Date()),end=addD(T,6),days=(D.season?.days||[]).filter(d=>d.d>=T&&d.d<=end),mine=days.filter(d=>d.g.some(g=>g.includes(p.t)));
+ let po=null;try{const w=evWeeks();if(w)po=w.rounds.reduce((t,r)=>t+(r.tg[p.t]||0),0)}catch(e){}
+ return {n:mine.length,off:mine.filter(d=>d.g.length<=8).length,po,left:tGames(p.t,T)}}
+const evHurt=p=>!!injTag(p);
+const evRest=p=>{const T=ymd(new Date()),r=evHurt(p)?injOf(p)?.ret:null;return evVal(p)*tGames(p.t,r&&r>T?r:T)*(p.pos==='G'?p.sp:1)};
+function evSwap(p){const st=status(p);if(!linked()||!myTeam())return null;const ok=x=>x.pos===p.pos&&x.id!==p.id&&!injTag(x);
+ if(st==='mine'){const b=P.filter(x=>ok(x)&&status(x)==='free'&&x.gp>=(p.pos==='G'?5:10)).sort((a,b)=>evVal(b)-evVal(a))[0];if(!b)return null;return {add:b,drop:p,mine:true}}
+ const d=P.filter(x=>ok(x)&&status(x)==='mine'&&!protectedWhy(x)).sort((a,b)=>evVal(a)-evVal(b))[0];return d?{add:p,drop:d,mine:false}:null}
+function evSwapH(p){if(status(p)!=='mine'&&evHurt(p))return {up:false,h:`<div class="panel"><h3>Your move</h3><p style="margin:0"><b>Don’t add him yet. ${injTag(p)==='Not playing'?'He hasn’t been playing.':'He’s hurt.'}</b></p></div>`};
+ const w=evSwap(p);if(!w)return {h:'',up:false};const dg=evVal(w.add)-evVal(w.drop),ds=evRest(w.add)-evRest(w.drop),up=dg>=.2&&ds>0,a=evSched(w.add),d=evSched(w.drop),
+  nm=x=>`<a data-ev="${esc(x.id)}" style="font-weight:700;text-decoration:underline">${esc(x.n)}</a>`,sg=v=>(v>=0?'+':'')+f1(v);
+ const head=w.mine?(up?`Upgrade available: ${nm(w.add)}`:'No free agent is clearly better'):w.add&&status(w.add)==='taken'?(up?`Worth trading for over ${nm(w.drop)}`:`Not clearly better than ${nm(w.drop)}`):(up?`Add him, drop ${nm(w.drop)}`:`Not worth dropping ${nm(w.drop)} for`);
+ return {up,h:`<div class="panel"><h3>Your move</h3><p style="margin:0 0 6px;font-size:16px"><b>${head}</b></p><p style="margin:0" class="mute">${w.mine?`${esc(w.add.n)} compared with ${esc(p.n)}`:`${esc(p.n)} compared with ${esc(w.drop.n)}`}: <b>${sg(dg)}</b> points a game, <b>${sg(ds)}</b> over the rest of the season. Games in the next 7 days: ${a.n} vs ${d.n}.</p></div>`}}
+function evCmpH(p,q){const A=[p,q],e=A.map(evData),sc=A.map(evSched),row=(l,v,f,hi=1)=>{const n=v.map(x=>x==null?null:+x);const best=n[0]==null||n[1]==null||n[0]===n[1]?-1:(n[0]-n[1])*hi>0?0:1;return `<tr><td style="padding:4px 0" class="mute">${l}</td>${n.map((x,i)=>`<td style="text-align:right;${i===best?'font-weight:800;color:#2fbf71':''}">${x==null?'–':f(x)}</td>`).join('')}</tr>`};
+ return `<table style="width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px"><tr><th></th>${A.map(x=>`<th style="text-align:right">${esc(x.n.split(' ').slice(-1)[0])}</th>`).join('')}</tr>
+ ${row('Overall score',e.map(x=>x.score),Math.round)}${row('Points a game',A.map(x=>x.ppg),f1)}${row('Expected points',A.map(evX),f1)}${row('Projected',A.map(x=>x.proj),f1)}${row('Ice time',A.map(x=>x.pos==='G'?null:x.toi),glT)}${row('Power-play share',A.map(x=>x.pos==='G'?null:x.pp?.pct||0),v=>Math.round(v)+'%')}${row('Games, next 7 days',sc.map(x=>x.n),String)}${row('Playoff games',sc.map(x=>x.po),String)}${row('Age',A.map(x=>x.age),String,-1)}</table>`}
+function evFormH(p){const rows=glRows(p)||[];if(rows.length<3)return '';const g=p.pos==='G',pts=rows.map(r=>glPts(p,r)),av=a=>a.reduce((x,y)=>x+y,0)/a.length,l5=pts.slice(-5),last=pts.slice(-10),mx=Math.max(1,...last),good=g?5:3;
+ const bars=`<div style="display:flex;align-items:flex-end;gap:4px;height:56px;margin:8px 0 4px">${last.map(v=>`<i title="${f1(v)}" style="flex:1;border-radius:3px 3px 0 0;height:${Math.max(4,Math.max(0,v)/mx*100)}%;background:${v>=good?'#2fbf71':v>0?'#e8a33d':'#e5534b'}"></i>`).join('')}</div>`;
+ let use='';if(!g){const r5=rows.slice(-5),t5=av(r5.map(r=>r[11])),ta=av(rows.map(r=>r[11])),s5=av(r5.map(r=>r[7])),sa=av(rows.map(r=>r[7]));use=`<p style="margin:6px 0 0">Ice time ${glT(t5)} lately vs ${glT(ta)} all season. Shots ${f1(s5)} vs ${f1(sa)}.</p>`}
+ return `<div class="panel"><h3>Form</h3><p style="margin:0"><b>${f1(av(l5))}</b> points a game in his last ${l5.length}, <b>${f1(av(pts))}</b> all season.</p>${bars}<p class="mute" style="margin:0;font-size:12.5px">Last ${last.length} games. Green is ${good}+ points. He got there in ${Math.round(100*pts.filter(v=>v>=good).length/pts.length)}% of games.</p>${use}</div>`}
+function openEval(p){if(!p||!frogsOK())return;const e=evData(p);let [call,tone,line]=evCall(p,e);const it=injTag(p),L=D.lines?.[p.t],sw=evSwapH(p),sc=evSched(p),x=evX(p);
+ if(evHurt(p)&&status(p)!=='mine'){call=it==='Not playing'?'Not playing, wait':'Hurt, wait';tone='warn';line='The numbers below are from before he sat out.'}
+ else if(call==='Add him'&&sw.h&&!sw.up){call='Good, but no upgrade for you';tone='warn'}
+ let mates='';if(L&&!e.g){const l=[...(L.f||[]),...(L.d||[])].find(x=>x.includes(p.n));const pp=(L.pp1||[]).includes(p.n)?'top power play (PP1)':(L.pp2||[]).includes(p.n)?'second power play':'no power play';
+  mates=l?`Skating with ${l.filter(n=>n!==p.n).map(esc).join(' and ')} · ${pp}`:`Not in the latest lines · ${pp}`}
+ let trend='';const r=p.rec;if(!e.g&&r&&r.gp>=3){const dt=r.toi-p.toi,ds=r.sog/r.gp-p.spg;trend=`Last ${r.gp} games: ${glT(r.toi)} a night (${Math.abs(dt)<45?'about the same':dt>0?'up':'down'}), ${f1(r.sog/r.gp)} shots a game (${Math.abs(ds)<.4?'about the same':ds>0?'up':'down'}), ${r.g} G ${r.a} A.`}
+ const big=(v,l)=>`<div style="flex:1;text-align:center"><b style="font:800 30px/1 'Barlow Condensed',Inter,sans-serif;color:${evCol(v)}">${v??'–'}</b><span class="mute" style="display:block;font-size:12px">${l}</span></div>`;
+ const bar=x=>`<div style="margin:9px 0"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>${x.label}</span><b>${x.txt}</b></div><div style="height:6px;border-radius:9px;background:var(--soft)"><i style="display:block;height:100%;border-radius:9px;width:${Math.max(3,x.pct)}%;background:${evCol(x.pct)}"></i></div></div>`;
+ openSheet(`<div class="sht"><span>📊 Player Evaluator · test version</span></div><h2 class="shh2">${esc(p.n)} <span class="mute" style="font-weight:500">· ${esc(p.t)}</span></h2>
+ <div class="panel"><b style="font-size:21px;color:${tone==='good'?'#2fbf71':tone==='bad'?'#e5534b':tone==='warn'?'#e8a33d':'var(--ink)'}">${esc(call)}</b><p style="margin:4px 0 0">${esc(line)}</p>${it&&it!=='Not playing'?`<p style="margin:6px 0 0"><b>Hurt: ${esc(it)}.</b> ${esc(injOf(p)?.note||'')}</p>`:''}</div>
+ ${sw.h}
+ ${x==null?'':`<div class="panel"><h3>Expected points</h3><div style="display:flex;gap:6px"><div style="flex:1;text-align:center"><b style="font-size:24px">${f1(p.ppg)}</b><span class="mute" style="display:block;font-size:12px">Scoring now</span></div><div style="flex:1;text-align:center"><b style="font-size:24px">${f1(x)}</b><span class="mute" style="display:block;font-size:12px">Should be scoring</span></div><div style="flex:1;text-align:center"><b style="font-size:24px">${f1(p.proj)}</b><span class="mute" style="display:block;font-size:12px">Projected</span></div></div><p class="mute" style="font-size:12.5px;margin:8px 0 0">Points a game in your league’s scoring. “Should be” takes out some of the shooting luck. It’s an estimate.</p></div>`}
+ <div class="panel"><h3>Schedule</h3><p style="margin:0"><b>${pl(sc.n,'game')}</b> in the next 7 days${sc.off?`, ${sc.off} on quiet nights when your lineup has room`:''}.${sc.po!=null?` <b>${sc.po}</b> in the fantasy playoffs.`:''}</p></div>
+ <div id="evForm"></div>
+ <div class="panel"><div style="display:flex;gap:6px">${big(e.score,'Overall')}${big(e.role,'Role')}${big(e.ch,e.g?'Saves':'Chances')}${big(e.res,'Points')}</div><p class="mute" style="font-size:12.5px;margin:10px 0 0">0 to 100 against other ${e.g?'goalies':p.pos==='D'?'defensemen':'forwards'}. 50 is middle of the pack.</p></div>
+ ${e.g?'':`<div class="panel"><h3>🍀 Luck: ${e.luck==='cold'?'unlucky so far':e.luck==='hot'?'running hot':'about normal'}</h3><p style="margin:0">${esc(e.why)}</p></div>`}
+ ${mates||trend?`<div class="panel"><h3>Right now</h3>${mates?`<p style="margin:0 0 6px">${mates}</p>`:''}${trend?`<p style="margin:0">${trend}</p>`:''}</div>`:''}
+ <div class="panel"><h3>The numbers</h3>${e.rows.map(bar).join('')}</div>
+ <div class="panel"><h3>Compare him with</h3><select id="evCmp" data-base="${esc(p.id)}" style="width:100%;min-height:42px;border-radius:10px"><option value="">Pick a player…</option>${[['My team','mine'],['Best available','free'],['Other teams','taken']].map(([l,k])=>`<optgroup label="${l}">${P.filter(q=>q.pos===p.pos&&q.id!==p.id&&status(q)===k&&q.gp>0).sort((a,b)=>evVal(b)-evVal(a)).slice(0,k==='mine'?30:40).map(q=>`<option value="${esc(q.id)}">${esc(q.n)} · ${esc(q.t)}</option>`).join('')}</optgroup>`).join('')}</select><div id="evCmpOut"></div></div>
+ <div class="acts2"><button data-evb="1">See the rankings ›</button></div>`);
+ loadGL().then(()=>{const el=$('evForm');if(el&&$('evCmp')?.dataset.base===p.id)el.innerHTML=evFormH(p)})}
+document.addEventListener('change',e=>{if(e.target.id!=='evCmp')return;const a=byId[e.target.dataset.base],b=byId[e.target.value];$('evCmpOut').innerHTML=a&&b?evCmpH(a,b):''});
+let EVF={who:'free',sort:'score',pos:'F'};
+function openEvalBoard(){if(!frogsOK())return;const min=EVF.pos==='G'?5:10;
+ let list=P.filter(p=>p.pos===EVF.pos&&p.gp>=min&&(EVF.who==='all'||status(p)===EVF.who)&&(status(p)==='mine'||!evHurt(p))).map(p=>({p,e:evData(p)}));
+ if(EVF.sort==='cold')list=list.filter(x=>x.e.luck==='cold');if(EVF.sort==='hot')list=list.filter(x=>x.e.luck==='hot');
+ const wk=p=>evVal(p)*evSched(p).n*(p.pos==='G'?p.sp:1),up=p=>p.rec&&p.rec.gp>=3&&p.pos!=='G'?p.rec.toi-p.toi:-1e9;
+ if(EVF.sort==='rise')list=list.filter(x=>up(x.p)>=45);
+ list.sort((a,b)=>EVF.sort==='week'?wk(b.p)-wk(a.p):EVF.sort==='rise'?up(b.p)-up(a.p):b.e.score-a.e.score);
+ const chips=(k,o)=>`<div class="chips">${o.map(([v,l])=>`<button data-evf="${k}:${v}" aria-pressed="${EVF[k]===v}">${l}</button>`).join('')}</div>`;
+ openSheet(`<div class="sht"><span>📊 Player Evaluator · test version</span></div><h2 class="shh2">Rankings</h2>
+ ${chips('pos',[['F','Forwards'],['D','Defense'],['G','Goalies']])}${chips('who',[['free','Available'],['mine','My team'],['taken','Other teams'],['all','Everyone']])}${chips('sort',[['score','Best overall'],['week','Next 7 days'],['rise','Ice time rising'],['cold','Unlucky (buy)'],['hot','Running hot (sell)']])}
+ <p class="mute" style="font-size:12.5px;margin:0 0 6px">Players who are hurt or sitting are left out, except yours.</p><div class="box">${list.slice(0,25).map(({p,e},i)=>`<button class="row" data-ev="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${i+1}. ${esc(p.n)}</span></span><span class="meta">${evHurt(p)?esc(injTag(p))+' · ':''}${esc(p.t)} · ${f1(p.ppg)} a game${evX(p)==null?'':` (should be ${f1(evX(p))})`} · ${pl(evSched(p).n,'game')} next 7 days</span></span><span class="val" style="color:${evCol(e.score)}">${EVF.sort==='week'?f1(wk(p)):EVF.sort==='rise'?'+'+glT(up(p)):e.score}</span></button>`).join('')||'<div class="empty">Nobody fits that right now.</div>'}</div>`)}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-evf]');if(f){const [k,v]=f.dataset.evf.split(':');if(k==='sort'&&['cold','hot','rise'].includes(v)&&EVF.pos==='G')EVF.pos='F';EVF[k]=v;openEvalBoard();return}
+ const r=e.target.closest('#shb [data-ev]');if(r){openEval(byId[r.dataset.ev]);return}
+ if(e.target.closest('[data-evb]'))openEvalBoard()});
 // ---------- 📋 Scouting assignments (RiverFrogs only): a scout follows a player for 3, 7 or 14 days ----------
 const ASG=()=>ui.asg||(ui.asg={});
 const addD=(d,n)=>ymd(new Date(pdate(d).getTime()+n*864e5));
@@ -2435,7 +2470,7 @@ function openCard(id){
  </div>
  ${linked()?'':`<div class="panel"><h3>Roster status ${guessed(p)?'· currently a guess':''}</h3><div class="seg" role="group" aria-label="Roster status">${['mine','taken','free'].map(k=>`<button data-st="${k}" aria-pressed="${s===k&&!guessed(p)}">${k==='mine'?'Mine':k==='taken'?'Taken':'Available'}</button>`).join('')}</div></div>`}
  ${(()=>{const L=D.lines?.[p.t],u=L?.url||`https://www.dailyfaceoff.com/teams/${DFO_SLUG[p.t]||''}/line-combinations`;return DFO_SLUG[p.t]||L?.url?`<p class="dfo"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(p.t)} lines on Daily Faceoff ↗</a>${L?.upd?` <span>· updated ${esc(L.upd)}</span>`:''}</p>`:''})()}
- <div class="scoutbar">${frogsOK()?`<button class="scoutbtn" data-scout="1"><span class="sb1">🔭</span><span><b>Send a scouting mission</b><small>Your scouting staff digs into him</small></span><span class="sb2">›</span></button>${asgBtnH(p)}`:''}
+ <div class="scoutbar">${frogsOK()?`<button class="scoutbtn" data-scout="1"><span class="sb1">📊</span><span><b>Evaluate this player</b><small>Role, chances and luck · test version</small></span><span class="sb2">›</span></button>${asgBtnH(p)}`:''}
  <div class="acts2">${s==='mine'&&myTeam()?`<button data-tr="give">🔁 Shop him in a trade</button><button data-lock="1" class="${locks().has(id)?'on':''}">${locks().has(id)?'🔒 Untouchable':'🔓 Mark untouchable'}</button>`:s==='taken'&&linked()?`<button data-tr="get">🎯 Build a trade package for him</button>`:''}</div></div>`;
  $('card').dataset.id=id;if(!$('card').open)$('card').showModal();countUp($('css'));$('cb').scrollTop=0;loadGL().then(()=>fillGL(p));
 }
@@ -2501,7 +2536,7 @@ $('card').addEventListener('click',e=>{
  if(b.dataset.glall){ui.glall=!ui.glall;fillGL(byId[id]);return}
  if(b.dataset.golog){ui.ct='log';save();$('cOver').hidden=true;$('cDeep').hidden=true;$('cLog').hidden=false;[...$('cTab').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.ct==='log'));$('card').querySelector('.cb')?.scrollTo?.({top:0});return}
  if(b.dataset.lock){const L=locks();L.has(id)?L.delete(id):L.add(id);ui.lock=[...L];save();renderTrade();b.textContent=L.has(id)?'🔒 Untouchable':'🔓 Mark untouchable';b.classList.toggle('on',L.has(id))}
- if(b.dataset.scout){scoutJourney(byId[id]);return}
+ if(b.dataset.scout){openEval(byId[id]);return}
  if(b.dataset.asg){assign(byId[id],+b.dataset.asg);return}
  if(b.dataset.asgview){loadGL().then(()=>openAsg(id));return}
  if(b.dataset.tr==='give'&&linked()){shopTrade(byId[id]);return}
@@ -2522,7 +2557,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797258637';
+const BUILD='1797262554';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
