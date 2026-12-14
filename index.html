@@ -332,6 +332,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 <section class="view" id="v-trade">
  <div class="seg2" id="tTab" role="group" aria-label="Team sections"><button data-v="roster" aria-pressed="true">Roster</button><button data-v="report">Report</button><button data-v="trades">Trades</button><button data-v="moves">Moves</button><button data-v="po" id="tPoB" hidden>Playoffs</button></div>
  <div id="tRoster">
+  <div class="sec" id="rbS" hidden><div class="sh"><div><h2>The Riverbank</h2><p id="rbC"></p></div><button class="link" id="rbH">Hide</button></div><div id="rb" class="rbw"></div></div>
   <div class="sec"><div class="sh"><div><h2 id="mineH">Your team</h2><p>Best first at each position. Tap anyone for the full take.</p></div><div class="seg2" id="rvT" hidden role="group" aria-label="Roster view"><button data-v="lr">Cards</button><button data-v="list">List</button></div></div><div id="lr" hidden></div><div class="box" id="hMine"></div></div>
   <div class="sec" id="tcS" hidden><div class="sh"><div><h2>Tough calls</h2><p>Hurt or slumping players: hold or cut?</p></div></div><div class="box" id="tc"></div></div>
   <div class="sec"><div class="sh"><div><h2>Keeper planner</h2><p>Keep 2 a year. Next year each one costs a pick 2 rounds earlier than this year.</p></div></div><div class="box" id="keep"></div><p class="hint" id="keepH"></p></div>
@@ -1416,6 +1417,71 @@ document.addEventListener('click',e=>{const t=e.target.closest('#rvT button');if
  c.addEventListener('touchend',e=>{if(x0==null||!CNAV?.includes(c.dataset.id))return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8){const i=CNAV.indexOf(c.dataset.id),j=(i+(dx<0?1:-1)+CNAV.length)%CNAV.length;openCard(CNAV[j])}},{passive:true})})();
 function cardNavH(id){if(!lrOn()||!CNAV?.includes(id))return '';const i=CNAV.indexOf(id);return `<div class="cnav"><button data-cnav="prev" aria-label="Previous player">‹</button><span>${i+1} of ${CNAV.length} · swipe for the next player</span><button data-cnav="next" aria-label="Next player">›</button></div>`}
+// ---------- The Riverbank (Frogs): a cozy scene where your players are frogs — resting on the bank, waiting on the dock before a game,
+// swimming while they play, back on the bank with their points after; hurt guys rest by the lodge. Sky follows the real time of day. ----------
+var RBP={};
+function rbSky(){const h=new Date().getHours()+new Date().getMinutes()/60;
+ if(h<5.5||h>=20.5)return {k:'night',s1:'#0a1630',s2:'#1c3257',w1:'#13304d',w2:'#0b2036',hill:'#142a3a',hill2:'#1a3546',tree:'#12291f',bank:'#1f3a2a',bank2:'#274a35',dock:'#4a3a2c',sun:'#f4efd6'};
+ if(h<8)return {k:'dawn',s1:'#f7c6a3',s2:'#a9cde8',w1:'#78aacb',w2:'#4f86ab',hill:'#8aa7a8',hill2:'#6f9192',tree:'#3f6b4c',bank:'#5f9a4c',bank2:'#77b25c',dock:'#8a6a4a',sun:'#ffd9a0'};
+ if(h<17)return {k:'day',s1:'#8ecbf0',s2:'#dff2fb',w1:'#5aa9d1',w2:'#3a86b3',hill:'#9cc5b0',hill2:'#82b39b',tree:'#3f7a4f',bank:'#64a84c',bank2:'#7cc25d',dock:'#9a744e',sun:'#fff3c4'};
+ return {k:'dusk',s1:'#f19a5b',s2:'#7c5fa6',w1:'#5b6fa0',w2:'#3c4f80',hill:'#6e5a86',hill2:'#5a4a74',tree:'#2e4a3d',bank:'#4c7f45',bank2:'#5e9452',dock:'#7a5a40',sun:'#ffd28a'}}
+function rbState(p){const inj=injTag(p);if(isIR(p)||(inj&&hurt(p)))return {k:'hurt'};const T=ymd(new Date()),d=allDays().find(x=>x.d===T),g=d?.g?.find(x=>x.includes(p.t));
+ const pts=GN?.d===T?GN.snap?.[String(p.eid)]?.tot:null;if(!g)return {k:'rest'};const gm=GNSB?.games?.find(x=>x.h?.ab===p.t||x.a?.ab===p.t);
+ if(gm?.state==='in')return {k:'swim',pts,det:gm.det};if(gm?.state==='post')return {k:'done',pts};return {k:'wait',t:gm?.t}}
+function rbFrog(p,x,y,st,sc){const tc=TC[p.t]||['#0b1f33','#174a7c'],nm=(p.n.split(' ').slice(1).join(' ')||p.n),lab=nm.length>8?nm.slice(0,7)+'.':nm;
+ const glow=st.k==='done'&&st.pts!=null&&st.pts>=(p.pos==='G'?10:8);
+ const body=`<g class="rbb ${st.k}">${st.k==='swim'?`<ellipse class="rbrip" cx="0" cy="4" rx="13" ry="3.2"/>`:''}${glow?`<circle cx="0" cy="-1" r="14" fill="url(#rbGlow)"/>`:''}
+  <ellipse cx="-7.5" cy="3.2" rx="3.8" ry="2.2" fill="#3f8f3a" transform="rotate(-20 -7.5 3.2)"/><ellipse cx="7.5" cy="3.2" rx="3.8" ry="2.2" fill="#3f8f3a" transform="rotate(20 7.5 3.2)"/>
+  <ellipse cx="0" cy="0" rx="8.6" ry="6.4" fill="#58b04a"/><ellipse cx="0" cy="2" rx="5.6" ry="3.8" fill="#bfe3a0"/>
+  <path d="M-6.2 -4.6 Q0 -7.4 6.2 -4.6" stroke="${tc[0]}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <circle cx="-3.9" cy="-5.6" r="3" fill="#58b04a"/><circle cx="3.9" cy="-5.6" r="3" fill="#58b04a"/><circle cx="-3.9" cy="-5.8" r="2" fill="#fff"/><circle cx="3.9" cy="-5.8" r="2" fill="#fff"/>
+  <circle class="rbe" cx="-3.6" cy="-5.7" r="1" fill="#1b2a1b"/><circle class="rbe" cx="4.2" cy="-5.7" r="1" fill="#1b2a1b"/><path d="M-2.4 0.6 Q0 2 2.4 0.6" stroke="#2c5e2a" stroke-width=".8" fill="none" stroke-linecap="round"/>
+  ${st.k==='hurt'?'<text class="rbz" x="7" y="-9">z</text><text class="rbz z2" x="10" y="-13">z</text>':''}</g>`;
+ const sign=st.k==='done'&&st.pts!=null?`<g transform="translate(9,-16)"><line x1="0" y1="6" x2="0" y2="14" stroke="#6b4a2e" stroke-width="1.2"/><rect x="-8" y="-2" width="16" height="9" rx="2" fill="${glow?'#f6d36b':'#e9d3ad'}" stroke="#6b4a2e" stroke-width=".7"/><text x="0" y="4.6" text-anchor="middle" class="rbsg">${f1(st.pts)}</text></g>`:'';
+ const prev=RBP[p.id],gain=st.pts!=null&&prev!=null&&st.pts-prev>=.25?st.pts-prev:0;RBP[p.id]=st.pts;
+ const pop=gain?`<g class="rbpop"><circle cx="0" cy="2" r="4" class="rbspl"/><text x="0" y="-12" text-anchor="middle" class="rbplus">+${f1(gain)}</text></g>`:'';
+ return `<g class="rbf" data-lr="${esc(p.id)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${sc})"><title>${esc(p.n)}</title>${body}${sign}${pop}<text class="rbl" x="0" y="15" text-anchor="middle">${esc(lab)}</text></g>`}
+function renderRB(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked()&&myTeam();el.hidden=!on;if(!on)return;
+ $('rbH').textContent=ui.rbOff?'Show':'Hide';$('rb').hidden=!!ui.rbOff;if(ui.rbOff)return;
+ const C=rbSky(),mine=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg),S={rest:[],wait:[],swim:[],done:[],hurt:[]},st={};
+ for(const p of mine){const s=rbState(p);st[p.id]=s;S[s.k].push(p)}
+ // spots: bank rows (rest + done), dock (wait), river (swim), lodge (hurt)
+ const bank=[];for(const [y,x0,x1] of [[176,86,284],[200,102,284],[224,86,284]])for(let x=x0;x<=x1;x+=33)bank.push([x,y]);for(const y of [200,224])for(let x=318;x<=384;x+=33)bank.push([x,y]);
+ const dock=[];for(let i=0;i<6;i++)dock.push([252+i*25.6,147]);
+ const river=[];for(let i=0;i<14;i++)river.push([34+i*25.5,i%2?149:131]);
+ const lodge=[[22,205],[46,214],[22,226],[46,228]];
+ const out=[];let bi=0;const nb=()=>bank[bi++]||[150+((bi*13)%100),232],add=(p,sp)=>out.push(rbFrog(p,sp[0],sp[1],st[p.id],.95));
+ S.swim.forEach((p,i)=>add(p,river[i]||nb()));S.wait.forEach((p,i)=>add(p,dock[i]||nb()));[...S.done,...S.rest].forEach(p=>add(p,nb()));S.hurt.forEach((p,i)=>add(p,lodge[i]||nb()));
+ const star=C.k==='night'?Array.from({length:22},(_,i)=>`<circle cx="${(i*53)%400}" cy="${8+((i*37)%70)}" r="${i%3?0.7:1.1}" fill="#fff" opacity="${.4+((i*7)%5)/10}"/>`).join(''):'';
+ const flies=C.k==='night'||C.k==='dusk'?Array.from({length:9},(_,i)=>`<circle class="rbfly" style="animation-delay:${(i*0.7)%4}s" cx="${40+i*40}" cy="${105+((i*13)%50)}" r="1.4" fill="#ffe98a"/>`).join(''):'';
+ const reeds=(x,y,n)=>Array.from({length:n},(_,i)=>{const xx=x+i*5,h=18+((i*7)%10);return `<path d="M${xx} ${y} q2 -${h/2} ${i%2?3:-2} -${h}" stroke="${C.bank2}" stroke-width="1.4" fill="none"/>${i%2?`<ellipse cx="${xx+(i%2?3:-2)}" cy="${y-h+3}" rx="1.4" ry="3.6" fill="#7a5233"/>`:''}`}).join('');
+ const live=S.swim.length,T=ymd(new Date());
+ const cap=live?`${live} in the water now`:S.wait.length?`${S.wait.length} waiting on the dock for tonight`:S.done.length?`Back on the bank after tonight’s games`:`Everyone’s resting on the bank today`;
+ $('rbC').textContent=cap;
+ $('rb').innerHTML=`<svg viewBox="0 44 400 196" class="rbsvg" role="img" aria-label="The Riverbank: ${esc(cap)}">
+ <defs><linearGradient id="rbSkyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.s1}"/><stop offset="1" stop-color="${C.s2}"/></linearGradient>
+ <linearGradient id="rbWat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.w1}"/><stop offset="1" stop-color="${C.w2}"/></linearGradient>
+ <radialGradient id="rbGlow"><stop offset="0" stop-color="#ffe27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
+ <rect width="400" height="125" fill="url(#rbSkyG)"/>${star}
+ <circle cx="${C.k==='night'?330:C.k==='dusk'?60:C.k==='dawn'?70:320}" cy="${C.k==='day'?66:C.k==='night'?62:88}" r="${C.k==='night'?11:15}" fill="${C.sun}" opacity=".95"/>
+ <path d="M0 98 Q60 70 130 92 T260 86 T400 90 V125 H0Z" fill="${C.hill}"/><path d="M0 108 Q80 88 170 104 T330 98 T400 104 V125 H0Z" fill="${C.hill2}"/>
+ ${Array.from({length:18},(_,i)=>`<circle cx="${i*24+8}" cy="${112-((i*11)%7)}" r="${9+((i*5)%5)}" fill="${C.tree}"/>`).join('')}
+ <path d="M0 116 Q100 110 200 116 T400 114 V124 H0Z" fill="${C.bank}"/>
+ <rect y="120" width="400" height="52" fill="url(#rbWat)"/>
+ <g class="rbsh" stroke="#fff" stroke-opacity=".28" stroke-width="1" stroke-linecap="round">${Array.from({length:10},(_,i)=>`<line x1="${(i*47)%380}" y1="${126+((i*9)%40)}" x2="${(i*47)%380+16}" y2="${126+((i*9)%40)}"/>`).join('')}</g>
+ <g fill="#4f9a48" opacity=".9"><ellipse cx="70" cy="160" rx="9" ry="3"/><ellipse cx="160" cy="139" rx="7" ry="2.4"/><ellipse cx="250" cy="158" rx="8" ry="2.6"/></g>
+ <circle cx="73" cy="158.6" r="1.6" fill="#f7d9e6"/>
+ <path d="M0 166 Q90 158 180 166 T400 164 V240 H0Z" fill="${C.bank}"/><path d="M0 176 Q120 168 230 177 T400 176 V240 H0Z" fill="${C.bank2}"/>
+ <g><rect x="236" y="150" width="164" height="8" rx="1.5" fill="${C.dock}"/>${Array.from({length:9},(_,i)=>`<line x1="${240+i*19}" y1="150" x2="${240+i*19}" y2="158" stroke="#00000022"/>`).join('')}
+ <rect x="242" y="158" width="3" height="14" fill="${C.dock}"/><rect x="318" y="158" width="3" height="12" fill="${C.dock}"/><rect x="394" y="158" width="3" height="10" fill="${C.dock}"/></g>
+ <g transform="translate(8,170)"><rect x="0" y="12" width="52" height="26" rx="2" fill="#7b5636"/>${[16,22,28,34].map(y=>`<line x1="0" y1="${y}" x2="52" y2="${y}" stroke="#5c3f27" stroke-width=".8"/>`).join('')}
+ <path d="M-4 13 L26 -4 L56 13Z" fill="#5a3a26"/><rect x="21" y="22" width="10" height="16" rx="1" fill="#3b2718"/><rect x="38" y="18" width="8" height="7" fill="${C.k==='night'||C.k==='dusk'?'#ffd27a':'#a9cde8'}"/>
+ ${C.k==='night'||C.k==='dusk'?'<g class="rbsmk"><circle cx="44" cy="-6" r="3" fill="#ccc" opacity=".35"/><circle cx="47" cy="-13" r="4" fill="#ccc" opacity=".25"/></g>':''}<rect x="40" y="-6" width="5" height="10" fill="#5c3f27"/></g>
+ ${reeds(64,170,6)}${reeds(214,168,4)}${flies}
+ ${out.join('')}</svg>`;
+}
+document.addEventListener('click',e=>{if(e.target.closest('#rbH')){ui.rbOff=!ui.rbOff;save();renderRB()}});
+setInterval(()=>{try{if(document.visibilityState==='visible'&&!$('rbS')?.hidden&&$('v-trade')?.classList.contains('on'))renderRB()}catch(e){}},30000);
 // ---------- 🏆 Playoff planner (frogsOK): schedules in the fantasy playoff weeks ----------
 function poWeeks(){
  const po=league?.po,W=league?.weeks||{},w1=D.season?.w1,reg=po?.reg||Math.max(0,...Object.keys(W).map(Number));if(!w1||!reg)return null;
@@ -2091,7 +2157,7 @@ function teamEval(){
   ${ups.length?`<div class="sh" style="margin-top:16px"><div><h2>Upgrades on waivers</h2><p>Clear upgrades over your weakest droppable player. Keepers and young risers are never suggested as drops.</p></div></div><div class="box">${ups.slice(0,4).map(u=>`<div class="tp" data-id="${esc(u.fa.id)}" style="cursor:pointer"><span><b>Add ${esc(u.fa.n)}</b> <span class="mute">${esc(u.fa.t)}</span><br><span class="mute" style="font-size:12.5px">${u.worst?`Drop ${esc(u.worst.n)} · +${f1(u.g)} pts/game`:`Fills an open ${POSW[u.fa.pos].replace(/s$|men$/,m=>m==='men'?'man':'')} spot · ${f1(u.fa.ppg)} pts/game`}${u.fa.gw?` · ${u.fa.gw} gm this wk`:''}</span></span><span class="act a-add">Add</span></div>`).join('')}</div>`:''}
   ${flags.length?`<div class="sh" style="margin-top:16px"><div><h2>Roster alerts</h2></div></div><div class="box">${flags.slice(0,6).map(([c,l,p,t])=>`<div class="fl" data-id="${esc(p.id)}" style="cursor:pointer"><span class="act ${c}">${l}</span><span><b>${esc(p.n)}</b> — ${esc(t)}</span></div>`).join('')}</div>`:''}`;
 }
-function renderTrade(){try{renderLR()}catch(e){console.error(e)}teamEval();renderFinder();renderMoves();try{renderMC()}catch(e){console.error(e)}try{renderPO()}catch(e){console.error(e)}
+function renderTrade(){try{renderLR()}catch(e){console.error(e)}try{renderRB()}catch(e){console.error(e)}teamEval();renderFinder();renderMoves();try{renderMC()}catch(e){console.error(e)}try{renderPO()}catch(e){console.error(e)}
  const li=(id,side)=>{const p=byId[id];return p?`<div class="tp"><span><b>${esc(p.n)}</b><br><span class="mute" style="font-size:12.5px">${esc(p.t)} · ${f1(p.ppg)} pts/g · ~${Math.round(p.ros)} pts left</span></span><button data-rm="${esc(id)}" data-s="${side}" aria-label="Remove ${esc(p.n)}">Remove</button></div>`:''};
  $('tg').innerHTML=ui.give.map(i=>li(i,'give')).join('');$('tt').innerHTML=ui.get.map(i=>li(i,'get')).join('');
  const sum=(a,k)=>a.map(i=>byId[i]).filter(Boolean).reduce((s,p)=>s+p[k],0),g=sum(ui.give,'rosv'),t=sum(ui.get,'rosv'),net=t-g;
@@ -2680,7 +2746,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797281496';
+const BUILD='1797281848';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -3160,6 +3226,26 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .lfoot{font-size:12px;color:var(--mute);margin:4px 4px 0;line-height:1.4}
 .cnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;font-size:12px;color:var(--mute)}
 .cnav button{width:36px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:20px;line-height:1}
+</style>
+<style>
+.rbw{border-radius:16px;overflow:hidden;box-shadow:0 0 0 .5px var(--line),0 6px 18px rgba(10,30,50,.08)}
+.rbsvg{display:block;width:100%;height:auto}
+.rbf{cursor:pointer}.rbl{font:600 5.9px -apple-system,BlinkMacSystemFont,"Inter",sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(10,25,20,.55);stroke-width:1.8px}
+.rbb.swim{animation:rbBob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.rbb.wait{animation:rbIdle 4s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+@keyframes rbBob{0%,100%{transform:translate(0,0)}50%{transform:translate(1.5px,1.6px)}}
+@keyframes rbIdle{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.9)}}
+.rbrip{fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:.7;animation:rbRip 2.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes rbRip{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.4);opacity:0}}
+.rbsh line{animation:rbSh 6s linear infinite}@keyframes rbSh{0%{transform:translateX(0);opacity:.2}50%{opacity:.6}100%{transform:translateX(18px);opacity:.2}}
+.rbfly{animation:rbFly 4s ease-in-out infinite}@keyframes rbFly{0%,100%{opacity:.1;transform:translate(0,0)}50%{opacity:1;transform:translate(4px,-3px)}}
+.rbz{font:700 5px sans-serif;fill:#fff;opacity:.8;animation:rbZ 3s ease-in-out infinite}.rbz.z2{animation-delay:1.5s}@keyframes rbZ{0%{opacity:0;transform:translateY(2px)}50%{opacity:.9}100%{opacity:0;transform:translateY(-4px)}}
+.rbsg{font:700 6px -apple-system,sans-serif;fill:#3b2a17}
+.rbplus{font:800 8px -apple-system,sans-serif;fill:#fff;paint-order:stroke;stroke:#1d6b3a;stroke-width:2px;animation:rbUp 2.2s ease-out forwards}
+.rbspl{fill:none;stroke:#fff;stroke-width:1;animation:rbRip 1.2s ease-out 2 forwards;transform-box:fill-box;transform-origin:center}
+@keyframes rbUp{0%{opacity:0;transform:translateY(4px)}20%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+.rbsmk circle{animation:rbSmk 5s ease-in-out infinite}@keyframes rbSmk{0%{transform:translate(0,0);opacity:.35}100%{transform:translate(4px,-10px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.rbsvg *{animation:none!important}}
 </style>
 </body>
 </html>
