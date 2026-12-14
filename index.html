@@ -1267,7 +1267,7 @@ function lgSchedule(){const W=league.weeks||{},ks=Object.keys(W).map(Number).sor
   if(r){const me=TT(r.h)===TT(mt)?r.hs:r.as,th=TT(r.h)===TT(mt)?r.as:r.hs;tag=`<b class="${me>th?'up':me<th?'down':''}">${me>th?'W':me<th?'L':'T'} ${Math.round(me)}–${Math.round(th)}</b>`}else tag=k===cur?'<b>Now</b>':'<small>—</small>';
   return `<div class="lgr ${k===cur?'me':''}"><span class="tlg ph" style="--h:${tHue(o)}">${k}</span><div class="who"><b>vs ${esc(o)}</b></div><div class="rt">${tag}</div></div>`}).join('');
  return sec('Schedule','',chips+`<div class="box">${rows}</div>`)+(mt?sec('Your season','Every week, win or lose',`<div class="box">${mine}</div>`):'')}
-function allMoves(){const seen=new Set(),out=[];for(const m of [...(PULSE?.moves||[]),...(D.moves||[])]){const k=[m.d,m.id,m.type,TT(m.team)].join('|');if(seen.has(k))continue;seen.add(k);out.push(m)}return out.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)}
+function allMoves(){const seen=new Set(),out=[];for(const m of [...(LIVEMV||[]),...(PULSE?.moves||[]),...(D.moves||[])]){const k=[m.d,m.id,m.type,TT(m.team)].join('|');if(seen.has(k))continue;seen.add(k);out.push(m)}return out.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:(b.t||'')<(a.t||'')?-1:(b.t||'')>(a.t||'')?1:0)}
 function lgActivity(){const f=ui.lgaf||'all',mt=myTeam(),l=allMoves().filter(m=>f==='all'||(f==='mine'?TT(m.team)===TT(mt):f==='trade'?/trade/i.test(m.type):m.type===f));
  const chips=`<div class="chips" id="lgAF">${[['all','All'],['add','Adds'],['drop','Drops'],['trade','Trades'],['mine','Mine']].map(([k,t])=>`<button data-v="${k}" aria-pressed="${k===f}">${t}</button>`).join('')}</div>`;
  let last='',html='';for(const m of l.slice(0,120)){const p=byId[m.id];if(!p)continue;if(m.d!==last){last=m.d;html+=`<div class="hh">${pdate(m.d).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</div>`}
@@ -1755,7 +1755,7 @@ setInterval(()=>{if(document.visibilityState==='visible')pollPulse()},5*60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollPulse()});
 
 // ---------- rosters straight from ESPN (GitHub's scheduler only runs the pulse every 1–2 hours, so pickups went stale) ----------
-const ESPN_ROS=ESPN_LIVE.split('?')[0]+'?view=mRoster&view=mTeam';let ROS_T=0;
+const ESPN_ROS=ESPN_LIVE.split('?')[0]+'?view=mRoster&view=mTeam&view=mStatus';let ROS_T=0;var LIVEMV=[];
 function pollRosters(force){if(!D||!league?.owner)return;const n=Date.now();if(!force&&n-ROS_T<90e3)return;ROS_T=n;
  fetch(ESPN_ROS,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(js=>{if(!js?.teams?.length)return;
   const tn={};for(const t of js.teams)tn[t.id]=t.name||`${t.location||''} ${t.nickname||''}`.trim();
@@ -1765,7 +1765,19 @@ function pollRosters(force){if(!D||!league?.owner)return;const n=Date.now();if(!
   for(const id in league.owner)if(!known.has(id)&&byId[id]?.eid){delete league.owner[id];ch++}
   for(const id in own)if(league.owner[id]!==own[id]){league.owner[id]=own[id];ch++}
   league.inj=league.inj||{};for(const id in own){const x=league.inj[id];if(ir.has(id)){if(!x?.ir){league.inj[id]={...(x||{}),ir:1};ch++}}else if(x?.ir){delete x.ir;if(!Object.keys(x).length)delete league.inj[id];ch++}}
-  ROSTER_TS=new Date().toISOString();memoReset();if(ch)refresh();else try{renderSD()}catch(e){}}).catch(()=>{})}
+  ROSTER_TS=new Date().toISOString();memoReset();if(ch)refresh();else try{renderSD()}catch(e){}
+  pollMoves(+js.scoringPeriodId||0,tn,e2p)}).catch(()=>{})}
+// league transactions straight from ESPN too (the GitHub pulse that used to supply them runs only every 1–2 hours)
+function pollMoves(sp,tn,e2p){if(!sp)return;const base=ESPN_LIVE.split('?')[0];
+ Promise.all([sp-1,sp].filter(x=>x>0).map(per=>fetch(`${base}?view=mTransactions2&scoringPeriodId=${per}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null))).then(arr=>{
+  const mv=[],keys=new Set();
+  for(const tj of arr)for(const t of tj?.transactions||[]){if(t.status!=='EXECUTED')continue;const ms=t.processDate||t.proposedDate;if(!ms)continue;
+   for(const it of t.items||[]){if(!['ADD','DROP','TRADE'].includes(it.type))continue;const pid=e2p[it.playerId];if(!pid)continue;
+    const typ=it.type.toLowerCase(),fr=tn[it.fromTeamId],to=tn[it.toTeamId],team=typ==='add'?to:fr;if(!team)continue;
+    const ts=new Date(ms).toISOString().slice(0,19)+'Z',k=ts+pid+typ;if(keys.has(k))continue;keys.add(k);
+    const m={t:ts,d:ymd(new Date(ms)),id:pid,type:typ,team};if(typ==='trade'&&to)m.to=to;mv.push(m)}}
+  if(!mv.length&&!arr.some(Boolean))return;const sig=JSON.stringify(mv.map(m=>m.t+m.id+m.type));if(sig===LIVEMV.sig)return;
+  LIVEMV=mv.sort((a,b)=>a.t<b.t?1:-1);LIVEMV.sig=sig;memoReset();refresh()})}
 setInterval(()=>{if(document.visibilityState==='visible')pollRosters()},2*60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollRosters(true)});
 const JUNK=/^(which|who has|who is|what|how many|ranking|quiz)\b|most consecutive|career points|in (nhl |league )?history|\b(MLB|NFL|NBA|NBA's)\b|board of governors|highlights|preview|betting|NHL Tonight|matchup against|into matchup|come into|bring .* streak into| vs\.? | takes on |game recap|odds|how to watch/i;
@@ -2612,7 +2624,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797271596';
+const BUILD='1797280103';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
