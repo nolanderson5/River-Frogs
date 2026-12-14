@@ -775,7 +775,7 @@ function myBriefing(){const mt=myTeam();if(!mt||!linked())return [];const out=[]
  // young keeper sleeper on waivers
  {const yk=P.filter(p=>status(p)==='free'&&!hurt(p)&&p.age&&p.age<=22&&p.gp>=10&&(p.proj??0)>=repl[p.pos]-.2).sort((a,b)=>b.proj-a.proj)[0];if(yk)add(3,`<b>Keeper sleeper:</b> <a data-id="${esc(yk.id)}">${esc(yk.n)}</a>, ${yk.age}, is free. Grab him now and he’d cost a round ${keeperInfo(yk).cost} pick to keep.`)}
  // watch list
- {const w=WL(),T0=Date.now(),ev=(ui.wlog||[]).filter(x=>w[x.id]&&byId[x.id]&&T0-Date.parse(x.t)<2*864e5);const av=ev.filter(x=>x.k==='avail'&&status(byId[x.id])==='free');
+ {const w=WL(),T0=Date.now(),ev=(ui.wlog||[]).filter(x=>w[x.id]&&byId[x.id]&&T0-Date.parse(x.t)<2*864e5);const av=[...new Map(ev.filter(x=>x.k==='avail'&&status(byId[x.id])==='free'&&!(myTeam()&&String(x.txt||'').includes('Dropped by '+myTeam()))).map(x=>[x.id,x])).values()];
   if(av.length)add(8.5,`<b>From your watch list:</b> ${av.slice(0,2).map(x=>`<a data-id="${esc(x.id)}">${esc(byId[x.id].n)}</a>`).join(' and ')} ${av.length>1?'were':'was'} dropped and ${av.length>1?'are':'is'} available.`);
   else{const up=ev.find(x=>x.k==='up');if(up)add(4.2,`<b>Watch list:</b> <a data-id="${esc(up.id)}">${esc(byId[up.id].n)}</a>. ${esc(up.txt)}`)}}
  return out.sort((a,b)=>b.sc-a.sc).slice(0,5)}
@@ -2133,7 +2133,7 @@ function wLog(id,kind,txt){(ui.wlog=ui.wlog||[]).unshift({id,k:kind,t:new Date()
 // compare each watched player with what we saw last time and log anything that changed
 function watchDiff(){const w=WL(),pops=[];
  for(const id in w){const p=byId[id];if(!p)continue;const o=w[id].s||{},n=wSnap(p);
-  if(linked()&&o.o){if(o.o!=='free'&&n.o==='free'){wLog(id,'avail',`Dropped by ${o.o}. Available now.`);pops.push(`<b>${esc(p.n)}</b> was dropped and is available`)}
+  if(linked()&&o.o){if(o.o!=='free'&&n.o==='free'&&o.o!==myTeam()){wLog(id,'avail',`Dropped by ${o.o}. Available now.`);pops.push(`<b>${esc(p.n)}</b> was dropped and is available`)}
    else if(o.o==='free'&&n.o!=='free')wLog(id,'gone',n.o===myTeam()?'Added to your team.':`Picked up by ${n.o}.`);
    else if(o.o!=='free'&&n.o!=='free'&&o.o!==n.o)wLog(id,'move',n.o===myTeam()?`Traded to your team from ${o.o}.`:`Traded from ${o.o} to ${n.o}.`)}
   if(o.inj!==n.inj){if(!n.inj)wLog(id,'up','Back from injury.');else wLog(id,'hurt',`Injury update: ${n.inj}.`)}
@@ -2571,7 +2571,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797265044';
+const BUILD='1797265392';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
