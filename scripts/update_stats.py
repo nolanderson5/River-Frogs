@@ -394,13 +394,13 @@ def main():
         try:
             mem = {m.get('id'): (m.get('firstName') or m.get('displayName') or '').strip() for m in js.get('members') or []}
             for tm in js.get('teams', []):
-                rec = ((tm.get('record') or {}).get('overall') or {})
+                trec = ((tm.get('record') or {}).get('overall') or {})
                 tinfo[teams[tm['id']]] = {
                     'id': tm['id'], 'abbrev': tm.get('abbrev') or '', 'logo': tm.get('logo') or '', 'oid': (tm.get('owners') or [None])[0],
                     'mgr': [mem.get(o) for o in (tm.get('owners') or []) if mem.get(o)][:2],
-                    'w': rec.get('wins', 0), 'l': rec.get('losses', 0), 't': rec.get('ties', 0),
-                    'pf': round(f(rec.get('pointsFor', 0)), 1), 'pa': round(f(rec.get('pointsAgainst', 0)), 1),
-                    'seed': tm.get('playoffSeed'), 'streak': f"{(rec.get('streakType') or '')[:1]}{rec.get('streakLength') or ''}"}
+                    'w': trec.get('wins', 0), 'l': trec.get('losses', 0), 't': trec.get('ties', 0),
+                    'pf': round(f(trec.get('pointsFor', 0)), 1), 'pa': round(f(trec.get('pointsAgainst', 0)), 1),
+                    'seed': tm.get('playoffSeed'), 'streak': f"{(trec.get('streakType') or '')[:1]}{trec.get('streakLength') or ''}"}
             # logos saved in the repo (logos/<ESPN team id>.png|jpg|svg) win: ESPN hides uploaded logos from logged-out viewers
             for nm_, t_ in tinfo.items():
                 for ext in ('png', 'jpg', 'jpeg', 'svg', 'webp'):
