@@ -543,13 +543,15 @@ def main():
                 ss = ((js.get('settings') or {}).get('scheduleSettings')) or {}
                 spn = int(js.get('scoringPeriodId') or 0)
                 pday = lambda i: (today - timedelta(days=spn - int(i))).isoformat()
-                mp = {}
-                for k, v in (ss.get('matchupPeriods') or {}).items():
-                    v = [int(x) for x in v or []]
-                    if v and spn:
-                        mp[str(k)] = [pday(min(v)), pday(max(v))]
+                mp, raw = {}, ss.get('matchupPeriods') or {}
+                # hockey leagues usually list matchup periods as ids, not day-level scoring periods: only date them when they really are days
+                if spn and raw and max((int(x) for v in raw.values() for x in (v or [0])), default=0) > len(raw):
+                    for k, v in raw.items():
+                        v = [int(x) for x in v or []]
+                        if v:
+                            mp[str(k)] = [pday(min(v)), pday(max(v))]
                 po = {'teams': ss.get('playoffTeamCount'), 'len': ss.get('playoffMatchupPeriodLength') or 1,
-                      'reg': ss.get('matchupPeriodCount'), 'mp': mp}
+                      'reg': ss.get('matchupPeriodCount'), 'n': len(raw) or None, 'mp': mp}
                 log.append(f"Playoffs: {po['teams']} teams, rounds of {po['len']} week(s) after week {po['reg']}; {len(mp)} matchup periods dated")
             except Exception as e:
                 log.append(f'playoff settings failed: {str(e)[:60]}')

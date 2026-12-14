@@ -1359,9 +1359,9 @@ function poWeeks(){
  const po=league?.po,W=league?.weeks||{},w1=D.season?.w1,reg=po?.reg||Math.max(0,...Object.keys(W).map(Number));if(!w1||!reg)return null;
  const curCalc=Math.round((mondayOf(new Date())-pdate(w1))/6048e5)+1,off=linked()&&league.cur?league.cur-curCalc:0;
  const monN=n=>ymd(new Date(pdate(w1).getTime()+(n-1-off)*6048e5)),last=allDays().at(-1)?.d;
- let wk=[];const est=!(po?.mp&&Object.keys(po.mp).some(k=>+k>reg));
- if(!est)wk=Object.keys(po.mp).map(Number).filter(k=>k>reg).sort((a,b)=>a-b).map(k=>({n:k,a:po.mp[k][0],b:po.mp[k][1]}));
- else for(let n=reg+1;n<=reg+4;n++){const a=monN(n);if(last&&a>last)break;wk.push({n,a,b:ymd(new Date(pdate(a).getTime()+6*864e5))})}
+ let wk=[];const mpk=Object.keys(po?.mp||{}),dated=mpk.some(k=>+k>reg&&po.mp[k][0]!==po.mp[k][1]),pn=po?.n||mpk.length,est=!dated&&!(pn>reg);
+ if(dated)wk=Object.keys(po.mp).map(Number).filter(k=>k>reg).sort((a,b)=>a-b).map(k=>({n:k,a:po.mp[k][0],b:po.mp[k][1]}));
+ else for(let n=reg+1;n<=(pn>reg?pn:reg+4);n++){const a=monN(n);if(last&&a>last)break;wk.push({n,a,b:ymd(new Date(pdate(a).getTime()+6*864e5))})}
  if(!wk.length)return null;
  const len=Math.max(1,po?.len||1),rounds=[];wk.forEach((w,i)=>{const r=Math.floor(i/len);(rounds[r]=rounds[r]||{r:r+1,weeks:[],a:w.a,b:w.b}).weeks.push(w.n);rounds[r].b=w.b});
  for(const R of rounds){R.days={};R.tg={};for(const x of allDays()){if(x.d<R.a||x.d>R.b||!x.g?.length)continue;const s=new Set(x.g.flat());R.days[x.d]=s;for(const t of s)R.tg[t]=(R.tg[t]||0)+1}}
@@ -2522,7 +2522,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797258263';
+const BUILD='1797258637';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
