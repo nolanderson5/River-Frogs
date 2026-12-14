@@ -1391,12 +1391,15 @@ function lrStat(p){const inj=injTag(p);if(inj)return {k:'hurt',t:inj};const T=ym
  if(gm?.state==='in')return {k:'live',t:`${home?'vs':'@'} ${o} · ${gm.det}`};if(gm?.state==='post')return {k:'fin',t:`${home?'vs':'@'} ${o} · Final ${gm.a.sc}–${gm.h.sc}`};
  return {k:'on',t:`${home?'vs':'@'} ${o}${gm?.t?' · '+new Date(gm.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}`}}
 function lrForm(p){if(p.pos==='G'||p.recPpg==null||!p.ppg||!(p.rec?.gp>=4))return '';const r=p.recPpg/p.ppg;return r>=1.25?'<span class="lfh">▲ Hot</span>':r<=.7?'<span class="lfc">▼ Cold</span>':''}
-function lrRow(p){const tc=TC[p.t]||['#0b1f33','#174a7c'],st=lrStat(p),L=locks(),K=myKeeperIds();
+function lrRow(p){const tc=TC[p.t]||['#0b1f33','#174a7c'],st=lrStat(p),dr=D.draft?.[p.id],kept=dr?.k&&TT(dr.team)===TT(myTeam());
  const sub=[esc(slotOf(p)),esc(lrRole(p))].filter(Boolean).join(' · ');
- const mark=L.has(p.id)?'<span class="lmk" title="Untouchable">●</span>':'';
+ // right side: season pts/g, then today's points once his game starts, otherwise his last-10 average (green when well above season, red when well below)
+ const T=ymd(new Date()),tod=(st.k==='live'||st.k==='fin')&&GN?.d===T?GN.snap?.[String(p.eid)]?.tot:null;
+ let r2='';if(tod!=null)r2=`<small class="ltd">${f1(tod)} today</small>`;else{const rows=glRows(p);if(rows&&rows.length>=3&&p.pos!=='G'){const l=rows.slice(-10),a=l.reduce((s,x)=>s+glPts(p,x),0)/l.length,r=p.ppg?a/p.ppg:1;
+  r2=`<small class="${r>=1.15?'lup':r<=.8?'ldn':''}">${f1(a)} last ${l.length}</small>`}}
  return `<button class="lrw" data-lr="${esc(p.id)}"><span class="lav" style="background:${tc[0]}">${esc(p.t)}</span>
- <span class="lmid"><span class="lnm">${esc(p.n)}${mark}${K.has(p.id)?'<span class="lkp">Keeper</span>':''}</span><span class="lsub">${sub}</span><span class="lst ${st.k}">${st.k==='live'?'<i class="ldot"></i>':''}${esc(st.t)}${lrForm(p)?' · ':''}${lrForm(p)}</span></span>
- <span class="lrt2"><b>${f1(p.ppg)}</b><span class="lsp">${lrSpark(p)}</span></span><span class="lchev">›</span></button>`}
+ <span class="lmid"><span class="lnm">${esc(p.n)}${kept?'<span class="lkp">Kept</span>':''}</span><span class="lsub">${sub}</span><span class="lst ${st.k}">${st.k==='live'?'<i class="ldot"></i>':''}${esc(st.t)}</span></span>
+ <span class="lrt2"><b>${f1(p.ppg)}</b>${r2||'<small>pts/g</small>'}</span><span class="lchev">›</span></button>`}
 function renderLR(){const on=lrOn();$('rvT').hidden=!(frogsOK()&&linked()&&myTeam());$('lr').hidden=!on;$('hMine').hidden=on;
  for(const b of $('rvT').querySelectorAll('button'))b.setAttribute('aria-pressed',String((b.dataset.v==='lr')===on));if(!on)return;
  const mine=P.filter(p=>status(p)==='mine'),T=ymd(new Date()),d=allDays().find(x=>x.d===T),tms=new Set((d?.g||[]).flat());
@@ -1407,7 +1410,7 @@ function renderLR(){const on=lrOn();$('rvT').hidden=!(frogsOK()&&linked()&&myTea
  const fb=[['all','All'],['today','Playing today'],['hot','Hot'],['hurt','Injured']].map(([k,l])=>`<button data-lrf="${k}" aria-pressed="${f===k}">${l}</button>`).join('');
  $('lr').innerHTML=`<div class="lsum"><div><b>${play.length}</b><span>playing today</span></div><div><b>${live}</b><span>live now</span></div><div><b>${act.length}</b><span>active</span></div><div><b>${ir.length}</b><span>on IR</span></div></div>
  <div class="lflt" role="group" aria-label="Filter">${fb}</div>`+(grp.some(g=>g[1].length)?grp.filter(g=>g[1].length).map(([h,ps])=>`<div class="lgrp"><div class="lgh">${h}<span>${ps.length}</span></div><div class="lbox">${ps.map(lrRow).join('')}</div></div>`).join(''):'<div class="lempty">Nobody here right now.</div>')
- +`<p class="lfoot">Points per game this season · line shows the last 10 games. Tap a player, then swipe to move through your roster.</p>`;
+ +`<p class="lfoot">Big number: points per game this season. Below it: his last 10 games (green = running hot, red = cold), or today’s points once his game starts. “Kept” = one of your keepers this season. Tap a player, then swipe to move through your roster.</p>`;
  if(!GL)loadGL().then(()=>{if(lrOn())renderLR()})}
 document.addEventListener('click',e=>{const t=e.target.closest('#rvT button');if(t){ui.rv=t.dataset.v;save();renderLR();return}const fl=e.target.closest('[data-lrf]');if(fl){ui.lrf=fl.dataset.lrf;save();renderLR();return}
  const c=e.target.closest('[data-lr]');if(c){openCard(c.dataset.lr);return}
@@ -2817,7 +2820,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797282494';
+const BUILD='1797282805';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -3333,6 +3336,11 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .rbbub{cursor:pointer;animation:rbPop .25s ease-out}@keyframes rbPop{from{opacity:0;transform:translateY(3px)}}
 .rbbt{font:700 6.4px -apple-system,BlinkMacSystemFont,"Inter",sans-serif;fill:#14212b}.rbbs{font:500 5.2px -apple-system,BlinkMacSystemFont,"Inter",sans-serif;fill:#4b5a66}
 .rbbody{transition:transform .2s}
+</style>
+<style>
+.lrt2{min-width:80px}.lrt2 small{font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lrt2 small.lup{color:#1a8f55;font-weight:600}.lrt2 small.ldn{color:#d33a2f;font-weight:600}.lrt2 small.ltd{color:var(--ink);font-weight:700}
+.lkp{color:#6b4fd8;background:rgba(122,90,245,.1)}
 </style>
 </body>
 </html>
