@@ -2423,6 +2423,8 @@ function renderHQ(){try{renderRadar()}catch(e){}const box=$('hq');if(!box)return
  const pick=Object.keys(WL()).filter(id=>byId[id]&&!A[id]).slice(0,12);
  box.innerHTML=`${act.length?`<div class="box">${act.map(card).join('')}</div>`:''}${fin.length?`<div class="crs-t" style="border:0;padding-left:2px">Reports</div><div class="box">${fin.map(card).join('')}</div>`:''}
  ${pick.length?`<p class="mute" style="font-size:13px;margin:12px 2px 6px">Send a scout after someone on your watch list:</p><div class="chips hqpick">${pick.map(id=>`<button data-asgp="${esc(id)}">${esc(byId[id].n)}</button>`).join('')}</div>`:!act.length&&!fin.length?`<div class="empty" style="text-align:left">Open any player’s card and tap a length under <b>Assign a scout</b>. The scout writes up every game he plays, flags role changes, news and injuries, then brings back a call: add him, keep watching, or pass.</div>`:''}`}
+const dfoH=p=>{const L=D.lines?.[p.t],u=L?.url||`https://www.dailyfaceoff.com/teams/${DFO_SLUG[p.t]||''}/line-combinations`;if(!DFO_SLUG[p.t]&&!L?.url)return '';
+ return `<div class="dfo2"><a href="${esc(u)}" target="_blank" rel="noopener">📋 ${esc(p.t)} line combos on Daily Faceoff ↗</a>${p.pos==='G'?`<a href="https://www.dailyfaceoff.com/starting-goalies/" target="_blank" rel="noopener">🥅 Starting goalies ↗</a>`:''}</div>`};
 function openCard(id){
  const p=byId[id];if(!p)return;const g=p.pos==='G',s=status(p),a=action(p);
  const tc=TC[p.t]||['#0b1f33','#174a7c'],posN=g?'Goalie':p.pos==='D'?'Defenseman':({C:'Center',L:'Left wing',R:'Right wing'}[p.sl]||'Forward');
@@ -2463,6 +2465,7 @@ function openCard(id){
  <div id="cOver" ${ct==='over'?'':'hidden'}>
  ${doctorH(p)?'':injP}
  ${(()=>{const [vt,vc]=verdictOf(p);return `<div class="panel verdictp" data-v="${vc}"><div class="vt">${esc(vt)}</div><div class="take">${esc(note(p))}</div>${protectedWhy(p)?`<p class="vwhy">🔒 ${esc(protectedWhy(p))}</p>`:''}${quipFor(p)}</div>`})()}
+ ${dfoH(p)}
  ${doctorH(p)}
  ${s==='mine'&&doctorH(p)?'':keepCutH(p)}
  <div id="cL5"></div>
@@ -2479,7 +2482,7 @@ function openCard(id){
  <div class="panel"><h3>${g?'Underlying numbers':'Underlying numbers · is it real?'}</h3>${under}</div>
  </div>
  ${linked()?'':`<div class="panel"><h3>Roster status ${guessed(p)?'· currently a guess':''}</h3><div class="seg" role="group" aria-label="Roster status">${['mine','taken','free'].map(k=>`<button data-st="${k}" aria-pressed="${s===k&&!guessed(p)}">${k==='mine'?'Mine':k==='taken'?'Taken':'Available'}</button>`).join('')}</div></div>`}
- ${(()=>{const L=D.lines?.[p.t],u=L?.url||`https://www.dailyfaceoff.com/teams/${DFO_SLUG[p.t]||''}/line-combinations`;return DFO_SLUG[p.t]||L?.url?`<p class="dfo"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(p.t)} lines on Daily Faceoff ↗</a>${L?.upd?` <span>· updated ${esc(L.upd)}</span>`:''}</p>`:''})()}
+
  <div class="scoutbar">${frogsOK()?`<button class="scoutbtn" data-scout="1"><span class="sb1">📊</span><span><b>Evaluate this player</b><small>Role, chances and luck · test version</small></span><span class="sb2">›</span></button>${asgBtnH(p)}`:''}
  <div class="acts2">${s==='mine'&&myTeam()?`<button data-tr="give">🔁 Shop him in a trade</button><button data-lock="1" class="${locks().has(id)?'on':''}">${locks().has(id)?'🔒 Untouchable':'🔓 Mark untouchable'}</button>`:s==='taken'&&linked()?`<button data-tr="get">🎯 Build a trade package for him</button>`:''}</div></div>`;
  $('card').dataset.id=id;if(!$('card').open)$('card').showModal();countUp($('css'));$('cb').scrollTop=0;loadGL().then(()=>fillGL(p));
@@ -2567,7 +2570,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797264024';
+const BUILD='1797264328';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -3003,6 +3006,9 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 <style>
 .brief.inagm{margin-top:12px}
 .sdc{background:var(--soft);font-size:13.5px}
+</style>
+<style>
+.dfo2{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}.dfo2 a{flex:1 1 auto;text-align:center;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:13.5px;font-weight:600;text-decoration:none}
 </style>
 </body>
 </html>
