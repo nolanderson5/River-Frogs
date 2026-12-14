@@ -2169,9 +2169,11 @@ function toggleWatch(id){const p=byId[id];if(!p)return;const w=WL();
 function cardStar(p){const b=$('cw'),on=watched(p.id);b.textContent=on?'★':'☆';b.setAttribute('aria-label',on?'Remove from watch list':'Add to watch list');b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)}
 function wLog(id,kind,txt){(ui.wlog=ui.wlog||[]).unshift({id,k:kind,t:new Date().toISOString(),txt});ui.wlog=ui.wlog.filter(x=>Date.now()-Date.parse(x.t)<7*864e5).slice(0,150)}
 // compare each watched player with what we saw last time and log anything that changed
-function watchDiff(){const w=WL(),pops=[];
+function watchDiff(){const w=WL(),pops=[],rt=ROSTER_TS||D?.league_ts||'';
  for(const id in w){const p=byId[id];if(!p)continue;const o=w[id].s||{},n=wSnap(p);
-  if(linked()&&o.o){if(o.o!=='free'&&n.o==='free'&&o.o!==myTeam()){wLog(id,'avail',`Dropped by ${o.o}. Available now.`);pops.push(`<b>${esc(p.n)}</b> was dropped and is available`)}
+  // only compare rosters when what we have now is at least as fresh as what we saw last time (on open, the saved file can be older than this phone's last look)
+  const stale=o.rt&&rt&&rt<o.rt;if(stale){n.o=o.o;n.rt=o.rt}else n.rt=rt;
+  if(linked()&&o.o&&!stale){if(o.o!=='free'&&n.o==='free'&&o.o!==myTeam()){wLog(id,'avail',`Dropped by ${o.o}. Available now.`);pops.push(`<b>${esc(p.n)}</b> was dropped and is available`)}
    else if(o.o==='free'&&n.o!=='free')wLog(id,'gone',n.o===myTeam()?'Added to your team.':`Picked up by ${n.o}.`);
    else if(o.o!=='free'&&n.o!=='free'&&o.o!==n.o)wLog(id,'move',n.o===myTeam()?`Traded to your team from ${o.o}.`:`Traded from ${o.o} to ${n.o}.`)}
   if(o.inj!==n.inj){if(!n.inj)wLog(id,'up','Back from injury.');else wLog(id,'hurt',`Injury update: ${n.inj}.`)}
@@ -2181,7 +2183,7 @@ function watchDiff(){const w=WL(),pops=[];
  if(pops.length)setTimeout(()=>toast('★ '+pops.slice(0,3).join(' · ')),500)}
 // what is worth knowing about a watched player right now (best first)
 function watchNotes(p){const out=[],T=Date.now(),w=WL()[p.id]||{},free=status(p)==='free';
- for(const x of (ui.wlog||[]))if(x.id===p.id&&T-Date.parse(x.t)<3*864e5)out.push({sc:x.k==='avail'?10:x.k==='hurt'?7:x.k==='up'?6:4,txt:x.txt,cls:x.k==='avail'||x.k==='up'?'a-add':x.k==='hurt'||x.k==='down'?'a-sell':'a-drop'});
+ for(const x of (ui.wlog||[]))if(x.id===p.id&&T-Date.parse(x.t)<3*864e5&&!(x.k==='avail'&&!free))out.push({sc:x.k==='avail'?10:x.k==='hurt'?7:x.k==='up'?6:4,txt:x.txt,cls:x.k==='avail'||x.k==='up'?'a-add':x.k==='hurt'||x.k==='down'?'a-sell':'a-drop'});
  if(GST[p.id]&&!out.some(o=>/start in net/.test(o.txt)))out.push({sc:5,txt:`${gsWord(GST[p.id])} to start today.`,cls:gsCls(GST[p.id])});
  const pn=D.pnotes?.[p.n];if(pn&&ageDays(pn.date)<=2)out.push({sc:5.5,txt:pn.head,cls:'a-buy',news:1});
  else{const nw=(freshNews()||[]).find(x=>x.player===p.n&&ageDays(x.date)<=2);if(nw)out.push({sc:5,txt:nw.text,cls:nw.impact==='down'?'a-sell':nw.impact==='up'?'a-add':'a-watch',news:1})}
@@ -2610,7 +2612,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797269077';
+const BUILD='1797269637';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
