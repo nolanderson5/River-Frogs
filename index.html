@@ -2090,8 +2090,9 @@ document.addEventListener('scroll',()=>{LAST_SCROLL=Date.now()},{capture:true,pa
 document.addEventListener('touchmove',()=>{LAST_SCROLL=Date.now()},{capture:true,passive:true});
 document.addEventListener('click',e=>{if(Date.now()-LAST_SCROLL<350&&e.target.closest&&e.target.closest('dialog')){e.stopPropagation();e.preventDefault()}},true);
 const outsideBox=(dlg,e)=>{if(e.target!==dlg)return false;const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom||(e.clientX===0&&e.clientY===0)};
-function openSheet(html){$('shb').dataset.wr='';$('shb').innerHTML=html;if(!$('sheet').open)$('sheet').showModal();$('shb').scrollTop=0}
+function openSheet(html){$('shb').dataset.wr='';$('shb').dataset.gn='';$('shb').innerHTML=html;if(!$('sheet').open)$('sheet').showModal();$('shb').scrollTop=0}
 $('shx').addEventListener('click',()=>$('sheet').close());
+$('sheet').addEventListener('close',()=>{$('shb').dataset.gn=''});
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet')){if(outsideBox($('sheet'),e))$('sheet').close();return}const b=e.target.closest('[data-pid]');if(b){$('sheet').close();openCard(b.dataset.pid)}});
 function rumorSheet(x){const heat={hot:'Hot',warm:'Warm',cold:'Long shot'}[x.heat]||'Warm';
  const ps=(x.players||[]).map(n=>byId[slug(n)]).filter(Boolean);
@@ -2633,7 +2634,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797280411';
+const BUILD='1797280522';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
