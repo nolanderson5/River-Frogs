@@ -1677,7 +1677,11 @@ function rbIceNow0(){if(RB.iceF!=null)return RB.iceF;const st=t=>(rbLiveG(t)||sb
  if(Date.now()>=t0-150*6e4&&(P.some(p=>status(p)==='mine'&&!hurt(p)&&tdy.has(p.t)&&st(p.t)!=='post')||o?.list.some(x=>tdy.has(x.p.t)&&st(x.p.t)!=='post')))return 'pre';return RB.wx&&RB.wx.t<=30?'cold':''}
 function rbState(p){const inj=injTag(p);if(isIR(p)||(inj&&hurt(p)))return {k:'hurt',why:inj||'IR'};const T=ymd(new Date()),d=allDays().find(x=>x.d===T),g=d?.g?.find(x=>x.includes(p.t));
  const pts=GN?.d===T?GN.snap?.[String(p.eid)]?.tot:null;if(!g)return {k:'rest'};const home=g[1]===p.t,opp=home?g[0]:g[1],vs=`${home?'vs':'@'} ${opp}`,gm=rbLiveG(p.t)||sbGame(p.t);
- if(gm?.state==='in')return {k:'swim',pts,det:gm.det,vs};if(gm?.state==='post')return {k:'done',pts,vs,sc:`${gm.a.sc}–${gm.h.sc}`};return {k:'wait',vs,t:gm?.t}}
+ const q=rbGTD(p),sn=GN?.d===T?GN.snap?.[String(p.eid)]:null,act=!!sn&&(!!sn.tot||Object.values(sn.raw||{}).some(v=>+v>0));
+ if(gm?.state==='in')return q&&sn&&!act?{k:'gtd',vs,lean:q,det:gm.det,live:1}:{k:'swim',pts,det:gm.det,vs};if(gm?.state==='post')return q&&sn&&!act?{k:'rest',scr:1}:{k:'done',pts,vs,sc:`${gm.a.sc}–${gm.h.sc}`};return q?{k:'gtd',vs,t:gm?.t,lean:q}:{k:'wait',vs,t:gm?.t}}
+// game-time decision: day-to-day on the injury report, or the morning check isn't sure he plays. 'out' = morning check leans out (crutches), 'q' = waiting on word
+function rbGTD(p){const T=ymd(new Date()),g=D.gtd?.date===T?D.gtd.players?.[p.id]:null;if(g){const c=String(g.play||'').toLowerCase();if(['in','play','yes','playing','confirmed'].includes(c))return '';return c==='out'?'out':'q'}
+ const t=injTag(p);return t==='Day-to-day'||t==='Questionable'||t==='DTD'?'q':''}
 const rbOkL=(x,y)=>y>=146&&y<=211&&x>46&&x<rbL(y)-24&&!(x<64&&y<194);
 const rbOkR=(x,y)=>y>=160&&y<=211&&x>rbR(y)+20&&x<372;
 // how much room a spot has: 1 = a frog-and-label's width from the nearest other critter (scaled for distance)
@@ -1685,6 +1689,7 @@ function rbGap(x,y,self){let m=9;const chk=(F,wx,wy)=>{const s=(rbScale(y)+rbSca
  for(const F of Object.values(RB.frogs))if(F.el&&F.id!==self&&!F.busy&&!F.home&&F.k!=='swim')chk(F,26,16);for(const F of Object.values(RB.ofr||{}))chk(F,18,13);return m}
 const RB_DOOR=[34,189];
 function rbSpot(k,i,n,self){const r=(a,b)=>a+Math.random()*(b-a);if(k==='done'||k==='home')return [...RB_DOOR];
+ if(k==='gtd')return [[rbL(174)-9,174],[rbL(188)-12,188],[rbL(162)-8,162],[rbL(200)-14,200]][i%4];
  if(k==='hurt')return [[336,204],[384,206],[350,212],[372,213],[328,214],[392,214]][i%6];
  if(k==='wait'){if(RB.ice==='pre')return byId[self]?.pos==='G'?rbGoalieSpot(true):rbRinkSpot(self);if(i<5){const y=150+i*14;return [rbL(y)-8-(i%2)*14,y]}k='rest'}
  if(k==='swim'){if(RB.ice==='game')return byId[self]?.pos==='G'?rbGoalieSpot(true):rbRinkSpot(self);return rbMid((((i*0.137)+Math.random()*0.05)%0.85)+0.02)}
@@ -1723,6 +1728,7 @@ function rbFrogSVG(p,st){const act=st.k==="wait"&&RB.ice==="pre"?(p.pos==="G"?""
   <g class="rbpup"><circle cx="-3.4" cy="-5.7" r="1" fill="#1b2a1b"/><circle cx="4.4" cy="-5.7" r="1" fill="#1b2a1b"/><circle cx="-3.05" cy="-6.1" r=".38" fill="#fff"/><circle cx="4.75" cy="-6.1" r=".38" fill="#fff"/></g></g><circle cx="-5.7" cy="-2.7" r="1" fill="#ff8a8a" opacity=".45"/><circle cx="5.7" cy="-2.7" r="1" fill="#ff8a8a" opacity=".45"/><path d="M-2.2 -2.6 Q0 -1.5 2.2 -2.6" stroke="#2c5e2a" stroke-width=".8" fill="none" stroke-linecap="round"/>
   ${G?'<path d="M-3 -3.6 V-1.6 M0 -3.4 V-1.4 M3 -3.6 V-1.6 M-3.6 -2.6 H3.6" stroke="#cfd5da" stroke-width=".5" fill="none"/>':''}${st.k==='swim'?`<path d="M-7.6 -4.6 Q-7.9 -12.8 0 -13 Q7.9 -12.8 7.6 -4.6 L5.8 -4.6 Q5.2 -6.6 3.9 -6.8 L-3.9 -6.8 Q-5.2 -6.6 -5.8 -4.6Z" fill="${j1}"/><path d="M-6.6 -10 Q0 -12.4 6.6 -10" stroke="${j2}" stroke-width=".8" fill="none"/><rect x="-8" y="-6.4" width="2.6" height="3.8" rx=".9" fill="${j1}"/><rect x="5.4" y="-6.4" width="2.6" height="3.8" rx=".9" fill="${j1}"/><path d="M-5.8 -6.9 H5.8 L5.2 -4.5 H-5.2Z" fill="#d6ecff" opacity=".5" stroke="#8fa6b8" stroke-width=".35"/>${G?'':`<path d="M6.4 0 L12.6 8.8 L16.6 8.6" stroke="#222" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.6 8.8 H16.6" stroke="#fff" stroke-width=".8"/>`}`:''}
   ${st.k==='hurt'?'<text class="rbz" x="7" y="-9">z</text><text class="rbz z2" x="10" y="-13">z</text><path d="M-8 2 Q0 6.4 8 2 L7 5.6 Q0 8.4 -7 5.6Z" fill="#7aa7d9"/><path d="M-6 3.6 L6 3.6 M-5 5 L5 5" stroke="#5b86b8" stroke-width=".5"/>':''}${act==='tape'?'<g><path d="M7 5 L9.6 -11" stroke="#222" stroke-width="1.1" stroke-linecap="round"/><path d="M7 5 L11.2 5.4" stroke="#222" stroke-width="1.7" stroke-linecap="round"/><g class="rbtape"><rect x="8" y="-7" width="2.8" height="1.6" rx=".6" fill="#fff" stroke="#aab" stroke-width=".3"/></g><path d="M8.9 -9.6 L9.4 -6.6" stroke="#fff" stroke-width="1.3"/></g>':act==='dangle'?'<g><path d="M5 1 L11 8.8 L14.8 8.6" stroke="#222" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse class="rbdpk" cx="13" cy="9.6" rx="1.5" ry=".65" fill="#111"/></g>':''}</g>${no?`<text x="0" y="4.3" text-anchor="middle" class="rbno" style="fill:${ink};stroke:${j2}">${esc(no)}</text>`:''}
+  ${st.k==='gtd'?(st.lean==='out'?'<g><path d="M-10.5 8.5 L-9.6 -1.6 M10.5 8.5 L9.6 -1.6" stroke="#aab4bc" stroke-width="1.1" stroke-linecap="round"/><path d="M-11.6 -1.8 H-7.6 M7.6 -1.8 H11.6" stroke="#5d6b75" stroke-width="1.5" stroke-linecap="round"/><path d="M-10.2 3.2 H-9 M9 3.2 H10.2" stroke="#5d6b75" stroke-width="1" stroke-linecap="round"/></g>':'<path d="M8.4 6.8 L10.8 -9" stroke="#222" stroke-width="1.1" stroke-linecap="round"/><path d="M8.4 6.8 L12.4 7.2" stroke="#222" stroke-width="1.7" stroke-linecap="round"/>')+'<g transform="translate(0,-14.6)"><rect x="-8.6" y="-3.6" width="17.2" height="6.4" rx="3.2" fill="'+(st.lean==='out'?'#e67e22':'#f1c40f')+'" stroke="#fff" stroke-width=".6"/><text x="0" y="1.3" text-anchor="middle" style="font:800 4px -apple-system,sans-serif;fill:#2b1d05">GTD</text></g>':''}
   ${st.k==='done'&&st.pts!=null?`<g transform="translate(10,-16)"><line x1="0" y1="6" x2="0" y2="14" stroke="#6b4a2e" stroke-width="1.2"/><rect x="-8" y="-2" width="16" height="9" rx="2" fill="${glow?'#f6d36b':'#efd9b2'}" stroke="#6b4a2e" stroke-width=".7"/><text x="0" y="4.6" text-anchor="middle" class="rbsg">${f1(st.pts)}</text></g>`:''}
   <g class="rbtag"><rect x="${(-lw/2).toFixed(1)}" y="9.4" width="${lw.toFixed(1)}" height="7.4" rx="3.7"/><text x="0" y="14.9" text-anchor="middle" class="rbl">${esc(lab)}</text></g></g>`}
 function rbPlace(F,x,y,anim){F.x=x;F.y=y;const s=rbScale(y);F.el.style.transition=anim?'':'none';F.el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${s.toFixed(3)})`);
@@ -1732,7 +1738,7 @@ function rbBubble(F,txt,sub,open,keep){const L=$('rbFrogs');if(!L)return;if(!kee
  const w=Math.max(txt.length,sub?.length||0)*3.1+14,x=Math.min(Math.max(F.x,w/2+4),396-w/2),y=Math.max(F.y-22*rbScale(F.y),sub?26:18);
  g.innerHTML=`<rect x="${x-w/2}" y="${y-(sub?20:13)}" width="${w}" height="${sub?20:13}" rx="6" fill="#fff" opacity=".96"/><path d="M${F.x-3} ${y} L${F.x} ${y+4} L${F.x+3} ${y}Z" fill="#fff" opacity=".96"/><text x="${x}" y="${y-(sub?11:4.5)}" text-anchor="middle" class="rbbt">${esc(txt)}</text>${sub?`<text x="${x}" y="${y-3.5}" text-anchor="middle" class="rbbs">${esc(sub)}</text>`:''}`;
  L.appendChild(g);if(keep){setTimeout(()=>g.remove(),5000);return}RB.bub=g;clearTimeout(RB.bubT);RB.bubT=setTimeout(()=>{g.remove()},4500)}
-function rbNote(p,st){if(st.k==='hurt')return st.why==='IR'?'On IR, resting up':`${st.why}, resting up`;if(st.k==='rest')return 'No game today, chilling';
+function rbNote(p,st){if(st.k==='gtd')return st.live?`Game-time call · ${st.vs} · no shift yet`:`Game-time decision · ${st.vs}${st.t?' '+new Date(st.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}${st.lean==='out'?' · leaning out':' · waiting on word'}`;if(st.scr)return 'Didn’t play tonight';if(st.k==='hurt')return st.why==='IR'?'On IR, resting up':`${st.why}, resting up`;if(st.k==='rest')return 'No game today, chilling';
  if(st.k==='wait')return `${st.vs}${st.t?' · '+new Date(st.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}`;
  if(st.k==='swim')return `${st.vs} · ${st.det||'live'}${st.pts!=null?' · '+f1(st.pts)+' pts':''}`;return `${st.vs} · final ${st.sc||''}${st.pts!=null?' · '+f1(st.pts)+' pts':''}`}
 function renderRB(){try{renderRB0()}catch(e){console.error('Riverbank',e)}}
@@ -1761,16 +1767,18 @@ function renderRB0(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked(
  if(live){ui.rbIds=[...now];ui.rbNames=Object.fromEntries(mine.map(p=>[p.id,p.n]));try{localStorage.setItem(KEY,JSON.stringify(ui))}catch(e){}}else for(const id in RB.frogs)if(!now.has(id)){RB.frogs[id].el?.remove();delete RB.frogs[id]}
  const n=k=>mine.filter(p=>RB.frogs[p.id]?.k===k).length,sw=n('swim'),wt=n('wait'),dn=n('done');
  $('rbC').textContent=(W?`${W.t}° ${RB_WXW[W.k]} · `:'')+(RB.ice==='pre'?`Rink’s set up: ${pl(wt,'Frog')} warming up${(()=>{const t=Object.values(RB.frogs).filter(F=>F.k==='wait'&&F.st?.t).map(F=>Date.parse(F.st.t)).filter(x=>x>Date.now()-6e4).sort((x,y)=>x-y)[0];return t?' · first puck drop '+new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''})()}`:RB.ice==='game'?`Pond hockey: ${sw?pl(sw,'Frog')+' on the ice':(rbAb(gnSides().opp)||'Opponent')+' skating'}${wt?` · ${wt} warming up`:''}${dn?` · ${dn} in the cabin`:''}`:sw?`${sw} in the water now`:wt?`${wt} warming up for tonight${dn?` · ${dn} in the cabin`:''}`:RB.bed?'Lights out. Everyone’s in the cabin':dn?`${dn} back in the cabin after tonight’s games`:`Everyone’s hanging out on the bank`);
+ {const gt=mine.filter(p=>RB.frogs[p.id]?.k==='gtd').length;if(gt&&$('rbC'))$('rbC').textContent+=` · ${pl(gt,'game-time call')}`}
  RB.init=1;rbDyn();rbSort();rbStart();if(RB.ice==='game'&&$('rbPuck')&&RB.px==null){const [cx,cy]=rbMid(.5);rbPuckTo(cx,cy,0)}else if($('rbPuck')&&RB.px!=null)rbPuckTo(RB.px,RB.py,0)}
 // ---------- home time: a frog whose game is final walks the path to the cabin and goes inside; late at night (games over) everyone heads in; in the morning they come back out ----------
-function rbBedtime(){const h=new Date().getHours();if(h>=6&&h<23)return false;return !Object.values(RB.frogs).some(F=>F.k==='swim'||F.k==='wait')}
-function rbHomeCheck(F,p,st){if(!F.el||F.busy)return;const want=st.k==='done'||(RB.bed&&st.k==='rest');
+function rbBedtime(){const h=new Date().getHours();if(h>=6&&h<23)return false;return !Object.values(RB.frogs).some(F=>F.k==='swim'||F.k==='wait'||F.k==='gtd')}
+function rbHomeCheck(F,p,st){if(!F.el)return;if(F.busy&&F.home&&!F.walkT)F.walkT=Date.now();if(F.busy&&F.walkT&&Date.now()-F.walkT>20000)F.busy=0;if(F.busy)return;F.walkT=0;const want=st.k==='done'||(RB.bed&&st.k==='rest');
+ if(want&&F.home&&!F.el.classList.contains('inside')){rbPlace(F,...RB_DOOR,false);F.el.classList.add('inside');return}
  if(want&&!F.home){F.home=1;if(!RB.init){rbPlace(F,...RB_DOOR,false);F.el.classList.add('inside');return}rbGoHome(F,p)}
  else if(!want&&F.home){F.home=0;F.el.classList.remove('inside');rbPlace(F,...RB_DOOR,false);const [x,y]=rbSpot(st.k,0,0,F.id);setTimeout(()=>{F.el.style.transition='';rbHop(F,x,y)},200)}}
 function rbGoHome(F,p){F.busy=1;const pts=[];const onRight=F.x>rbR(Math.max(130,F.y))-4&&F.y>128,inRiver=!onRight&&F.y>130&&F.x>rbL(F.y)-2;
  if(onRight)pts.push([rbR(142)+14,142],[214,126],[188,128],[170,144],[146,168]);else if(inRiver)pts.push([rbL(F.y)-14,F.y]);
  pts.push([118,192],[92,196],[62,193],[RB_DOOR[0]+4,RB_DOOR[1]],[...RB_DOOR]);let i=0;
- const step=()=>{if(!F.el?.isConnected){F.busy=0;return}if(i>=pts.length){F.el.classList.add('inside');F.busy=0;rbDyn();return}const [x,y]=pts[i++];F.el.style.transition='';rbHop(F,x,y);setTimeout(step,i===pts.length?900:780)};
+ const step=()=>{const G=RB.frogs[F.id]||F;if(!G.el?.isConnected){G.busy=0;return}if(!G.home){G.busy=0;return}if(i>=pts.length){rbPlace(G,...RB_DOOR,false);G.el.classList.add('inside');G.busy=0;rbDyn();return}const [x,y]=pts[i++];G.el.style.transition='';rbHop(G,x,y);setTimeout(step,i===pts.length?900:780)};
  setTimeout(step,500)}
 // cabin details: glowing windows with silhouettes when frogs are inside, a little sign with tonight's total, a badge with how many are in
 function rbCabinDyn(){const ins=Object.values(RB.frogs).filter(F=>F.home&&F.el),n=ins.length,w=$('rbWinIn'),g=$('rbWinGlow'),sg=$('rbCabSg');if(!w)return;
@@ -3329,7 +3337,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797292503';
+const BUILD='1797292722';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
