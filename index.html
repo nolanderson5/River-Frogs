@@ -1541,12 +1541,12 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
   <linearGradient id="rbWat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${S(C.w1,.12)}"/><stop offset=".45" stop-color="${C.w1}"/><stop offset="1" stop-color="${C.w2}"/></linearGradient>
   <linearGradient id="rbMtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${S(C.m1,.12)}"/><stop offset="1" stop-color="${S(C.m1,-.06)}"/></linearGradient>
   <clipPath id="rbRC"><path d="${RB_RIVER}"/></clipPath><clipPath id="rbOC"><circle cx="9" cy="9" r="7"/></clipPath>
-  <radialGradient id="rbGlow"><stop offset="0" stop-color="#ffe27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
- <rect width="400" height="140" fill="url(#rbSky)"/>${stars}${sun}
- <g class="rbclouds">${clouds}</g>${birds}${lfar}
+  <linearGradient id="rbHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night?'#3a4f7a':'#ffffff'}" stop-opacity="0"/><stop offset="1" stop-color="${night?'#3a4f7a':'#ffffff'}" stop-opacity="${night?.35:.42}"/></linearGradient><radialGradient id="rbFrogG" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#86d873"/><stop offset=".55" stop-color="#5bb54c"/><stop offset="1" stop-color="#3f8f3a"/></radialGradient><radialGradient id="rbGlow"><stop offset="0" stop-color="#ffe27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
+ <rect x="-80" width="560" height="140" fill="url(#rbSky)"/><g id="rbPar1">${stars}${sun}
+ <g class="rbclouds">${clouds}</g>${birds}</g><g id="rbPar2">${lfar}
  <path d="M120 128 L160 92 L178 104 L200 80 L224 106 L246 90 L290 128Z" fill="url(#rbMtn)"/><path d="M160 92 L178 104 L170 118Z M200 80 L224 106 L211 120Z M246 90 L290 128 L266 128 L252 108Z" fill="${S(C.m1,-.16)}"/>
  <path d="M193 89 L200 80 L208 90 L204 88 L200 91 L196 88Z M154 98 L160 92 L166 96 L162 96 L160 98 L157 97Z M241 95 L246 90 L251 94 L248 94 L246 96 L243 95Z" fill="#fff" opacity="${wk==='snow'?.95:.8}"/>
- <path d="M100 130 L150 106 L190 124 L230 108 L270 122 L310 104 L350 130Z" fill="${C.m2}"/><path d="M150 106 L190 124 L168 124Z M230 108 L270 122 L248 124Z M310 104 L350 130 L326 130Z" fill="${S(C.m2,-.14)}"/>
+ <path d="M100 130 L150 106 L190 124 L230 108 L270 122 L310 104 L350 130Z" fill="${C.m2}"/><path d="M150 106 L190 124 L168 124Z M230 108 L270 122 L248 124Z M310 104 L350 130 L326 130Z" fill="${S(C.m2,-.14)}"/></g><rect x="-40" y="88" width="480" height="48" fill="url(#rbHaze)" pointer-events="none"/>
  ${Array.from({length:34},(_,i)=>`<circle cx="${96+i*7.3}" cy="${127.5+((i*5)%3)}" r="${4.4+((i*7)%3)}" fill="${S(C.tr,-.22-((i%3)*.04))}"/>`).join('')}
  <path d="M0 132 Q100 118 200 128 T400 126 V225 H0Z" fill="${C.g1}"/>
  ${tree(150,132,.55,C.tr,C.tr2)}${tree(170,130,.45,C.tr2,C.tr)}${tree(236,131,.5,C.tr,C.tr2)}${tree(262,134,.62,C.tr2,C.tr)}${tree(292,136,.7,C.tr,C.tr2)}${tree(118,138,.7,C.tr2,C.tr)}
@@ -1562,7 +1562,7 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
  ${snowCap?`<path d="M0 140 Q80 132 170 140 L188 129 C176 150 168 160 156 178 C146 196 144 212 138 225 H0Z" fill="#fff" opacity="${snowCap}"/><path d="M216 129 C246 146 282 156 282 172 C282 188 300 206 322 225 H400 V134 Q300 128 216 129Z" fill="#fff" opacity="${snowCap}"/>`:''}
  ${pier}${bush(300,150,.8)}${bush(340,170,1)}${flowers}${xtree}${snowman}
  ${bigL}${bigR}${hut}${bush(104,160,.9)}${bush(8,200,1.2)}${rbSign()}<g id="rbHutM"></g>${flies}`
- +`${ice==='game'?'<g id="rbPuck"><ellipse rx="1.9" ry=".9" fill="#111"/><ellipse cy="-.3" rx="1.9" ry=".6" fill="#333"/></g>':''}<g id="rbOppL"></g><g id="rbFrogs"></g><g id="rbFx2"></g>${rain}${snow}${fog}${flash}`}
+ +`${ice==='game'?'<g id="rbPuck"><ellipse rx="1.9" ry=".9" fill="#111"/><ellipse cy="-.3" rx="1.9" ry=".6" fill="#333"/></g>':''}<g id="rbOppL"></g><g id="rbFrogs"></g><g id="rbFx2"></g>${rain}${snow}${fog}${flash}${C.k==='day'?'':`<rect x="-80" y="-40" width="560" height="305" fill="${C.k==='dawn'?'#ff9a5c':dusk?'#8a4fc0':'#0b1440'}" opacity="${C.k==='dawn'?.08:dusk?.1:.16}" pointer-events="none"/>`}`}
 // ---------- frogs ----------
 // ---------- pond hockey: the frozen river, two nets (Frogs attack the far net by the bridge, the opponent attacks the near one) ----------
 const RB_NET={far:[203,139,.62],near:[228,219,1.12]};
@@ -1616,13 +1616,13 @@ function rbFrogSVG(p,st){const tc=TC[p.t]||['#2b3a47','#8a98a5'],j1=tc[0],j2=tc[
  return `<g class="rbin">${st.k==='swim'&&!RB.ice?'<ellipse cx="0" cy="5" rx="11" ry="3" fill="#4c9b47"/><ellipse class="rbrip" cx="0" cy="5" rx="14" ry="3.6"/>':''}${glow?'<circle cx="0" cy="-1" r="15" fill="url(#rbGlow)"/>':''}
   ${st.k==='swim'&&!RB.ice?'':'<ellipse cx="0" cy="7.9" rx="9.5" ry="2.1" fill="#000" opacity=".17"/>'}<g class="rbbody"><ellipse cx="-7.5" cy="3.6" rx="3.8" ry="2.2" fill="#3f8f3a" transform="rotate(-20 -7.5 3.6)"/><ellipse cx="7.5" cy="3.6" rx="3.8" ry="2.2" fill="#3f8f3a" transform="rotate(20 7.5 3.6)"/>
   ${G?`<rect x="-10.6" y="1.2" width="4.4" height="6" rx="1.4" fill="#f5f5f2" stroke="${j1}" stroke-width=".7"/><rect x="6.2" y="1.2" width="4.4" height="6" rx="1.4" fill="#f5f5f2" stroke="${j1}" stroke-width=".7"/>`:''}
-  <ellipse cx="0" cy="0" rx="8.6" ry="6.4" fill="#5bb54c"/>
+  <ellipse cx="0" cy="0" rx="8.6" ry="6.4" fill="url(#rbFrogG)"/>
   <path d="M-8.5 -.4 Q-8.3 -1.6 -6 -1.7 H6 Q8.3 -1.6 8.5 -.4 L8 3.6 Q0 7.6 -8 3.6Z" fill="${j1}"/><path d="M-8.1 2.6 Q0 6.4 8.1 2.6" stroke="${j2}" stroke-width="1.1" fill="none"/>
   <ellipse cx="-8.6" cy=".8" rx="2" ry="1.7" fill="${j1}"/><ellipse cx="8.6" cy=".8" rx="2" ry="1.7" fill="${j1}"/><path d="M-1.8 -1.7 L0 0 L1.8 -1.7" stroke="${j2}" stroke-width=".8" fill="none"/>
   
   ${st.k==='swim'?`<path d="M${G?'-10.4 5.6':'-10.2 6.4'} H-5.2 M5.2 6.4 H10.2" stroke="#c9d3da" stroke-width=".9" stroke-linecap="round"/>`:''}
-  <circle cx="-3.9" cy="-5.6" r="3" fill="#5bb54c"/><circle cx="3.9" cy="-5.6" r="3" fill="#5bb54c"/><circle cx="-3.9" cy="-5.8" r="2" fill="#fff"/><circle cx="3.9" cy="-5.8" r="2" fill="#fff"/>
-  <circle cx="-3.4" cy="-5.7" r="1" fill="#1b2a1b"/><circle cx="4.4" cy="-5.7" r="1" fill="#1b2a1b"/><circle cx="-3.05" cy="-6.1" r=".38" fill="#fff"/><circle cx="4.75" cy="-6.1" r=".38" fill="#fff"/><circle cx="-5.7" cy="-2.7" r="1" fill="#ff8a8a" opacity=".45"/><circle cx="5.7" cy="-2.7" r="1" fill="#ff8a8a" opacity=".45"/><path d="M-2.2 -2.6 Q0 -1.5 2.2 -2.6" stroke="#2c5e2a" stroke-width=".8" fill="none" stroke-linecap="round"/>
+  <circle cx="-3.9" cy="-5.6" r="3" fill="#5bb54c"/><circle cx="3.9" cy="-5.6" r="3" fill="#5bb54c"/><g class="rbeye" style="animation-delay:-${(Math.random()*6).toFixed(1)}s"><circle cx="-3.9" cy="-5.8" r="2" fill="#fff"/><circle cx="3.9" cy="-5.8" r="2" fill="#fff"/>
+  <circle cx="-3.4" cy="-5.7" r="1" fill="#1b2a1b"/><circle cx="4.4" cy="-5.7" r="1" fill="#1b2a1b"/><circle cx="-3.05" cy="-6.1" r=".38" fill="#fff"/><circle cx="4.75" cy="-6.1" r=".38" fill="#fff"/></g><circle cx="-5.7" cy="-2.7" r="1" fill="#ff8a8a" opacity=".45"/><circle cx="5.7" cy="-2.7" r="1" fill="#ff8a8a" opacity=".45"/><path d="M-2.2 -2.6 Q0 -1.5 2.2 -2.6" stroke="#2c5e2a" stroke-width=".8" fill="none" stroke-linecap="round"/>
   ${G?'<path d="M-3 -3.6 V-1.6 M0 -3.4 V-1.4 M3 -3.6 V-1.6 M-3.6 -2.6 H3.6" stroke="#cfd5da" stroke-width=".5" fill="none"/>':''}${st.k==='swim'?`<path d="M-7.6 -4.6 Q-7.9 -12.8 0 -13 Q7.9 -12.8 7.6 -4.6 L5.8 -4.6 Q5.2 -6.6 3.9 -6.8 L-3.9 -6.8 Q-5.2 -6.6 -5.8 -4.6Z" fill="${j1}"/><path d="M-6.6 -10 Q0 -12.4 6.6 -10" stroke="${j2}" stroke-width=".8" fill="none"/><rect x="-8" y="-6.4" width="2.6" height="3.8" rx=".9" fill="${j1}"/><rect x="5.4" y="-6.4" width="2.6" height="3.8" rx=".9" fill="${j1}"/><path d="M-5.8 -6.9 H5.8 L5.2 -4.5 H-5.2Z" fill="#d6ecff" opacity=".5" stroke="#8fa6b8" stroke-width=".35"/>${G?'':`<path d="M6.4 0 L12.6 8.8 L16.6 8.6" stroke="#222" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.6 8.8 H16.6" stroke="#fff" stroke-width=".8"/>`}`:''}
   ${st.k==='hurt'?'<text class="rbz" x="7" y="-9">z</text><text class="rbz z2" x="10" y="-13">z</text>':''}</g>${no?`<text x="0" y="4.3" text-anchor="middle" class="rbno" style="fill:${ink};stroke:${j2}">${esc(no)}</text>`:''}
   ${st.k==='done'&&st.pts!=null?`<g transform="translate(10,-16)"><line x1="0" y1="6" x2="0" y2="14" stroke="#6b4a2e" stroke-width="1.2"/><rect x="-8" y="-2" width="16" height="9" rx="2" fill="${glow?'#f6d36b':'#efd9b2'}" stroke="#6b4a2e" stroke-width=".7"/><text x="0" y="4.6" text-anchor="middle" class="rbsg">${f1(st.pts)}</text></g>`:''}
@@ -1640,7 +1640,7 @@ function rbNote(p,st){if(st.k==='hurt')return st.why==='IR'?'On IR, resting up':
 function renderRB(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked()&&myTeam();el.hidden=!on;if(!on){rbFull(false);return rbStop()}
  $('rbH').textContent=ui.rbOff?'Show':'Hide';$('rb').hidden=!!ui.rbOff;if(ui.rbOff)return rbStop();rbWxFetch();
  const C=rbSky(),W=RB.wx,ice=rbIceNow(),key=C.k+'|'+(W?.k||'')+'|'+ice;RB.ice=ice;
- if(RB.built!==key||!$('rbFrogs')){$('rb').innerHTML=`<div class="rbtop"><b>The Riverbank</b><span id="rbCap2"></span><button id="rbX" aria-label="Close">✕</button></div><div class="rbsc"><svg viewBox="0 0 400 225" class="rbsvg" role="img" aria-label="The Riverbank" preserveAspectRatio="${$('rb').classList.contains('rbfull')?'xMidYMid slice':'xMidYMid meet'}">${rbScene(C,W,ice)}</svg>
+ if(RB.built!==key||!$('rbFrogs')){$('rb').innerHTML=`<div class="rbtop"><b>The Riverbank</b><span id="rbCap2"></span><button id="rbSnd" aria-label="Sound">${ui.rbMute?'🔇':'🔊'}</button><button id="rbX" aria-label="Close">✕</button></div><div class="rbsc"><svg viewBox="0 0 400 225" class="rbsvg" role="img" aria-label="The Riverbank" preserveAspectRatio="${$('rb').classList.contains('rbfull')?'xMidYMid slice':'xMidYMid meet'}">${rbScene(C,W,ice)}</svg>
   <div class="rbmm" aria-label="Map"><svg viewBox="0 0 400 225" preserveAspectRatio="none"><rect width="400" height="132" fill="${C.s1}"/><rect y="128" width="400" height="97" fill="${C.g2}"/><path d="${RB_RIVER}" fill="${C.w2}"/><rect x="12" y="150" width="44" height="34" fill="#8a4f34"/><circle cx="127" cy="146" r="9" fill="#2f7d3d"/><rect id="rbMmR" x="0" y="0" width="400" height="225" rx="10" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="12"/></svg></div>
   <div id="rbCam"><button data-cam="all">Whole scene</button><button data-cam="pier">Pier</button><button data-cam="hut">Hut</button><button data-cam="opp">Opponent</button></div><div class="rbzh">Drag to look around · pinch or double-tap to zoom</div></div><div class="rbfx" id="rbFx"></div>`;RB.built=key;RB.okey='';setTimeout(rbCamApply,0);for(const id in RB.frogs)RB.frogs[id].el=null}
  const mine=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg),L=$('rbFrogs'),now=new Set(mine.map(p=>p.id)),cnt={},TD=ymd(new Date());if(RB.Gd!==TD){RB.Gd=TD;RB.G={};RB.ht={};RB.OG={}}
@@ -1667,7 +1667,7 @@ function rbSplash(F,v,c){const L=$('rbFrogs');if(!L)return;const g=document.crea
 // the life: resting frogs wander, waiting frogs fidget, swimmers drift downstream (to the game) and loop back upstream
 function rbStart(){if(RB.tick)return;RB.skate=setInterval(rbSkTick,1400);
  RB.tick=setInterval(()=>{if(document.hidden||$('rb')?.hidden||!$('v-trade')?.classList.contains('on'))return;const fs=Object.values(RB.frogs).filter(F=>F.el&&!F.busy&&(F.k==='rest'||F.k==='done'));
-  for(let i=0;i<2&&fs.length;i++){const F=fs[Math.floor(Math.random()*fs.length)];const [x,y]=rbSpot(F.k,0,0,F.id);const nx=F.x+Math.max(-34,Math.min(34,x-F.x)),ny=F.y+Math.max(-16,Math.min(16,y-F.y));
+  for(let i=0;i<2&&fs.length;i++){const F=fs[Math.floor(Math.random()*fs.length)];if(Date.now()-(F.dropT||0)<25000)continue;const [x,y]=rbSpot(F.k,0,0,F.id);const nx=F.x+Math.max(-34,Math.min(34,x-F.x)),ny=F.y+Math.max(-16,Math.min(16,y-F.y));
    const ok=F.k==='done'?rbOkR(nx,ny):(F.x>200?rbOkR(nx,ny):rbOkL(nx,ny));if(ok&&rbGap(nx,ny,F.id)>=Math.min(1,rbGap(F.x,F.y,F.id)))rbHop(F,nx,ny)}
   const wf=Object.values(RB.frogs).filter(F=>F.el&&F.k==='wait');if(wf.length&&Math.random()<.5){const F=wf[Math.floor(Math.random()*wf.length)];F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop')}
   const os=Object.values(RB.ofr||{}).filter(F=>F.el);if(os.length&&Math.random()<.45){const F=os[Math.floor(Math.random()*os.length)];F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop')}},2600);
@@ -1744,7 +1744,7 @@ function rbOpp(){const L=$('rbOppL');if(!L)return;const o=rbOppList();if(!o){L.i
  const items=o.list.map(({p,pts})=>{const g=o.tdy.has(p.t)?(rbLiveG(p.t)||gnGameOf(p.t)):null;return {p,pts,k:!o.tdy.has(p.t)?'rest':g?.state==='in'?'in':g?.state==='post'?'post':'pre'}});
  for(const x of items){const pv=RB.OPP?.[x.p.id],F=RB.ofr?.[x.p.id];if(F?.el&&x.pts!=null&&pv!=null&&x.pts-pv>=.25){F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop');rbSplash(F,x.pts-pv,'opp')}}
  RB.OPP=Object.fromEntries(items.map(x=>[x.p.id,x.pts]));
- const TD=ymd(new Date());for(const x of items){const sn=GN?.d===TD&&GN.snap?.[String(x.p.eid)];if(!sn||sn.seed)continue;const gl=+(sn.raw?.[13]||0),gp=RB.OG[x.p.id],F=RB.ofr?.[x.p.id];if(gp!=null&&gl>gp&&F?.el){rbBubble(F,'Goal, '+rbAb(o.opp),x.p.n,false,true);if(RB.ice==='game')rbPuckGoal('near')}RB.OG[x.p.id]=gl}
+ const TD=ymd(new Date());for(const x of items){const sn=GN?.d===TD&&GN.snap?.[String(x.p.eid)];if(!sn||sn.seed)continue;const gl=+(sn.raw?.[13]||0),gp=RB.OG[x.p.id],F=RB.ofr?.[x.p.id];if(gp!=null&&gl>gp&&F?.el){rbBubble(F,'Goal, '+rbAb(o.opp),x.p.n,false,true);rbBanner(`${rbAb(o.opp)} score`,'#3b4652','#1b232b',false);rbSfx('boo');if(RB.ice==='game')rbPuckGoal('near')}RB.OG[x.p.id]=gl}
  const key=o.opp+'|'+RB.ice+'|'+items.map(x=>x.p.id+x.k+(x.pts!=null?f1(x.pts):'')).join(',');if(RB.okey===key)return;RB.okey=key;
  const h=tHue(o.opp),lg=logoUrl(o.opp),ab=rbAb(o.opp),skate=x=>RB.ice==='game'&&x.k==='in',bank=items.filter(x=>!skate(x)),sp=rbOSpots(bank.length),old=RB.ofr||{};RB.ofr={};
  let s=`<g class="rbx rbflag" data-rbx="opp"><title>${esc(o.opp)}: this week’s opponent</title><rect x="336" y="106" width="48" height="50" fill="transparent"/><line x1="346" y1="154" x2="346" y2="110" stroke="#5a3f28" stroke-width="1.4"/><circle cx="346" cy="109.5" r="1.5" fill="#e9c46a"/>
@@ -1770,10 +1770,12 @@ var RBC={cx:200,cy:112.5,z:1,anim:0,iner:0,ptr:new Map(),vx:0,vy:0,moved:false,d
 const rbIsFull=()=>!!$('rb')?.classList.contains('rbfull');
 function rbVp(){const s=$('rb')?.querySelector('.rbsc');return {w:s?.clientWidth||400,h:s?.clientHeight||225}}
 function rbCamLim(){const v=rbVp(),a=v.w/v.h;return {a,zf:Math.min(1,225*a/400),zx:4.2}}
-function rbCamApply(){const svg=$('rb')?.querySelector('.rbsvg');if(!svg)return;if(!rbIsFull()){svg.setAttribute('viewBox','0 0 400 225');return}
+// parallax: sky and mountains lag behind the camera so the bank feels close and the peaks far away
+function rbPar(){const f=rbIsFull(),dx=f?RBC.cx-200:0,dy=f?RBC.cy-112.5:0;$('rbPar1')?.setAttribute('transform',`translate(${(dx*.5).toFixed(1)},${(dy*.35).toFixed(1)})`);$('rbPar2')?.setAttribute('transform',`translate(${(dx*.25).toFixed(1)},${(dy*.18).toFixed(1)})`)}
+function rbCamApply(){const svg=$('rb')?.querySelector('.rbsvg');if(!svg)return;if(!rbIsFull()){svg.setAttribute('viewBox','0 0 400 225');rbPar();return}
  const {a,zf,zx}=rbCamLim();RBC.z=Math.max(zf,Math.min(zx,RBC.z));const h=225/RBC.z,w=h*a;
  RBC.cx=w>=400?200:Math.max(w/2,Math.min(400-w/2,RBC.cx));RBC.cy=h>=225?112.5:Math.max(h/2,Math.min(225-h/2,RBC.cy));
- svg.setAttribute('viewBox',`${(RBC.cx-w/2).toFixed(2)} ${(RBC.cy-h/2).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+ svg.setAttribute('viewBox',`${(RBC.cx-w/2).toFixed(2)} ${(RBC.cy-h/2).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);rbPar();
  const r=$('rbMmR');if(r){r.setAttribute('x',Math.max(0,RBC.cx-w/2).toFixed(1));r.setAttribute('y',Math.max(0,RBC.cy-h/2).toFixed(1));r.setAttribute('width',Math.min(400,w).toFixed(1));r.setAttribute('height',Math.min(225,h).toFixed(1))}}
 function rbCamTo(cx,cy,z,ms){cancelAnimationFrame(RBC.anim);cancelAnimationFrame(RBC.iner);if(!rbIsFull())return;const st={cx:RBC.cx,cy:RBC.cy,z:RBC.z},t0=performance.now(),d=ms??700,ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
  const {zf,zx}=rbCamLim();z=Math.max(zf,Math.min(zx,z));if(RM){RBC.cx=cx;RBC.cy=cy;RBC.z=z;rbCamApply();return}
@@ -1786,7 +1788,7 @@ function rbFull(on,pt){const w=$('rb');if(!w)return;if(on===rbIsFull())return;co
   const {zf}=rbCamLim();RBC.cx=200;RBC.cy=112.5;RBC.z=zf;rbCamApply();w.querySelector('.rbzh')?.classList.add('on');setTimeout(()=>w.querySelector('.rbzh')?.classList.remove('on'),3800);
   setTimeout(()=>rbCamTo(pt?.x??168,pt?.y??165,pt?1.8:1.15,1100),250)}
  else{cancelAnimationFrame(RBC.anim);cancelAnimationFrame(RBC.iner);RBC.ptr.clear();w.classList.remove('rbfull');document.documentElement.classList.remove('rbnoscroll');svg?.setAttribute('preserveAspectRatio','xMidYMid meet');svg?.setAttribute('viewBox','0 0 400 225');$('rbS')?.appendChild(w)}}
-document.addEventListener('pointerdown',e=>{const sc=e.target.closest('#rb.rbfull .rbsc');if(!sc)return;const mm=e.target.closest('.rbmm');RBC.drag=false;
+document.addEventListener('pointerdown',e=>{if(rbDragStart(e))return;const sc=e.target.closest('#rb.rbfull .rbsc');if(!sc)return;const mm=e.target.closest('.rbmm');RBC.drag=false;
  if(mm){const r=mm.getBoundingClientRect();RBC.mm=e.pointerId;rbCamTo((e.clientX-r.left)/r.width*400,(e.clientY-r.top)/r.height*225,RBC.z,450);return}
  if(e.target.closest('#rbCam'))return;cancelAnimationFrame(RBC.anim);cancelAnimationFrame(RBC.iner);
  RBC.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(RBC.ptr.size===1){RBC.st={x:e.clientX,y:e.clientY};RBC.moved=false;RBC.vx=RBC.vy=0;RBC.lt=performance.now()}
@@ -1805,6 +1807,39 @@ document.addEventListener('click',e=>{if(RBC.drag&&e.target.closest('#rb')){RBC.
 document.addEventListener('wheel',e=>{const sc=e.target.closest('#rb.rbfull .rbsc');if(!sc)return;e.preventDefault();const p=rbPt(e.clientX,e.clientY),r=sc.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
  const {zf,zx,a}=rbCamLim();cancelAnimationFrame(RBC.anim);RBC.z=Math.max(zf,Math.min(zx,RBC.z*Math.exp(-e.deltaY*.0018)));const h=225/RBC.z,w=h*a;RBC.cx=p.x-(fx-.5)*w;RBC.cy=p.y-(fy-.5)*h;rbCamApply()},{passive:false});
 addEventListener('resize',()=>{if(rbIsFull())rbCamApply()});
+// ---------- sound (synthesized, no files): ribbit, plop, splash, goal horn + crowd; mute in the Explore bar (ui.rbMute) ----------
+const RBS={ctx:null};
+function rbAu(){if(ui.rbMute)return null;try{RBS.ctx=RBS.ctx||new (window.AudioContext||window.webkitAudioContext)();if(RBS.ctx.state==='suspended')RBS.ctx.resume();return RBS.ctx}catch(e){return null}}
+function rbTone(f0,f1,dur,type,vol,delay){const c=rbAu();if(!c)return;const t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.05)}
+function rbNoise(dur,vol,fq,delay,q,att){const c=rbAu();if(!c)return;const t=c.currentTime+(delay||0),n=Math.floor(c.sampleRate*dur),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+ const sr=c.createBufferSource();sr.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fq||1000;f.Q.value=q||.8;const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*(att||.2));g.gain.exponentialRampToValueAtTime(.0001,t+dur);sr.connect(f).connect(g).connect(c.destination);sr.start(t)}
+const RB_SFX={ribbit:()=>{rbTone(380,240,.08,'square',.035);rbTone(420,250,.1,'square',.035,.12)},plop:()=>rbTone(620,150,.16,'sine',.14),tap:()=>rbTone(880,660,.05,'sine',.05),
+ splash:()=>{rbNoise(.45,.2,650,0,.7,.08);rbTone(300,120,.2,'sine',.06,.02)},clack:()=>rbNoise(.06,.22,2600,0,2,.1),pop:()=>{rbNoise(.3,.16,1600,0,1,.05);rbNoise(.6,.06,3200,.12,.6,.1)},
+ horn:()=>{const c=rbAu();if(!c)return;[[98,.07],[123.5,.06],[147,.05],[196,.025]].forEach(([f,v])=>rbTone(f,f*.995,2.1,'sawtooth',v));rbNoise(2.8,.16,900,.15,.45,.35);rbNoise(2.4,.08,2400,.3,.5,.4)},
+ boo:()=>{rbTone(160,120,.9,'triangle',.05);rbNoise(1,.06,500,0,.5,.3)}};
+function rbSfx(k){try{RB_SFX[k]?.()}catch(e){}}
+const rbBuzz=p=>{try{if(navigator.vibrate&&document.visibilityState==='visible')navigator.vibrate(p)}catch(e){}};
+// ---------- big goal moment: broadcast banner, flash, shake ----------
+function rbBanner(txt,c1,c2,big){const sc=$('rb')?.querySelector('.rbsc');if(!sc)return;const d=document.createElement('div');d.className='rbgo'+(big?' big':'');d.setAttribute('aria-hidden','true');
+ d.innerHTML=`${big?'<i class="rbgf"></i>':''}<div class="rbgb" style="--c1:${c1};--c2:${c2}"><b>${esc(txt)}</b></div>`;sc.appendChild(d);setTimeout(()=>d.remove(),2500);
+ const sv=sc.querySelector('.rbsvg');if(sv&&big&&!RM){sv.classList.remove('rbshake');void sv.getBoundingClientRect();sv.classList.add('rbshake')}}
+// ---------- pick up a frog (Explore): drag him anywhere on the banks; drop him in the water and he splashes and swims back ----------
+function rbDragStart(e){if(!rbIsFull())return false;const fr=e.target.closest('#rb [data-rbf]');const F=fr&&RB.frogs[fr.dataset.rbf];if(!F||F.busy||!['rest','done','wait'].includes(F.k))return false;RB.dg={F,id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false};RBC.drag=false;return true}
+addEventListener('pointermove',e=>{const D=RB.dg;if(!D||D.id!==e.pointerId)return;if(!D.on){if(Math.hypot(e.clientX-D.x0,e.clientY-D.y0)<6)return;D.on=true;D.F.busy=1;D.F.el.classList.add('lift');rbSfx('tap');rbBuzz(8);RB.bub?.remove()}
+ const p=rbPt(e.clientX,e.clientY),s_=rbScale(p.y)*1.12;D.F.el.style.transition='transform .06s linear';D.F.el.style.transform=`translate(${p.x.toFixed(1)}px,${(p.y-4).toFixed(1)}px) scale(${s_.toFixed(3)})`;D.p=p});
+function rbDragEnd(e){const D=RB.dg;if(!D||D.id!==e.pointerId)return;RB.dg=null;if(!D.on)return;RBC.drag=true;const F=D.F,p=D.p||{x:F.x,y:F.y};F.el.classList.remove('lift');F.dropT=Date.now();
+ const inRiver=p.y>130&&p.y<225&&p.x>rbL(p.y)+2&&p.x<rbR(p.y)-2;
+ if(!inRiver&&(rbOkL(p.x,p.y)||rbOkR(p.x,p.y)||(p.y>=140&&p.y<=212&&p.x>40&&p.x<380&&!inRiver))){rbPlace(F,p.x,p.y,true);F.el.style.transition='transform .22s cubic-bezier(.3,1.6,.5,1)';rbPuff(p.x,p.y);rbSfx('plop');rbBuzz(12);F.busy=0;return}
+ if(inRiver){rbPlace(F,p.x,p.y,false);if(RB.ice){rbSfx('clack');const nx=Math.max(rbL(p.y)+14,Math.min(rbR(p.y)-14,p.x+(p.x<210?-18:18)));F.el.style.transition='transform 1.2s cubic-bezier(.1,.8,.3,1)';rbPlace(F,nx,p.y,true)}
+  else{rbSfx('splash');rbBuzz([15,40,15]);rbFish2(p.x,p.y)}
+  setTimeout(()=>{const [x,y]=rbSpot('rest',0,0,F.id);F.el.style.transition='';rbHop(F,x,y);F.busy=0;setTimeout(()=>rbBubble(F,RB.ice?'Whoa, slippery!':'Brr! Wet!','',false,true),900)},RB.ice?1300:900);return}
+ const [x,y]=rbSpot('rest',0,0,F.id);F.el.style.transition='';rbHop(F,x,y);F.busy=0}
+addEventListener('pointerup',rbDragEnd);addEventListener('pointercancel',rbDragEnd);
+function rbPuff(x,y){const L=$('rbFx2');if(!L)return;const g=rbNS('g'),s_=rbScale(y);g.setAttribute('transform',`translate(${x.toFixed(1)},${(y+7*s_).toFixed(1)}) scale(${s_.toFixed(2)})`);g.setAttribute('pointer-events','none');
+ g.innerHTML=[-7,-3,3,7].map((dx,i)=>`<circle class="rbpuff" style="--dx:${dx*1.4}px;animation-delay:${i*20}ms" cx="${dx}" cy="0" r="2.2" fill="${RB.ice?'#ffffff':'#e9dcc0'}"/>`).join('');L.appendChild(g);setTimeout(()=>g.remove(),800)}
+function rbFish2(x,y){const L=$('rbFx2');if(!L)return;const g=rbNS('g'),s_=rbScale(y);g.setAttribute('transform',`translate(${x.toFixed(1)},${(y+4*s_).toFixed(1)}) scale(${s_.toFixed(2)})`);g.setAttribute('pointer-events','none');
+ g.innerHTML=`<ellipse class="rbspl" rx="6" ry="2"/><ellipse class="rbspl" style="animation-delay:.25s" rx="9" ry="3"/>${[-4,-1,2,5].map((dx,i)=>`<circle class="rbdrop" style="--dx:${dx*1.6}px;animation-delay:${i*30}ms" cx="${dx}" cy="-1" r=".9" fill="#d9f2ff"/>`).join('')}`;L.appendChild(g);setTimeout(()=>g.remove(),1400)}
 // ---------- goal celebrations: fish leaps, fireworks, the frog cheers; hat trick = hats rain down ----------
 const rbNS=t=>document.createElementNS('http://www.w3.org/2000/svg',t);
 function rbFirework(x,y,delay,cols,sc){const L=$('rbFx2');if(!L)return;const g=rbNS('g');g.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${(sc||1).toFixed(2)})`);
@@ -1817,7 +1852,7 @@ function rbGoal(F,p,g){if(!F?.el)return;const s=rbScale(F.y),hat=g>=3&&!RB.ht[p.
  const tc=TC[p.t]||['#ffd447','#ff4d4d'],cols=[tc[0],tc[1],'#ffd447','#ffffff'];rbFirework(F.x-16*s,F.y-30*s,0,cols,s);rbFirework(F.x+15*s,F.y-36*s,320,['#ffd447','#ff6b6b','#4dd2ff'],s);rbFirework(F.x,F.y-46*s,640,cols,s);
  if(RB.ice==='game')rbPuckGoal('far');else{const fy=Math.max(140,Math.min(214,F.y));rbFish(F.k==='swim'?F.x:(F.x<210?rbL(fy)+16:rbR(fy)-16),fy+(F.k==='swim'?3:0))}
  setTimeout(()=>rbBubble(F,hat?'HAT TRICK!':'GOAL!',`${p.no!=null?'#'+p.no+' ':''}${p.n}${g>1&&!hat?' · '+g+' tonight':''}`,false,true),1300);if(hat){RB.ht[p.id]=1;rbHatRain()}
- rbFocus(F.x,F.y-10,2.4);try{if(navigator.vibrate&&document.visibilityState==='visible')navigator.vibrate([60,40,60,40,120])}catch(x){}}
+ rbFocus(F.x,F.y-10,2.4);setTimeout(()=>{rbBanner(hat?'HAT TRICK!':'GOAL!',tc[0],tc[1],true);rbSfx('horn');setTimeout(()=>rbSfx('pop'),250);setTimeout(()=>rbSfx('pop'),600)},150);try{if(navigator.vibrate&&document.visibilityState==='visible')navigator.vibrate([60,40,60,40,120])}catch(x){}}
 function rbPier(){const T=ymd(new Date()),mine=P.filter(p=>status(p)==='mine'),slotsOk=MYSLOT_D===T||(GN?.d===T&&Object.values(GN.snap||{}).some(x=>x.who==='me'&&!x.seed));
  const all=mine.map(p=>({p,st:rbState(p),sl:lrSlot(p)})),bench=o=>slotsOk&&o.sl===7,tm_=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
  const row=(o,meta,val,lbl)=>`<button class="row sdr" data-id="${esc(o.p.id)}">${badge(o.p)}<span class="who"><span class="nm"><span class="t">${esc(o.p.n)}</span></span><span class="meta">${meta}${bench(o)?' · <b class="down">on your bench</b>':''}</span></span><span class="val"><b>${val}</b><small class="mute">${lbl}</small></span></button>`;
@@ -1833,6 +1868,7 @@ function rbHut(){const T=ymd(new Date()),l=P.filter(p=>status(p)==='mine'&&rbSta
  openSheet(`<div class="sht"><span>The hut · who’s hurt</span></div><div class="panel">${l.length?l.map(x=>`<button class="row sdr" data-id="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span></span><span class="meta">${esc(injTag(x.p))} · ${x.ir?'in an IR slot':x.elig?'<b class="down">IR-eligible but using a roster spot</b>':'using a roster spot'} · ${x.ret?'back about '+nice(x.ret):'no return date yet'}</span></span><span class="val"><b>${x.miss!=null?x.miss:'?'}</b><small class="mute">games out</small></span></button>`).join(''):'<p class="mute" style="margin:0">Nobody’s hurt. The hut is empty.</p>'}</div>${l.length?'<p class="hint" style="margin:8px 14px">Tap a player for the Team Doctor’s full read and the hold-or-drop call.</p>':''}`)}
 document.addEventListener('click',e=>{const box=e.target.closest('#rb,#rbS');if(!box)return;
  if(e.target.closest('#rbX')){rbFull(false);return}
+ const sn_=e.target.closest('#rbSnd');if(sn_){ui.rbMute=!ui.rbMute;save();sn_.textContent=ui.rbMute?'🔇':'🔊';if(!ui.rbMute)rbSfx('ribbit');return}
  const cm=e.target.closest('[data-cam]');if(cm){const k=cm.dataset.cam;if(k==='all')rbCamTo(200,112.5,rbCamLim().zf,800);else rbCamTo(...RB_CAM[k],800);return}
  const x=e.target.closest('[data-rbx]');if(x){const k=x.dataset.rbx;if(k==='full')rbFull(true);else if(k==='pier')rbPier();else if(k==='hut')rbHut();else openGN();return}
  const o=e.target.closest('[data-rbo]');if(o){const F=RB.ofr?.[o.dataset.rbo];if(!F)return;const p=F.it.p,{g,vs}=rbVs(p),{opp}=gnSides();F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop');
@@ -1843,7 +1879,7 @@ document.addEventListener('click',e=>{const box=e.target.closest('#rb,#rbS');if(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('rb')?.classList.contains('rbfull')&&!$('sheet')?.open&&!$('card')?.open)rbFull(false)});
 addEventListener('hashchange',()=>rbFull(false));
 document.addEventListener('click',e=>{if(e.target.closest('#rbH')){ui.rbOff=!ui.rbOff;save();RB.built='';renderRB();return}
- const f=e.target.closest('[data-rbf]');if(f){const F=RB.frogs[f.dataset.rbf],p=byId[f.dataset.rbf];if(!F||!p)return;F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop');rbBubble(F,p.n,`${p.no!=null?'#'+p.no+' ':''}${p.t} · ${rbNote(p,F.st||rbState(p))} ›`,true);rbFocus(F.x,F.y-8)}});
+ const f=e.target.closest('[data-rbf]');if(f){const F=RB.frogs[f.dataset.rbf],p=byId[f.dataset.rbf];if(!F||!p)return;F.el.classList.remove('hop','squish');void F.el.getBoundingClientRect();F.el.classList.add('squish');rbSfx('ribbit');rbBuzz(8);rbBubble(F,p.n,`${p.no!=null?'#'+p.no+' ':''}${p.t} · ${rbNote(p,F.st||rbState(p))} ›`,true);rbFocus(F.x,F.y-8)}});
 setInterval(()=>{try{if(document.visibilityState==='visible'&&!$('rbS')?.hidden&&$('v-trade')?.classList.contains('on'))renderRB()}catch(e){}},30000);
 // ---------- 🏆 Playoff planner (frogsOK): schedules in the fantasy playoff weeks ----------
 function poWeeks(){
@@ -3109,7 +3145,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797286514';
+const BUILD='1797286909';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -3636,7 +3672,23 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 #rb.rbfull{position:fixed;inset:0;z-index:95;border-radius:0;box-shadow:none;background:#0e1a22;display:flex;flex-direction:column;overflow-y:auto;padding-top:env(safe-area-inset-top);animation:rbIn .25s ease-out}@keyframes rbIn{from{opacity:0;transform:scale(.98)}}
 #rb.rbfull .rbtop{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#fff}.rbtop b{font-size:17px;white-space:nowrap}.rbtop span{flex:1;font-size:12.5px;opacity:.7;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rbtop button{all:unset;cursor:pointer;flex:none;width:32px;height:32px;border-radius:16px;background:rgba(255,255,255,.15);color:#fff;text-align:center;line-height:32px;font-size:15px}
-#rb .rbmm,#rb #rbCam,#rb .rbzh{display:none}.rbsc{position:relative}
+#rb .rbmm,#rb #rbCam,#rb .rbzh{display:none}.rbsc{position:relative}.rbsc::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(0,10,20,.22) 100%)}
+.rbeye{transform-box:fill-box;transform-origin:center;animation:rbBlink 6s infinite}@keyframes rbBlink{0%,95.5%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.rbf.squish .rbin{transform-box:fill-box;transform-origin:50% 100%;animation:rbSquish .5s cubic-bezier(.3,1.6,.5,1)}@keyframes rbSquish{0%{transform:scale(1,1)}25%{transform:scale(1.18,.78)}55%{transform:scale(.9,1.16) translateY(-3px)}100%{transform:scale(1,1)}}
+.rbf.lift .rbin{transform:translateY(-3px) scale(1.08);filter:drop-shadow(0 6px 3px rgba(0,0,0,.28));transition:transform .15s}.rbf.lift{cursor:grabbing}
+.rbpuff{transform-box:fill-box;transform-origin:center;animation:rbPuff .6s ease-out forwards}@keyframes rbPuff{from{transform:translate(0,0) scale(.4);opacity:.9}to{transform:translate(var(--dx),-3px) scale(1.6);opacity:0}}
+.rbdrop{animation:rbDrop .7s ease-out forwards}@keyframes rbDrop{0%{transform:translate(0,0)}45%{transform:translate(calc(var(--dx)*.6),-9px)}100%{transform:translate(var(--dx),2px);opacity:0}}
+.rbban{animation:rbBan 2.3s cubic-bezier(.2,1.4,.4,1) forwards}@keyframes rbBan{0%{transform:scale(.2);opacity:0}14%{transform:scale(1.08);opacity:1}24%{transform:scale(1)}82%{transform:scale(1);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.rbbar{transform-box:fill-box;transform-origin:center;animation:rbBar 2.3s ease-out forwards}@keyframes rbBar{0%{transform:scaleX(0)}16%{transform:scaleX(1)}85%{opacity:.9}100%{opacity:0}}
+.rbbt2{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;font-weight:900;font-style:italic;letter-spacing:.02em;paint-order:stroke}
+.rbflash2{opacity:0;animation:rbFl .5s ease-out}@keyframes rbFl{0%{opacity:.75}100%{opacity:0}}
+.rbgo{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;overflow:hidden;z-index:3}.rbgf{position:absolute;inset:0;background:#fff;animation:rbFl .55s ease-out forwards}
+.rbgb{position:relative;width:110%;padding:.2em 0;text-align:center;background:linear-gradient(90deg,transparent,var(--c1) 18%,var(--c1) 82%,transparent);transform:skewY(-4deg);animation:rbGb 2.3s cubic-bezier(.2,1.3,.4,1) forwards;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.rbgb b{display:inline-block;font:italic 900 clamp(30px,11vw,64px)/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;letter-spacing:.02em;color:#fff;-webkit-text-stroke:2px var(--c2);paint-order:stroke;text-shadow:0 3px 0 var(--c2),0 6px 18px rgba(0,0,0,.35);animation:rbGt 2.3s cubic-bezier(.2,1.6,.4,1) forwards}
+.rbgo:not(.big) .rbgb b{font-size:clamp(20px,7vw,40px)}
+@keyframes rbGb{0%{transform:skewY(-4deg) scaleY(0);opacity:0}12%{transform:skewY(-4deg) scaleY(1.1);opacity:1}20%{transform:skewY(-4deg) scaleY(1)}84%{opacity:1}100%{transform:skewY(-4deg) translateX(30%);opacity:0}}
+@keyframes rbGt{0%{transform:scale(2.4);opacity:0}16%{transform:scale(.92);opacity:1}26%{transform:scale(1)}100%{transform:scale(1.04)}}
+.rbsvg.rbshake{animation:rbShake .45s cubic-bezier(.36,.07,.19,.97)}@keyframes rbShake{10%,90%{transform:translate(-1px,0)}20%,80%{transform:translate(2px,1px)}30%,50%,70%{transform:translate(-4px,-1px)}40%,60%{transform:translate(4px,1px)}}
 #rb.rbfull .rbsc{flex:none;height:min(60vh,150vw);overflow:hidden;touch-action:none;background:#0e1a22;cursor:grab;-webkit-user-select:none;user-select:none}#rb.rbfull .rbsc:active{cursor:grabbing}
 #rb.rbfull .rbsvg{width:100%;height:100%}
 #rb.rbfull .rbmm{display:block;position:absolute;top:10px;right:10px;width:96px;height:54px;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.6),0 6px 18px rgba(0,0,0,.35);touch-action:none;cursor:pointer}.rbmm svg{display:block;width:100%;height:100%}
