@@ -1642,7 +1642,7 @@ function renderRB(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked()
  const C=rbSky(),W=RB.wx,ice=rbIceNow(),key=C.k+'|'+(W?.k||'')+'|'+ice;RB.ice=ice;
  if(RB.built!==key||!$('rbFrogs')){$('rb').innerHTML=`<div class="rbtop"><b>The Riverbank</b><span id="rbCap2"></span><button id="rbSnd" aria-label="Sound">${ui.rbMute?'🔇':'🔊'}</button><button id="rbX" aria-label="Close">✕</button></div><div class="rbsc"><svg viewBox="0 0 400 225" class="rbsvg" role="img" aria-label="The Riverbank" preserveAspectRatio="${$('rb').classList.contains('rbfull')?'xMidYMid slice':'xMidYMid meet'}">${rbScene(C,W,ice)}</svg>
   <div class="rbmm" aria-label="Map"><svg viewBox="0 0 400 225" preserveAspectRatio="none"><rect width="400" height="132" fill="${C.s1}"/><rect y="128" width="400" height="97" fill="${C.g2}"/><path d="${RB_RIVER}" fill="${C.w2}"/><rect x="12" y="150" width="44" height="34" fill="#8a4f34"/><circle cx="127" cy="146" r="9" fill="#2f7d3d"/><rect id="rbMmR" x="0" y="0" width="400" height="225" rx="10" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="12"/></svg></div>
-  <div id="rbCam"><button data-cam="all">Whole scene</button><button data-cam="pier">Pier</button><button data-cam="hut">Hut</button><button data-cam="opp">Opponent</button></div><div class="rbzh">Drag to look around · pinch or double-tap to zoom</div></div><div class="rbfx" id="rbFx"></div>`;RB.built=key;RB.okey='';setTimeout(rbCamApply,0);for(const id in RB.frogs)RB.frogs[id].el=null}
+  <div class="rbzh">Drag to look around · pinch or double-tap to zoom</div></div><div id="rbCam"><button data-cam="all">Whole scene</button><button data-cam="pier">Pier</button><button data-cam="hut">Hut</button><button data-cam="opp">Opponent</button></div><div class="rbfx" id="rbFx"></div>`;RB.built=key;RB.okey='';setTimeout(rbCamApply,0);for(const id in RB.frogs)RB.frogs[id].el=null}
  const mine=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg),L=$('rbFrogs'),now=new Set(mine.map(p=>p.id)),cnt={},TD=ymd(new Date());if(RB.Gd!==TD){RB.Gd=TD;RB.G={};RB.ht={};RB.OG={}}
  // roster changes since this phone last looked: new frogs hop in, dropped frogs wave and hop away
  const live=!!ROSTER_TS,prev=live?(ui.rbIds||null):null,names=ui.rbNames||{},added=prev?mine.filter(p=>!prev.includes(p.id)):[],gone=prev?prev.filter(id=>!now.has(id)):[];
@@ -1785,8 +1785,7 @@ function rbPt(X,Y){const svg=$('rb')?.querySelector('.rbsvg'),m=svg?.getScreenCT
 const RB_CAM={pier:[146,183,2.5],hut:[42,176,2.7],opp:[296,142,2.3]};
 function rbFull(on,pt){const w=$('rb');if(!w)return;if(on===rbIsFull())return;const svg=w.querySelector('.rbsvg');
  if(on){document.body.appendChild(w);w.classList.add('rbfull');document.documentElement.classList.add('rbnoscroll');svg?.setAttribute('preserveAspectRatio','xMidYMid slice');rbFxPanel();
-  const {zf}=rbCamLim();RBC.cx=200;RBC.cy=112.5;RBC.z=zf;rbCamApply();w.querySelector('.rbzh')?.classList.add('on');setTimeout(()=>w.querySelector('.rbzh')?.classList.remove('on'),3800);
-  setTimeout(()=>rbCamTo(pt?.x??168,pt?.y??165,pt?1.8:1.15,1100),250)}
+  const {zf}=rbCamLim();RBC.z=Math.max(zf,1);RBC.cx=pt?.x??150;RBC.cy=112.5;rbCamApply();w.querySelector('.rbzh')?.classList.add('on');setTimeout(()=>w.querySelector('.rbzh')?.classList.remove('on'),3800)}
  else{cancelAnimationFrame(RBC.anim);cancelAnimationFrame(RBC.iner);RBC.ptr.clear();w.classList.remove('rbfull');document.documentElement.classList.remove('rbnoscroll');svg?.setAttribute('preserveAspectRatio','xMidYMid meet');svg?.setAttribute('viewBox','0 0 400 225');$('rbS')?.appendChild(w)}}
 document.addEventListener('pointerdown',e=>{if(rbDragStart(e))return;const sc=e.target.closest('#rb.rbfull .rbsc');if(!sc)return;const mm=e.target.closest('.rbmm');RBC.drag=false;
  if(mm){const r=mm.getBoundingClientRect();RBC.mm=e.pointerId;rbCamTo((e.clientX-r.left)/r.width*400,(e.clientY-r.top)/r.height*225,RBC.z,450);return}
@@ -3145,7 +3144,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797286909';
+const BUILD='1797287144';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -3669,7 +3668,7 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .rbflm{animation:rbFlm .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}@keyframes rbFlm{to{transform:scaleY(.7)}}
 .rbbee{animation:rbBee 7s linear infinite}@keyframes rbBee{0%{transform:translate(336px,122px)}25%{transform:translate(352px,102px)}50%{transform:translate(380px,116px)}75%{transform:translate(360px,134px)}100%{transform:translate(336px,122px)}}
 #rb .rbtop,#rb .rbfx{display:none}
-#rb.rbfull{position:fixed;inset:0;z-index:95;border-radius:0;box-shadow:none;background:#0e1a22;display:flex;flex-direction:column;overflow-y:auto;padding-top:env(safe-area-inset-top);animation:rbIn .25s ease-out}@keyframes rbIn{from{opacity:0;transform:scale(.98)}}
+#rb.rbfull{position:fixed;inset:0;z-index:95;border-radius:0;box-shadow:none;background:#0e1a22;display:flex;flex-direction:column;overflow-y:auto;padding-top:env(safe-area-inset-top);animation:rbIn .38s cubic-bezier(.2,.9,.3,1)}@keyframes rbIn{from{opacity:.4;transform:translateY(40px)}}
 #rb.rbfull .rbtop{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#fff}.rbtop b{font-size:17px;white-space:nowrap}.rbtop span{flex:1;font-size:12.5px;opacity:.7;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rbtop button{all:unset;cursor:pointer;flex:none;width:32px;height:32px;border-radius:16px;background:rgba(255,255,255,.15);color:#fff;text-align:center;line-height:32px;font-size:15px}
 #rb .rbmm,#rb #rbCam,#rb .rbzh{display:none}.rbsc{position:relative}.rbsc::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(0,10,20,.22) 100%)}
@@ -3689,11 +3688,11 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 @keyframes rbGb{0%{transform:skewY(-4deg) scaleY(0);opacity:0}12%{transform:skewY(-4deg) scaleY(1.1);opacity:1}20%{transform:skewY(-4deg) scaleY(1)}84%{opacity:1}100%{transform:skewY(-4deg) translateX(30%);opacity:0}}
 @keyframes rbGt{0%{transform:scale(2.4);opacity:0}16%{transform:scale(.92);opacity:1}26%{transform:scale(1)}100%{transform:scale(1.04)}}
 .rbsvg.rbshake{animation:rbShake .45s cubic-bezier(.36,.07,.19,.97)}@keyframes rbShake{10%,90%{transform:translate(-1px,0)}20%,80%{transform:translate(2px,1px)}30%,50%,70%{transform:translate(-4px,-1px)}40%,60%{transform:translate(4px,1px)}}
-#rb.rbfull .rbsc{flex:none;height:min(60vh,150vw);overflow:hidden;touch-action:none;background:#0e1a22;cursor:grab;-webkit-user-select:none;user-select:none}#rb.rbfull .rbsc:active{cursor:grabbing}
+#rb.rbfull .rbsc{flex:none;height:min(50vh,118vw);overflow:hidden;touch-action:none;background:#0e1a22;cursor:grab;-webkit-user-select:none;user-select:none}#rb.rbfull .rbsc:active{cursor:grabbing}
 #rb.rbfull .rbsvg{width:100%;height:100%}
 #rb.rbfull .rbmm{display:block;position:absolute;top:10px;right:10px;width:96px;height:54px;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.6),0 6px 18px rgba(0,0,0,.35);touch-action:none;cursor:pointer}.rbmm svg{display:block;width:100%;height:100%}
-#rb.rbfull #rbCam{display:flex;gap:6px;position:absolute;left:8px;right:8px;bottom:10px;justify-content:center;flex-wrap:wrap;pointer-events:none}
-#rbCam button{all:unset;pointer-events:auto;cursor:pointer;padding:7px 12px;border-radius:17px;background:rgba(16,26,34,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:600 13px -apple-system,BlinkMacSystemFont,"Inter",sans-serif;box-shadow:0 0 0 .5px rgba(255,255,255,.28);transition:transform .15s,background .15s}#rbCam button:active{transform:scale(.95);background:rgba(16,26,34,.75)}
+#rb.rbfull #rbCam{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px 10px 2px}
+#rbCam button{all:unset;pointer-events:auto;cursor:pointer;padding:7px 13px;border-radius:17px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:600 13px -apple-system,BlinkMacSystemFont,"Inter",sans-serif;box-shadow:0 0 0 .5px rgba(255,255,255,.28);transition:transform .15s,background .15s}#rbCam button:active{transform:scale(.95);background:rgba(16,26,34,.75)}
 #rb.rbfull .rbzh{display:block;position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:6px 12px;border-radius:14px;background:rgba(16,26,34,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:500 12.5px -apple-system,BlinkMacSystemFont,sans-serif;white-space:nowrap;opacity:0;transition:opacity .5s;pointer-events:none}#rb.rbfull .rbzh.on{opacity:1}
 .rbfw{transform-box:fill-box;transform-origin:center;opacity:0;animation:rbFw 1.3s cubic-bezier(.2,.7,.3,1) forwards}@keyframes rbFw{0%{transform:scale(.15);opacity:1}65%{opacity:1}100%{transform:scale(1.45);opacity:0}}
 .rbfish{animation:rbFish 1.5s ease-in-out forwards;opacity:0}@keyframes rbFish{0%{transform:translate(-11px,2px) rotate(-60deg);opacity:0}10%{opacity:1}50%{transform:translate(0,-22px) rotate(0)}90%{opacity:1}100%{transform:translate(11px,2px) rotate(60deg);opacity:0}}
