@@ -1391,28 +1391,32 @@ function lrStat(p){const inj=injTag(p);if(inj)return {k:'hurt',t:inj};const T=ym
  if(gm?.state==='in')return {k:'live',t:`${home?'vs':'@'} ${o} · ${gm.det}`};if(gm?.state==='post')return {k:'fin',t:`${home?'vs':'@'} ${o} · Final ${gm.a.sc}–${gm.h.sc}`};
  return {k:'on',t:`${home?'vs':'@'} ${o}${gm?.t?' · '+new Date(gm.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}`}}
 function lrForm(p){if(p.pos==='G'||p.recPpg==null||!p.ppg||!(p.rec?.gp>=4))return '';const r=p.recPpg/p.ppg;return r>=1.25?'<span class="lfh">▲ Hot</span>':r<=.7?'<span class="lfc">▼ Cold</span>':''}
-function lrRow(p){const tc=TC[p.t]||['#0b1f33','#174a7c'],st=lrStat(p),dr=D.draft?.[p.id],kept=dr?.k&&TT(dr.team)===TT(myTeam());
- const sub=[esc(slotOf(p)),esc(lrRole(p))].filter(Boolean).join(' · ');
- // right side: season pts/g, then today's points once his game starts, otherwise his last-10 average (green when well above season, red when well below)
- const T=ymd(new Date()),tod=(st.k==='live'||st.k==='fin')&&GN?.d===T?GN.snap?.[String(p.eid)]?.tot:null;
- let r2='';if(tod!=null)r2=`<small class="ltd">${f1(tod)} today</small>`;else{const rows=glRows(p);if(rows&&rows.length>=3&&p.pos!=='G'){const l=rows.slice(-10),a=l.reduce((s,x)=>s+glPts(p,x),0)/l.length,r=p.ppg?a/p.ppg:1;
-  r2=`<small class="${r>=1.15?'lup':r<=.8?'ldn':''}">${f1(a)} last ${l.length}</small>`}}
- return `<button class="lrw" data-lr="${esc(p.id)}"><span class="lav" style="background:${tc[0]}">${esc(p.t)}</span>
- <span class="lmid"><span class="lnm">${esc(p.n)}${kept?'<span class="lkp">Kept</span>':''}</span><span class="lsub">${sub}</span><span class="lst ${st.k}">${st.k==='live'?'<i class="ldot"></i>':''}${esc(st.t)}</span></span>
- <span class="lrt2"><b>${f1(p.ppg)}</b>${r2||'<small>pts/g</small>'}</span><span class="lchev">›</span></button>`}
+// ESPN-style roster: Starters / Bench / IR by today's ESPN lineup slot, opponent + game status, today's projection and points
+const LR_SLOT={0:'C',1:'LW',2:'RW',3:'F',4:'D',5:'G',6:'UTIL',7:'BE',8:'IR'},LR_ORD={0:0,1:1,2:2,3:3,4:4,6:5,5:6,7:7,8:8};
+function lrSlot(p){const T=ymd(new Date());if(MYSLOT_D===T&&MYSLOT[p.id]!=null)return MYSLOT[p.id];const g=GN?.d===T&&GN.snap?.[String(p.eid)];if(g&&g.who==='me'&&g.slot!=null)return g.slot;
+ if(isIR(p))return 8;return null}
+function lrInj(p){const i=injOf(p),t=injTag(p);if(isIR(p))return 'IR';if(!i&&!t)return '';const st=String(i?.st||t||'');return /out/i.test(st)?'O':/day/i.test(st)?'DTD':/injured reserve|^ir/i.test(st)?'IR':/not playing/i.test(st)?'':'Q'}
+function lrRow(p,slot){const st=lrStat(p),dr=D.draft?.[p.id],kept=dr?.k&&TT(dr.team)===TT(myTeam()),T=ymd(new Date()),plays=st.k==='on'||st.k==='live'||st.k==='fin';
+ const proj=plays&&!hurt(p)?p.proj*(p.pos==='G'?(p.sp||.5):1):null,tod=GN?.d===T?GN.snap?.[String(p.eid)]?.tot:null,inj=lrInj(p);
+ const pos=p.pos==='G'?'G':p.pos==='D'?'D':({C:'C',L:'LW',R:'RW'}[p.sl]||'F');
+ const game=st.k==='hurt'?`<span class="eg hurt">${esc(st.t)}</span>`:st.k==='off'?'<span class="eg mute">No game</span>':`<span class="eg ${st.k}">${st.k==='live'?'<i class="ldot"></i>':''}${esc(st.t)}</span>`;
+ return `<button class="erw${slot===7||slot===8?' ebn':''}" data-lr="${esc(p.id)}"><span class="esl">${slot!=null?LR_SLOT[slot]:pos}</span>
+ <span class="epl"><span class="enm">${esc(p.n)}${inj?`<i class="einj">${inj}</i>`:''}${kept?'<i class="ekp">K</i>':''}</span><span class="etm">${esc(p.t)} · ${pos} · ${game}</span></span>
+ <span class="enum">${proj!=null?f1(proj):'--'}</span><span class="enum b">${tod!=null?f1(tod):'--'}</span></button>`}
 function renderLR(){const on=lrOn();$('rvT').hidden=!(frogsOK()&&linked()&&myTeam());$('lr').hidden=!on;$('hMine').hidden=on;
  for(const b of $('rvT').querySelectorAll('button'))b.setAttribute('aria-pressed',String((b.dataset.v==='lr')===on));if(!on)return;
- const mine=P.filter(p=>status(p)==='mine'),T=ymd(new Date()),d=allDays().find(x=>x.d===T),tms=new Set((d?.g||[]).flat());
- const f=ui.lrf||'all',keep=p=>f==='all'||(f==='today'&&tms.has(p.t)&&!hurt(p))||(f==='hot'&&lrForm(p).includes('Hot'))||(f==='hurt'&&(hurt(p)||isIR(p)));
- const act=mine.filter(p=>!isIR(p)),ir=mine.filter(p=>isIR(p)),play=act.filter(p=>tms.has(p.t)&&!hurt(p)),live=play.filter(p=>lrStat(p).k==='live').length;
- const grp=[['F','Forwards'],['D','Defense'],['G','Goalies']].map(([k,h])=>[h,act.filter(p=>p.pos===k&&keep(p)).sort((a,b)=>b.ppg-a.ppg)]);const irk=ir.filter(keep);if(irk.length)grp.push(['Injured reserve',irk]);
- CNAV=grp.flatMap(g=>g[1]).map(p=>p.id);
- const fb=[['all','All'],['today','Playing today'],['hot','Hot'],['hurt','Injured']].map(([k,l])=>`<button data-lrf="${k}" aria-pressed="${f===k}">${l}</button>`).join('');
- $('lr').innerHTML=`<div class="lsum"><div><b>${play.length}</b><span>playing today</span></div><div><b>${live}</b><span>live now</span></div><div><b>${act.length}</b><span>active</span></div><div><b>${ir.length}</b><span>on IR</span></div></div>
- <div class="lflt" role="group" aria-label="Filter">${fb}</div>`+(grp.some(g=>g[1].length)?grp.filter(g=>g[1].length).map(([h,ps])=>`<div class="lgrp"><div class="lgh">${h}<span>${ps.length}</span></div><div class="lbox">${ps.map(lrRow).join('')}</div></div>`).join(''):'<div class="lempty">Nobody here right now.</div>')
- +`<p class="lfoot">Big number: points per game this season. Below it: his last 10 games (green = running hot, red = cold), or today’s points once his game starts. “Kept” = one of your keepers this season. Tap a player, then swipe to move through your roster.</p>`;
- if(!GL)loadGL().then(()=>{if(lrOn())renderLR()})}
-document.addEventListener('click',e=>{const t=e.target.closest('#rvT button');if(t){ui.rv=t.dataset.v;save();renderLR();return}const fl=e.target.closest('[data-lrf]');if(fl){ui.lrf=fl.dataset.lrf;save();renderLR();return}
+ const mine=P.filter(p=>status(p)==='mine'),T=ymd(new Date()),haveSlots=mine.some(p=>{const s=lrSlot(p);return s!=null&&s!==8});
+ const withSlot=mine.map(p=>({p,s:lrSlot(p)}));let groups;
+ if(haveSlots){const by=k=>withSlot.filter(x=>k(x.s)).sort((a,b)=>(LR_ORD[a.s]??9)-(LR_ORD[b.s]??9)||b.p.ppg-a.p.ppg);groups=[['Starters',by(s=>s!=null&&s<7)],['Bench',by(s=>s===7||s==null)],['Injured reserve',by(s=>s===8)]]}
+ else{const ir=withSlot.filter(x=>x.s===8),rest=withSlot.filter(x=>x.s!==8),po=k=>rest.filter(x=>x.p.pos===k).sort((a,b)=>b.p.ppg-a.p.ppg);groups=[['Forwards',po('F')],['Defense',po('D')],['Goalies',po('G')],['Injured reserve',ir]]}
+ groups=groups.filter(g=>g[1].length);CNAV=groups.flatMap(g=>g[1]).map(x=>x.p.id);
+ const st=haveSlots?groups[0][1]:[],sum=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0);
+ const sp=sum(st,x=>{const s=lrStat(x.p);return (s.k==='on'||s.k==='live'||s.k==='fin')&&!hurt(x.p)?x.p.proj*(x.p.pos==='G'?(x.p.sp||.5):1):0}),sf=sum(st,x=>GN?.d===T?GN.snap?.[String(x.p.eid)]?.tot:0);
+ const dstr=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+ $('lr').innerHTML=`<div class="ehd"><div><b>Today</b><span>${esc(dstr)}</span></div>${haveSlots?`<div class="ehs"><span><b>${f1(sp)}</b>Proj</span><span><b>${f1(sf)}</b>Pts</span></div>`:''}</div>`
+ +groups.map(([h,xs])=>`<div class="egp"><div class="ech"><span>${h==='Starters'||h==='Bench'||h==='Injured reserve'?'Slot':'Pos'}</span><span>${h}</span><span>Proj</span><span>Pts</span></div>${xs.map(x=>lrRow(x.p,haveSlots?x.s:(x.s===8?8:null))).join('')}</div>`).join('')
+ +`<p class="lfoot">${haveSlots?'Lineup slots are live from ESPN. ':''}Proj = what he’s expected to score today. Pts = what he has scored today. K = one of your keepers this season. Tap a player, then swipe to move through your roster.</p>`}
+document.addEventListener('click',e=>{const t=e.target.closest('#rvT button');if(t){ui.rv=t.dataset.v;save();renderLR();return}
  const c=e.target.closest('[data-lr]');if(c){openCard(c.dataset.lr);return}
  const n=e.target.closest('[data-cnav]');if(n&&CNAV){const i=CNAV.indexOf($('card').dataset.id),j=(i+(n.dataset.cnav==='next'?1:-1)+CNAV.length)%CNAV.length;openCard(CNAV[j])}});
 // swipe left/right on a player card to move through your roster (only when it was opened from the locker room)
@@ -1941,12 +1945,12 @@ setInterval(()=>{if(document.visibilityState==='visible')pollPulse()},5*60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollPulse()});
 
 // ---------- rosters straight from ESPN (GitHub's scheduler only runs the pulse every 1–2 hours, so pickups went stale) ----------
-const ESPN_ROS=ESPN_LIVE.split('?')[0]+'?view=mRoster&view=mTeam&view=mStatus';let ROS_T=0;var LIVEMV=[];
+const ESPN_ROS=ESPN_LIVE.split('?')[0]+'?view=mRoster&view=mTeam&view=mStatus';let ROS_T=0;var LIVEMV=[],MYSLOT={},MYSLOT_D='';
 function pollRosters(force){if(!D||!league?.owner)return;const n=Date.now();if(!force&&n-ROS_T<90e3)return;ROS_T=n;
  fetch(ESPN_ROS,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(js=>{if(!js?.teams?.length)return;
   const tn={};for(const t of js.teams)tn[t.id]=t.name||`${t.location||''} ${t.nickname||''}`.trim();
   const e2p={};for(const p of P)if(p.eid)e2p[p.eid]=p.id;const own={},ir=new Set();
-  for(const t of js.teams)for(const e of t.roster?.entries||[]){const pid=e2p[e.playerPoolEntry?.player?.id];if(!pid)continue;own[pid]=tn[t.id];if(e.lineupSlotId===8)ir.add(pid)}
+  const ms={},mt0=TT(myTeam()||'');for(const t of js.teams)for(const e of t.roster?.entries||[]){const pid=e2p[e.playerPoolEntry?.player?.id];if(!pid)continue;own[pid]=tn[t.id];if(e.lineupSlotId===8)ir.add(pid);if(mt0&&TT(tn[t.id])===mt0)ms[pid]=e.lineupSlotId}MYSLOT=ms;MYSLOT_D=ymd(new Date());
   if(Object.keys(own).length<100)return;const known=new Set(Object.keys(own));let ch=0;
   for(const id in league.owner)if(!known.has(id)&&byId[id]?.eid){delete league.owner[id];ch++}
   for(const id in own)if(league.owner[id]!==own[id]){league.owner[id]=own[id];ch++}
@@ -2820,7 +2824,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797282805';
+const BUILD='1797282973';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -3341,6 +3345,23 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .lrt2{min-width:80px}.lrt2 small{font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 .lrt2 small.lup{color:#1a8f55;font-weight:600}.lrt2 small.ldn{color:#d33a2f;font-weight:600}.lrt2 small.ltd{color:var(--ink);font-weight:700}
 .lkp{color:#6b4fd8;background:rgba(122,90,245,.1)}
+</style>
+<style>
+#lr .ehd{display:flex;justify-content:space-between;align-items:flex-end;margin:2px 2px 10px}
+#lr .ehd>div:first-child{display:flex;flex-direction:column}#lr .ehd b{font-size:20px;font-weight:700;letter-spacing:-.02em}#lr .ehd span{font-size:12.5px;color:var(--mute)}
+#lr .ehs{display:flex;gap:16px}#lr .ehs span{display:flex;flex-direction:column;align-items:flex-end;font-size:11px;color:var(--mute)}#lr .ehs b{font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.egp{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 0 0 .5px var(--line);margin-bottom:14px}
+.ech{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:8px;padding:8px 12px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);background:var(--soft)}
+.ech span:nth-child(3),.ech span:nth-child(4){text-align:right}
+.erw{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:8px;align-items:center;width:100%;padding:9px 12px;border:0;border-top:.5px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.erw:active{background:var(--soft)}.erw.ebn .esl{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.esl{display:grid;place-items:center;height:28px;border-radius:7px;background:var(--soft);font-size:12px;font-weight:700;color:var(--ink)}
+.epl{display:flex;flex-direction:column;min-width:0;gap:1px}
+.enm{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
+.einj{font-style:normal;font-size:10.5px;font-weight:700;color:#d33a2f}.ekp{font-style:normal;font-size:10px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.etm{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eg{font-size:12px;color:var(--ink);font-weight:500}.eg.hurt{color:#d33a2f}.eg.live{color:#d33a2f;font-weight:600}.eg.fin{color:var(--mute)}.eg.mute{color:var(--mute)}
+.enum{text-align:right;font-size:15px;font-variant-numeric:tabular-nums;color:var(--mute)}.enum.b{color:var(--ink);font-weight:700}
 </style>
 </body>
 </html>
