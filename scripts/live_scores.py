@@ -26,7 +26,7 @@ def main():
             for side in (h, aw):
                 pts = side.get('totalPointsLive', side.get('totalPoints'))
                 if pts is not None:
-                    scores[teams[side['teamId']]] = round(float(pts), 1)
+                    scores[teams[side['teamId']]] = round(float(pts), 2)
     # tonight's player points, per fantasy team (best effort)
     stars, lns = {}, {}
     try:

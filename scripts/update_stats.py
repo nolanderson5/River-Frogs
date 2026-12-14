@@ -388,7 +388,7 @@ def main():
                 for side in (h, aw):
                     pts = side.get('totalPointsLive', side.get('totalPoints'))
                     if pts is not None:
-                        scores[teams[side['teamId']]] = round(f(pts), 1)
+                        scores[teams[side['teamId']]] = round(f(pts), 2)
         # ---------- team identity + season story: logos, managers, records, results, rivalry history ----------
         tinfo, results, hist = {}, [], []
         try:
