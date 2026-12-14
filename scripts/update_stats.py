@@ -156,15 +156,15 @@ def main():
     pp = {r['playerId']: r for r in stats('skater/powerplay', base, 'ppTimeOnIcePerGame')}
     since = (today - timedelta(days=14)).isoformat()
     rec = {r['playerId']: r for r in stats('skater/summary', f'gameDate>="{since}" and gameTypeId=2', extra='isAggregate=true&isGame=true')}
-    # backup for the last-14-days line: the NHL's aggregate query sometimes leaves out players who did play (e.g. Josh Doan, Dec 14),
+    # backup for the last-14-days line: the NHL's aggregate query sometimes leaves out or undercounts players who did play (e.g. Josh Doan, Dec 14),
     # and a missing line made the app call them "not playing". Fill the gaps from our own game logs.
     try:
         _gl = (json.load(open('gamelog.json')).get('s') or {})
         for _id, rows in _gl.items():
             _pid = int(_id)
-            if _pid in rec:
-                continue
             rr = [x for x in rows if x[0] >= since]
+            if _pid in rec and rec[_pid].get('gamesPlayed', 0) >= len(rr):
+                continue
             if rr:
                 rec[_pid] = {'gamesPlayed': len(rr), 'goals': sum(x[3] for x in rr), 'assists': sum(x[4] for x in rr), 'ppPoints': sum(x[5] for x in rr),
                              'shots': sum(x[7] for x in rr), 'timeOnIcePerGame': sum(x[11] for x in rr) / len(rr)}
