@@ -1125,7 +1125,7 @@ function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatc
  const need=frogs&&!allDone?(()=>{const myLeft=L1.now+L1.later,thLeft=L2.now+L2.later,threats=L2.all.filter(o=>st(o.p)!=='post').sort((x,y)=>y.p.proj-x.p.proj).slice(0,2);
   return `<div class="panel gnedge"><h3>🧠 Frogs edge</h3><ul class="myb"><li>${a0>=b0?`Up <b>${fx(a0-b0)}</b>`:`Down <b>${fx(b0-a0)}</b>`} with ${pl(myLeft,'player')} still to play vs their ${thLeft}.</li>${threats.length?`<li><b>Their threats still to play:</b> ${threats.map(o=>`${esc(o.p.n)} (${f1(o.p.proj)} proj)`).join(', ')}.</li>`:''}<li>Rest of the week projects <b>${f1(a)}–${f1(b)}</b>.</li></ul></div>`})():'';
  const scrollY=$('shb').scrollTop;
- openSheet(`<div class="sht"><span>Matchup · week ${league.cur||''}${gnTonight()?' · 🏒 game night':''}</span></div>
+ openSheet(`<div class="sht"><span>Matchup · week ${league.cur||''}${gnTonight()?' · 🏒 game night':''}</span></div>${frogs&&$('rbS')?`<button class="rbwatch" data-rbwatch><span><b>Watch it on the pond</b><small>${tonight.some(o=>st(o.p)==='in')?'Live now: pond hockey on the Riverbank':'Your frogs and their crew on the Riverbank'}</small></span><i>›</i></button>`:''}
  <div class="gnsc"><div class="me"><span>${esc(mt)}</span><b>${fx(a0)}</b></div><div class="gnwp"><b class="${wp>=50?'up':'down'}">${wp}%</b><span>win chance</span></div><div class="opp"><span>${esc(opp)}</span><b>${fx(b0)}</b></div></div>
  <div class="gnmeter"><i style="width:${wp}%"></i></div>${spark}${swing?`<p class="gnsw">${swing}</p>`:''}
  ${recap}
@@ -1683,9 +1683,9 @@ function rbNote(p,st){if(st.k==='hurt')return st.why==='IR'?'On IR, resting up':
 function renderRB(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked()&&myTeam();el.hidden=!on;if(!on){rbFull(false);return rbStop()}
  $('rbH').textContent=ui.rbOff?'Show':'Hide';$('rb').hidden=!!ui.rbOff;if(ui.rbOff)return rbStop();rbWxFetch();
  const C=rbSky(),W=RB.wx,ice=rbIceNow(),key=C.k+'|'+(W?.k||'')+'|'+ice;RB.ice=ice;
- if(RB.built!==key||!$('rbFrogs')){$('rb').innerHTML=`<div class="rbtop"><b>The Riverbank</b><span id="rbCap2"></span><button id="rbTilt" class="${ui.rbTilt?'on':''}" aria-label="Tilt to look around">3D</button><button id="rbSnd" aria-label="Sound">${ui.rbMute?'🔇':'🔊'}</button><button id="rbX" aria-label="Close">✕</button></div><div class="rbsc"><svg viewBox="0 0 400 225" class="rbsvg" role="img" aria-label="The Riverbank" preserveAspectRatio="${$('rb').classList.contains('rbfull')?'xMidYMid slice':'xMidYMid meet'}">${rbScene(C,W,ice)}</svg>
+ if(RB.built!==key||!$('rbFrogs')){$('rb').innerHTML=`<div class="rbtop"><button id="rbX" aria-label="Close">✕</button><button class="rbsbp" data-rbx="score" id="rbSB" aria-label="Matchup"></button><span class="rbtr"><button id="rbTilt" class="${ui.rbTilt?'on':''}" aria-label="Tilt to look around">3D</button><button id="rbSnd" aria-label="Sound">${ui.rbMute?'🔇':'🔊'}</button><button id="rbInfo" aria-label="Guide">i</button></span></div><div class="rbsc"><svg viewBox="0 0 400 225" class="rbsvg" role="img" aria-label="The Riverbank" preserveAspectRatio="${$('rb').classList.contains('rbfull')?'xMidYMid slice':'xMidYMid meet'}">${rbScene(C,W,ice)}</svg>
   <div class="rbmm" aria-label="Map"><svg viewBox="0 0 400 225" preserveAspectRatio="none"><rect width="400" height="132" fill="${C.s1}"/><rect y="128" width="400" height="97" fill="${C.g2}"/><path d="${RB_RIVER}" fill="${C.w2}"/><rect x="12" y="150" width="44" height="34" fill="#8a4f34"/><circle cx="127" cy="146" r="9" fill="#2f7d3d"/><rect id="rbMmR" x="0" y="0" width="400" height="225" rx="10" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="12"/></svg></div>
-  <div class="rbzh">Pinch or double-tap to zoom in · drag to look around</div></div><div id="rbCam"><button data-cam="all">Whole scene</button><button data-cam="pier">Pier</button><button data-cam="rink">Rink</button><button data-cam="hut">Cabin</button><button data-cam="tent">First aid</button><button data-cam="opp">Opponent</button></div><div class="rbfx" id="rbFx"></div>`;RB.built=key;RB.okey='';setTimeout(rbCamApply,0);for(const id in RB.frogs)RB.frogs[id].el=null}
+  <div class="rbtk" id="rbTk" aria-live="polite"></div><div class="rbzh">Pinch or double-tap to zoom in · drag to look around</div></div><div id="rbCam"><button data-cam="all">Whole scene</button><button data-cam="pier">Pier</button><button data-cam="rink">Rink</button><button data-cam="hut">Cabin</button><button data-cam="tent">First aid</button><button data-cam="opp">Opponent</button></div><div class="rbfx" id="rbFx"></div>`;RB.built=key;RB.okey='';setTimeout(rbCamApply,0);for(const id in RB.frogs)RB.frogs[id].el=null}
  const mine=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg),L=$('rbFrogs'),now=new Set(mine.map(p=>p.id)),cnt={},TD=ymd(new Date());RB.bed=rbBedtime();if(RB.Gd!==TD){RB.Gd=TD;RB.G={};RB.ht={};RB.OG={}}
  // roster changes since this phone last looked: new frogs hop in, dropped frogs wave and hop away
  const live=!!ROSTER_TS,prev=live?(ui.rbIds||null):null,names=ui.rbNames||{},added=prev?mine.filter(p=>!prev.includes(p.id)):[],gone=prev?prev.filter(id=>!now.has(id)):[];
@@ -1859,18 +1859,28 @@ function rbDyn(){const {mt,opp}=gnSides(),sc=curScores(),a=+sc[mt]||0,b=+sc[opp]
  if(w)w.textContent=opp?`WEEK ${league.cur||''} · VS ${rbAb(opp)}`:'';
  const hn=Object.values(RB.frogs).filter(F=>F.k==='hurt').length,hm=$('rbHutM');if(hm)hm.innerHTML=hn?`<g class="rbx" data-rbx="hut"><circle cx="372" cy="178" r="5.5" fill="#e5484d" stroke="#fff" stroke-width="1"/><text x="372" y="180.3" text-anchor="middle" class="rbhn">${hn}</text></g>`:'';
  rbCabinDyn();rbOpp();rbFxPanel()}
-function rbFxPanel(){const el=$('rbFx');if(!el||!$('rb')?.classList.contains('rbfull'))return;const {mt,opp}=gnSides(),sc=curScores(),a=+sc[mt]||0,b=+sc[opp]||0;
- const mine=P.filter(p=>status(p)==='mine'),n=k=>mine.filter(p=>RB.frogs[p.id]?.k===k).length,mgr=(TI(opp)?.mgr||[]).join(' & '),rec=TI(opp)?`${TI(opp).w}–${TI(opp).l}${TI(opp).t?'–'+TI(opp).t:''}`:'';
- $('rbCap2').textContent=$('rbC').textContent;
- el.innerHTML=`${opp?`<button class="rbsb" data-rbx="score">${tlogo(mt)}<span><small>${esc(mt)}</small><b>${fx(a)}</b></span><em>vs</em><span class="r"><small>${esc(opp)}</small><b>${fx(b)}</b></span>${tlogo(opp)}</button>`:''}
- <div class="rbch"><button data-rbx="pier"><b>${n('wait')+n('swim')+n('done')}</b><span>Tonight’s lineup</span></button><button data-rbx="cabin"><b>${mine.filter(p=>RB.frogs[p.id]?.home).length}</b><span>In the cabin</span></button><button data-rbx="hut"><b>${n('hurt')}</b><span>Who’s hurt</span></button><button data-rbx="score"><b>›</b><span>Matchup</span></button></div>
- <ul class="rbleg"><li><i style="background:#a87650"></i><span><b>Sand and pier:</b> playing later today, warming up and taping sticks</span></li><li><i style="background:#2496c9"></i><span><b>${RB.ice?'Ice':'River'}:</b> playing right now, helmets on${RB.ice==='game'?'. Frogs shoot at the net by the bridge':''}</span></li><li><i style="background:#f2b632"></i><span><b>Cabin:</b> done for the night, resting with tonight’s points</span></li><li><i style="background:#e5484d"></i><span><b>First-aid tent:</b> hurt or on IR</span></li><li><i style="background:#62ad55"></i><span><b>Banks:</b> no game today</span></li>${opp?`<li><i style="background:hsl(${tHue(opp)} 55% 38%)"></i><span><b>Across the bridge:</b> ${esc(opp)}${mgr?` (${esc(mgr)}${rec?', '+rec:''})`:''}, this week’s opponent. Their ${RBM_N[rbMascot(opp)]||'players'} jump when they score.</span></li>`:''}</ul>
- <p class="rbhint">Zoom in for names and what everyone’s up to. Tap any player, the sign, the pier, the cabin or the tent.</p>`}
+// ---------- heads-up display (Explore): scoreboard pill with win chance, live play ticker from Game Night ----------
+function rbFxPanel(){if(!rbIsFull())return;const {mt,opp}=gnSides(),sc=curScores(),a=+sc[mt]||0,b=+sc[opp]||0,T=ymd(new Date()),wp=GN?.d===T&&GN.wp?.length?GN.wp[GN.wp.length-1][1]:null,cap=esc($('rbC')?.textContent||'');
+ const sb=$('rbSB');if(sb)sb.innerHTML=opp?`<span class="r1"><em>${esc(rbAb(mt))}</em><b>${fx(a)}</b><i>${wp!=null?wp+'%':'vs'}</i><b>${fx(b)}</b><em>${esc(rbAb(opp))}</em></span>${wp!=null?`<span class="wm"><s style="width:${wp}%"></s></span>`:''}<span class="r2">${cap}</span>`:`<span class="r2">${cap}</span>`;
+ const tk=$('rbTk');if(tk){const ev=GN?.d===T?(GN.ev||[])[0]:null,key=ev?ev.t+ev.n+ev.pts:'';if(key!==RB.tkK){RB.tkK=key;tk.innerHTML=ev&&Date.now()-Date.parse(ev.t)<45*6e4?`<div class="tki ${ev.who}"><span>${ev.emo}</span><span><b>${esc(ev.n)}</b> ${esc(ev.txt)}</span><em>${ev.pts>0?'+':''}${fx(ev.pts)}</em></div>`:''}}}
+function rbInfo(){const {opp}=gnSides(),mine=P.filter(p=>status(p)==='mine'),n=k=>mine.filter(p=>RB.frogs[p.id]?.k===k).length,mgr=(TI(opp)?.mgr||[]).join(' & '),rec=TI(opp)?`${TI(opp).w}–${TI(opp).l}${TI(opp).t?'–'+TI(opp).t:''}`:'';
+ openSheet(`<div class="sht"><span>The Riverbank</span></div><div class="panel"><ul class="rbleg">
+  <li><i style="background:#a87650"></i><span><b>Sand and pier:</b> playing later today, warming up (${n('wait')})</span></li>
+  <li><i style="background:#2496c9"></i><span><b>${RB.ice?'Rink':'River'}:</b> playing right now, helmets on (${n('swim')})${RB.ice==='game'?'. Your frogs shoot at the net by the bridge':''}</span></li>
+  <li><i style="background:#f2b632"></i><span><b>Cabin:</b> done for the night, resting (${mine.filter(p=>RB.frogs[p.id]?.home).length})</span></li>
+  <li><i style="background:#e5484d"></i><span><b>First-aid tent:</b> hurt or on IR (${n('hurt')})</span></li>
+  <li><i style="background:#62ad55"></i><span><b>Banks:</b> no game today</span></li>
+  ${opp?`<li><i style="background:hsl(${tHue(opp)} 55% 38%)"></i><span><b>Across the bridge:</b> ${esc(opp)}${mgr?` (${esc(mgr)}${rec?', '+rec:''})`:''}, this week’s opponent</span></li>`:''}</ul></div>
+ <div class="acts2"><button data-rbxs="pier">Today’s lineup</button><button data-rbxs="cabin">Cabin</button><button data-rbxs="hut">Who’s hurt</button><button data-rbxs="score">Matchup</button></div>
+ <p class="hint" style="margin:8px 14px">Drag to look around, pinch or double-tap to zoom. Zoom in for names and what everyone’s doing. Tap a player for his card. In Explore you can pick a frog up and drop him somewhere else.</p>`)}
+document.addEventListener('click',e=>{const x=e.target.closest('[data-rbxs]');if(!x)return;const k=x.dataset.rbxs;$('sheet').close();setTimeout(()=>{if(k==='pier')rbPier();else if(k==='hut')rbHut();else if(k==='cabin')rbCabin();else openGN()},80)});
+// Game Night → watch it on the pond: opens Explore framed on the rink
+document.addEventListener('click',e=>{if(!e.target.closest('[data-rbwatch]'))return;$('sheet').close();if(location.hash!=='#trade')location.hash='#trade';setTimeout(()=>{try{RB.built='';renderRB();rbFull(true,{x:214,y:178,z:1.55})}catch(x){}},150)});
 // ---------- Explore camera: the scene is a camera view (SVG viewBox) — drag with momentum, pinch / double-tap / wheel to zoom, tap a frog to glide to him, shortcut chips and a mini-map ----------
 var RBC={cx:200,cy:112.5,z:1,anim:0,iner:0,ptr:new Map(),vx:0,vy:0,moved:false,drag:false,lastTap:0};
 const rbIsFull=()=>!!$('rb')?.classList.contains('rbfull');
 function rbVp(){const s=$('rb')?.querySelector('.rbsc');return {w:s?.clientWidth||400,h:s?.clientHeight||225}}
-function rbCamLim(){const v=rbVp(),a=v.w/v.h;return {a,zf:Math.min(1,225*a/400),zx:4.2}}
+function rbCamLim(){const v=rbVp(),a=v.w/v.h;return {a,zf:a>=1.2?225*a/400:.8,zx:4.6}}
 // parallax: sky and mountains lag behind the camera so the bank feels close and the peaks far away
 function rbPar(){const f=rbIsFull(),dx=f?RBC.cx-200:0,dy=f?RBC.cy-112.5:0,t=ui.rbTilt&&f?RB.tv:{x:0,y:0};$('rbPar1')?.setAttribute('transform',`translate(${(dx*.5+t.x*8).toFixed(1)},${(dy*.35+t.y*5).toFixed(1)})`);$('rbPar2')?.setAttribute('transform',`translate(${(dx*.25+t.x*4.5).toFixed(1)},${(dy*.18+t.y*2.6).toFixed(1)})`);$('rbFg')?.setAttribute('transform',`translate(${(-dx*.22-t.x*7).toFixed(1)},${(-dy*.12-t.y*4).toFixed(1)})`);$('rbFrogs')?.setAttribute('transform',f&&ui.rbTilt?`translate(${(-t.x*1.6).toFixed(2)},${(-t.y*.9).toFixed(2)})`:'')}
 function rbLod(){const w=$('rb');if(!w)return;const z=rbIsFull()?RBC.z:0,l=z<1.5?0:z<2.4?1:2;if(w.dataset.lod!==String(l)){w.dataset.lod=l;w.classList.toggle('rbL0',l===0);w.classList.toggle('rbL1',l===1);w.classList.toggle('rbL2',l===2)}}
@@ -1887,8 +1897,9 @@ function rbPt(X,Y){const svg=$('rb')?.querySelector('.rbsvg'),m=svg?.getScreenCT
 const RB_CAM={pier:[146,180,2.4],hut:[38,170,2.7],opp:[296,142,2.3],rink:[214,182,1.7],tent:[358,196,2.7]};
 function rbFull(on,pt){const w=$('rb');if(!w)return;if(on===rbIsFull())return;const svg=w.querySelector('.rbsvg');
  if(on){document.body.appendChild(w);w.classList.add('rbfull');document.documentElement.classList.add('rbnoscroll');svg?.setAttribute('preserveAspectRatio','xMidYMid slice');rbFxPanel();
-  const {zf}=rbCamLim();RBC.z=zf;RBC.cx=200;RBC.cy=112.5;rbCamApply();w.querySelector('.rbzh')?.classList.add('on');setTimeout(()=>w.querySelector('.rbzh')?.classList.remove('on'),3800)}
- else{cancelAnimationFrame(RBC.anim);cancelAnimationFrame(RBC.iner);RBC.ptr.clear();w.classList.remove('rbfull');document.documentElement.classList.remove('rbnoscroll');svg?.setAttribute('preserveAspectRatio','xMidYMid meet');svg?.setAttribute('viewBox','0 0 400 225');$('rbS')?.appendChild(w)}}
+  const {zf,a}=rbCamLim(),port=a<1.2;RB.port=port;RBC.z=pt?.z??(port?1:zf);RBC.cx=pt?.x??(port?150:200);RBC.cy=pt?.y??112.5;rbCamApply();const hz=w.querySelector('.rbzh');if(hz)hz.textContent=port?'Turn your phone sideways for the whole river':'Pinch or double-tap to zoom in';hz?.classList.add('on');
+  try{const d=document.documentElement;if(d.requestFullscreen&&!document.fullscreenElement&&matchMedia('(pointer:coarse)').matches){RB.fs=1;d.requestFullscreen({navigationUI:'hide'}).catch(()=>{RB.fs=0})}}catch(x){}setTimeout(()=>w.querySelector('.rbzh')?.classList.remove('on'),3800)}
+ else{try{if(document.fullscreenElement&&RB.fs)document.exitFullscreen().catch(()=>{})}catch(x){}RB.fs=0;cancelAnimationFrame(RBC.anim);cancelAnimationFrame(RBC.iner);RBC.ptr.clear();w.classList.remove('rbfull');document.documentElement.classList.remove('rbnoscroll');svg?.setAttribute('preserveAspectRatio','xMidYMid meet');svg?.setAttribute('viewBox','0 0 400 225');$('rbS')?.appendChild(w)}}
 document.addEventListener('pointerdown',e=>{if(rbDragStart(e))return;const sc=e.target.closest('#rb.rbfull .rbsc');if(!sc)return;const mm=e.target.closest('.rbmm');RBC.drag=false;
  if(mm){const r=mm.getBoundingClientRect();RBC.mm=e.pointerId;rbCamTo((e.clientX-r.left)/r.width*400,(e.clientY-r.top)/r.height*225,RBC.z,450);return}
  if(e.target.closest('#rbCam'))return;cancelAnimationFrame(RBC.anim);cancelAnimationFrame(RBC.iner);
@@ -1907,7 +1918,8 @@ addEventListener('pointerup',rbPtrEnd);addEventListener('pointercancel',rbPtrEnd
 document.addEventListener('click',e=>{if(RBC.drag&&e.target.closest('#rb')){RBC.drag=false;e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('wheel',e=>{const sc=e.target.closest('#rb.rbfull .rbsc');if(!sc)return;e.preventDefault();const p=rbPt(e.clientX,e.clientY),r=sc.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
  const {zf,zx,a}=rbCamLim();cancelAnimationFrame(RBC.anim);RBC.z=Math.max(zf,Math.min(zx,RBC.z*Math.exp(-e.deltaY*.0018)));const h=225/RBC.z,w=h*a;RBC.cx=p.x-(fx-.5)*w;RBC.cy=p.y-(fy-.5)*h;rbCamApply()},{passive:false});
-addEventListener('resize',()=>{if(rbIsFull())rbCamApply()});
+addEventListener('resize',()=>{if(!rbIsFull())return;const {zf,a}=rbCamLim(),port=a<1.2;if(port!==RB.port){RB.port=port;if(!port)rbCamTo(200,112.5,zf,600);else rbCamTo(150,112.5,1,600)}else rbCamApply()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&RB.fs&&rbIsFull()){RB.fs=0;rbFull(false)}});
 // ---------- sound (synthesized, no files): ribbit, plop, splash, goal horn + crowd; mute in the Explore bar (ui.rbMute) ----------
 const RBS={ctx:null};
 function rbAu(){if(ui.rbMute)return null;try{RBS.ctx=RBS.ctx||new (window.AudioContext||window.webkitAudioContext)();if(RBS.ctx.state==='suspended')RBS.ctx.resume();return RBS.ctx}catch(e){return null}}
@@ -1969,6 +1981,7 @@ function rbHut(){const T=ymd(new Date()),l=P.filter(p=>status(p)==='mine'&&rbSta
  openSheet(`<div class="sht"><span>The hut · who’s hurt</span></div><div class="panel">${l.length?l.map(x=>`<button class="row sdr" data-pid="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span></span><span class="meta">${esc(injTag(x.p))} · ${x.ir?'in an IR slot':x.elig?'<b class="down">IR-eligible but using a roster spot</b>':'using a roster spot'} · ${x.ret?'back about '+nice(x.ret):'no return date yet'}</span></span><span class="val"><b>${x.miss!=null?x.miss:'?'}</b><small class="mute">games out</small></span></button>`).join(''):'<p class="mute" style="margin:0">Nobody’s hurt. The hut is empty.</p>'}</div>${l.length?'<p class="hint" style="margin:8px 14px">Tap a player for the Team Doctor’s full read and the hold-or-drop call.</p>':''}`)}
 document.addEventListener('click',e=>{const box=e.target.closest('#rb,#rbS');if(!box)return;
  if(e.target.closest('#rbX')){rbFull(false);return}
+ if(e.target.closest('#rbInfo')){rbInfo();return}
  const tb_=e.target.closest('#rbTilt');if(tb_){rbTiltToggle(tb_);return}
  const sn_=e.target.closest('#rbSnd');if(sn_){ui.rbMute=!ui.rbMute;save();sn_.textContent=ui.rbMute?'🔇':'🔊';if(!ui.rbMute)rbSfx('ribbit');return}
  const cm=e.target.closest('[data-cam]');if(cm){const k=cm.dataset.cam;if(k==='all')rbCamTo(200,112.5,rbCamLim().zf,800);else rbCamTo(...RB_CAM[k],800);return}
@@ -2727,7 +2740,7 @@ function renderStories(){const c=storyCards();$('tsS').hidden=!c.length;
   const head=k==='pn'?(x.head||'Scout report'):x.text,sub=k==='pn'?x.text:'';
   return `<button class="tsc ${k}" ${p?`data-id="${esc(p.id)}"`:''}><span class="tsk">${p&&status(p)==='mine'?'Your player':k==='pn'?'Scout report':'News'}${newTag(x.date)}</span><b>${esc(n||'')}</b><p>${esc(head)}</p>${sub?`<small>${esc(sub.slice(0,110))}…</small>`:''}</button>`}).join('')}
 document.addEventListener('click',e=>{if(e.target.closest('#mu')&&!e.target.closest('a,button,[data-id]')){openGN();return}
- const g=e.target.closest('[data-gn]');if(g){if(g.dataset.gn==='days')openMatchup();else openGN();}},false);
+ const g=e.target.closest('[data-gn]');if(g&&g.id!=='shb'){if(g.dataset.gn==='days')openMatchup();else openGN();}},false);
 document.addEventListener('click',e=>{const r=e.target.closest('[data-rmi]');if(r){const x=freshRumors()[+r.dataset.rmi];if(x)rumorSheet(x)}},true);
 function renderRumors(){
  const all=freshRumors(),f=ui.rmf||'all';
@@ -3247,7 +3260,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797288183';
+const BUILD='1797288791';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -3776,6 +3789,23 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .rbtop button{all:unset;cursor:pointer;flex:none;width:32px;height:32px;border-radius:16px;background:rgba(255,255,255,.15);color:#fff;text-align:center;line-height:32px;font-size:15px}
 #rb .rbmm,#rb #rbCam,#rb .rbzh{display:none}.rbsc{position:relative}
 .rbpup{transition:transform .35s ease-out}
+#rb.rbfull{display:block!important;overflow:hidden!important;padding:0!important}
+#rb.rbfull .rbsc{position:absolute;inset:0;height:auto!important}
+#rb.rbfull .rbtop{position:absolute;left:0;right:0;top:0;z-index:5;align-items:flex-start;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;pointer-events:none}
+#rb.rbfull .rbtop>*{pointer-events:auto}.rbtop .rbtr{display:flex;gap:6px;flex:none}
+#rb.rbfull .rbtop button:not(.rbsbp){background:rgba(12,20,28,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 .5px rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.22)}
+#rbInfo{font:italic 700 15px Georgia,serif!important}
+.rbtop .rbsbp{width:auto!important;height:auto!important;line-height:normal!important;text-align:center!important;border-radius:16px!important;background:rgba(10,18,26,.72)!important;max-width:min(calc(100vw - 186px),380px)!important;flex:0 1 auto!important;padding:7px 18px 6px!important;min-width:0!important;overflow:hidden!important;margin:0 auto!important}.rbsbp{all:unset;box-sizing:border-box;cursor:pointer;flex:0 1 auto;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 14px 6px;border-radius:16px;background:rgba(12,20,28,.58);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 .5px rgba(255,255,255,.22),0 8px 24px rgba(0,0,0,.25);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",sans-serif;min-width:0;max-width:62vw}
+.rbsbp .r1{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}.rbsbp em{font-style:normal;font-size:11px;font-weight:700;opacity:.7;letter-spacing:.05em}.rbsbp b{font-size:19px;font-weight:800;letter-spacing:-.01em}.rbsbp i{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:8px;background:rgba(255,255,255,.14)}
+.rbsbp .wm{width:100%;height:3px;border-radius:2px;background:rgba(255,128,128,.45);overflow:hidden}.rbsbp .wm s{display:block;height:100%;background:#4ade80;text-decoration:none;transition:width .8s}
+.rbsbp .r2{font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#rb.rbfull #rbCam{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:5;padding:0 12px}
+#rb.rbfull #rbCam button{flex:none;white-space:nowrap;background:rgba(12,20,28,.58);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 .5px rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.2)}
+#rb.rbfull .rbmm,#rb.rbfull .rbfx{display:none!important}
+.rbtk{display:none}#rb.rbfull .rbtk{display:flex;justify-content:center;position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 60px);z-index:5;pointer-events:none}
+.tki{max-width:520px;display:flex;gap:8px;align-items:center;padding:8px 13px;border-radius:14px;background:rgba(12,20,28,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 .5px rgba(255,255,255,.2);color:#fff;font:500 13px/1.3 -apple-system,BlinkMacSystemFont,"Inter",sans-serif;animation:tkIn .5s cubic-bezier(.2,1.2,.4,1)}.tki b{font-weight:700}.tki em{font-style:normal;font-weight:800;margin-left:4px;color:#4ade80;white-space:nowrap}.tki.opp em{color:#ff8a8a}@keyframes tkIn{from{transform:translateY(16px);opacity:0}}
+#rb.rbfull .rbzh{top:calc(env(safe-area-inset-top) + 78px)!important}
+.rbwatch{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 12px;padding:12px 16px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#0f3b5c,#1f6f8b 55%,#5fb3cf);box-shadow:0 8px 22px rgba(15,59,92,.28)}.rbwatch span{flex:1;display:flex;flex-direction:column}.rbwatch b{font-size:16px}.rbwatch small{font-size:12.5px;opacity:.85}.rbwatch i{font-style:normal;font-size:22px;opacity:.85}.rbwatch:active{transform:scale(.98)}
 .rbcabw{margin:0 -4px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 .5px var(--line),0 6px 18px rgba(0,0,0,.18)}.rbcab{display:block;width:100%;height:auto}.rbinf{cursor:pointer}.rbcab .rbtag{opacity:1}
 .rbf.inside{opacity:0;pointer-events:none;transition:opacity .5s}
 .rbtag{transition:opacity .3s}#rb.rbL0 .rbtag{opacity:0}#rb:not(.rbfull) .rbtag{opacity:0}
