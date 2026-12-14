@@ -1077,7 +1077,7 @@ function gnSeed(j){try{if(!j?.ln||!league||j.cur!==league.cur||ymd(new Date(j.ts
   for(const [id,slot,pts] of rows){if(id==null)continue;ns[String(id)]={tot:+pts||0,raw:{},slot,who,n:E[id]?.n||'',seed:1}}}
  if(Object.keys(ns).length){GN.snap=ns;gnSave();if(gnOpen())openGN(true)}}catch(e){}}
 function gnScoreboard(){const T=ymd(new Date()).replace(/-/g,'');fetch(`https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=${T}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;
- GNSB={ts:Date.now(),games:(j.events||[]).map(ev=>{const c=ev.competitions?.[0]||{},st=ev.status||c.status||{},tm=x=>{const ab=x?.team?.abbreviation||'';return {ab:ESPN_AB[ab]||ab,sc:+x?.score||0}};const h=tm((c.competitors||[]).find(x=>x.homeAway==='home')),a=tm((c.competitors||[]).find(x=>x.homeAway==='away'));
+ GNSB={ts:Date.now(),d:ymd(new Date()),games:(j.events||[]).map(ev=>{const c=ev.competitions?.[0]||{},st=ev.status||c.status||{},tm=x=>{const ab=x?.team?.abbreviation||'';return {ab:ESPN_AB[ab]||ab,sc:+x?.score||0}};const h=tm((c.competitors||[]).find(x=>x.homeAway==='home')),a=tm((c.competitors||[]).find(x=>x.homeAway==='away'));
   return {id:ev.id,state:st.type?.state||'pre',det:st.type?.shortDetail||'',t:ev.date,h,a}})};if(gnOpen())openGN(true)}).catch(()=>{})}
 function gnSetBoard(sb){GNSB=sb}
 function gnGameOf(team){const g=GNSB?.games?.find(g=>g.h.ab===team||g.a.ab===team);if(g)return g;
@@ -1387,8 +1387,12 @@ function lrRole(p){if(p.pos==='G'){const z=(D.gl?.games||[]).flatMap(x=>[x.ag&&{
 function lrTags(p){const t=[],L=locks(),K=myKeeperIds(),inj=injTag(p);
  if(inj)t.push(`<i class="lg hurt">${esc(inj)}</i>`);if(L.has(p.id))t.push('<i class="lg unt">Untouchable</i>');if(K.has(p.id))t.push('<i class="lg kp">Keeper option</i>');
  if(p.pos!=='G'&&p.recPpg!=null&&p.ppg&&p.rec?.gp>=4){const r=p.recPpg/p.ppg;if(r>=1.25)t.push('<i class="lg hot">Hot</i>');else if(r<=.7)t.push('<i class="lg cold">Cold</i>')}return t.join('')}
+// today's scoreboard game for an NHL team — only if the scoreboard is from today; a 'live' game seen more than 12 minutes ago is treated as unknown (the poll stops after game hours, which left live lights on)
+function sbGame(t){if(!GNSB||GNSB.d!==ymd(new Date()))return null;const g=GNSB.games?.find(x=>x.h?.ab===t||x.a?.ab===t);if(!g)return null;
+ if(g.state==='in'&&Date.now()-GNSB.ts>12*6e4)return {...g,state:'pre',stale:1};return g}
+function sbFresh(){if(!GNSB||GNSB.d!==ymd(new Date())||Date.now()-GNSB.ts>3*6e4)try{gnScoreboard()}catch(e){}}
 function lrStat(p){const inj=injTag(p);if(inj)return {k:'hurt',t:inj};const T=ymd(new Date()),d=allDays().find(x=>x.d===T),g=d?.g?.find(x=>x.includes(p.t));
- if(!g)return {k:'off',t:'No game'};const home=g[1]===p.t,o=home?g[0]:g[1],gm=GNSB?.games?.find(x=>x.h?.ab===p.t||x.a?.ab===p.t);
+ if(!g)return {k:'off',t:'No game'};const home=g[1]===p.t,o=home?g[0]:g[1],gm=sbGame(p.t);
  if(gm?.state==='in')return {k:'live',t:`${home?'vs':'@'} ${o} · ${gm.det}`};if(gm?.state==='post')return {k:'fin',t:`${home?'vs':'@'} ${o} · Final ${gm.a.sc}–${gm.h.sc}`};
  return {k:'on',t:`${home?'vs':'@'} ${o}${gm?.t?' · '+new Date(gm.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}`}}
 function lrForm(p){if(p.pos==='G'||p.recPpg==null||!p.ppg||!(p.rec?.gp>=4))return '';const r=p.recPpg/p.ppg;return r>=1.25?'<span class="lfh">▲ Hot</span>':r<=.7?'<span class="lfc">▼ Cold</span>':''}
@@ -1397,25 +1401,41 @@ const LR_SLOT={0:'C',1:'LW',2:'RW',3:'F',4:'D',5:'G',6:'UTIL',7:'BE',8:'IR'},LR_
 function lrSlot(p){const T=ymd(new Date());if(MYSLOT_D===T&&MYSLOT[p.id]!=null)return MYSLOT[p.id];const g=GN?.d===T&&GN.snap?.[String(p.eid)];if(g&&g.who==='me'&&g.slot!=null)return g.slot;
  if(isIR(p))return 8;return null}
 function lrInj(p){const i=injOf(p),t=injTag(p);if(isIR(p))return 'IR';if(!i&&!t)return '';const st=String(i?.st||t||'');return /out/i.test(st)?'O':/day/i.test(st)?'DTD':/injured reserve|^ir/i.test(st)?'IR':/not playing/i.test(st)?'':'Q'}
-function lrRow(p,slot){const st=lrStat(p),dr=D.draft?.[p.id],kept=dr?.k&&TT(dr.team)===TT(myTeam()),T=ymd(new Date()),plays=st.k==='on'||st.k==='live'||st.k==='fin';
+function lrWeek(){const mon=mondayOf(new Date()),T=ymd(new Date()),out=[];for(let k=0;k<7;k++){const d=ymd(new Date(mon.getTime()+k*864e5)),x=allDays().find(y=>y.d===d);out.push({d,past:d<T,today:d===T,g:x?.g||[]})}return out}
+function lrRow(p,slot,W){const st=lrStat(p),dr=D.draft?.[p.id],kept=dr?.k&&TT(dr.team)===TT(myTeam()),T=ymd(new Date()),plays=st.k==='on'||st.k==='live'||st.k==='fin';
  const proj=plays&&!hurt(p)?p.proj*(p.pos==='G'?(p.sp||.5):1):null,tod=GN?.d===T?GN.snap?.[String(p.eid)]?.tot:null,inj=lrInj(p);
  const pos=p.pos==='G'?'G':p.pos==='D'?'D':({C:'C',L:'LW',R:'RW'}[p.sl]||'F');
+ const nm=`<span class="enm">${esc(p.n)}${inj?`<i class="einj">${inj}</i>`:''}${kept?'<i class="ekp">K</i>':''}</span>`;
+ if(W){const ret=injOf(p)?.ret,out=d=>hurt(p)&&!(ret&&d>=ret);let left=0;
+  const cells=W.map(w=>{const g=w.g.find(x=>x.includes(p.t));if(!g)return `<i class="wc${w.past?' ps':''}${w.today?' td':''}"></i>`;const home=g[1]===p.t,o=home?g[0]:g[1],ok=!out(w.d);if(!w.past&&ok&&!(w.today&&st.k==='fin'))left++;
+   return `<i class="wc on${w.past?' ps':''}${w.today?' td':''}${ok?'':' hu'}" title="${home?'vs':'@'} ${esc(o)}">${home?'':'@'}${esc(o)}</i>`}).join('');
+  return `<button class="erw ewk${slot===7||slot===8?' ebn':''}" data-lr="${esc(p.id)}"><span class="esl">${slot!=null?LR_SLOT[slot]:pos}</span><span class="epl">${nm}<span class="wkst">${cells}</span></span><span class="enum b">${left}</span></button>`}
  const game=st.k==='hurt'?`<span class="eg hurt">${esc(st.t)}</span>`:st.k==='off'?'<span class="eg mute">No game</span>':`<span class="eg ${st.k}">${st.k==='live'?'<i class="ldot"></i>':''}${esc(st.t)}</span>`;
  return `<button class="erw${slot===7||slot===8?' ebn':''}" data-lr="${esc(p.id)}"><span class="esl">${slot!=null?LR_SLOT[slot]:pos}</span>
- <span class="epl"><span class="enm">${esc(p.n)}${inj?`<i class="einj">${inj}</i>`:''}${kept?'<i class="ekp">K</i>':''}</span><span class="etm">${esc(p.t)} · ${pos} · ${game}</span></span>
- ${ui.lrm==='season'?`<span class="enum">${WK.has?(p.gw??0):'--'}</span><span class="enum b">${f1(p.ppg)}</span>`:`<span class="enum">${proj!=null?f1(proj):'--'}</span><span class="enum b">${tod!=null?f1(tod):'--'}</span>`}</button>`}
-function renderLR(){const on=lrOn(),sea=ui.lrm==='season';$('rvT').hidden=true;$('lr').hidden=!on;$('hMine').hidden=on;if(!on)return;
+ <span class="epl">${nm}<span class="etm">${esc(p.t)} · ${pos} · ${game}</span></span>
+ <span class="enum">${proj!=null?f1(proj):'--'}</span><span class="enum b">${tod!=null?f1(tod):'--'}</span></button>`}
+function renderLR(){const on=lrOn(),wk=ui.lrm==='week';$('rvT').hidden=true;$('lr').hidden=!on;$('hMine').hidden=on;if(!on)return;sbFresh();
  const mine=P.filter(p=>status(p)==='mine'),T=ymd(new Date()),haveSlots=mine.some(p=>{const s=lrSlot(p);return s!=null&&s!==8});
  const withSlot=mine.map(p=>({p,s:lrSlot(p)}));let groups;
  if(haveSlots){const by=k=>withSlot.filter(x=>k(x.s)).sort((a,b)=>(LR_ORD[a.s]??9)-(LR_ORD[b.s]??9)||b.p.ppg-a.p.ppg);groups=[['Starters',by(s=>s!=null&&s<7)],['Bench',by(s=>s===7||s==null)],['Injured reserve',by(s=>s===8)]]}
  else{const ir=withSlot.filter(x=>x.s===8),rest=withSlot.filter(x=>x.s!==8),po=k=>rest.filter(x=>x.p.pos===k).sort((a,b)=>b.p.ppg-a.p.ppg);groups=[['Forwards',po('F')],['Defense',po('D')],['Goalies',po('G')],['Injured reserve',ir]]}
  groups=groups.filter(g=>g[1].length);CNAV=groups.flatMap(g=>g[1]).map(x=>x.p.id);
- const st=haveSlots?groups[0][1]:[],sum=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0);
- const sp=sum(st,x=>{const s=lrStat(x.p);return (s.k==='on'||s.k==='live'||s.k==='fin')&&!hurt(x.p)?x.p.proj*(x.p.pos==='G'?(x.p.sp||.5):1):0}),sf=sum(st,x=>GN?.d===T?GN.snap?.[String(x.p.eid)]?.tot:0);
- const dstr=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
- $('lr').innerHTML=`<div class="ehd"><div><b>${sea?'Season':'Today'}</b><span>${sea?'Points per game · games left this week':esc(dstr)}</span></div>${haveSlots&&!sea?`<div class="ehs"><span><b>${f1(sp)}</b>Proj</span><span><b>${f1(sf)}</b>Pts</span></div>`:''}</div><div class="eseg" role="group" aria-label="Stats"><button data-lrm="today" aria-pressed="${!sea}">Today</button><button data-lrm="season" aria-pressed="${sea}">Season</button></div>`
- +groups.map(([h,xs])=>`<div class="egp"><div class="ech"><span>${h==='Starters'||h==='Bench'||h==='Injured reserve'?'Slot':'Pos'}</span><span>${h}</span><span>${sea?'Wk':'Proj'}</span><span>${sea?'Pts/G':'Pts'}</span></div>${xs.map(x=>lrRow(x.p,haveSlots?x.s:(x.s===8?8:null))).join('')}</div>`).join('')
- +`<p class="lfoot">${haveSlots?'Lineup slots are live from ESPN. ':''}${sea?'Wk = games he has left this week. Pts/G = fantasy points per game this season.':'Proj = what he’s expected to score today. Pts = what he has scored today.'} K = one of your keepers this season. Tap a player, then swipe to move through your roster.</p>`}
+ const sum=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0),dstr=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+ const seg=`<div class="eseg" role="group" aria-label="View"><button data-lrm="today" aria-pressed="${!wk}">Today</button><button data-lrm="week" aria-pressed="${wk}">This week</button></div>`;
+ let head,body;
+ if(wk){const W=lrWeek(),act=mine.filter(p=>!isIR(p)),dl='MTWTFSS';
+  // how many of your active, healthy guys play each day — the streaming gaps jump out
+  const per=W.map(w=>{const ts=new Set(w.g.flat());return act.filter(p=>ts.has(p.t)&&!(hurt(p)&&!(injOf(p)?.ret&&w.d>=injOf(p).ret))).length});
+  const left=act.reduce((s,p)=>s+W.filter(w=>!w.past&&w.g.some(g=>g.includes(p.t))&&!(w.today&&lrStat(p).k==='fin')).length,0);
+  head=`<div class="ehd"><div><b>This week</b><span>${esc(W[0].d.slice(5).replace('-','/'))}–${esc(W[6].d.slice(5).replace('-','/'))} · ${left} games left on your active roster</span></div></div>${seg}
+  <div class="wdh"><span></span><span class="wkst">${W.map((w,k)=>`<i class="${w.past?'ps':''}${w.today?' td':''}"><b>${dl[k]}</b><small>${per[k]}</small></i>`).join('')}</span><span></span></div>`;
+  body=groups.map(([h,xs])=>`<div class="egp"><div class="ech"><span>${haveSlots?'Slot':'Pos'}</span><span>${h}</span><span>Left</span></div>${xs.map(x=>lrRow(x.p,haveSlots?x.s:(x.s===8?8:null),W)).join('')}</div>`).join('')
+  +`<p class="lfoot">Each box is a game this week (@ = on the road). The number under each day is how many of your active players play that day — low days are your streaming spots. Faded = already played, red = he's out that day. Left = games he has left this week.</p>`}
+ else{const stt=haveSlots?groups[0][1]:[];const sp=sum(stt,x=>{const s=lrStat(x.p);return (s.k==='on'||s.k==='live'||s.k==='fin')&&!hurt(x.p)?x.p.proj*(x.p.pos==='G'?(x.p.sp||.5):1):0}),sf=sum(stt,x=>GN?.d===T?GN.snap?.[String(x.p.eid)]?.tot:0);
+  head=`<div class="ehd"><div><b>Today</b><span>${esc(dstr)}</span></div>${haveSlots?`<div class="ehs"><span><b>${f1(sp)}</b>Proj</span><span><b>${fx(sf)}</b>Pts</span></div>`:''}</div>${seg}`;
+  body=groups.map(([h,xs])=>`<div class="egp"><div class="ech"><span>${haveSlots?'Slot':'Pos'}</span><span>${h}</span><span>Proj</span><span>Pts</span></div>${xs.map(x=>lrRow(x.p,haveSlots?x.s:(x.s===8?8:null))).join('')}</div>`).join('')
+  +`<p class="lfoot">${haveSlots?'Lineup slots are live from ESPN. ':''}Proj = what he’s expected to score today. Pts = what he has scored today. K = one of your keepers this season. Tap a player, then swipe to move through your roster.</p>`}
+ $('lr').innerHTML=head+body}
 document.addEventListener('click',e=>{const t=e.target.closest('#rvT button');if(t){ui.rv=t.dataset.v;save();renderLR();return}const m=e.target.closest('[data-lrm]');if(m){ui.lrm=m.dataset.lrm;save();renderLR();return}
  const c=e.target.closest('[data-lr]');if(c){openCard(c.dataset.lr);return}
  const n=e.target.closest('[data-cnav]');if(n&&CNAV){const i=CNAV.indexOf($('card').dataset.id),j=(i+(n.dataset.cnav==='next'?1:-1)+CNAV.length)%CNAV.length;openCard(CNAV[j])}});
@@ -1494,7 +1514,7 @@ function rbScene(C,W){const night=C.k==='night',wk=W?.k||'clear',grey=wk==='rain
  +`<g id="rbFrogs"></g>${rain}${snow}${fog}${flash}`}
 // ---------- frogs ----------
 function rbState(p){const inj=injTag(p);if(isIR(p)||(inj&&hurt(p)))return {k:'hurt',why:inj||'IR'};const T=ymd(new Date()),d=allDays().find(x=>x.d===T),g=d?.g?.find(x=>x.includes(p.t));
- const pts=GN?.d===T?GN.snap?.[String(p.eid)]?.tot:null;if(!g)return {k:'rest'};const home=g[1]===p.t,opp=home?g[0]:g[1],vs=`${home?'vs':'@'} ${opp}`,gm=GNSB?.games?.find(x=>x.h?.ab===p.t||x.a?.ab===p.t);
+ const pts=GN?.d===T?GN.snap?.[String(p.eid)]?.tot:null;if(!g)return {k:'rest'};const home=g[1]===p.t,opp=home?g[0]:g[1],vs=`${home?'vs':'@'} ${opp}`,gm=sbGame(p.t);
  if(gm?.state==='in')return {k:'swim',pts,det:gm.det,vs};if(gm?.state==='post')return {k:'done',pts,vs,sc:`${gm.a.sc}–${gm.h.sc}`};return {k:'wait',vs,t:gm?.t}}
 const rbOkL=(x,y)=>y>=146&&y<=211&&x>46&&x<rbL(y)-24&&!(x<64&&y<194);
 const rbOkR=(x,y)=>y>=140&&y<=211&&x>rbR(y)+20&&x<372;
@@ -2824,7 +2844,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797283171';
+const BUILD='1797283454';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -3366,6 +3386,19 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 <style>
 .eseg{display:flex;background:var(--soft);border-radius:9px;padding:2px;margin:0 0 12px}.eseg button{flex:1;border:0;background:none;padding:7px 0;border-radius:7px;font:inherit;font-size:13.5px;font-weight:600;color:var(--mute)}
 .eseg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+</style>
+<style>
+.wkst{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px}
+.wc{display:grid;place-items:center;height:20px;border-radius:5px;font-style:normal;font-size:8.6px;font-weight:700;letter-spacing:-.02em;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute)}
+.wc.on{background:#1f6feb;color:#fff;box-shadow:none}.wc.on.ps{background:var(--soft);color:var(--mute)}.wc.on.hu{background:rgba(211,58,47,.14);color:#d33a2f}
+.wc.td{outline:1.5px solid var(--ink);outline-offset:1px}.wc.ps:not(.on){opacity:.5}
+.erw.ewk{grid-template-columns:44px minmax(0,1fr) 36px;align-items:center}
+.wdh{display:grid;grid-template-columns:44px minmax(0,1fr) 36px;gap:8px;padding:0 12px 6px;font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase}
+.wdh>span:last-child{text-align:right;align-self:end}
+.wdh .wkst i{display:flex;flex-direction:column;align-items:center;font-style:normal;gap:1px}.wdh .wkst i b{font-size:11px}.wdh .wkst i small{font-size:12px;color:var(--ink);font-weight:700;text-transform:none}
+.wdh .wkst i.ps{opacity:.45}.wdh .wkst i.td b{color:var(--ink)}
+.erw.ewk .enum.b{text-align:right}
+.egp .ech:has(+.ewk){grid-template-columns:44px minmax(0,1fr) 36px}
 </style>
 </body>
 </html>
