@@ -1060,7 +1060,7 @@ function gnIngest(js){const {mt,opp}=gnSides();if(!mt||!opp)return;gnLoad();cons
    const k=String(pj.id),prev=old[k]&&old[k].who===who?old[k]:null;nsnap[k]={tot,raw,slot,who,n:pj.fullName,pro:pj.proTeamId};
    if(!prev||first||!act||prev.seed)continue;const dt=Math.round((tot-prev.tot)*100)/100;if(Math.abs(dt)<.24)continue;
    const parts=[];let sum=0;const isG=!!E[pj.id]&&E[pj.id].pos==='G';
-   for(const id in GN_STAT){const dv=(+raw[id]||0)-(+prev.raw?.[id]||0);if(dv<=0)continue;const [key,emo,word]=GN_STAT[id],w=(isG?W.go:W.sk)?.[key]??0;if(key==='PPP'||key==='SHP'){sum+=dv*w;parts.push({key,emo,txt:`${pl(dv,word)}`,dv});continue}sum+=dv*w;parts.push({key,emo,txt:key==='SV'?`${dv} saves`:pl(dv,word),dv})}
+   for(const id in GN_STAT){const dv=(+raw[id]||0)-(+prev.raw?.[id]||0);if(dv<=0)continue;(RB.aq=RB.aq||[]).push({eid:pj.id,who,key:GN_STAT[id][0],dv});const [key,emo,word]=GN_STAT[id],w=(isG?W.go:W.sk)?.[key]??0;if(key==='PPP'||key==='SHP'){sum+=dv*w;parts.push({key,emo,txt:`${pl(dv,word)}`,dv});continue}sum+=dv*w;parts.push({key,emo,txt:key==='SV'?`${dv} saves`:pl(dv,word),dv})}
    const p=E[pj.id],ok=parts.length&&Math.abs(sum-dt)<.3,top=ok?parts.find(x=>['G','SO','W','A','SHP','PPP'].includes(x.key))||parts[0]:null;
    const emo=ok?top.emo:dt>=4?'🚨':dt>0?'➕':'➖';if(who==='me'&&ok&&parts.some(x=>x.key==='G'||x.key==='SO'))big=true;
    const ev={t:now,who,pid:p?.id||'',n:pj.fullName,emo,txt:ok?parts.map(x=>x.txt).join(', '):(dt>0?'scoring play':'points taken away'),pts:dt};
@@ -1070,7 +1070,7 @@ function gnIngest(js){const {mt,opp}=gnSides();if(!mt||!opp)return;gnLoad();cons
  const sc=curScores(),a0=+sc[mt]||0,b0=+sc[opp]||0,a=a0+lineupProj(mt),b=b0+lineupProj(opp),lead=a-b,rem=Math.max(1,a+b-a0-b0),sd=8+.2*rem,wp=Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-1.7*lead/sd)))));
  const lastWp=GN.wp[GN.wp.length-1];if(!lastWp||lastWp[1]!==wp||Date.now()-Date.parse(lastWp[0])>10*6e4)GN.wp.push([now,wp,Math.round(a0),Math.round(b0)]);
  gnSave();if(big&&document.visibilityState==='visible'&&navigator.vibrate)try{navigator.vibrate([90,60,90])}catch(e){}
- try{if($('rbS')&&!$('rbS').hidden&&!ui.rbOff&&($('v-trade')?.classList.contains('on')||rbIsFull()))renderRB()}catch(x){}
+ try{if($('rbS')&&!$('rbS').hidden&&!ui.rbOff&&($('v-trade')?.classList.contains('on')||rbIsFull()))renderRB()}catch(x){}try{rbPlayActs()}catch(x){}
  if(gnOpen())openGN(true)}
 function gnSeed(j){try{if(!j?.ln||!league||j.cur!==league.cur||ymd(new Date(j.ts))!==ymd(new Date()))return;const {mt,opp}=gnSides();if(!mt||!opp)return;gnLoad();
  if(Object.keys(GN.snap).length&&!Object.values(GN.snap).some(x=>x.seed))return; // real ESPN snapshot wins
@@ -1618,6 +1618,23 @@ function rbIceH(night,ice,reflect){const a=night?'#9fc0d6':'#eef9fd',b=night?'#6
  return `<defs><linearGradient id="rbIce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="${RB_RIVER}" fill="url(#rbIce)"/><g clip-path="url(#rbRC)">${scr}<path d="M196 129 Q210 170 260 225" stroke="#fff" stroke-width="14" opacity=".22" fill="none"/></g><g opacity=".5">${reflect}</g>${banks}
   ${ice==='game'||ice==='pre'?`${rbZam()}${net('far')}${net('near',1)}`:''}`}
 // parked ice resurfacer by the rink (pregame + games)
+// ---------- real plays on the pond: shots, hits, blocks, penalties, assists and saves from the live ESPN feed, acted out by that player ----------
+function rbPlayActs(){const q=RB.aq||[];RB.aq=[];if(RB.ice!=='game'||!q.length)return;const keep={SOG:1,HIT:1,BLK:1,PIM:1,A:1,SV:1};
+ const list=[];const seen={};for(const a of q){if(!keep[a.key])continue;const k=a.eid+a.key;if(seen[k])continue;seen[k]=1;list.push(a)}
+ list.slice(0,8).forEach((a,i)=>setTimeout(()=>{try{rbAct(a)}catch(e){}},i*1300))}
+function rbGoalieReact(defOpp){const gl=rbSkaters().find(S=>S.g&&!!S.o===defOpp);if(!gl)return;const ox=gl.F.x,oy=gl.F.y,dx=(Math.random()<.5?-1:1)*5*rbScale(oy);rbSkMove(gl,ox+dx,oy,180,'ease-out');setTimeout(()=>rbSkMove(gl,ox,oy,500),450)}
+function rbAct(a){const p=a.pid?{id:a.pid,n:a.pid}:byEid()[a.eid];if(!p)return;const opp=a.who==='opp',F=opp?RB.ofr?.[p.id]:RB.frogs[p.id];if(!F?.el||F.busy)return;
+ const S={F,o:opp?1:0},hx=F.x,hy=F.y,s_=rbScale(hy),[nx,ny]=RB_NET[opp?'near':'far'],now=Date.now(),home=d=>setTimeout(()=>{if((F.pen||0)>Date.now())return;rbSkMove(S,F.hx??hx,F.hy??hy,1500,'cubic-bezier(.4,0,.2,1)')},d);
+ const bump=el=>{el.classList.remove('hop');void el.getBoundingClientRect();el.classList.add('hop')};
+ if(a.key==='SOG'){F.act=now+3200;const ty=ny+(opp?-16:15),tx=nx+(hx<nx?-15:15)*rbScale(ty);rbSkMove(S,tx,ty,1000,'cubic-bezier(.4,0,.2,1)');
+  setTimeout(()=>{RB.pgoal=Date.now();const sc=rbScale(ty);rbPuckTo(tx+(opp?-8:8)*sc,ty+6*sc,150);setTimeout(()=>{rbPuckTo(nx+(Math.random()<.5?-11:11)*rbScale(ny),ny+(opp?-7:6),320);rbGoalieReact(!opp);rbSfx('clack')},180)},1050);home(2300)}
+ else if(a.key==='HIT'){const tg=rbSkaters().filter(T=>!T.g&&!!T.o!==opp).sort((A,B)=>Math.hypot(A.F.x-hx,A.F.y-hy)-Math.hypot(B.F.x-hx,B.F.y-hy))[0];if(!tg)return;F.act=now+2400;
+  rbSkMove(S,tg.F.x-(tg.F.x>hx?9:-9)*s_,tg.F.y,700,'cubic-bezier(.5,0,.8,.6)');setTimeout(()=>{bump(tg.F.el);rbSfx('clack');rbBuzz(10);rbPuff(tg.F.x,tg.F.y)},720);home(1500)}
+ else if(a.key==='BLK'){F.act=now+1800;bump(F.el);setTimeout(()=>rbPuff(F.x,F.y),200)}
+ else if(a.key==='PIM'){const by=opp?150:196,bx=rbR(by)+15;F.pen=now+Math.min(4,a.dv)*45000;rbSkMove(S,bx,by,1600,'cubic-bezier(.4,0,.2,1)');setTimeout(()=>rbBubble(F,'Penalty',`${p.n.split(' ').slice(-1)[0]} · ${a.dv} min`,false,true),1700);
+  setTimeout(()=>{F.pen=0;home(0)},F.pen-now)}
+ else if(a.key==='A'){F.act=now+1500;rbPuckTo(F.x+8*s_,F.y+6*s_,600)}
+ else if(a.key==='SV'){rbGoalieReact(opp)}}
 // ---------- pregame warm-up drill: each team lines up on its own half and takes turns shooting on its goalie ----------
 function rbDrill(field){RB.dr=RB.dr||{};const now=Date.now();
  for(const side of ['me','opp']){const sk=field.filter(S=>(S.o?'opp':'me')===side);if(!sk.length)continue;const D=RB.dr[side]||(RB.dr[side]={q:[],t:0,cur:null});
@@ -1648,7 +1665,7 @@ function rbSkTick(){try{rbSkTick0()}catch(e){console.error(e)}}
 function rbSkTick0(){if((RB.ice!=='game'&&RB.ice!=='pre')||document.hidden||RB.off||$('rb')?.hidden)return;const sk=rbSkaters();if(!sk.length)return;
  const field=sk.filter(S=>!S.g),gl=sk.filter(S=>S.g);for(const S of gl){if(!S.F.gset){const [x,y]=rbGoalieSpot(!S.o);rbSkMove(S,x,y,900);S.F.gset=1}}
  if(RB.ice==='pre'){rbDrill(field);return}
- RB.gt=(RB.gt||0)+1;if(RB.gt%4===0)for(const S of field){const F=S.F;if(F.hx==null){const [x,y]=rbRinkSpot(F.id);F.hx=x;F.hy=y}const s_=rbScale(F.hy);rbSkMove(S,F.hx+(Math.random()*2-1)*6*s_,Math.max(150,Math.min(212,F.hy+(Math.random()*2-1)*3*s_)),3600,'cubic-bezier(.4,0,.2,1)')}
+ RB.gt=(RB.gt||0)+1;if(RB.gt%4===0)for(const S of field){const F=S.F;if((F.act||0)>Date.now()||(F.pen||0)>Date.now())continue;if(F.hx==null){const [x,y]=rbRinkSpot(F.id);F.hx=x;F.hy=y}const s_=rbScale(F.hy);rbSkMove(S,F.hx+(Math.random()*2-1)*6*s_,Math.max(150,Math.min(212,F.hy+(Math.random()*2-1)*3*s_)),3600,'cubic-bezier(.4,0,.2,1)')}
  if(!field.length)return;if(Date.now()-(RB.pgoal||0)<3000)return;if(!RB.carry||!field.some(S=>S.F===RB.carry)||RB.gt%4===0){const c=field.filter(S=>S.F!==RB.carry);RB.carry=(c.length?c:field)[Math.floor(Math.random()*(c.length||field.length))].F;var pass=1}
  const C=RB.carry,s_=rbScale(C.y);rbPuckTo(C.x+9*s_,C.y+8*s_,pass?750:3600)}
 // RB.lf = Set of NHL teams to treat as live (testing only)
@@ -3312,7 +3329,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797292208';
+const BUILD='1797292300';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
