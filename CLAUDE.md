@@ -96,3 +96,8 @@
   - Performance: nothing animates constantly inside the scene SVG any more (every running animation there repaints the whole scene). Chimney smoke, fire, ducks, fireflies and the bee are still poses; snow/rain moved out of the SVG into a composited CSS overlay (.rbwx.snow/.rain, a transform-animated tiled background), paused offscreen.
 - Safety (Dec 14): renderRB() and rbSkTick() are thin try/catch wrappers around renderRB0()/rbSkTick0(), so a Riverbank error can never break the Team tab or stop the timers. Final check of every state (pre, game, finals → cabin, cold, water) + all tabs: no errors.
 - Goalies stand in front of their nets (rbGoalieSpot: near net y-19, far net y+9) instead of covering them. First placement of a skater or the puck is instant (no transition from the corner), which removed the fly-in when the scene opens.
+
+## Next up (agreed with Nolan, Dec 14)
+1. Trim dead code left from removed features (Scouting HQ / Radar UI, scoutJourney leftovers, rbChat remnants, old toad/lily-pad paths) so index.html is smaller and starts faster. Test every tab after.
+2. Build the Riverbank lazily: don't render the scene until the Team tab (or Explore) is actually opened.
+3. Review how the first real game night looked on the pond (warm-up drill, live game, goals, walking to the cabin) and fix anything Nolan reports.
