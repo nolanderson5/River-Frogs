@@ -1638,11 +1638,11 @@ function rbZam(){return `<g transform="translate(300,214) scale(.95)"><ellipse c
 function rbRinkSpot(self,near){const r=(a,b)=>a+Math.random()*(b-a),sk=rbSkaters().filter(S=>S.F.id!==self);let best=null,bs=-1;
  for(let a=0;a<50;a++){let y=r(150,212);if(near)y=Math.max(150,Math.min(212,near[1]+r(-22,22)));const lo=rbL(y)+12,hi=rbR(y)-12;let x=near?Math.max(lo,Math.min(hi,near[0]+r(-38,38))):r(lo,hi);
   let m=9;for(const S of sk){const s_=(rbScale(y)+rbScale(S.F.y))/2,d=Math.hypot((x-S.F.x)/(22*s_),(y-S.F.y)/(14*s_));if(d<m)m=d}if(m>bs){bs=m;best=[x,y]}if(m>=1.2)break}return best||rbMid(.5)}
-function rbGoalieSpot(mine){const [x,y]=mine?RB_NET.near:RB_NET.far;return mine?[x,y-5]:[x,y+3]}
+function rbGoalieSpot(mine){const [x,y]=mine?RB_NET.near:RB_NET.far;return mine?[x+1,y-19]:[x,y+9]}
 function rbSkaters(){const a=[],pre=RB.ice==='pre';for(const F of Object.values(RB.frogs))if(F.el&&!F.busy&&(F.k==='swim'||(pre&&F.k==='wait')))a.push({F,o:0,g:byId[F.id]?.pos==='G'});for(const O of Object.values(RB.ofr||{}))if(O.el&&(O.it?.k==='in'||(pre&&O.it?.k==='pre')))a.push({F:O,o:1,g:O.it.p.pos==='G'});return a}
 function rbSkMove(S,x,y,ms,ez){const F=S.F,sc=rbScale(y)*(S.o?1.32:1);if(!S.o){const b=F.el.querySelector('.rbbody');if(b)b.setAttribute('transform',x<F.x-2?'scale(-1,1)':x>F.x+2?'':b.getAttribute('transform')||'')}
- F.x=x;F.y=y;F.el.style.transition=`transform ${ms||1300}ms ${ez||'cubic-bezier(.45,.05,.3,1)'}`;F.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)})`;F.el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${sc.toFixed(3)})`)}
-function rbPuckTo(x,y,ms){const p=$('rbPuck');if(!p)return;RB.px=x;RB.py=y;p.style.transition=ms?`transform ${ms}ms cubic-bezier(.45,.05,.3,1)`:'none';p.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${rbScale(y).toFixed(3)})`}
+ const first=!F.el.style.transform||F.x==null;F.x=x;F.y=y;F.el.style.transition=first?'none':`transform ${ms||1300}ms ${ez||'cubic-bezier(.45,.05,.3,1)'}`;F.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)})`;F.el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${sc.toFixed(3)})`)}
+function rbPuckTo(x,y,ms){const p=$('rbPuck');if(!p)return;RB.px=x;RB.py=y;p.style.transition=ms&&p.style.transform?`transform ${ms}ms cubic-bezier(.45,.05,.3,1)`:'none';p.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${rbScale(y).toFixed(3)})`}
 function rbPuckGoal(net){const [x,y]=RB_NET[net];if(!$('rbPuck'))return;RB.pgoal=Date.now();rbPuckTo(x,y-1.5,420);setTimeout(()=>{const l=$('rbLamp'+net);if(l){l.classList.remove('on');void l.getBoundingClientRect();l.classList.add('on')}},420);setTimeout(()=>{const [cx,cy]=rbMid(.5);rbPuckTo(cx,cy,900)},2600)}
 function rbSkTick(){try{rbSkTick0()}catch(e){console.error(e)}}
 function rbSkTick0(){if((RB.ice!=='game'&&RB.ice!=='pre')||document.hidden||RB.off||$('rb')?.hidden)return;const sk=rbSkaters();if(!sk.length)return;
@@ -3312,7 +3312,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797291884';
+const BUILD='1797292028';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
