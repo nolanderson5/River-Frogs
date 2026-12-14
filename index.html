@@ -1070,6 +1070,7 @@ function gnIngest(js){const {mt,opp}=gnSides();if(!mt||!opp)return;gnLoad();cons
  const sc=curScores(),a0=+sc[mt]||0,b0=+sc[opp]||0,a=a0+lineupProj(mt),b=b0+lineupProj(opp),lead=a-b,rem=Math.max(1,a+b-a0-b0),sd=8+.2*rem,wp=Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-1.7*lead/sd)))));
  const lastWp=GN.wp[GN.wp.length-1];if(!lastWp||lastWp[1]!==wp||Date.now()-Date.parse(lastWp[0])>10*6e4)GN.wp.push([now,wp,Math.round(a0),Math.round(b0)]);
  gnSave();if(big&&document.visibilityState==='visible'&&navigator.vibrate)try{navigator.vibrate([90,60,90])}catch(e){}
+ try{if($('rbS')&&!$('rbS').hidden&&!ui.rbOff&&($('v-trade')?.classList.contains('on')||rbIsFull()))renderRB()}catch(x){}
  if(gnOpen())openGN(true)}
 function gnSeed(j){try{if(!j?.ln||!league||j.cur!==league.cur||ymd(new Date(j.ts))!==ymd(new Date()))return;const {mt,opp}=gnSides();if(!mt||!opp)return;gnLoad();
  if(Object.keys(GN.snap).length&&!Object.values(GN.snap).some(x=>x.seed))return; // real ESPN snapshot wins
@@ -1447,7 +1448,7 @@ function cardNavH(id){if(!lrOn()||!CNAV?.includes(id))return '';const i=CNAV.ind
 // ---------- The Riverbank v2 (Frogs): a living, cozy river scene. Your players are frogs that wander the bank, wait on the pier before games,
 // drift down the river while they play, and come back to the far bank with their points. Sky follows the time of day, weather is live
 // (Open-Meteo, free, no key), new pickups hop in and dropped players wave goodbye. Tap a frog for a quick note; tap the note for his card. ----------
-var RB={built:'',frogs:{},wx:null,wxT:0,tick:null,swim:null,bub:null,RBP:{}};
+var RB={built:'',frogs:{},wx:null,wxT:0,tick:null,swim:null,bub:null,RBP:{},G:{},ht:{},xf:null};
 const RB_LAT=41.88,RB_LON=-87.63;
 function rbSky(){const h=new Date().getHours()+new Date().getMinutes()/60;
  if(h<5.5||h>=20.5)return {k:'night',s1:'#0b1633',s2:'#223a66',m1:'#22355a',m2:'#2c4670',tr:'#173226',tr2:'#1e3f2f',g1:'#1f4a2e',g2:'#2a5c39',sand:'#6b6048',w1:'#1d4f78',w2:'#14385a',rock:'#4a3328',sun:'#f3ecd2'};
@@ -1465,53 +1466,104 @@ const rbL=y=>y<130?190:y<175?190-(y-130)*0.9:y<225?149.5-(y-175)*0.25:137;
 const rbR=y=>y<130?212:y<170?212+(y-130)*1.6:y<225?276+(y-170)*0.8:320;
 const rbMid=t=>{const y=132+t*90;return [(rbL(y)+rbR(y))/2,y]};
 const rbScale=y=>Math.max(.42,Math.min(1.05,.42+(y-128)/95*.63));
-function rbScene(C,W){const night=C.k==='night',wk=W?.k||'clear',grey=wk==='rain'||wk==='storm'||wk==='snow'||wk==='fog';
+// color helper: a>0 mixes toward white, a<0 toward black
+function rbShade(c,a){const h=String(c).replace('#','');if(h.length<6)return c;const v=[0,2,4].map(k=>parseInt(h.slice(k,k+2),16)).map(x=>Math.round(a>=0?x+(255-x)*a:x*(1+a)));return '#'+v.map(x=>Math.max(0,Math.min(255,x)).toString(16).padStart(2,'0')).join('')}
+// Christmas: decor all December through Jan 6; frogs wear Santa hats Dec 1-26
+function rbXmas(){if(RB.xf!=null)return RB.xf;const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)}
+function rbSanta(){if(RB.xf!=null)return RB.xf;const d=new Date();return d.getMonth()===11&&d.getDate()<=26}
+const RB_RIVER='M188 129 C176 150 168 160 156 178 C146 196 144 212 138 225 L322 225 C300 206 282 188 282 172 C282 156 246 146 214 129Z';
+function rbScene(C,W){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'clear',grey=wk==='rain'||wk==='storm'||wk==='snow'||wk==='fog',xm=rbXmas(),S=rbShade,lit=night||dusk||grey;
  const sky1=grey?(night?'#141c2a':'#8d9aa8'):C.s1,sky2=grey?(night?'#26324a':'#c9d2da'):C.s2;
- const cl=(x,y,s,o)=>`<g class="rbcl" transform="translate(${x},${y}) scale(${s})" opacity="${o}"><ellipse cx="0" cy="0" rx="22" ry="9" fill="#fff"/><ellipse cx="-12" cy="2" rx="13" ry="7" fill="#fff"/><ellipse cx="13" cy="1" rx="15" ry="8" fill="#fff"/><ellipse cx="2" cy="-6" rx="12" ry="8" fill="#fff"/></g>`;
+ const cl=(x,y,s,o)=>`<g class="rbcl" transform="translate(${x},${y}) scale(${s})" opacity="${o}"><ellipse cx="0" cy="3" rx="24" ry="5" fill="${grey?'#c9d1d8':'#e4edf4'}"/><ellipse cx="0" cy="0" rx="22" ry="9" fill="#fff"/><ellipse cx="-12" cy="2" rx="13" ry="7" fill="#fff"/><ellipse cx="13" cy="1" rx="15" ry="8" fill="#fff"/><ellipse cx="2" cy="-6" rx="12" ry="8" fill="#fff"/><ellipse cx="-3" cy="-8" rx="6" ry="3" fill="#fff" opacity=".9"/></g>`;
  const nCl=wk==='clear'?3:wk==='cloudy'?7:9,clTone=grey?(night?.35:.75):night?.18:.95;
  const clouds=Array.from({length:nCl},(_,i)=>cl(20+i*(380/nCl)+((i*37)%30),18+((i*23)%38),.7+((i*7)%5)/10,clTone)).join('');
- const stars=night&&!grey?Array.from({length:26},(_,i)=>`<circle cx="${(i*61)%400}" cy="${6+((i*29)%80)}" r="${i%3?0.6:1}" fill="#fff" opacity="${.35+((i*7)%5)/10}"/>`).join(''):'';
- const sunY=C.k==='day'?34:C.k==='night'?30:82,sunX=C.k==='dawn'?60:C.k==='dusk'?330:C.k==='night'?310:300;
- const tree=(x,y,s,c1,c2)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-3 0 C-4 -18 -2 -30 0 -40 C2 -30 4 -18 3 0Z" fill="#6b4630"/><circle cx="0" cy="-46" r="16" fill="${c1}"/><circle cx="-12" cy="-38" r="12" fill="${c1}"/><circle cx="12" cy="-39" r="12" fill="${c2}"/><circle cx="4" cy="-54" r="10" fill="${c2}"/></g>`;
- const bigL=`<g><path d="M18 225 C22 170 30 120 44 70 C50 50 60 38 76 30 L82 36 C66 46 58 60 54 80 C46 120 42 170 44 225Z" fill="#6b4630"/><path d="M46 92 C70 84 92 88 110 100" stroke="#6b4630" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <circle cx="20" cy="22" r="34" fill="${C.tr}"/><circle cx="62" cy="14" r="30" fill="${C.tr2}"/><circle cx="98" cy="30" r="26" fill="${C.tr}"/><circle cx="118" cy="56" r="20" fill="${C.tr2}"/><circle cx="-4" cy="60" r="30" fill="${C.tr2}"/><circle cx="40" cy="46" r="22" fill="${C.tr}"/>
-  <circle cx="78" cy="2" r="22" fill="${C.tr}"/><circle cx="104" cy="88" r="14" fill="${C.tr}"/></g>`;
- const bigR=`<g><path d="M372 225 C368 180 362 140 356 100 L364 98 C372 140 380 180 386 225Z" fill="#6b4630"/><circle cx="360" cy="86" r="26" fill="${C.tr2}"/><circle cx="388" cy="70" r="28" fill="${C.tr}"/><circle cx="336" cy="104" r="18" fill="${C.tr}"/><circle cx="398" cy="110" r="22" fill="${C.tr2}"/></g>`;
- const bridge=`<g transform="translate(201,126)"><path d="M-22 4 Q0 -9 22 4" stroke="#7a4f33" stroke-width="2.6" fill="none"/><path d="M-22 1 Q0 -12 22 1" stroke="#9a6a45" stroke-width="1.2" fill="none"/>${[-16,-8,0,8,16].map(x=>`<line x1="${x}" y1="${-8+Math.abs(x)*0.25}" x2="${x}" y2="${-2+Math.abs(x)*0.3}" stroke="#7a4f33" stroke-width=".9"/>`).join('')}</g>`;
- const river=`M188 129 C176 150 168 160 156 178 C146 196 144 212 138 225 L322 225 C300 206 282 188 282 172 C282 156 246 146 214 129Z`;
+ const stars=night&&!grey?Array.from({length:34},(_,i)=>`<circle class="${i%4?'':'rbtw'}" style="animation-delay:${(i%7)*.5}s" cx="${(i*61)%400}" cy="${6+((i*29)%80)}" r="${i%3?0.6:1}" fill="#fff" opacity="${.35+((i*7)%5)/10}"/>`).join(''):'';
+ const sunY=C.k==='day'?34:night?30:82,sunX=C.k==='dawn'?60:dusk?330:night?310:300;
+ const sun=grey?'':night?`<circle cx="${sunX}" cy="${sunY}" r="18" fill="${C.sun}" opacity=".12"/><circle cx="${sunX}" cy="${sunY}" r="10" fill="${C.sun}"/><circle cx="${sunX-3}" cy="${sunY-2}" r="2" fill="#d8d0b4"/><circle cx="${sunX+3}" cy="${sunY+3}" r="1.4" fill="#d8d0b4"/><circle cx="${sunX+3.6}" cy="${sunY-3}" r=".9" fill="#d8d0b4"/>`
+  :`<g transform="translate(${sunX},${sunY})"><g opacity="${C.k==='day'?.18:.12}">${Array.from({length:12},(_,i)=>`<polygon points="-2.4,-22 2.4,-22 0,-44" fill="${C.sun}" transform="rotate(${i*30})"/>`).join('')}<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="140s" repeatCount="indefinite"/></g><circle r="28" fill="${C.sun}" opacity=".18"/><circle r="16" fill="${C.sun}"/><circle cx="-4" cy="-4" r="6" fill="#fff" opacity=".35"/></g>`;
+ const birds=!night&&wk!=='storm'&&wk!=='rain'?`<g class="rbbirds">${[[60,40,1],[72,34,.8],[84,44,.9],[230,22,.7],[240,28,.6]].map(([x,y,k],i)=>`<g transform="translate(${x},${y}) scale(${k})"><path class="rbbird" style="animation-delay:${i*.13}s" d="M-4 0 Q-2 -2.4 0 0 Q2 -2.4 4 0" stroke="${night?'#9fb0c4':'#2b3440'}" stroke-width=".9" fill="none" stroke-linecap="round"/></g>`).join('')}</g>`:'';
+ const tree=(x,y,s,c1,c2)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-3 0 C-4 -18 -2 -30 0 -40 C2 -30 4 -18 3 0Z" fill="#6b4630"/><path d="M0.6 -2 C1 -16 1.4 -28 0.6 -38" stroke="#57381f" stroke-width="1.2" fill="none"/><circle cx="0" cy="-46" r="16" fill="${c1}"/><circle cx="-12" cy="-38" r="12" fill="${c1}"/><circle cx="12" cy="-39" r="12" fill="${c2}"/><circle cx="4" cy="-54" r="10" fill="${c2}"/>
+  <circle cx="7" cy="-36" r="9" fill="${S(c1,-.18)}" opacity=".8"/><circle cx="-6" cy="-52" r="6" fill="${S(c2,.2)}" opacity=".7"/><circle cx="-14" cy="-42" r="4" fill="${S(c1,.15)}" opacity=".6"/></g>`;
+ const canopy=(pts,c1,c2)=>pts.map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${i%2?c2:c1}"/>`).join('');
+ const bigL=`<g><path d="M18 225 C22 170 30 120 44 70 C50 50 60 38 76 30 L82 36 C66 46 58 60 54 80 C46 120 42 170 44 225Z" fill="#6b4630"/><path d="M38 225 C38 170 42 120 52 84" stroke="#4f321e" stroke-width="2.4" fill="none" opacity=".6"/><path d="M27 200 Q30 196 29 190 M33 160 Q36 156 35 150" stroke="#4f321e" stroke-width="1" fill="none"/><path d="M46 92 C70 84 92 88 110 100" stroke="#6b4630" stroke-width="5" fill="none" stroke-linecap="round"/>
+  ${canopy([[20,22,34],[62,14,30],[98,30,26],[118,56,20],[-4,60,30],[40,46,22],[78,2,22],[104,88,14]],C.tr,C.tr2)}
+  <circle cx="34" cy="58" r="16" fill="${S(C.tr2,-.2)}" opacity=".7"/><circle cx="96" cy="46" r="13" fill="${S(C.tr,-.2)}" opacity=".7"/><circle cx="112" cy="70" r="10" fill="${S(C.tr2,-.22)}" opacity=".7"/>
+  <circle cx="54" cy="4" r="11" fill="${S(C.tr2,.22)}" opacity=".6"/><circle cx="12" cy="10" r="12" fill="${S(C.tr,.2)}" opacity=".55"/><circle cx="92" cy="20" r="8" fill="${S(C.tr,.22)}" opacity=".55"/></g>`;
+ const bigR=`<g><path d="M372 225 C368 180 362 140 356 100 L364 98 C372 140 380 180 386 225Z" fill="#6b4630"/><path d="M378 225 C374 180 368 140 362 102" stroke="#4f321e" stroke-width="1.6" fill="none" opacity=".6"/>${canopy([[360,86,26],[388,70,28],[336,104,18],[398,110,22]],C.tr2,C.tr)}
+  <circle cx="368" cy="102" r="14" fill="${S(C.tr2,-.2)}" opacity=".7"/><circle cx="380" cy="60" r="10" fill="${S(C.tr,.22)}" opacity=".55"/><circle cx="350" cy="76" r="8" fill="${S(C.tr2,.22)}" opacity=".55"/></g>`;
+ const qb=(t,a,b,c)=>[(1-t)*(1-t)*a[0]+2*(1-t)*t*b[0]+t*t*c[0],(1-t)*(1-t)*a[1]+2*(1-t)*t*b[1]+t*t*c[1]];
+ const bulbs=(pts,r)=>pts.map(([x,y],i)=>`<circle class="rbbulb" style="animation-delay:${(i*.37)%1.6}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r||.9}" fill="${['#ff4d4d','#ffd447','#4dd2ff','#5bd65b'][i%4]}"/>`).join('');
+ const bridgeG=`<path d="M-22 4 Q0 -9 22 4" stroke="#7a4f33" stroke-width="2.6" fill="none"/><path d="M-22 1 Q0 -12 22 1" stroke="#9a6a45" stroke-width="1.2" fill="none"/>${[-16,-8,0,8,16].map(x=>`<line x1="${x}" y1="${-8+Math.abs(x)*0.25}" x2="${x}" y2="${-2+Math.abs(x)*0.3}" stroke="#7a4f33" stroke-width=".9"/>`).join('')}<path d="M-19 3 V8 M19 3 V8" stroke="#5c3b25" stroke-width="1.6"/>`;
+ const bridge=`<g transform="translate(201,126)">${bridgeG}${xm?bulbs(Array.from({length:11},(_,i)=>qb(.04+i*.092,[-22,1],[0,-12],[22,1])),.8):''}</g>`;
+ const reflect=`<g clip-path="url(#rbRC)" opacity=".2"><g transform="translate(201,136) scale(1,-.7)">${bridgeG}</g></g>`;
  const shimmer=Array.from({length:12},(_,i)=>{const [x,y]=rbMid(.08+i*.075);const w=6+i*1.4;return `<line class="rbsh" style="animation-delay:${(i%5)*0.6}s" x1="${x-w/2+((i%3)-1)*14}" y1="${y}" x2="${x+w/2+((i%3)-1)*14}" y2="${y}"/>`}).join('');
- const pads=[[.35,-14],[.55,18],[.78,-26],[.88,30]].map(([t,dx])=>{const [x,y]=rbMid(t),s=rbScale(y);return `<ellipse cx="${x+dx*s}" cy="${y}" rx="${9*s}" ry="${3*s}" fill="#4c9b47"/>`}).join('');
- const bush=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})"><circle cx="0" cy="0" r="9" fill="${C.tr2}"/><circle cx="9" cy="2" r="7" fill="${C.tr}"/><circle cx="-9" cy="2" r="7" fill="${C.tr}"/></g>`;
- const flowers=night?'':[[30,206],[92,214],[62,196],[352,200],[372,214],[118,200]].map(([x,y],i)=>`<g transform="translate(${x},${y})"><circle r="1.8" fill="${['#ffd166','#ff8fab','#fff','#ffd166','#ff8fab','#cdb4ff'][i]}"/><circle r=".7" fill="#f4a261"/></g>`).join('');
- const hut=`<g class="rbx" data-rbx="hut"><title>The hut: who’s hurt</title><g transform="translate(16,150)"><path d="M0 16 L20 0 L40 16Z" fill="#8a4f34"/><rect x="4" y="16" width="32" height="18" rx="2" fill="#c08a5a"/><rect x="16" y="22" width="8" height="12" rx="4" fill="#5a3522"/><rect x="27" y="20" width="6" height="5" fill="${night||C.k==='dusk'?'#ffd27a':'#bfe3f7'}"/></g><rect x="12" y="146" width="48" height="42" fill="transparent"/></g>`;
- const pier=`<g class="rbx" data-rbx="pier"><title>The pier: tonight’s lineup</title><polygon points="114,180 166,174 168,196 116,202" fill="transparent"/><polygon points="118,186 160,181 163,186 120,192" fill="#a87650"/>${[124,132,140,148,156].map(x=>`<line x1="${x}" y1="${186-(x-118)*0.11}" x2="${x+1.5}" y2="${192-(x-118)*0.13}" stroke="#7d5536" stroke-width=".6"/>`).join('')}<rect x="157" y="184" width="2" height="9" fill="#7d5536"/><rect x="121" y="190" width="2" height="8" fill="#7d5536"/></g>`;
+ const pads=[[.35,-14],[.55,18],[.78,-26],[.88,30]].map(([t,dx],i)=>{const [x,y]=rbMid(t),s=rbScale(y),cx=x+dx*s;return `<path d="M${cx} ${y} m${-9*s} 0 a${9*s} ${3*s} 0 1 0 ${18*s} 0 a${9*s} ${3*s} 0 0 0 ${-7*s} ${-2.6*s} l${-2*s} ${2.6*s}z" fill="#4c9b47"/><path d="M${cx-6*s} ${y} q${6*s} ${1.6*s} ${12*s} 0" stroke="#3a7e36" stroke-width="${.5*s}" fill="none"/>${i===1?`<g transform="translate(${cx+3*s},${y-1.4*s}) scale(${s})"><circle r="1.6" cx="-1.2" fill="#ff9fc0"/><circle r="1.6" cx="1.2" fill="#ff9fc0"/><circle r="1.6" cy="-1.2" fill="#ffc2d6"/><circle r=".8" fill="#ffd447"/></g>`:''}`}).join('');
+ const reed=(x,y,s,f)=>`<g transform="translate(${x},${y}) scale(${f?-s:s},${s})"><g class="rbreed" style="animation-delay:-${(x*7)%4}s"><path d="M-1 0 Q-5 -6 -6.5 -11" stroke="#5f9e45" stroke-width="1.1" fill="none"/><path d="M0 0 Q-1 -8 -3 -15" stroke="#4f8a3c" stroke-width=".8" fill="none"/><path d="M1.5 0 Q2 -9 1 -17" stroke="#4f8a3c" stroke-width=".8" fill="none"/><path d="M3 0 Q5.5 -6 7.5 -10" stroke="#5f9e45" stroke-width="1.1" fill="none"/>
+  <ellipse cx="-2.9" cy="-15.6" rx="1.1" ry="2.6" fill="#7a4b2a"/><ellipse cx="1.1" cy="-17.6" rx="1.1" ry="2.8" fill="#6b3f22"/></g></g>`;
+ const reeds=[[rbL(141)+1,141,.55],[rbL(170)+2,170,.7],[rbL(216)+3,216,.95],[rbR(186)-2,186,.8,1],[rbR(207)-3,207,.9,1],[rbR(150)-1,150,.6,1]].map(r=>reed(...r)).join('');
+ const stones=[[128,214,2.4],[150,170,1.6],[156,176,1.1],[291,171,1.8],[300,197,2],[316,220,2.6],[246,146,1.4],[96,214,1.8]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r*1.4}" ry="${r}" fill="${night?'#5e666b':'#9aa3a8'}"/><ellipse cx="${x-r*.4}" cy="${y-r*.35}" rx="${r*.6}" ry="${r*.35}" fill="#fff" opacity=".35"/>`).join('');
+ const tufts=[[70,160],[84,176],[58,206],[108,196],[124,170],[96,152],[76,214],[332,166],[352,186],[324,200],[360,214],[306,180],[338,150],[388,196],[268,152],[300,146],[230,140],[112,214],[46,214],[136,152]].map(([x,y],i)=>`<path transform="translate(${x},${y}) scale(${rbScale(y)*1.3})" d="M0 0 l-1.4 -3.2 M0 0 l0 -4 M0 0 l1.4 -3.2" stroke="${S(C.g2,-.25)}" stroke-width=".8" stroke-linecap="round"/>`).join('');
+ const bush=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})"><circle cx="0" cy="0" r="9" fill="${C.tr2}"/><circle cx="9" cy="2" r="7" fill="${C.tr}"/><circle cx="-9" cy="2" r="7" fill="${C.tr}"/><circle cx="3" cy="4" r="6" fill="${S(C.tr,-.18)}" opacity=".7"/><circle cx="-3" cy="-4" r="3.4" fill="${S(C.tr2,.25)}" opacity=".6"/>${!night?'<circle cx="-5" cy="0" r=".9" fill="#d6363b"/><circle cx="6" cy="-2" r=".9" fill="#d6363b"/><circle cx="1" cy="3" r=".8" fill="#d6363b"/>':''}</g>`;
+ const flowers=night?'':[[30,206],[92,214],[62,196],[352,200],[372,214],[118,200],[340,178],[74,190]].map(([x,y],i)=>`<g transform="translate(${x},${y})"><path d="M0 0 V3" stroke="#3f8a3c" stroke-width=".5"/>${[0,72,144,216,288].map(a=>`<circle r="1" cx="${(Math.cos(a*Math.PI/180)*1.3).toFixed(2)}" cy="${(Math.sin(a*Math.PI/180)*1.3).toFixed(2)}" fill="${['#ffd166','#ff8fab','#fff','#ffd166','#ff8fab','#cdb4ff','#fff','#ff8fab'][i]}"/>`).join('')}<circle r=".7" fill="#f4a261"/></g>`).join('');
+ const hutRoofL=[[-2,17],[20,-1],[42,17]],roofB=[];for(let k=0;k<=8;k++)roofB.push([-2+k*2.75,17-k*2.25]);for(let k=1;k<=8;k++)roofB.push([20+k*2.75,-1+k*2.25]);
+ const hut=`<g class="rbx" data-rbx="hut"><title>The hut: who’s hurt</title><g transform="translate(16,150)">
+  <rect x="27" y="0" width="5" height="10" fill="#7a4632"/><rect x="26.4" y="-.8" width="6.2" height="1.8" fill="#5e3424"/><g class="rbsmoke">${[0,1.7,3.4].map(d=>`<circle cx="29.5" cy="-3" r="2" style="animation-delay:${d}s"/>`).join('')}</g>
+  <path d="M-2 17 L20 -1 L42 17Z" fill="#8a4f34"/><path d="M12.7 5 H27.3 M7.8 9 H32.2 M2.9 13 H37.1" stroke="#6e3a25" stroke-width=".6"/><path d="M-2 17 L20 -1 L42 17" stroke="#6e3a25" stroke-width="1" fill="none" stroke-linejoin="round"/>
+  <rect x="4" y="16" width="32" height="18" rx="1.5" fill="#c08a5a"/><path d="M4 21.5 H36 M4 27 H36 M10 16 V34 M30 16 V34" stroke="#a36f44" stroke-width=".5"/>
+  ${lit?'<circle cx="30" cy="22.5" r="8" fill="#ffd27a" opacity=".22"/>':''}<rect x="27" y="20" width="6" height="5" fill="${lit?'#ffd27a':'#bfe3f7'}" stroke="#7a4f33" stroke-width=".6"/><path d="M30 20 V25 M27 22.5 H33" stroke="#7a4f33" stroke-width=".5"/>
+  <rect x="16" y="22" width="8" height="12" rx="4" fill="#5a3522"/><circle cx="22.4" cy="28.6" r=".6" fill="#e0b35a"/><rect x="14" y="33.6" width="12" height="1.8" rx=".6" fill="#8a6040"/>
+  ${xm?`<g transform="translate(20,19.4)"><circle r="2.6" fill="none" stroke="#2e7d32" stroke-width="1.5"/><circle cx="-1.6" cy="-1.4" r=".45" fill="#d6363b"/><circle cx="1.8" cy="-.6" r=".45" fill="#d6363b"/><path d="M-1.2 2.4 L0 1.6 L1.2 2.4 L0 3.2Z" fill="#d6363b"/></g>${bulbs(roofB,.95)}`:''}
+  </g><rect x="12" y="146" width="48" height="42" fill="transparent"/></g>`;
+ const pier=`<g class="rbx" data-rbx="pier"><title>The pier: tonight’s lineup</title><polygon points="114,180 166,174 168,196 116,202" fill="transparent"/><polygon points="120,192 163,186 163,188.4 120,194.4" fill="#6e4a2e"/><polygon points="118,186 160,181 163,186 120,192" fill="#a87650"/><polygon points="118,186 160,181 161,182.6 119,187.6" fill="#c08e62"/>${[124,132,140,148,156].map(x=>`<line x1="${x}" y1="${186-(x-118)*0.11}" x2="${x+1.5}" y2="${192-(x-118)*0.13}" stroke="#7d5536" stroke-width=".6"/>`).join('')}
+  <rect x="157" y="178" width="2" height="15" fill="#7d5536"/><rect x="121" y="190" width="2" height="8" fill="#7d5536"/>${lit?'<circle cx="158" cy="177" r="7" fill="#ffd36b" opacity=".25"/>':''}<rect x="156.3" y="174.4" width="3.4" height="4" rx=".7" fill="#2d2d2d"/><rect x="156.9" y="175.1" width="2.2" height="2.6" fill="${lit?'#ffd36b':'#cfd6da'}"/><path d="M156.6 174.4 L158 173 L159.4 174.4" fill="#2d2d2d"/>
+  ${xm?`<path d="M122 186 Q140 190 157 181" stroke="#2e7d32" stroke-width="1" fill="none"/>${bulbs([[126,187.6],[132,188.4],[138,188.4],[144,187.2],[150,185],[155,182.4]],.8)}`:''}</g>`;
  const rain=wk==='rain'||wk==='storm'?`<g class="rbrain">${Array.from({length:70},(_,i)=>`<line x1="${(i*29)%410-5}" y1="${(i*53)%230-20}" x2="${(i*29)%410-8}" y2="${(i*53)%230-12}" style="animation-delay:-${(i%10)/10}s"/>`).join('')}</g>`:'';
  const snow=wk==='snow'?`<g class="rbsnow">${Array.from({length:60},(_,i)=>`<circle cx="${(i*31)%400}" cy="${(i*47)%225-225}" r="${.8+(i%3)*.5}" style="animation-delay:-${(i%12)}s;animation-duration:${8+(i%5)}s"/>`).join('')}</g>`:'';
  const fog=wk==='fog'?`<g class="rbfog"><rect x="-40" y="100" width="480" height="22" fill="#fff" opacity=".35"/><rect x="-60" y="140" width="520" height="26" fill="#fff" opacity=".28"/><rect x="-40" y="180" width="480" height="30" fill="#fff" opacity=".22"/></g>`:'';
  const flash=wk==='storm'?'<rect class="rbflash" width="400" height="225" fill="#fff"/>':'';
- const flies=night||C.k==='dusk'?Array.from({length:10},(_,i)=>`<circle class="rbfly" style="animation-delay:${(i*0.7)%4}s" cx="${30+i*36}" cy="${150+((i*17)%60)}" r="1.2" fill="#ffe98a"/>`).join(''):'';
+ const flies=night||dusk?Array.from({length:12},(_,i)=>`<circle class="rbfly" style="animation-delay:${(i*0.7)%4}s" cx="${30+i*31}" cy="${150+((i*17)%60)}" r="1.2" fill="#ffe98a"/>`).join(''):'';
+ const ducks=!night&&wk!=='storm'&&wk!=='rain'?`<g class="rbducks"><g class="rbduckb"><ellipse cx="0" cy="2.4" rx="5.4" ry="1.2" fill="#fff" opacity=".25"/><ellipse cx="0" cy="0" rx="4.4" ry="2.6" fill="#8a6a48"/><path d="M1 -1 Q4 -1.6 5 0.6 Q3 .4 1 0Z" fill="#5b4430"/><circle cx="-3.6" cy="-2.6" r="1.9" fill="#2f6b3a"/><path d="M-5.3 -2.4 L-7.2 -2 L-5.3 -1.6Z" fill="#f2a33a"/><circle cx="-4" cy="-3" r=".4" fill="#111"/><rect x="-3.2" y="-1.2" width="1.6" height=".5" fill="#fff"/>
+  <g transform="translate(8,1)"><ellipse cx="0" cy="0" rx="2.2" ry="1.4" fill="#f6d55c"/><circle cx="-1.8" cy="-1.2" r="1.1" fill="#f6d55c"/><path d="M-2.8 -1.1 L-3.8 -.9 L-2.8 -.7Z" fill="#f2a33a"/></g><g transform="translate(13.5,1.6)"><ellipse cx="0" cy="0" rx="2.2" ry="1.4" fill="#f6d55c"/><circle cx="-1.8" cy="-1.2" r="1.1" fill="#f6d55c"/><path d="M-2.8 -1.1 L-3.8 -.9 L-2.8 -.7Z" fill="#f2a33a"/></g></g></g>`:'';
+ const xtree=xm?`<g transform="translate(127,160)"><ellipse cx="0" cy="1" rx="12" ry="2.4" fill="#000" opacity=".15"/><rect x="-1.6" y="-1" width="3.2" height="3.4" fill="#6b4630"/>
+  <path d="M0 -30 L-6.5 -20 L-3.6 -20 L-9.5 -10.5 L-5.6 -10.5 L-12 0 L12 0 L5.6 -10.5 L9.5 -10.5 L3.6 -20 L6.5 -20Z" fill="#2f7d3d"/><path d="M0 -30 L6.5 -20 L3.6 -20 L9.5 -10.5 L5.6 -10.5 L12 0 L0 0Z" fill="#256634"/>
+  <path d="M-5 -19 Q0 -16 5 -19.6 M-8 -9.6 Q0 -6 8 -10.4 M-10.6 -1.6 Q0 2 10.6 -2" stroke="#f2d27a" stroke-width=".6" fill="none" opacity=".8"/>
+  ${bulbs([[-3,-22],[2.6,-24],[-5,-14],[0,-15.4],[5.2,-13.4],[-7.6,-5],[-2.4,-6.6],[3,-5.4],[8,-4],[-9,-1.4],[9.4,-1.2]],1)}
+  <polygon class="rbstar" points="0,-35 1.3,-31.8 4.6,-31.6 2,-29.4 2.9,-26.2 0,-28 -2.9,-26.2 -2,-29.4 -4.6,-31.6 -1.3,-31.8" fill="#ffd447"/>
+  <g transform="translate(-9,2.6)"><rect x="-3" y="-4" width="6" height="4.4" fill="#d6363b"/><rect x="-.6" y="-4" width="1.2" height="4.4" fill="#ffd447"/><rect x="-3.4" y="-4.8" width="6.8" height="1.2" fill="#b52a2e"/></g>
+  <g transform="translate(9.4,2.8)"><rect x="-2.6" y="-3.4" width="5.2" height="3.8" fill="#3a7bd5"/><rect x="-2.6" y="-1.9" width="5.2" height="1" fill="#fff"/></g><g transform="translate(4,3.6)"><rect x="-2" y="-2.6" width="4" height="3" fill="#ffd447"/><rect x="-.5" y="-2.6" width="1" height="3" fill="#d6363b"/></g></g>`:'';
+ const snowman=xm?`<g transform="translate(334,214)"><ellipse cx="0" cy="1.4" rx="7" ry="1.6" fill="#000" opacity=".14"/><circle cx="0" cy="-4.6" r="5.6" fill="#f7fbff"/><circle cx="1.6" cy="-3" r="4.2" fill="#dfe9f2" opacity=".6"/><circle cx="0" cy="-12.6" r="4" fill="#f7fbff"/><circle cx="0" cy="-18.6" r="2.9" fill="#f7fbff"/>
+  <path d="M-3.4 -12.6 L-9 -16 M-9 -16 L-10.4 -15.4 M-9 -16 L-9.6 -17.6 M3.4 -12.6 L9 -15.6 M9 -15.6 L10.4 -15 M9 -15.6 L9.4 -17.2" stroke="#6b4630" stroke-width=".7" fill="none"/>
+  <rect x="-3.6" y="-15.8" width="7.2" height="1.6" rx=".6" fill="#d6363b"/><rect x="1.6" y="-15" width="1.6" height="4" fill="#d6363b"/><circle cx="0" cy="-12" r=".5" fill="#333"/><circle cx="0" cy="-10" r=".5" fill="#333"/>
+  <circle cx="-1" cy="-19.2" r=".45" fill="#222"/><circle cx="1" cy="-19.2" r=".45" fill="#222"/><path d="M0 -18.4 L-3.2 -17.8 L0 -17.8Z" fill="#f2862e"/>
+  <rect x="-3.2" y="-21.4" width="6.4" height="1" fill="#222"/><rect x="-2.1" y="-25.4" width="4.2" height="4.2" fill="#222"/><rect x="-2.1" y="-22.6" width="4.2" height=".8" fill="#d6363b"/></g>`:'';
  const snowCap=wk==='snow'?.55:0;
+ const lfar=`<path d="M60 130 L95 104 L118 114 L150 92 L176 108 L214 86 L246 106 L272 96 L310 112 L350 98 L380 130Z" fill="${S(C.m1,.28)}" opacity=".75"/>`;
  return `<defs><linearGradient id="rbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky1}"/><stop offset="1" stop-color="${sky2}"/></linearGradient>
-  <linearGradient id="rbWat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.w1}"/><stop offset="1" stop-color="${C.w2}"/></linearGradient>
-  <clipPath id="rbOC"><circle cx="9" cy="9" r="7"/></clipPath><radialGradient id="rbGlow"><stop offset="0" stop-color="#ffe27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
- <rect width="400" height="140" fill="url(#rbSky)"/>${stars}
- ${grey?'':`<circle cx="${sunX}" cy="${sunY}" r="${night?10:16}" fill="${C.sun}"/><circle cx="${sunX}" cy="${sunY}" r="${night?18:28}" fill="${C.sun}" opacity=".18"/>`}
- <g class="rbclouds">${clouds}</g>
- <path d="M120 128 L160 92 L178 104 L200 80 L224 106 L246 90 L290 128Z" fill="${C.m1}"/><path d="M196 84 L200 80 L205 86 L200 88Z" fill="#fff" opacity=".7"/>
- <path d="M100 130 L150 106 L190 124 L230 108 L270 122 L310 104 L350 130Z" fill="${C.m2}"/>
+  <linearGradient id="rbWat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${S(C.w1,.12)}"/><stop offset=".45" stop-color="${C.w1}"/><stop offset="1" stop-color="${C.w2}"/></linearGradient>
+  <linearGradient id="rbMtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${S(C.m1,.12)}"/><stop offset="1" stop-color="${S(C.m1,-.06)}"/></linearGradient>
+  <clipPath id="rbRC"><path d="${RB_RIVER}"/></clipPath><clipPath id="rbOC"><circle cx="9" cy="9" r="7"/></clipPath>
+  <radialGradient id="rbGlow"><stop offset="0" stop-color="#ffe27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
+ <rect width="400" height="140" fill="url(#rbSky)"/>${stars}${sun}
+ <g class="rbclouds">${clouds}</g>${birds}${lfar}
+ <path d="M120 128 L160 92 L178 104 L200 80 L224 106 L246 90 L290 128Z" fill="url(#rbMtn)"/><path d="M160 92 L178 104 L170 118Z M200 80 L224 106 L211 120Z M246 90 L290 128 L266 128 L252 108Z" fill="${S(C.m1,-.16)}"/>
+ <path d="M193 89 L200 80 L208 90 L204 88 L200 91 L196 88Z M154 98 L160 92 L166 96 L162 96 L160 98 L157 97Z M241 95 L246 90 L251 94 L248 94 L246 96 L243 95Z" fill="#fff" opacity="${wk==='snow'?.95:.8}"/>
+ <path d="M100 130 L150 106 L190 124 L230 108 L270 122 L310 104 L350 130Z" fill="${C.m2}"/><path d="M150 106 L190 124 L168 124Z M230 108 L270 122 L248 124Z M310 104 L350 130 L326 130Z" fill="${S(C.m2,-.14)}"/>
+ ${Array.from({length:34},(_,i)=>`<circle cx="${96+i*7.3}" cy="${127.5+((i*5)%3)}" r="${4.4+((i*7)%3)}" fill="${S(C.tr,-.22-((i%3)*.04))}"/>`).join('')}
  <path d="M0 132 Q100 118 200 128 T400 126 V225 H0Z" fill="${C.g1}"/>
  ${tree(150,132,.55,C.tr,C.tr2)}${tree(170,130,.45,C.tr2,C.tr)}${tree(236,131,.5,C.tr,C.tr2)}${tree(262,134,.62,C.tr2,C.tr)}${tree(292,136,.7,C.tr,C.tr2)}${tree(118,138,.7,C.tr2,C.tr)}
  ${bridge}
- <path d="M0 140 Q80 132 170 140 L188 129 C176 150 168 160 156 178 C146 196 144 212 138 225 H0Z" fill="${C.g2}"/>
- <path d="M178 140 C170 156 162 166 152 180 C142 196 140 212 134 225 H116 C124 210 130 196 140 180 C150 164 160 152 168 140Z" fill="${C.sand}"/>
- <path d="M216 129 C246 146 282 156 282 172 C282 188 300 206 322 225 H400 V134 Q300 128 216 129Z" fill="${C.g2}"/>
- <path d="M216 129 C246 146 282 156 282 172 C282 188 300 206 322 225 H338 C318 206 300 190 298 174 C296 158 262 146 230 131Z" fill="${C.rock}"/>
- <path d="M232 134 C262 148 290 158 292 172" stroke="#00000022" stroke-width="1.2" fill="none"/>
- <path d="${river}" fill="url(#rbWat)"/><g stroke="#fff" stroke-linecap="round" stroke-width=".8">${shimmer}</g>${pads}
+ <path d="M0 140 Q80 132 170 140 L188 129 C176 150 168 160 156 178 C146 196 144 212 138 225 H0Z" fill="${C.g2}"/><path d="M0 172 Q60 164 120 176 Q80 196 0 200Z" fill="${S(C.g2,.08)}" opacity=".6"/>
+ <path d="M178 140 C170 156 162 166 152 180 C142 196 140 212 134 225 H116 C124 210 130 196 140 180 C150 164 160 152 168 140Z" fill="${C.sand}"/>${Array.from({length:16},(_,i)=>{const y=145+i*5,x=rbL(y)-6-((i*7)%9);return `<circle cx="${x}" cy="${y}" r=".5" fill="${S(C.sand,-.2)}"/>`}).join('')}
+ <path d="M216 129 C246 146 282 156 282 172 C282 188 300 206 322 225 H400 V134 Q300 128 216 129Z" fill="${C.g2}"/><path d="M330 170 Q370 160 400 168 V200 Q360 196 330 170Z" fill="${S(C.g2,.08)}" opacity=".6"/>
+ <path d="M216 129 C246 146 282 156 282 172 C282 188 300 206 322 225 H338 C318 206 300 190 298 174 C296 158 262 146 230 131Z" fill="${C.rock}"/><path d="M232 134 C262 148 290 158 292 172 M300 194 C306 204 314 214 324 222" stroke="#00000026" stroke-width="1.2" fill="none"/>
+ ${[[244,140],[268,151],[288,165],[296,182],[310,203]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.4" ry="1.2" fill="${S(C.rock,-.18)}"/>`).join('')}
+ <path d="${RB_RIVER}" fill="url(#rbWat)"/><path d="M201 130 Q206 160 214 177 T228 225" stroke="${S(C.w2,-.15)}" stroke-width="34" opacity=".25" fill="none" clip-path="url(#rbRC)"/>${reflect}
+ <path class="rbfoam" d="M188 129 C176 150 168 160 156 178 C146 196 144 212 138 225" stroke="#fff" stroke-width="1.3" fill="none" opacity=".55" transform="translate(1.4,0)"/><path class="rbfoam" style="animation-delay:-3s" d="M214 129 C246 146 282 156 282 172 C282 188 300 206 322 225" stroke="#fff" stroke-width="1.3" fill="none" opacity=".5" transform="translate(-1.6,0)"/>
+ <g stroke="#fff" stroke-linecap="round" stroke-width=".8">${shimmer}</g>${pads}${ducks}${reeds}${stones}${tufts}
  ${snowCap?`<path d="M0 140 Q80 132 170 140 L188 129 C176 150 168 160 156 178 C146 196 144 212 138 225 H0Z" fill="#fff" opacity="${snowCap}"/><path d="M216 129 C246 146 282 156 282 172 C282 188 300 206 322 225 H400 V134 Q300 128 216 129Z" fill="#fff" opacity="${snowCap}"/>`:''}
- ${hut}${pier}${bush(104,160,.9)}${bush(300,150,.8)}${bush(340,170,1)}${bush(8,200,1.2)}${flowers}
- ${bigL}${bigR}${rbSign()}<g id="rbHutM"></g>${flies}`
- +`<g id="rbOppL"></g><g id="rbFrogs"></g>${rain}${snow}${fog}${flash}`}
+ ${pier}${bush(300,150,.8)}${bush(340,170,1)}${flowers}${xtree}${snowman}
+ ${bigL}${bigR}${hut}${bush(104,160,.9)}${bush(8,200,1.2)}${rbSign()}<g id="rbHutM"></g>${flies}`
+ +`<g id="rbOppL"></g><g id="rbFrogs"></g><g id="rbFx2"></g>${rain}${snow}${fog}${flash}`}
 // ---------- frogs ----------
 function rbState(p){const inj=injTag(p);if(isIR(p)||(inj&&hurt(p)))return {k:'hurt',why:inj||'IR'};const T=ymd(new Date()),d=allDays().find(x=>x.d===T),g=d?.g?.find(x=>x.includes(p.t));
  const pts=GN?.d===T?GN.snap?.[String(p.eid)]?.tot:null;if(!g)return {k:'rest'};const home=g[1]===p.t,opp=home?g[0]:g[1],vs=`${home?'vs':'@'} ${opp}`,gm=sbGame(p.t);
@@ -1534,7 +1586,7 @@ const rbInk=c=>{const h=String(c||'').replace('#','');if(h.length<6)return '#fff
 function rbFrogSVG(p,st){const tc=TC[p.t]||['#2b3a47','#8a98a5'],j1=tc[0],j2=tc[1],ink=rbInk(j1),G=p.pos==='G',nm=(p.n.split(' ').slice(1).join(' ')||p.n),lab=nm.length>9?nm.slice(0,8)+'.':nm,no=p.no!=null?String(p.no):'';
  const glow=st.k==='done'&&st.pts!=null&&st.pts>=(G?10:8),lw=lab.length*3.05+6;
  return `<g class="rbin">${st.k==='swim'?'<ellipse cx="0" cy="5" rx="11" ry="3" fill="#4c9b47"/><ellipse class="rbrip" cx="0" cy="5" rx="14" ry="3.6"/>':''}${glow?'<circle cx="0" cy="-1" r="15" fill="url(#rbGlow)"/>':''}
-  <g class="rbbody"><ellipse cx="-7.5" cy="3.6" rx="3.8" ry="2.2" fill="#3f8f3a" transform="rotate(-20 -7.5 3.6)"/><ellipse cx="7.5" cy="3.6" rx="3.8" ry="2.2" fill="#3f8f3a" transform="rotate(20 7.5 3.6)"/>
+  ${st.k==='swim'?'':'<ellipse cx="0" cy="7.9" rx="9.5" ry="2.1" fill="#000" opacity=".17"/>'}<g class="rbbody"><ellipse cx="-7.5" cy="3.6" rx="3.8" ry="2.2" fill="#3f8f3a" transform="rotate(-20 -7.5 3.6)"/><ellipse cx="7.5" cy="3.6" rx="3.8" ry="2.2" fill="#3f8f3a" transform="rotate(20 7.5 3.6)"/>
   ${G?`<rect x="-10.6" y="1.2" width="4.4" height="6" rx="1.4" fill="#f5f5f2" stroke="${j1}" stroke-width=".7"/><rect x="6.2" y="1.2" width="4.4" height="6" rx="1.4" fill="#f5f5f2" stroke="${j1}" stroke-width=".7"/>`:''}
   <ellipse cx="0" cy="0" rx="8.6" ry="6.4" fill="#5bb54c"/>
   <path d="M-8.5 -.4 Q-8.3 -1.6 -6 -1.7 H6 Q8.3 -1.6 8.5 -.4 L8 3.6 Q0 7.6 -8 3.6Z" fill="${j1}"/><path d="M-8.1 2.6 Q0 6.4 8.1 2.6" stroke="${j2}" stroke-width="1.1" fill="none"/>
@@ -1542,8 +1594,8 @@ function rbFrogSVG(p,st){const tc=TC[p.t]||['#2b3a47','#8a98a5'],j1=tc[0],j2=tc[
   ${no?`<text x="0" y="4.3" text-anchor="middle" class="rbno" style="fill:${ink};stroke:${j2}">${esc(no)}</text>`:''}
   <path d="M-6.4 -4.2 Q0 -9.6 6.4 -4.2 Q0 -6 -6.4 -4.2Z" fill="${j1}"/>
   <circle cx="-3.9" cy="-5.6" r="3" fill="#5bb54c"/><circle cx="3.9" cy="-5.6" r="3" fill="#5bb54c"/><circle cx="-3.9" cy="-5.8" r="2" fill="#fff"/><circle cx="3.9" cy="-5.8" r="2" fill="#fff"/>
-  <circle cx="-3.4" cy="-5.7" r="1" fill="#1b2a1b"/><circle cx="4.4" cy="-5.7" r="1" fill="#1b2a1b"/><path d="M-2.2 -2.6 Q0 -1.5 2.2 -2.6" stroke="#2c5e2a" stroke-width=".8" fill="none" stroke-linecap="round"/>
-  ${G?'<path d="M-3 -3.6 V-1.6 M0 -3.4 V-1.4 M3 -3.6 V-1.6 M-3.6 -2.6 H3.6" stroke="#cfd5da" stroke-width=".5" fill="none"/>':''}
+  <circle cx="-3.4" cy="-5.7" r="1" fill="#1b2a1b"/><circle cx="4.4" cy="-5.7" r="1" fill="#1b2a1b"/><circle cx="-3.05" cy="-6.1" r=".38" fill="#fff"/><circle cx="4.75" cy="-6.1" r=".38" fill="#fff"/><circle cx="-5.7" cy="-2.7" r="1" fill="#ff8a8a" opacity=".45"/><circle cx="5.7" cy="-2.7" r="1" fill="#ff8a8a" opacity=".45"/><path d="M-2.2 -2.6 Q0 -1.5 2.2 -2.6" stroke="#2c5e2a" stroke-width=".8" fill="none" stroke-linecap="round"/>
+  ${G?'<path d="M-3 -3.6 V-1.6 M0 -3.4 V-1.4 M3 -3.6 V-1.6 M-3.6 -2.6 H3.6" stroke="#cfd5da" stroke-width=".5" fill="none"/>':''}${rbSanta()?'<g transform="translate(.6,-9.4) rotate(-10)"><path d="M-5.4 .6 Q-1.4 -8 5.6 -5 Q3 -2.6 5.4 .6Z" fill="#d6282e"/><path d="M-1 -5 Q2 -6.6 5.6 -5" stroke="#b01e23" stroke-width=".6" fill="none"/><rect x="-6" y="-.4" width="12" height="2.6" rx="1.3" fill="#fff"/><circle cx="5.8" cy="-5.2" r="1.5" fill="#fff"/></g>':''}
   ${st.k==='hurt'?'<text class="rbz" x="7" y="-9">z</text><text class="rbz z2" x="10" y="-13">z</text>':''}</g>
   ${st.k==='done'&&st.pts!=null?`<g transform="translate(10,-16)"><line x1="0" y1="6" x2="0" y2="14" stroke="#6b4a2e" stroke-width="1.2"/><rect x="-8" y="-2" width="16" height="9" rx="2" fill="${glow?'#f6d36b':'#efd9b2'}" stroke="#6b4a2e" stroke-width=".7"/><text x="0" y="4.6" text-anchor="middle" class="rbsg">${f1(st.pts)}</text></g>`:''}
   <g class="rbtag"><rect x="${(-lw/2).toFixed(1)}" y="9.4" width="${lw.toFixed(1)}" height="7.4" rx="3.7"/><text x="0" y="14.9" text-anchor="middle" class="rbl">${esc(lab)}</text></g></g>`}
@@ -1553,15 +1605,17 @@ function rbHop(F,x,y){const fl=x<F.x;F.el.querySelector('.rbbody')?.setAttribute
 function rbBubble(F,txt,sub,open,keep){const L=$('rbFrogs');if(!L)return;if(!keep)RB.bub?.remove();const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbbub');if(open)g.dataset.lr=F.id;
  const w=Math.max(txt.length,sub?.length||0)*3.1+14,x=Math.min(Math.max(F.x,w/2+4),396-w/2),y=Math.max(F.y-22*rbScale(F.y),sub?26:18);
  g.innerHTML=`<rect x="${x-w/2}" y="${y-(sub?20:13)}" width="${w}" height="${sub?20:13}" rx="6" fill="#fff" opacity=".96"/><path d="M${F.x-3} ${y} L${F.x} ${y+4} L${F.x+3} ${y}Z" fill="#fff" opacity=".96"/><text x="${x}" y="${y-(sub?11:4.5)}" text-anchor="middle" class="rbbt">${esc(txt)}</text>${sub?`<text x="${x}" y="${y-3.5}" text-anchor="middle" class="rbbs">${esc(sub)}</text>`:''}`;
- L.appendChild(g);const sc=$('rb')?.classList.contains('rbfull')&&$('rb').querySelector('.rbsc');if(sc&&!keep)sc.scrollTo({left:F.x/400*sc.scrollWidth-sc.clientWidth/2,behavior:'smooth'});if(keep){setTimeout(()=>g.remove(),5000);return}RB.bub=g;clearTimeout(RB.bubT);RB.bubT=setTimeout(()=>{g.remove()},4500)}
+ L.appendChild(g);if(keep){setTimeout(()=>g.remove(),5000);return}RB.bub=g;clearTimeout(RB.bubT);RB.bubT=setTimeout(()=>{g.remove()},4500)}
 function rbNote(p,st){if(st.k==='hurt')return st.why==='IR'?'On IR, resting up':`${st.why}, resting up`;if(st.k==='rest')return 'No game today, chilling';
  if(st.k==='wait')return `${st.vs}${st.t?' · '+new Date(st.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}`;
  if(st.k==='swim')return `${st.vs} · ${st.det||'live'}${st.pts!=null?' · '+f1(st.pts)+' pts':''}`;return `${st.vs} · final ${st.sc||''}${st.pts!=null?' · '+f1(st.pts)+' pts':''}`}
 function renderRB(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked()&&myTeam();el.hidden=!on;if(!on){rbFull(false);return rbStop()}
  $('rbH').textContent=ui.rbOff?'Show':'Hide';$('rb').hidden=!!ui.rbOff;if(ui.rbOff)return rbStop();rbWxFetch();
  const C=rbSky(),W=RB.wx,key=C.k+'|'+(W?.k||'');
- if(RB.built!==key||!$('rbFrogs')){$('rb').innerHTML=`<div class="rbtop"><b>The Riverbank</b><span id="rbCap2"></span><button id="rbX" aria-label="Close">✕</button></div><div class="rbsc"><svg viewBox="0 0 400 225" class="rbsvg" role="img" aria-label="The Riverbank">${rbScene(C,W)}</svg></div><div class="rbfx" id="rbFx"></div>`;RB.built=key;RB.okey='';for(const id in RB.frogs)RB.frogs[id].el=null}
- const mine=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg),L=$('rbFrogs'),now=new Set(mine.map(p=>p.id)),cnt={};
+ if(RB.built!==key||!$('rbFrogs')){$('rb').innerHTML=`<div class="rbtop"><b>The Riverbank</b><span id="rbCap2"></span><button id="rbX" aria-label="Close">✕</button></div><div class="rbsc"><svg viewBox="0 0 400 225" class="rbsvg" role="img" aria-label="The Riverbank" preserveAspectRatio="${$('rb').classList.contains('rbfull')?'xMidYMid slice':'xMidYMid meet'}">${rbScene(C,W)}</svg>
+  <div class="rbmm" aria-label="Map"><svg viewBox="0 0 400 225" preserveAspectRatio="none"><rect width="400" height="132" fill="${C.s1}"/><rect y="128" width="400" height="97" fill="${C.g2}"/><path d="${RB_RIVER}" fill="${C.w2}"/><rect x="12" y="150" width="44" height="34" fill="#8a4f34"/><circle cx="127" cy="146" r="9" fill="#2f7d3d"/><rect id="rbMmR" x="0" y="0" width="400" height="225" rx="10" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="12"/></svg></div>
+  <div id="rbCam"><button data-cam="all">Whole scene</button><button data-cam="pier">Pier</button><button data-cam="hut">Hut</button><button data-cam="opp">Opponent</button></div><div class="rbzh">Drag to look around · pinch or double-tap to zoom</div></div><div class="rbfx" id="rbFx"></div>`;RB.built=key;RB.okey='';setTimeout(rbCamApply,0);for(const id in RB.frogs)RB.frogs[id].el=null}
+ const mine=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg),L=$('rbFrogs'),now=new Set(mine.map(p=>p.id)),cnt={},TD=ymd(new Date());if(RB.Gd!==TD){RB.Gd=TD;RB.G={};RB.ht={}}
  // roster changes since this phone last looked: new frogs hop in, dropped frogs wave and hop away
  const live=!!ROSTER_TS,prev=live?(ui.rbIds||null):null,names=ui.rbNames||{},added=prev?mine.filter(p=>!prev.includes(p.id)):[],gone=prev?prev.filter(id=>!now.has(id)):[];
  for(const p of mine){const st=rbState(p),i=cnt[st.k]=(cnt[st.k]||0)+1;let F=RB.frogs[p.id];const sk=JSON.stringify([st.k,st.pts!=null?f1(st.pts):null]);
@@ -1571,7 +1625,8 @@ function renderRB(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked()
    rbPlace(F,x,y,false)}
   else F.st=st;
   if(added.some(a=>a.id===p.id)&&!F.busy&&!F.came){F.came=1;rbArrive(F,F.x,F.y,p.n)}
-  const pv=RB.RBP[p.id];if(st.pts!=null&&pv!=null&&st.pts-pv>=.25)rbSplash(F,st.pts-pv);RB.RBP[p.id]=st.pts}
+  const pv=RB.RBP[p.id];if(st.pts!=null&&pv!=null&&st.pts-pv>=.25)rbSplash(F,st.pts-pv);RB.RBP[p.id]=st.pts;
+  const sn=GN?.d===TD&&GN.snap?.[String(p.eid)];if(sn&&!sn.seed&&sn.who==='me'){const gl=+(sn.raw?.[13]||0),gp=RB.G[p.id];if(gp!=null&&gl>gp&&!F.busy)rbGoal(F,p,gl);RB.G[p.id]=gl}}
  const bye=new Set();for(const id in RB.frogs)if(!now.has(id)&&live){bye.add(id);const F=RB.frogs[id];if(F.el)rbLeave(F,names[id]||'');delete RB.frogs[id]}
  for(const id of gone)if(!bye.has(id)&&names[id]&&!document.querySelector(`[data-rbf="${CSS.escape(id)}"]`)){/* dropped while the app was closed: show a quick goodbye frog */
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbf');g.innerHTML=rbFrogSVG({n:names[id],t:'',pos:'F'},{k:'rest'});L.appendChild(g);const F={id,el:g,x:0,y:0};const [sx,sy]=rbSpot('rest',0,0,id);rbPlace(F,sx,sy,false);setTimeout(()=>rbLeave(F,names[id]),600)}
@@ -1681,9 +1736,59 @@ function rbFxPanel(){const el=$('rbFx');if(!el||!$('rb')?.classList.contains('rb
  <div class="rbch"><button data-rbx="pier"><b>${n('wait')+n('swim')+n('done')}</b><span>Tonight’s lineup</span></button><button data-rbx="hut"><b>${n('hurt')}</b><span>Who’s hurt</span></button><button data-rbx="score"><b>›</b><span>Matchup</span></button></div>
  <ul class="rbleg"><li><i style="background:#a87650"></i><span><b>Pier:</b> waiting for tonight’s game</span></li><li><i style="background:#2496c9"></i><span><b>River:</b> playing right now</span></li><li><i style="background:#62ad55"></i><span><b>Far bank:</b> done for the night, with points on a sign</span></li><li><i style="background:#c08a5a"></i><span><b>Hut:</b> hurt or on IR</span></li>${opp?`<li><i style="background:hsl(${tHue(opp)} 55% 38%)"></i><span><b>Across the bridge:</b> ${esc(opp)}${mgr?` (${esc(mgr)}${rec?', '+rec:''})`:''}, this week’s opponent. Their ${RBM_N[rbMascot(opp)]||'players'} jump when they score.</span></li>`:''}</ul>
  <p class="rbhint">Drag the scene to look around. Tap any player, the sign, the pier or the hut.</p>`}
-function rbFull(on){const w=$('rb');if(!w)return;if(on===w.classList.contains('rbfull'))return;
- if(on){document.body.appendChild(w);w.classList.add('rbfull');document.documentElement.classList.add('rbnoscroll');rbFxPanel();const s=w.querySelector('.rbsc');requestAnimationFrame(()=>{if(s)s.scrollLeft=(s.scrollWidth-s.clientWidth)*.4})}
- else{w.classList.remove('rbfull');document.documentElement.classList.remove('rbnoscroll');$('rbS')?.appendChild(w)}}
+// ---------- Explore camera: the scene is a camera view (SVG viewBox) — drag with momentum, pinch / double-tap / wheel to zoom, tap a frog to glide to him, shortcut chips and a mini-map ----------
+var RBC={cx:200,cy:112.5,z:1,anim:0,iner:0,ptr:new Map(),vx:0,vy:0,moved:false,drag:false,lastTap:0};
+const rbIsFull=()=>!!$('rb')?.classList.contains('rbfull');
+function rbVp(){const s=$('rb')?.querySelector('.rbsc');return {w:s?.clientWidth||400,h:s?.clientHeight||225}}
+function rbCamLim(){const v=rbVp(),a=v.w/v.h;return {a,zf:Math.min(1,225*a/400),zx:4.2}}
+function rbCamApply(){const svg=$('rb')?.querySelector('.rbsvg');if(!svg)return;if(!rbIsFull()){svg.setAttribute('viewBox','0 0 400 225');return}
+ const {a,zf,zx}=rbCamLim();RBC.z=Math.max(zf,Math.min(zx,RBC.z));const h=225/RBC.z,w=h*a;
+ RBC.cx=w>=400?200:Math.max(w/2,Math.min(400-w/2,RBC.cx));RBC.cy=h>=225?112.5:Math.max(h/2,Math.min(225-h/2,RBC.cy));
+ svg.setAttribute('viewBox',`${(RBC.cx-w/2).toFixed(2)} ${(RBC.cy-h/2).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+ const r=$('rbMmR');if(r){r.setAttribute('x',Math.max(0,RBC.cx-w/2).toFixed(1));r.setAttribute('y',Math.max(0,RBC.cy-h/2).toFixed(1));r.setAttribute('width',Math.min(400,w).toFixed(1));r.setAttribute('height',Math.min(225,h).toFixed(1))}}
+function rbCamTo(cx,cy,z,ms){cancelAnimationFrame(RBC.anim);cancelAnimationFrame(RBC.iner);if(!rbIsFull())return;const st={cx:RBC.cx,cy:RBC.cy,z:RBC.z},t0=performance.now(),d=ms??700,ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ const {zf,zx}=rbCamLim();z=Math.max(zf,Math.min(zx,z));if(RM){RBC.cx=cx;RBC.cy=cy;RBC.z=z;rbCamApply();return}
+ const step=n=>{const t=Math.min(1,(n-t0)/d),k=ez(t);RBC.z=st.z*Math.pow(z/st.z,k);RBC.cx=st.cx+(cx-st.cx)*k;RBC.cy=st.cy+(cy-st.cy)*k;rbCamApply();if(t<1)RBC.anim=requestAnimationFrame(step)};RBC.anim=requestAnimationFrame(step)}
+function rbFocus(x,y,z){if(rbIsFull())rbCamTo(x,y,Math.max(RBC.z,z||2.3),650)}
+function rbPt(X,Y){const svg=$('rb')?.querySelector('.rbsvg'),m=svg?.getScreenCTM();if(!m)return {x:200,y:150};const p=new DOMPoint(X,Y).matrixTransform(m.inverse());return {x:p.x,y:p.y}}
+const RB_CAM={pier:[146,183,2.5],hut:[42,176,2.7],opp:[296,142,2.3]};
+function rbFull(on,pt){const w=$('rb');if(!w)return;if(on===rbIsFull())return;const svg=w.querySelector('.rbsvg');
+ if(on){document.body.appendChild(w);w.classList.add('rbfull');document.documentElement.classList.add('rbnoscroll');svg?.setAttribute('preserveAspectRatio','xMidYMid slice');rbFxPanel();
+  const {zf}=rbCamLim();RBC.cx=200;RBC.cy=112.5;RBC.z=zf;rbCamApply();w.querySelector('.rbzh')?.classList.add('on');setTimeout(()=>w.querySelector('.rbzh')?.classList.remove('on'),3800);
+  setTimeout(()=>rbCamTo(pt?.x??168,pt?.y??165,pt?1.8:1.15,1100),250)}
+ else{cancelAnimationFrame(RBC.anim);cancelAnimationFrame(RBC.iner);RBC.ptr.clear();w.classList.remove('rbfull');document.documentElement.classList.remove('rbnoscroll');svg?.setAttribute('preserveAspectRatio','xMidYMid meet');svg?.setAttribute('viewBox','0 0 400 225');$('rbS')?.appendChild(w)}}
+document.addEventListener('pointerdown',e=>{const sc=e.target.closest('#rb.rbfull .rbsc');if(!sc)return;const mm=e.target.closest('.rbmm');RBC.drag=false;
+ if(mm){const r=mm.getBoundingClientRect();RBC.mm=e.pointerId;rbCamTo((e.clientX-r.left)/r.width*400,(e.clientY-r.top)/r.height*225,RBC.z,450);return}
+ if(e.target.closest('#rbCam'))return;cancelAnimationFrame(RBC.anim);cancelAnimationFrame(RBC.iner);
+ RBC.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(RBC.ptr.size===1){RBC.st={x:e.clientX,y:e.clientY};RBC.moved=false;RBC.vx=RBC.vy=0;RBC.lt=performance.now()}
+ if(RBC.ptr.size===2){const [a,b]=[...RBC.ptr.values()];RBC.pd=Math.hypot(a.x-b.x,a.y-b.y)||1;RBC.pz=RBC.z;RBC.pp=rbPt((a.x+b.x)/2,(a.y+b.y)/2);RBC.moved=true}});
+addEventListener('pointermove',e=>{if(RBC.mm===e.pointerId){const mm=$('rb')?.querySelector('.rbmm');if(mm&&e.buttons){const r=mm.getBoundingClientRect();RBC.cx=(e.clientX-r.left)/r.width*400;RBC.cy=(e.clientY-r.top)/r.height*225;cancelAnimationFrame(RBC.anim);rbCamApply()}return}
+ if(!RBC.ptr.has(e.pointerId))return;const o=RBC.ptr.get(e.pointerId),n={x:e.clientX,y:e.clientY};RBC.ptr.set(e.pointerId,n);const sc=$('rb')?.querySelector('.rbsc');if(!sc)return;const v=rbVp(),h=225/RBC.z,w=h*(v.w/v.h),k=w/v.w;
+ if(RBC.ptr.size===1){if(!RBC.moved&&Math.hypot(n.x-RBC.st.x,n.y-RBC.st.y)<7)return;if(!RBC.moved){RBC.moved=true;try{sc.setPointerCapture(e.pointerId)}catch(x){}}
+  const dx=(n.x-o.x)*k,dy=(n.y-o.y)*k,t=performance.now(),dt=Math.max(8,t-RBC.lt);RBC.cx-=dx;RBC.cy-=dy;RBC.vx=.75*(-dx/dt)+.25*RBC.vx;RBC.vy=.75*(-dy/dt)+.25*RBC.vy;RBC.lt=t;rbCamApply()}
+ else if(RBC.ptr.size===2){const [a,b]=[...RBC.ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y),r=sc.getBoundingClientRect(),fx=((a.x+b.x)/2-r.left)/r.width,fy=((a.y+b.y)/2-r.top)/r.height;
+  const {zf,zx,a:as}=rbCamLim();RBC.z=Math.max(zf,Math.min(zx,RBC.pz*d/RBC.pd));const h2=225/RBC.z,w2=h2*as;RBC.cx=RBC.pp.x-(fx-.5)*w2;RBC.cy=RBC.pp.y-(fy-.5)*h2;rbCamApply()}});
+function rbPtrEnd(e){if(RBC.mm===e.pointerId){RBC.mm=null;RBC.drag=true;return}if(!RBC.ptr.has(e.pointerId))return;RBC.ptr.delete(e.pointerId);if(RBC.ptr.size)return;
+ if(RBC.moved){RBC.drag=true;if(performance.now()-RBC.lt<90&&!RM){const go=()=>{RBC.vx*=.93;RBC.vy*=.93;RBC.cx+=RBC.vx*16;RBC.cy+=RBC.vy*16;rbCamApply();if(Math.hypot(RBC.vx,RBC.vy)>.004)RBC.iner=requestAnimationFrame(go)};RBC.iner=requestAnimationFrame(go)}return}
+ const t=performance.now();if(t-RBC.lastTap<320&&Math.hypot(e.clientX-RBC.tx,e.clientY-RBC.ty)<30){RBC.lastTap=0;const p=rbPt(e.clientX,e.clientY);rbCamTo(p.x,p.y,RBC.z<1.9?2.6:rbCamLim().zf,600)}else{RBC.lastTap=t;RBC.tx=e.clientX;RBC.ty=e.clientY}}
+addEventListener('pointerup',rbPtrEnd);addEventListener('pointercancel',rbPtrEnd);
+document.addEventListener('click',e=>{if(RBC.drag&&e.target.closest('#rb')){RBC.drag=false;e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('wheel',e=>{const sc=e.target.closest('#rb.rbfull .rbsc');if(!sc)return;e.preventDefault();const p=rbPt(e.clientX,e.clientY),r=sc.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+ const {zf,zx,a}=rbCamLim();cancelAnimationFrame(RBC.anim);RBC.z=Math.max(zf,Math.min(zx,RBC.z*Math.exp(-e.deltaY*.0018)));const h=225/RBC.z,w=h*a;RBC.cx=p.x-(fx-.5)*w;RBC.cy=p.y-(fy-.5)*h;rbCamApply()},{passive:false});
+addEventListener('resize',()=>{if(rbIsFull())rbCamApply()});
+// ---------- goal celebrations: fish leaps, fireworks, the frog cheers; hat trick = hats rain down ----------
+const rbNS=t=>document.createElementNS('http://www.w3.org/2000/svg',t);
+function rbFirework(x,y,delay,cols,sc){const L=$('rbFx2');if(!L)return;const g=rbNS('g');g.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${(sc||1).toFixed(2)})`);
+ g.innerHTML=`<g class="rbfw" style="animation-delay:${delay}ms">${Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2,c=cols[i%cols.length];return `<line x1="${(Math.cos(a)*2.4).toFixed(2)}" y1="${(Math.sin(a)*2.4).toFixed(2)}" x2="${(Math.cos(a)*10).toFixed(2)}" y2="${(Math.sin(a)*10).toFixed(2)}" stroke="${c}" stroke-width="1.3" stroke-linecap="round"/><circle cx="${(Math.cos(a)*12).toFixed(2)}" cy="${(Math.sin(a)*12).toFixed(2)}" r=".9" fill="${c}"/>`}).join('')}<circle r="1.8" fill="#fff"/></g>`;L.appendChild(g);setTimeout(()=>g.remove(),1700+delay)}
+function rbFish(x,y){const L=$('rbFx2');if(!L)return;const g=rbNS('g');g.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${rbScale(y).toFixed(2)})`);
+ g.innerHTML=`<ellipse class="rbspl" cx="-11" cy="2" rx="4" ry="1.4"/><g class="rbfish"><ellipse cx="0" cy="0" rx="4.6" ry="2" fill="#f28c38"/><path d="M4 0 L7.6 -2.4 L7 0 L7.6 2.4Z" fill="#e0702a"/><path d="M-1 -1.9 L1.4 -3.4 L2.4 -1.6Z" fill="#e0702a"/><circle cx="-2.6" cy="-.5" r=".55" fill="#111"/><path d="M-1 -.6 Q0 .6 -1 1.4" stroke="#fff" stroke-width=".4" fill="none" opacity=".7"/></g><ellipse class="rbspl" style="animation-delay:1.2s" cx="11" cy="2" rx="4" ry="1.4"/>`;L.appendChild(g);setTimeout(()=>g.remove(),2800)}
+function rbHatRain(){const L=$('rbFx2');if(!L)return;for(let i=0;i<18;i++){const g=rbNS('g'),x=20+Math.random()*360;g.setAttribute('transform',`translate(${x.toFixed(1)},0)`);
+ g.innerHTML=`<g class="rbhat" style="animation-duration:${(2.4+Math.random()*1.6).toFixed(2)}s;animation-delay:${(Math.random()*1.2).toFixed(2)}s"><rect x="-4.4" y="0" width="8.8" height="1.4" rx=".6" fill="#222"/><rect x="-2.8" y="-5.4" width="5.6" height="5.6" rx=".6" fill="#2b2b2b"/><rect x="-2.8" y="-1.6" width="5.6" height="1" fill="${['#d6363b','#3a7bd5','#ffd447'][i%3]}"/></g>`;L.appendChild(g);setTimeout(()=>g.remove(),5200)}}
+function rbGoal(F,p,g){if(!F?.el)return;const s=rbScale(F.y),hat=g>=3&&!RB.ht[p.id];F.el.classList.remove('cheer');void F.el.getBoundingClientRect();F.el.classList.add('cheer');setTimeout(()=>F.el?.classList.remove('cheer'),1700);
+ const tc=TC[p.t]||['#ffd447','#ff4d4d'],cols=[tc[0],tc[1],'#ffd447','#ffffff'];rbFirework(F.x-16*s,F.y-30*s,0,cols,s);rbFirework(F.x+15*s,F.y-36*s,320,['#ffd447','#ff6b6b','#4dd2ff'],s);rbFirework(F.x,F.y-46*s,640,cols,s);
+ const fy=Math.max(140,Math.min(214,F.y));rbFish(F.k==='swim'?F.x:(F.x<210?rbL(fy)+16:rbR(fy)-16),fy+(F.k==='swim'?3:0));
+ setTimeout(()=>rbBubble(F,hat?'HAT TRICK!':'GOAL!',`${p.no!=null?'#'+p.no+' ':''}${p.n}${g>1&&!hat?' · '+g+' tonight':''}`,false,true),1300);if(hat){RB.ht[p.id]=1;rbHatRain()}
+ rbFocus(F.x,F.y-10,2.4);try{if(navigator.vibrate&&document.visibilityState==='visible')navigator.vibrate([60,40,60,40,120])}catch(x){}}
 function rbPier(){const T=ymd(new Date()),mine=P.filter(p=>status(p)==='mine'),slotsOk=MYSLOT_D===T||(GN?.d===T&&Object.values(GN.snap||{}).some(x=>x.who==='me'&&!x.seed));
  const all=mine.map(p=>({p,st:rbState(p),sl:lrSlot(p)})),bench=o=>slotsOk&&o.sl===7,tm_=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
  const row=(o,meta,val,lbl)=>`<button class="row sdr" data-id="${esc(o.p.id)}">${badge(o.p)}<span class="who"><span class="nm"><span class="t">${esc(o.p.n)}</span></span><span class="meta">${meta}${bench(o)?' · <b class="down">on your bench</b>':''}</span></span><span class="val"><b>${val}</b><small class="mute">${lbl}</small></span></button>`;
@@ -1699,16 +1804,17 @@ function rbHut(){const T=ymd(new Date()),l=P.filter(p=>status(p)==='mine'&&rbSta
  openSheet(`<div class="sht"><span>The hut · who’s hurt</span></div><div class="panel">${l.length?l.map(x=>`<button class="row sdr" data-id="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span></span><span class="meta">${esc(injTag(x.p))} · ${x.ir?'in an IR slot':x.elig?'<b class="down">IR-eligible but using a roster spot</b>':'using a roster spot'} · ${x.ret?'back about '+nice(x.ret):'no return date yet'}</span></span><span class="val"><b>${x.miss!=null?x.miss:'?'}</b><small class="mute">games out</small></span></button>`).join(''):'<p class="mute" style="margin:0">Nobody’s hurt. The hut is empty.</p>'}</div>${l.length?'<p class="hint" style="margin:8px 14px">Tap a player for the Team Doctor’s full read and the hold-or-drop call.</p>':''}`)}
 document.addEventListener('click',e=>{const box=e.target.closest('#rb,#rbS');if(!box)return;
  if(e.target.closest('#rbX')){rbFull(false);return}
+ const cm=e.target.closest('[data-cam]');if(cm){const k=cm.dataset.cam;if(k==='all')rbCamTo(200,112.5,rbCamLim().zf,800);else rbCamTo(...RB_CAM[k],800);return}
  const x=e.target.closest('[data-rbx]');if(x){const k=x.dataset.rbx;if(k==='full')rbFull(true);else if(k==='pier')rbPier();else if(k==='hut')rbHut();else openGN();return}
  const o=e.target.closest('[data-rbo]');if(o){const F=RB.ofr?.[o.dataset.rbo];if(!F)return;const p=F.it.p,{g,vs}=rbVs(p),{opp}=gnSides();F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop');
   const sub=F.it.k==='rest'?'No game today':F.it.k==='pre'?`${vs}${g?.t?' · '+new Date(g.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}`:F.it.k==='in'?`${vs} · ${g?.det||'live'}${F.it.pts!=null?' · '+f1(F.it.pts)+' pts':''}`:`${vs} · final${F.it.pts!=null?' · '+f1(F.it.pts)+' pts':''}`;
-  rbBubble(F,`${p.n} (${rbAb(opp)})`,sub+' · tap for card',true);return}
+  rbBubble(F,`${p.n} (${rbAb(opp)})`,sub+' ›',true);rbFocus(F.x,F.y-8);return}
  if(e.target.closest('[data-rbf],.rbbub,[data-lr],button,a'))return;
- if(!$('rb')?.classList.contains('rbfull')&&e.target.closest('#rb svg'))rbFull(true)});
+ if(!rbIsFull()&&e.target.closest('#rb .rbsvg')){const p=rbPt(e.clientX,e.clientY);rbFull(true,p)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('rb')?.classList.contains('rbfull')&&!$('sheet')?.open&&!$('card')?.open)rbFull(false)});
 addEventListener('hashchange',()=>rbFull(false));
 document.addEventListener('click',e=>{if(e.target.closest('#rbH')){ui.rbOff=!ui.rbOff;save();RB.built='';renderRB();return}
- const f=e.target.closest('[data-rbf]');if(f){const F=RB.frogs[f.dataset.rbf],p=byId[f.dataset.rbf];if(!F||!p)return;F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop');rbBubble(F,p.n,`${p.no!=null?'#'+p.no+' ':''}${p.t} · ${rbNote(p,F.st||rbState(p))} ›`,true)}});
+ const f=e.target.closest('[data-rbf]');if(f){const F=RB.frogs[f.dataset.rbf],p=byId[f.dataset.rbf];if(!F||!p)return;F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop');rbBubble(F,p.n,`${p.no!=null?'#'+p.no+' ':''}${p.t} · ${rbNote(p,F.st||rbState(p))} ›`,true);rbFocus(F.x,F.y-8)}});
 setInterval(()=>{try{if(document.visibilityState==='visible'&&!$('rbS')?.hidden&&$('v-trade')?.classList.contains('on'))renderRB()}catch(e){}},30000);
 // ---------- 🏆 Playoff planner (frogsOK): schedules in the fantasy playoff weeks ----------
 function poWeeks(){
@@ -2974,7 +3080,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797285033';
+const BUILD='1797285998';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -3501,8 +3607,25 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 #rb.rbfull{position:fixed;inset:0;z-index:95;border-radius:0;box-shadow:none;background:#0e1a22;display:flex;flex-direction:column;overflow-y:auto;padding-top:env(safe-area-inset-top);animation:rbIn .25s ease-out}@keyframes rbIn{from{opacity:0;transform:scale(.98)}}
 #rb.rbfull .rbtop{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#fff}.rbtop b{font-size:17px;white-space:nowrap}.rbtop span{flex:1;font-size:12.5px;opacity:.7;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rbtop button{all:unset;cursor:pointer;flex:none;width:32px;height:32px;border-radius:16px;background:rgba(255,255,255,.15);color:#fff;text-align:center;line-height:32px;font-size:15px}
-#rb.rbfull .rbsc{overflow-x:auto;overflow-y:hidden;flex:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}#rb.rbfull .rbsc::-webkit-scrollbar{display:none}
-#rb.rbfull .rbsvg{height:min(54vh,135vw);width:auto;aspect-ratio:400/225;min-width:100vw;max-width:none}
+#rb .rbmm,#rb #rbCam,#rb .rbzh{display:none}.rbsc{position:relative}
+#rb.rbfull .rbsc{flex:none;height:min(60vh,150vw);overflow:hidden;touch-action:none;background:#0e1a22;cursor:grab;-webkit-user-select:none;user-select:none}#rb.rbfull .rbsc:active{cursor:grabbing}
+#rb.rbfull .rbsvg{width:100%;height:100%}
+#rb.rbfull .rbmm{display:block;position:absolute;top:10px;right:10px;width:96px;height:54px;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.6),0 6px 18px rgba(0,0,0,.35);touch-action:none;cursor:pointer}.rbmm svg{display:block;width:100%;height:100%}
+#rb.rbfull #rbCam{display:flex;gap:6px;position:absolute;left:8px;right:8px;bottom:10px;justify-content:center;flex-wrap:wrap;pointer-events:none}
+#rbCam button{all:unset;pointer-events:auto;cursor:pointer;padding:7px 12px;border-radius:17px;background:rgba(16,26,34,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:600 13px -apple-system,BlinkMacSystemFont,"Inter",sans-serif;box-shadow:0 0 0 .5px rgba(255,255,255,.28);transition:transform .15s,background .15s}#rbCam button:active{transform:scale(.95);background:rgba(16,26,34,.75)}
+#rb.rbfull .rbzh{display:block;position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:6px 12px;border-radius:14px;background:rgba(16,26,34,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:500 12.5px -apple-system,BlinkMacSystemFont,sans-serif;white-space:nowrap;opacity:0;transition:opacity .5s;pointer-events:none}#rb.rbfull .rbzh.on{opacity:1}
+.rbfw{transform-box:fill-box;transform-origin:center;opacity:0;animation:rbFw 1.3s cubic-bezier(.2,.7,.3,1) forwards}@keyframes rbFw{0%{transform:scale(.15);opacity:1}65%{opacity:1}100%{transform:scale(1.45);opacity:0}}
+.rbfish{animation:rbFish 1.5s ease-in-out forwards;opacity:0}@keyframes rbFish{0%{transform:translate(-11px,2px) rotate(-60deg);opacity:0}10%{opacity:1}50%{transform:translate(0,-22px) rotate(0)}90%{opacity:1}100%{transform:translate(11px,2px) rotate(60deg);opacity:0}}
+.rbspl{fill:none;stroke:#fff;stroke-width:.8;transform-box:fill-box;transform-origin:center;opacity:0;animation:rbSpl .9s ease-out forwards}@keyframes rbSpl{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+.rbf.cheer .rbin{animation:rbCheer .55s ease-out 3}@keyframes rbCheer{0%,100%{transform:translateY(0)}40%{transform:translateY(-8px) rotate(-6deg)}}
+.rbhat{transform-box:fill-box;transform-origin:center;animation:rbHat linear forwards;transform:translateY(-20px)}@keyframes rbHat{from{transform:translateY(-20px) rotate(0)}to{transform:translateY(250px) rotate(240deg)}}
+.rbreed{transform-box:fill-box;transform-origin:50% 100%;animation:rbSway 3.8s ease-in-out infinite alternate}@keyframes rbSway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.rbfoam{stroke-dasharray:2.5 6;animation:rbFoam 7s linear infinite}@keyframes rbFoam{to{stroke-dashoffset:-34}}
+.rbsmoke circle{fill:#eef2f5;transform-box:fill-box;transform-origin:center;opacity:0;animation:rbSmoke 5.1s ease-out infinite}@keyframes rbSmoke{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.75}100%{transform:translate(7px,-24px) scale(2.4);opacity:0}}
+.rbbulb{animation:rbTwk 1.6s ease-in-out infinite alternate}@keyframes rbTwk{from{opacity:.3}to{opacity:1}}.rbstar{animation:rbTwk 2.2s ease-in-out infinite alternate}.rbtw{animation:rbTwk 2.6s ease-in-out infinite alternate}
+.rbducks{animation:rbDuck 70s linear infinite}@keyframes rbDuck{0%{transform:translate(266px,199px) scaleX(1)}48%{transform:translate(194px,207px) scaleX(1)}50%{transform:translate(194px,207px) scaleX(-1)}98%{transform:translate(266px,199px) scaleX(-1)}100%{transform:translate(266px,199px) scaleX(1)}}
+.rbduckb{animation:rbBob 2.2s ease-in-out infinite}
+.rbbird{transform-box:fill-box;transform-origin:center;animation:rbFlap .45s ease-in-out infinite alternate}@keyframes rbFlap{to{transform:scaleY(.35)}}.rbbirds{animation:rbBirds 50s linear infinite}@keyframes rbBirds{from{transform:translateX(-90px)}to{transform:translateX(330px)}}
 #rb.rbfull .rbfx{display:block;padding:14px 14px calc(18px + env(safe-area-inset-bottom));color:#e6edf1;max-width:640px;margin:0 auto;width:100%;box-sizing:border-box}
 .rbsb{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08)}.rbsb span{flex:1;display:flex;flex-direction:column;min-width:0}.rbsb span.r{text-align:right}
 .rbsb small{font-size:11.5px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rbsb b{font-size:22px;font-variant-numeric:tabular-nums}.rbsb em{font-style:normal;opacity:.5;font-size:12px}.rbsb .tlg{flex:none;width:34px!important;height:34px!important;min-width:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:11px;line-height:1;object-fit:cover}
