@@ -172,6 +172,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div class="sec" id="muS" hidden><div class="box mu" id="mu"></div></div>
  <div class="sec" id="puckS" hidden><div class="puck" id="puck"></div></div>
  <div class="sec" id="sdS" hidden><div class="sh"><div><h2>Streamer desk</h2><p>Your scouts and AGM on today’s adds</p></div><button class="link" data-go="players">All pickups ›</button></div><div class="box" id="sd"></div></div>
+ <div class="sec" id="gsTS" hidden><div class="sh"><div><h2>Goalie starts</h2><p>Who’s confirmed in net today</p></div></div><div class="box" id="gsT"></div></div>
  <div class="sec" id="agmS" hidden><div class="sh"><div><h2>📞 Your Assistant GM</h2><p id="agmP">Working the phones for the Frogs</p></div><button class="link" id="agmGo">GM office ›</button></div><div class="box" id="agm"></div></div>
  <div class="sec" id="briefS" hidden><div class="brief" id="brief"><h2><span id="bT">Your edge today</span><span id="bD"></span></h2><ul id="myB" class="myb"></ul><div id="lgB"><button class="bm" id="bMore" hidden>Around the league</button><ul id="bL" class="lgl" hidden></ul></div></div></div>
  <div class="sec" id="tsS" hidden><div class="sh"><div><h2>Top stories</h2><p>Swipe for more. Tap one for the full story.</p></div><button class="link" data-go="news">See all</button></div><div class="ts" id="ts"></div></div>
@@ -386,7 +387,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 </section>
 <section class="view" id="v-news">
  <div class="chips" id="nTab"><button data-v="news" aria-pressed="true">Beat writer news</button><button data-v="rm">Trade rumors</button><button data-v="gs">Goalie starts</button><button data-v="pp">Line combos</button></div>
- <p class="hint" id="nUpd" style="margin:0 2px 10px"></p><div id="nNews"><div class="box" id="nList"></div></div><div id="wireS" hidden style="margin-top:18px"><div class="sh"><div><h2>Around the NHL</h2><p id="wireP">ESPN’s NHL news wire, checked every 30 minutes</p></div></div><div class="box" id="wireL"></div></div>
+ <p class="hint" id="nUpd" style="margin:0 2px 10px"></p><div id="nNews"><div class="box" id="nList"></div><div id="wireS" hidden style="margin-top:18px"><div class="sh"><div><h2>Around the NHL</h2><p id="wireP">ESPN’s NHL news wire, checked every 30 minutes</p></div></div><div class="box" id="wireL"></div></div></div>
  <div id="nRM" hidden>
   <div class="chips" id="rmF"><button data-v="all" aria-pressed="true">All</button><button data-v="hot">Hottest</button><button data-v="fried">Friedman</button><button data-v="ins">Top insiders</button></div>
   <div class="box" id="rmL"></div>
@@ -524,7 +525,7 @@ const KEY='rf-hub-v1';
 const W0={trend:.5,due:.8,pp:.4,shots:.15,chances:.3};let W=W0,WK={cur:{},next:{},days:{},has:false},TGP={},GST={};
 let ui={sc:structuredClone(LEAGUE),status:{},give:[],get:[],wpos:'F',wfil:'all',pf:'all',ps:'ppg',lim:40};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){ui={...ui,...s,sc:{sk:{...LEAGUE.sk,...(s.sc?.sk||{})},go:{...LEAGUE.go,...(s.sc?.go||{})}},lim:40};if(!['ppg','wk','hot','brk','sell','ros'].includes(ui.ps))ui.ps='ppg';if(!ui.pf)ui.pf='all'}}catch(e){}
-const save=()=>{try{const {lim,...r}=ui;localStorage.setItem(KEY,JSON.stringify(r))}catch(e){}};
+const save=()=>{try{memoReset();const {lim,...r}=ui;localStorage.setItem(KEY,JSON.stringify(r))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=n=>(Math.round(n*10)/10).toFixed(1);
@@ -602,7 +603,9 @@ function compute(){KVAL=null;MYK=null;
  }
 }
 const linked=()=>!!(league&&league.owner);
-const teams=()=>linked()?[...new Set(Object.values(league.owner))].sort():[];
+// cached briefly: status() → myTeam() → teams() runs for every player on every render, and rebuilding this list each time made the app freeze for seconds
+var TMC={t:0,v:null,o:null,k:null};function memoReset(){if(typeof TMC!=='undefined'&&TMC){TMC.t=0;TMC.k=null}}
+const teams=()=>{if(!linked())return [];const n=performance.now();if(TMC.v&&TMC.o===league.owner&&n-TMC.t<1500)return TMC.v;TMC={...TMC,t:n,o:league.owner,v:[...new Set(Object.values(league.owner))].sort()};return TMC.v};
 const myTeam=()=>ui.team&&teams().includes(ui.team)?ui.team:null;
 function status(p){if(linked()){const o=league.owner[p.id];return o?(o===myTeam()?'mine':'taken'):'free'}return ui.status[p.id]||(p.rank<=RANK[p.pos]+6?'taken':'free')}
 const guessed=p=>!linked()&&!ui.status[p.id];
@@ -805,11 +808,12 @@ function agmMemo(){const out=[],mt=myTeam(),T=ymd(new Date());
  if(wk&&fa&&fa.form-wk.form>=.45)out.push({emo:'🔁',sc:8,h:`Waiver move: <a data-id="${esc(fa.id)}">${esc(fa.n)}</a> for ${esc(wk.n)}`,t:`${esc(fa.n.split(' ').slice(-1)[0])} is producing ${f1(fa.form)} a game right now vs ${f1(wk.form)} for ${esc(wk.n.split(' ').slice(-1)[0])}.`});
  const sh=P.filter(p=>status(p)==='mine'&&sellable(p)).sort((a,b)=>(b.ppg-b.proj)-(a.ppg-a.proj))[0];if(sh)out.push({emo:'💰',sc:7,h:`Sell high on <a data-id="${esc(sh.id)}">${esc(sh.n)}</a>`,t:`${f1(sh.ppg)} pts a game, but the Scout projects ${f1(sh.proj)} from here. His value may never be higher.`});
  const tc=P.filter(p=>status(p)==='mine').map(p=>({p,k:keepCut(p)})).find(x=>x.k&&/cut/i.test(x.k.lean));if(tc)out.push({emo:'✂️',sc:6,h:`Tough call: ${esc(tc.p.n)}`,t:`The math leans cut. <a data-id="${esc(tc.p.id)}">See the breakdown</a>.`});
- const sent=Object.entries(ui.asg||{}).filter(([,a])=>a.by==='agm'&&!a.report&&a.start===T).map(([id])=>byId[id]).filter(Boolean);if(sent.length)out.push({emo:'📋',sc:5,h:`Scouts sent: ${sent.map(p=>esc(p.n)).join(', ')}`,t:'Field notes will be in Scouting HQ.'});
- const rep=Object.entries(ui.asg||{}).filter(([,a])=>a.report&&Date.now()-Date.parse(a.report.done)<2*864e5).map(([id,a])=>({p:byId[id],a})).filter(x=>x.p);if(rep.length)out.push({emo:'📨',sc:8.5,h:`Scout report: <a data-asgo="${esc(rep[0].p.id)}">${esc(rep[0].p.n)}</a>: ${esc(rep[0].a.report.call)}`,t:rep[0].a.report.pts[0]||''});
+ const sent=Object.entries(ui.asg||{}).filter(([,a])=>a.by==='agm'&&!a.report&&a.start===T).map(([id])=>byId[id]).filter(Boolean);if(false)out.push({emo:'📋',sc:5,h:`Scouts sent: ${sent.map(p=>esc(p.n)).join(', ')}`,t:'Field notes will be in Scouting HQ.'});
+ const rep=Object.entries(ui.asg||{}).filter(([,a])=>a.report&&Date.now()-Date.parse(a.report.done)<2*864e5).map(([id,a])=>({p:byId[id],a})).filter(x=>x.p);if(false)out.push({emo:'📨',sc:8.5,h:`Scout report: <a data-asgo="${esc(rep[0].p.id)}">${esc(rep[0].p.n)}</a>: ${esc(rep[0].a.report.call)}`,t:rep[0].a.report.pts[0]||''});
+ try{if(GL)for(const x of radarFlags().filter(x=>x.sc>=8&&!/watch list/.test(x.h)).slice(0,2))out.push({emo:x.emo,sc:x.sc-.6,h:x.h,t:x.t})}catch(e){}
  return out.sort((a,b)=>b.sc-a.sc)}
 // the AGM sends scouts on its own once a day (toggle in the GM office)
-function agmAuto(){if(!frogsOK()||ui.agmAuto===false)return;const T=ymd(new Date());if(ui.agmDay===T)return;ui.agmDay=T;
+function agmAuto(){return;const T=ymd(new Date());if(ui.agmDay===T)return;ui.agmDay=T;
  const A=ASG(),active=Object.values(A).filter(a=>a.by==='agm'&&!a.report).length;if(active>=4){save();return}
  const wk=myActive().filter(p=>droppable(p)&&p.pos!=='G').sort((a,b)=>a.proj-b.proj)[0];if(!wk){save();return}
  const picks=P.filter(p=>status(p)==='free'&&!A[p.id]&&!hurt(p)&&p.pos!=='G'&&p.gp>=8&&p.proj>=wk.proj+.2).sort((a,b)=>(b.form+b.proj)-(a.form+a.proj)).slice(0,Math.min(2,4-active));
@@ -1363,7 +1367,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function homeFold(){const F=frogsOK()&&linked(),br=$('brief'),has=!$('briefS').hidden;
  if(F){if(br.parentNode!==$('agmS'))$('agmS').appendChild(br);br.hidden=!has;br.classList.add('inagm');$('briefS').hidden=true}
  else{if(br.parentNode!==$('briefS'))$('briefS').appendChild(br);br.hidden=false;br.classList.remove('inagm')}
- $('bpS').hidden=F;const w=document.querySelector('#plTab [data-v="wl"]');if(w)w.textContent=F?'Scouts':'Watch list';$('tfGM').hidden=!frogsOK()}
+ $('bpS').hidden=F;const w=document.querySelector('#plTab [data-v="wl"]');if(w)w.textContent='Watch list';$('tfGM').hidden=!frogsOK()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-keepall]')){ui.keepAll=!ui.keepAll;save();try{renderKeepers()}catch(x){}return}if(e.target.closest('[data-wireall]')){ui.wireAll=!ui.wireAll;save();try{renderNews()}catch(x){}return}const a=e.target.closest('[data-lgt]');if(a){ui.lgt=a.dataset.lgt;save();location.hash='#league';try{renderLeague()}catch(x){}return}
  if(e.target.closest('[data-gmo]')){openGMOffice()}});
 // ---------- 🏆 Playoff planner (frogsOK): schedules in the fantasy playoff weeks ----------
@@ -1500,7 +1504,7 @@ function renderPuck(){
  else el.innerHTML=`<div class="pt"><b>Live</b><span>${tm(t0)}</span></div><div class="px"><strong><i class="live"></i>Today’s games have started</strong>Pickups now mostly help tomorrow. ${nx}</div>`;
 }
 setInterval(()=>{if(D&&$('v-home').classList.contains('on')){renderPuck();try{renderSD()}catch(e){}}},60000);
-function renderHome(){if(!HIST&&!HISTp)loadHist().then(h=>{if(h?.seasons?.length)refresh()});try{renderHi()}catch(e){}renderPuck();renderBrief();renderMatchup();renderReport();try{renderSD()}catch(e){console.error(e)}try{homeFold()}catch(e){console.error(e)}
+function renderHome(){if(!HIST&&!HISTp)loadHist().then(h=>{if(h?.seasons?.length)refresh()});try{renderHi()}catch(e){}renderPuck();renderBrief();renderMatchup();renderReport();try{renderSD()}catch(e){console.error(e)}try{homeFold()}catch(e){console.error(e)}try{renderCW()}catch(e){console.error(e)}
  $('mineH').textContent=myTeam()||'Your team';
  const pri=p=>(action(p)?.[0]==='add'?2:0)+p.form,pick=(k,n)=>P.filter(p=>p.pos===k&&status(p)==='free'&&!hurt(p)&&p.gp>=6).sort((a,b)=>pri(b)-pri(a)).slice(0,n);
  $('hAdds').innerHTML=listH([...pick('F',2),...pick('D',1),...pick('G',1)],true)||'<div class="empty">No available players found.</div>';
@@ -1732,7 +1736,7 @@ const gsCls=st=>st==='confirmed'?'a-add':st==='projected'?'a-drop':'a-watch';
 const gsLine=st=>st==='confirmed'?'is confirmed to start':st==='projected'?'is projected to start':'is likely starting';
 function toast(msg){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.innerHTML=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),6000)}
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t))/6e4));return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} hr ago`:`${Math.round(m/1440)} d ago`};
-function applyPulse(j){if(!j||!D)return;PULSE=j;
+function applyPulse(j){if(!j||!D)return;PULSE=j;memoReset();
  if(j.roster?.owner&&league&&Date.parse(j.roster.ts)>Date.parse(D.league_ts||0)){const o=j.roster.owner,ir=new Set(j.roster.ir||[]),known=new Set(Object.keys(o));
   for(const id in league.owner)if(!known.has(id)&&byId[id]?.eid)delete league.owner[id];Object.assign(league.owner,o);
   league.inj=league.inj||{};for(const id in o){const x=league.inj[id];if(ir.has(id))league.inj[id]={...(x||{}),ir:1};else if(x?.ir){delete x.ir;if(!Object.keys(x).length)delete league.inj[id]}}
@@ -1746,7 +1750,7 @@ function applyPulse(j){if(!j||!D)return;PULSE=j;
 let linesTs='';
 function mergeLines(d,lb){if(!lb?.lines)return false;linesTs=lb.ts||'';d.lines={...(d.lines||{}),...lb.lines};d.linechg=lb.linechg||[];return true}
 function pollLines(){fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!D||j.ts===linesTs)return;if(mergeLines(D,j)){applyLines();refresh()}}).catch(()=>{})}
-function pollPulse(){pollLines();if(!D){setTimeout(pollPulse,1500);return}fetch('pulse.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.ts===pulseTs)return;pulseTs=j.ts;applyPulse(j);if(D)refresh()}).catch(()=>{})}
+function pollPulse(){pollLines();if(!D){setTimeout(pollPulse,1500);return}fetch('pulse.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.ts===pulseTs)return;pulseTs=j.ts;applyPulse(j);if(D)refresh();try{renderCW();if(!$('nGS').hidden)renderGS()}catch(e){}}).catch(()=>{})}
 setInterval(()=>{if(document.visibilityState==='visible')pollPulse()},5*60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollPulse()});
 const JUNK=/^(which|who has|who is|what|how many|ranking|quiz)\b|most consecutive|career points|in (nhl |league )?history|\b(MLB|NFL|NBA|NBA's)\b|board of governors|highlights|preview|betting|NHL Tonight|matchup against|into matchup|come into|bring .* streak into| vs\.? | takes on |game recap|odds|how to watch/i;
@@ -1863,6 +1867,21 @@ function renderPlanner(){
  <p class="hint" style="margin:0 14px 10px">${ts.length?`Most games: ${ts.filter(x=>x[1]===mx).map(x=>x[0]).join(', ')} (${mx}). Fewest: ${ts.filter(x=>x[1]===mn).slice(0,6).map(x=>x[0]).join(', ')} (${mn}). Green nights have few NHL games, so pickups for those nights are easiest to fit in.`:'No games left this week.'}</p>
  ${cand.length?`<div class="lh"><span></span><span>Best streamers</span><span>Proj. total</span></div>`+cand.map(x=>`<button class="row" data-id="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span>${actH(x.p)}</span><span class="meta">${esc(x.p.t)} · ${pl(x.dl.length,'game')}${hasR?` · ${x.dl.filter(d=>d[1]).length} in open spots`:''}</span><span class="dys">${x.dl.map(([d,f])=>`<i class="${f?'on':''}">${DN[(pdate(d).getDay()+6)%7]}</i>`).join('')}</span></span><span class="val"><b>${f1(x.v)}</b><small class="mute">pts · ${pl(x.dl.filter(d=>d[1]).length||x.dl.length,'game')}</small></span></button>`).join(''):'<div class="empty">No available players with games that week.</div>'}`;
 }
+// ---------- Goalie starts: confirmed count, start odds, who owns whom (Today card + News → Goalie starts) ----------
+const gsOdds=(z,p)=>z.st==='confirmed'?98:(z.st==='likely'||z.st==='expected')?85:Math.round(Math.max(.4,Math.min(.8,p?.sp||.55))*100);
+function gsDay(){const gl=D.gl,T=ymd(new Date());if(!gl?.games)return null;const hasN=!!gl.next?.games?.length,useN=ui.gday==='next'&&hasN,day=useN?gl.next:(gl.date===T?gl:null);
+ if(!day)return {hasN,useN,day:null};const all=[];for(const x of day.games){all.push({...x.ag,team:x.a,opp:x.h,at:'at',g:x});all.push({...x.hg,team:x.h,opp:x.a,at:'vs',g:x})}
+ return {hasN,useN,day,all,wd:useN?'tomorrow':'today',nC:all.filter(z=>z.st==='confirmed').length,nL:all.filter(z=>z.st==='likely'||z.st==='expected').length}}
+const gsBar=d=>{const n=d.all.length||1,c=d.nC/n*100,l=d.nL/n*100;return `<div class="gsb"><i style="width:${c}%" class="c"></i><i style="width:${l}%" class="l"></i></div><div class="gsk"><span><i class="c"></i>${d.nC} confirmed</span><span><i class="l"></i>${d.nL} likely</span><span><i></i>${d.all.length-d.nC-d.nL} projected</span></div>`};
+const gsTm=x=>new Date(x.t+'Z').toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const gsWho=z=>{const p=byId[z.id],s=p?status(p):'';return s==='mine'?'<span class="gso me">Yours</span>':s==='free'?'<span class="gso fa">Available</span>':p&&linked()&&league.owner[p.id]?`<span class="gso">${esc(TI(league.owner[p.id])?.abbrev||league.owner[p.id])}</span>`:''};
+const gsRow=z=>{const p=byId[z.id],o=gsOdds(z,p);return `<div class="gsr" ${p?`data-id="${esc(p.id)}"`:''}><span class="gst">${esc(z.team)}</span><span class="gsn"><b>${esc(z.n)}</b> ${gsWho(z)}${z.note?`<small>${z.src?esc(z.src.trim())+': ':''}${esc(z.note)}</small>`:''}</span><span class="gsp"><span class="act ${gsCls(z.st)}">${gsWord(z.st)}</span><b>${o}%</b></span></div>`};
+function renderCW(){const el=$('gsTS');if(!el)return;const d=gsDay();if(!d||!d.day||d.useN&&!d.day){el.hidden=true;return}
+ const T=ymd(new Date());if(d.day.date&&d.day.date!==T){el.hidden=true;return}el.hidden=false;
+ const mt=myTeam(),mine=mt&&linked()?P.filter(p=>p.pos==='G'&&status(p)==='mine'&&!isIR(p)).sort((a,b)=>b.proj-a.proj):[];
+ const myRows=mine.map(p=>{const z=d.all.find(q=>q.team===p.t);if(!z)return `<div class="gsr" data-id="${esc(p.id)}"><span class="gst">${esc(p.t)}</span><span class="gsn"><b>${esc(p.n)}</b></span><span class="gsp"><span class="mute">No game</span></span></div>`;
+  if(z.id===p.id)return gsRow(z);return `<div class="gsr" data-id="${esc(p.id)}"><span class="gst">${esc(p.t)}</span><span class="gsn"><b>${esc(p.n)}</b><small>${esc(z.n)} ${z.st==='confirmed'?'is confirmed':'is expected'} to start</small></span><span class="gsp"><span class="act a-sell">Backup</span><b>${100-gsOdds(z,byId[z.id])}%</b></span></div>`}).join('');
+ $('gsT').innerHTML=`<div class="gsh">${gsBar(d)}</div>${myRows?`<div class="crs-t">Your goalies today</div>${myRows}`:''}<button class="bm" data-go="news" data-tab="gs" style="width:100%;padding:12px">All ${d.all.length} starters and odds ›</button>`}
 function creaseH(){
  const gl=D.gl,today=ymd(new Date());if(!gl?.games)return '';
  const hasN=gl.next?.games?.length,useN=ui.gday==='next'&&hasN,day=useN?gl.next:(gl.date===today?gl:null),wd=useN?'tomorrow':'today';
@@ -1917,7 +1936,7 @@ const tal=p=>{if(p.pos==='G'){const n=p.s.GP||p.gp||0,b=(p.ppg*n+repl.G*8)/(n+8)
 const seen_=p=>p.pos==='G'?p.ppg*(p.sp||0):p.ppg+.3*Math.max(0,p.trend||0);
 const lucky=p=>p.pos!=='G'&&((p.due||0)<=-.5||((p.A?.pdo||1)>=1.04&&(p.due||0)<0));
 const unlucky=p=>p.pos!=='G'&&(p.due||0)>=.5;
-function keepers(){return P.filter(p=>status(p)==='mine'&&p.pos!=='G').sort((a,b)=>b.ppg-a.ppg).slice(0,2).map(p=>p.id)}
+function keepers(){const n=performance.now();if(TMC.k&&n-TMC.kt<1500)return TMC.k;TMC.kt=n;return TMC.k=P.filter(p=>status(p)==='mine'&&p.pos!=='G').sort((a,b)=>b.ppg-a.ppg).slice(0,2).map(p=>p.id)}
 const locks=()=>new Set(Array.isArray(ui.lock)?ui.lock:keepers());
 function lineup(ps){const by=k=>ps.filter(p=>p.pos===k).map(tal).sort((a,b)=>b-a);const F=by('F'),Dd=by('D'),G=by('G');
  const s=a=>a.reduce((x,y)=>x+y,0),util=Math.max(F[9]??-9,Dd[5]??-9);return s(F.slice(0,9))+s(Dd.slice(0,5))+(util>-9?util:0)+s(G.slice(0,2))}
@@ -2011,7 +2030,11 @@ function renderTrade(){teamEval();renderFinder();renderMoves();try{renderMC()}ca
 }
 function newsH(x){const p=x.player?byId[slug(x.player)]:null;return `<div class="nw ${ageDays(x.date)>=2?'old':''}" ${p?`data-id="${esc(p.id)}"`:''}><div class="h"><b>${esc(x.player||x.team)}${x.player&&x.team?` <span class="mute" style="font-weight:500">· ${esc(x.team)}</span>`:''}</b>${x.impact?`<span class="act ${x.impact==='up'?'a-add':x.impact==='down'?'a-sell':'a-watch'}">${x.impact==='up'?'Value up':x.impact==='down'?'Value down':'Monitor'}</span>`:''}</div><p>${esc(x.text)}</p>${newTag(x.date)}<time>${esc(x.date||'')}</time>${p?' · <span class="more">Full story ›</span>':''}${x.url&&/^https:\/\//.test(x.url)?` · <a href="${esc(x.url)}">${esc(x.source||'Source')}</a>`:''}</div>`}
 function renderGS(){
- const today=ymd(new Date());
+ const today=ymd(new Date()),gd=gsDay();
+ if(gd&&gd.day){const upd=PULSE?.ts?new Date(PULSE.ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
+  $('gsD').innerHTML=`Starting goalies ${gd.wd}, from <a href="${esc(D.gl.url||'https://www.dailyfaceoff.com/starting-goalies/')}" target="_blank" rel="noopener">Daily Faceoff</a>, checked every 15 minutes${upd?` (last ${upd})`:''}.`;
+  const tabs=gd.hasN?`<div class="seg2 gday" id="gDay" role="group" aria-label="Day"><button data-v="today" aria-pressed="${!gd.useN}">Today</button><button data-v="next" aria-pressed="${gd.useN}">Tomorrow</button></div>`:'';
+  $('gsL').innerHTML=tabs+`<div class="gsh">${gsBar(gd)}</div>`+gd.day.games.map(x=>{const a=gd.all.find(z=>z.g===x&&z.at==='at'),h=gd.all.find(z=>z.g===x&&z.at==='vs');return `<div class="gsg"><div class="gsgt">${esc(x.a)} at ${esc(x.h)} · ${gsTm(x)}</div>${gsRow(a)}${gsRow(h)}</div>`}).join('')+`<p class="hint" style="margin:10px 14px">Odds: confirmed is all but certain, likely is about 85%, projected is how often he has started lately.</p>`;return}
  if(D.gl?.games?.length&&D.gl.date===today){$('gsD').textContent='Today\u2019s starters, live from Daily Faceoff. Confirmed means the team or a beat writer announced it.';
   const tm=x=>new Date(x.t+'Z').toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),gH=z=>{const p=byId[z.id];return `<span ${p?`data-id="${esc(p.id)}" style="cursor:pointer"`:''}><b>${esc(z.n)}</b> <span class="act ${gsCls(z.st)}">${gsWord(z.st)}</span>${p&&status(p)==='free'?' <span class="mute">available</span>':''}</span>`};
   $('gsL').innerHTML=D.gl.games.map(x=>`<div class="gs" style="flex-direction:column;align-items:flex-start;gap:4px"><span class="mute" style="font-size:12.5px">${esc(x.a)} at ${esc(x.h)} · ${tm(x)}</span>${gH(x.ag)}${gH(x.hg)}</div>`).join('');return}
@@ -2178,7 +2201,7 @@ function glPts(p,r){const w=p.pos==='G'?ui.sc.go:ui.sc.sk;
  const [,,,g,a,ppp,shp,sog,pim,hit,blk,,pm]=r;return g*(w.G||0)+a*(w.A||0)+ppp*(w.PPP||0)+shp*(w.SHP||0)+sog*(w.SOG||0)+pim*(w.PIM||0)+hit*(w.HIT||0)+blk*(w.BLK||0)+(pm||0)*(w.PM||0)+(g>=3?(w.HAT||0):0)}
 const glT=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
 const gld=d=>{const x=pdate(d);return `${x.getMonth()+1}/${x.getDate()}`};
-function fillGL(p){if(!p||$('card').dataset.id!==p.id)return;const rows=glRows(p),box=$('cLog'),l5=$('cL5');if(!box)return;
+function fillGL(p){if(!p||$('card').dataset.id!==p.id)return;try{const f=radarFlags(1).filter(x=>x.p.id===p.id);$('cSig').innerHTML=f.length?`<div class="panel sigp"><h3>Signals</h3>${f.map(x=>`<div class="rdr"><span class="rde">${x.emo}</span><div><b>${x.h.replace(/<a [^>]*>|<\/a>/g,'')}</b><p>${x.t}</p></div></div>`).join('')}</div>`:''}catch(e){}const rows=glRows(p),box=$('cLog'),l5=$('cL5');if(!box)return;
  if(!rows||!rows.length){box.innerHTML=`<div class="panel"><p class="mute" style="margin:0">${GL?'No NHL games this season yet.':'Game logs aren’t available right now.'}</p></div>`;if(l5)l5.innerHTML='';return}
  const g=p.pos==='G',pts=rows.map(r=>glPts(p,r)),n=pts.length,avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
  const l5a=avg(pts.slice(-5)),l10a=avg(pts.slice(-10)),sa=avg(pts),best=Math.max(...pts),bi=pts.lastIndexOf(best);
@@ -2392,7 +2415,7 @@ function openAsg(id){const p=byId[id],a=ASG()[id];if(!p||!a)return;const T=ymd(n
  <div class="panel"><h3>Field notes</h3>${notes.length?`<ol class="fn">${notes.map(n=>`<li class="fn-${n.k}"><span>${n.k==='game'?'Night':'Day'} ${n.day}</span><div>${n.txt}</div></li>`).join('')}</ol>`:`<p class="mute" style="margin:0">Nothing yet. ${a.start===T?'The scout just arrived; notes start after his next game.':'Notes appear after each game (the game-log bot runs early morning and midday).'}</p>`}</div>
  <div class="acts2"><button data-pid="${esc(p.id)}">Open his card</button><button data-recall="${esc(p.id)}">${rep?'Clear report':'Recall the scout'}</button></div>`)}
 // ---------- 📡 Radar (Frogs only): the scouts sweep every player and flag what's worth knowing ----------
-function radarFlags(){if(!GL)return [];const out=[],T=ymd(new Date()),mt=myTeam(),W=WL(),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,last=GL.last,y2=addD(T,-2);
+function radarFlags(all){if(!GL)return [];const out=[],T=ymd(new Date()),mt=myTeam(),W=WL(),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,last=GL.last,y2=addD(T,-2);
  const lk=p=>`<a data-id="${esc(p.id)}">${esc(p.n)}</a>${W[p.id]?' <span class="wst">★</span>':''}`,whose=p=>{const s_=status(p);return s_==='free'?'<b class="up">On the wire</b>':s_==='mine'?'On your team':'On '+esc(TT(league.owner[p.id]))};
  for(const p of P){const rows=glRows(p);if(!rows||rows.length<4)continue;const pts=rows.map(r=>glPts(p,r)),sa=avg(pts),st=status(p),g=p.pos==='G';
   // monster night (league-wide), from the most recent game day
@@ -2411,11 +2434,11 @@ function radarFlags(){if(!GL)return [];const out=[],T=ymd(new Date()),mt=myTeam(
  // live: tonight's scouted standouts
  for(const id in ui.slive||{}){const L=ui.slive[id],p=byId[id];const n=L?.notes?.[0];if(p&&n&&n.d===T&&Date.now()-Date.parse(n.t)<3*36e5)out.push({sc:7.5,emo:'🔴',p,h:`Live: ${lk(p)}`,t:esc(n.txt)})}
  {const br=out.filter(x=>x.emo==='🔥').sort((a,b)=>b.l3-a.l3).slice(3);for(const x of br)out.splice(out.indexOf(x),1)}
- const seen=new Set();return out.sort((a,b)=>b.sc-a.sc).filter(x=>{const k=x.p.id+x.emo;if(seen.has(k))return false;seen.add(k);return true}).slice(0,10)}
+ const seen=new Set();const r=out.sort((a,b)=>b.sc-a.sc).filter(x=>{const k=x.p.id+x.emo;if(seen.has(k))return false;seen.add(k);return true});return all?r:r.slice(0,10)}
 function renderRadar(){const on=frogsOK();$('rdS').hidden=!on;if(!on)return;if(!GL){$('rd').innerHTML='<div class="empty">Sweeping the league…</div>';loadGL().then(renderRadar);return}
  const f=radarFlags(),A=ASG();$('rdP').textContent=f.length?`Your scouts watch every player. ${pl(f.length,'flag')} right now.`:'Your scouts watch every player. All quiet right now.';
  $('rd').innerHTML=f.length?f.map(x=>`<div class="rdr"><span class="rde">${x.emo}</span><div><b>${x.h}</b><p>${x.t}</p></div>${A[x.p.id]?'<small class="mute">scouting</small>':`<button class="rdb" data-asgp="${esc(x.p.id)}">Scout him</button>`}</div>`).join(''):'<div class="empty">Nothing worth your time right now. They’ll flag it when there is.</div>'}
-function renderHQ(){try{renderRadar()}catch(e){}const box=$('hq');if(!box)return;const on=frogsOK();$('hqS').hidden=!on;if(!on)return;
+function renderHQ(){if($('hqS'))$('hqS').hidden=true;if($('rdS'))$('rdS').hidden=true;return;const box=$('hq');if(!box)return;const on=frogsOK();$('hqS').hidden=!on;if(!on)return;
  if(!GL){loadGL().then(()=>{asgTick();renderHQ()});}
  const A=ASG(),ids=Object.keys(A).filter(id=>byId[id]),T=ymd(new Date()),act=ids.filter(id=>!A[id].report),fin=ids.filter(id=>A[id].report);
  $('hqP').textContent=act.length||fin.length?`${pl(act.length,'scout')} in the field${fin.length?` · ${pl(fin.length,'report')} in`:''}`:'Send scouts to follow anyone for 3 days, a week or two weeks';
@@ -2469,6 +2492,7 @@ function openCard(id){
  ${dfoH(p)}
  ${doctorH(p)}
  ${s==='mine'&&doctorH(p)?'':keepCutH(p)}
+ <div id="cSig"></div>
  <div id="cL5"></div>
  ${pnewsH(p)}
  <div class="panel"><div class="kn">${kn}</div></div>
@@ -2484,7 +2508,7 @@ function openCard(id){
  </div>
  ${linked()?'':`<div class="panel"><h3>Roster status ${guessed(p)?'· currently a guess':''}</h3><div class="seg" role="group" aria-label="Roster status">${['mine','taken','free'].map(k=>`<button data-st="${k}" aria-pressed="${s===k&&!guessed(p)}">${k==='mine'?'Mine':k==='taken'?'Taken':'Available'}</button>`).join('')}</div></div>`}
 
- <div class="scoutbar">${frogsOK()?`<button class="scoutbtn" data-scout="1"><span class="sb1">📊</span><span><b>Evaluate this player</b><small>Role, chances and luck vs. his position</small></span><span class="sb2">›</span></button>${asgBtnH(p)}`:''}
+ <div class="scoutbar">${frogsOK()?`<button class="scoutbtn" data-scout="1"><span class="sb1">📊</span><span><b>Evaluate this player</b><small>Role, chances and luck vs. his position</small></span><span class="sb2">›</span></button>`:''}
  <div class="acts2">${s==='mine'&&myTeam()?`<button data-tr="give">🔁 Shop him in a trade</button><button data-lock="1" class="${locks().has(id)?'on':''}">${locks().has(id)?'🔒 Untouchable':'🔓 Mark untouchable'}</button>`:s==='taken'&&linked()?`<button data-tr="get">🎯 Build a trade package for him</button>`:''}</div></div>`;
  $('card').dataset.id=id;if(!$('card').open)$('card').showModal();countUp($('css'));$('cb').scrollTop=0;loadGL().then(()=>fillGL(p));
 }
@@ -2500,7 +2524,7 @@ function route(){
  if(v==='league'&&D)renderLeague();
 }
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
-function refresh(){compute();if(!D)return;try{watchDiff()}catch(e){}$('asof').innerHTML=myTeam()?`<span class="vw">Viewing as <b>${esc(myTeam())}</b> ▾</span> · updated ${ASOF}`:`updated ${ASOF}`;{const ts=$('teamSel'),tt=teams();ts.hidden=!tt.length;ts.classList.toggle('ov',!!myTeam());if(tt.length)ts.innerHTML=`<option value="">Pick your team</option>`+tt.map(t=>`<option value="${esc(t)}"${t===myTeam()?' selected':''}>${t===myTeam()?'Viewing as ':''}${esc(t)}</option>`).join('')}$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';renderHome();renderWaivers();renderPlayers();renderTrade();renderNews();renderWatch();try{renderSeason()}catch(e){}try{renderTough()}catch(e){}try{renderFK()}catch(e){}if($('v-league').classList.contains('on'))try{renderLeague()}catch(e){}save()}
+function refresh(){memoReset();compute();if(!D)return;try{watchDiff()}catch(e){}$('asof').innerHTML=myTeam()?`<span class="vw">Viewing as <b>${esc(myTeam())}</b> ▾</span> · updated ${ASOF}`:`updated ${ASOF}`;{const ts=$('teamSel'),tt=teams();ts.hidden=!tt.length;ts.classList.toggle('ov',!!myTeam());if(tt.length)ts.innerHTML=`<option value="">Pick your team</option>`+tt.map(t=>`<option value="${esc(t)}"${t===myTeam()?' selected':''}>${t===myTeam()?'Viewing as ':''}${esc(t)}</option>`).join('')}$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';renderHome();renderWaivers();renderPlayers();renderTrade();renderNews();renderWatch();try{renderSeason()}catch(e){}try{renderTough()}catch(e){}try{renderFK()}catch(e){}if($('v-league').classList.contains('on'))try{renderLeague()}catch(e){}save()}
 
 document.addEventListener('click',e=>{
  if(e.target.closest('a[href]'))return;
@@ -2515,7 +2539,7 @@ document.addEventListener('click',e=>{
 $('gear').addEventListener('click',()=>go('settings'));
 const chip=(id,k,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui[k]=b.dataset.v;ui.lim=40;fn();save()});
 chip('wPos','wpos',renderWaivers);
-document.addEventListener('click',e=>{const b=e.target.closest('#gDay button');if(!b)return;ui.gday=b.dataset.v;renderWaivers()});
+document.addEventListener('click',e=>{const b=e.target.closest('#gDay button');if(!b)return;ui.gday=b.dataset.v;save();renderWaivers();try{renderGS()}catch(x){}});
 $('wkSel').addEventListener('change',e=>{ui.wk=e.target.value;renderPlanner();save()});
 $('teamSel').addEventListener('change',e=>{ui.team=e.target.value||null;refresh()});chip('wFil','wfil',renderWaivers);chip('pF','pf',renderPlayers);chip('pS','ps',renderPlayers);
 const ntab=v=>{setP('nTab',v);$('nNews').hidden=v!=='news';$('nPP').hidden=v!=='pp';$('nGS').hidden=v!=='gs';$('nRM').hidden=v!=='rm'};
@@ -2571,7 +2595,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797265392';
+const BUILD='1797266380';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -3010,6 +3034,17 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 </style>
 <style>
 .dfo2{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}.dfo2 a{flex:1 1 auto;text-align:center;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:13.5px;font-weight:600;text-decoration:none}
+</style>
+<style>
+.gsh{padding:12px 14px;border-bottom:1px solid var(--line)}
+.gsb{display:flex;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.gsb i{display:block;height:100%}.gsb i.c{background:#2fbf71}.gsb i.l{background:#e0a526}
+.gsk{display:flex;gap:14px;margin-top:8px;font-size:12.5px;color:var(--mute)}.gsk i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:5px;vertical-align:0}.gsk i.c{background:#2fbf71}.gsk i.l{background:#e0a526}
+.gsg{border-bottom:1px solid var(--line)}.gsgt{padding:10px 14px 2px;font-size:12px;color:var(--mute);font-weight:600}
+.gsr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 14px;cursor:pointer}
+.gsr+.gsr{border-top:1px dashed var(--line)}.crs-t+.gsr{border-top:0}
+.gst{font-size:12px;font-weight:700;color:var(--ink2)}.gsn b{font-size:14.5px}.gsn small{display:block;color:var(--mute);font-size:12px;margin-top:2px;line-height:1.35}
+.gsp{display:flex;align-items:center;gap:8px}.gsp b{min-width:38px;text-align:right;font-size:15px}
+.gso{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--soft);color:var(--mute);vertical-align:1px}.gso.me{background:rgba(47,120,220,.14);color:#2f6fd0}.gso.fa{background:rgba(19,138,82,.12);color:#138a52}
 </style>
 </body>
 </html>
