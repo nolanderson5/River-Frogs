@@ -1562,7 +1562,7 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
  ${snowCap?`<path d="M0 140 Q80 132 170 140 L188 129 C176 150 168 160 156 178 C146 196 144 212 138 225 H0Z" fill="#fff" opacity="${snowCap}"/><path d="M216 129 C246 146 282 156 282 172 C282 188 300 206 322 225 H400 V134 Q300 128 216 129Z" fill="#fff" opacity="${snowCap}"/>`:''}
  ${pier}${bush(300,150,.8)}${bush(340,170,1)}${flowers}${xtree}${snowman}
  ${rbPath(C)}${bigL}${bigR}${hut}${bush(104,160,.9)}${bush(8,200,1.2)}${rbProps(C,ice,night||dusk)}${rbSign()}<g id="rbHutM"></g>${flies}`
- +`${ice==='pre'?'<g id="rbDrill"></g>':''}${ice==='game'?'<g id="rbPuck"><ellipse rx="1.9" ry=".9" fill="#111"/><ellipse cy="-.3" rx="1.9" ry=".6" fill="#333"/></g>':''}<g id="rbOppL"></g><g id="rbFrogs"></g><g id="rbFx2"></g>${rbFg(C)}${rain}${snow}${fog}${flash}${C.k==='day'?'':`<rect x="-80" y="-40" width="560" height="305" fill="${C.k==='dawn'?'#ff9a5c':dusk?'#8a4fc0':'#0b1440'}" opacity="${C.k==='dawn'?.08:dusk?.1:.16}" pointer-events="none"/>`}`;
+ +`${ice==='pre'?'<g id="rbDrill"></g>':''}${ice==='game'?'<g id="rbPuck"><ellipse rx="1.9" ry=".9" fill="#111"/><ellipse cy="-.3" rx="1.9" ry=".6" fill="#333"/></g>':''}<g id="rbOppL"></g><g id="rbFrogs"></g><g id="rbFx2"></g>${rbFg(C)}${fog}${flash}${C.k==='day'?'':`<rect x="-80" y="-40" width="560" height="305" fill="${C.k==='dawn'?'#ff9a5c':dusk?'#8a4fc0':'#0b1440'}" opacity="${C.k==='dawn'?.08:dusk?.1:.16}" pointer-events="none"/>`}`;
  const cut=all.indexOf('<!--rbcut-->');RB.bgH=all.slice(0,cut);return all.slice(cut)}
 // ---------- frogs ----------
 // ---------- lived-in: path, woodpile, mailbox, practice net, canoe, fishing rod, fire pit; wildlife; blurry foreground for depth ----------
@@ -1623,11 +1623,11 @@ function rbDrill(field){RB.dr=RB.dr||{};const now=Date.now();
  for(const side of ['me','opp']){const sk=field.filter(S=>(S.o?'opp':'me')===side);if(!sk.length)continue;const D=RB.dr[side]||(RB.dr[side]={q:[],t:0,cur:null});
   const ids=sk.map(S=>S.F.id),by=Object.fromEntries(sk.map(S=>[S.F.id,S]));D.q=D.q.filter(id=>ids.includes(id)&&id!==D.cur).concat(ids.filter(id=>!D.q.includes(id)&&id!==D.cur));
   const me=side==='me',[nx,ny]=me?RB_NET.near:RB_NET.far,ly=me?190:165,sy=me?205:152,s_=rbScale(ly),x0=rbL(ly)+16,step=13*s_*(me?1:1.25);
-  const st2=(me?20:25)*s_;D.q.forEach((id,k)=>{const S=by[id];if(S)rbSkMove(S,x0+(k%4)*st2+(k>=4?st2/2:0),ly+(k>=4?(me?10:-9)*s_:0),1100)});
-  D.t++;if(D.cur||D.t%2)continue;const id=D.q.shift();if(!id)continue;const S=by[id];D.cur=id;
-  const tx=nx-14*rbScale(sy)+Math.random()*8*rbScale(sy);rbSkMove(S,tx,sy,1000,'cubic-bezier(.3,0,.2,1)');
+  const st2=(me?27:31)*s_;D.q.forEach((id,k)=>{const S=by[id];if(!S)return;const r=Math.floor(k/3),x=x0+(k%3)*st2+(r%2?st2/2:0),y=ly+r*(me?11:-10)*s_;if(Math.abs(S.F.x-x)+Math.abs(S.F.y-y)>.5)rbSkMove(S,x,y,1800,'cubic-bezier(.4,0,.2,1)')});
+  D.t++;if(side==='me')RB.drT=(RB.drT||0)+1;const both=field.some(S=>S.o)&&field.some(S=>!S.o),turn=both?(Math.floor((RB.drT||0)/4)%2?'opp':'me'):side;if(D.cur||((RB.drT||0)%4)!==0||turn!==side)continue;const id=D.q.shift();if(!id)continue;const S=by[id];D.cur=id;
+  const tx=nx-14*rbScale(sy)+Math.random()*8*rbScale(sy);rbSkMove(S,tx,sy,1500,'cubic-bezier(.4,0,.2,1)');
   setTimeout(()=>{if(!S.F.el?.isConnected){D.cur=null;return}const sc=rbScale(sy),px=S.F.x+(S.o?-10:9)*sc,py=S.F.y+8*sc;rbShot(px,py,side==='me'?'near':'far');
-   setTimeout(()=>{rbSkMove(S,nx+34*rbScale(sy),me?sy-10:sy+10,1100);setTimeout(()=>{D.cur=null;D.q.push(id)},1100)},450)},1050)}}
+   setTimeout(()=>{rbSkMove(S,nx+34*rbScale(sy),me?sy-10:sy+10,1600,'cubic-bezier(.4,0,.2,1)');setTimeout(()=>{D.cur=null;D.q.push(id)},1700)},500)},1550)}}
 // a warm-up shot: goal into the net or a save (goalie reacts, puck kicks out to the corner)
 function rbShot(x,y,net){const L=$('rbDrill');if(!L)return;const [nx,ny,ns]=RB_NET[net],g=rbNS('g');g.setAttribute('class','rbdp');g.innerHTML='<ellipse rx="1.7" ry=".8" fill="#111"/>';L.appendChild(g);
  const put=(px,py,ms)=>{g.style.transition=ms?`transform ${ms}ms cubic-bezier(.2,.7,.3,1), opacity .4s`:'none';g.style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px) scale(${rbScale(py).toFixed(2)})`};
@@ -1647,9 +1647,9 @@ function rbPuckGoal(net){const [x,y]=RB_NET[net];if(!$('rbPuck'))return;RB.pgoal
 function rbSkTick(){if((RB.ice!=='game'&&RB.ice!=='pre')||document.hidden||RB.off||$('rb')?.hidden)return;const sk=rbSkaters();if(!sk.length)return;
  const field=sk.filter(S=>!S.g),gl=sk.filter(S=>S.g);for(const S of gl){if(!S.F.gset){const [x,y]=rbGoalieSpot(!S.o);rbSkMove(S,x,y,900);S.F.gset=1}}
  if(RB.ice==='pre'){rbDrill(field);return}
- RB.gt=(RB.gt||0)+1;if(RB.gt%2===0)for(const S of field){const F=S.F;if(F.hx==null){const [x,y]=rbRinkSpot(F.id);F.hx=x;F.hy=y}const s_=rbScale(F.hy);rbSkMove(S,F.hx+(Math.random()*2-1)*10*s_,Math.max(150,Math.min(212,F.hy+(Math.random()*2-1)*5*s_)),2300,'cubic-bezier(.4,0,.2,1)')}
- if(!field.length)return;if(Date.now()-(RB.pgoal||0)<3000)return;if(!RB.carry||!field.some(S=>S.F===RB.carry)||RB.gt%3===0){const c=field.filter(S=>S.F!==RB.carry);RB.carry=(c.length?c:field)[Math.floor(Math.random()*(c.length||field.length))].F;var pass=1}
- const C=RB.carry,s_=rbScale(C.y);rbPuckTo(C.x+9*s_,C.y+8*s_,pass?650:2300)}
+ RB.gt=(RB.gt||0)+1;if(RB.gt%4===0)for(const S of field){const F=S.F;if(F.hx==null){const [x,y]=rbRinkSpot(F.id);F.hx=x;F.hy=y}const s_=rbScale(F.hy);rbSkMove(S,F.hx+(Math.random()*2-1)*6*s_,Math.max(150,Math.min(212,F.hy+(Math.random()*2-1)*3*s_)),3600,'cubic-bezier(.4,0,.2,1)')}
+ if(!field.length)return;if(Date.now()-(RB.pgoal||0)<3000)return;if(!RB.carry||!field.some(S=>S.F===RB.carry)||RB.gt%4===0){const c=field.filter(S=>S.F!==RB.carry);RB.carry=(c.length?c:field)[Math.floor(Math.random()*(c.length||field.length))].F;var pass=1}
+ const C=RB.carry,s_=rbScale(C.y);rbPuckTo(C.x+9*s_,C.y+8*s_,pass?750:3600)}
 // RB.lf = Set of NHL teams to treat as live (testing only)
 const rbLiveG=t=>RB.pf?.has(t)?{state:'post',det:'Final',t:new Date().toISOString(),h:{ab:t,sc:3},a:{ab:'XXX',sc:2}}:RB.lf?.has(t)?{state:'in',det:'2nd 8:41',t:new Date().toISOString(),h:{ab:t,sc:1},a:{ab:'XXX',sc:1}}:null;
 // river ice: 'game' while your players or your opponent's are live (pond hockey), 'cold' at 30°F or below, '' otherwise
@@ -1722,7 +1722,7 @@ function renderRB(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked()
  const C=rbSky(),W=RB.wx,ice=rbIceNow(),key=C.k+'|'+(W?.k||'')+'|'+ice;RB.ice=ice;
  if(RB.built!==key||!$('rbFrogs')){$('rb').innerHTML=`<div class="rbtop"><button id="rbX" aria-label="Close">✕</button><button class="rbsbp" data-rbx="score" id="rbSB" aria-label="Matchup"></button><span class="rbtr"><button id="rbTilt" class="${ui.rbTilt?'on':''}" aria-label="Tilt to look around">3D</button><button id="rbSnd" aria-label="Sound">${ui.rbMute?'🔇':'🔊'}</button><button id="rbInfo" aria-label="Guide">i</button></span></div><div class="rbsc">${(()=>{const m=rbScene(C,W,ice);return `<svg class="rbbg" viewBox="0 0 400 225" aria-hidden="true">${RB.bgH}</svg><svg viewBox="0 0 400 225" class="rbsvg" role="img" aria-label="The Riverbank">${m}</svg>`})()}
   <div class="rbmm" aria-label="Map"><svg viewBox="0 0 400 225" preserveAspectRatio="none"><rect width="400" height="132" fill="${C.s1}"/><rect y="128" width="400" height="97" fill="${C.g2}"/><path d="${RB_RIVER}" fill="${C.w2}"/><rect x="12" y="150" width="44" height="34" fill="#8a4f34"/><circle cx="127" cy="146" r="9" fill="#2f7d3d"/><rect id="rbMmR" x="0" y="0" width="400" height="225" rx="10" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="12"/></svg></div>
-  <div class="rbtk" id="rbTk" aria-live="polite"></div><div class="rbzh">Pinch or double-tap to zoom in · drag to look around</div></div><div id="rbCam"><button data-cam="all">Whole scene</button><button data-cam="pier">Pier</button><button data-cam="rink">Rink</button><button data-cam="hut">Cabin</button><button data-cam="tent">First aid</button><button data-cam="opp">Opponent</button></div><div class="rbfx" id="rbFx"></div>`;RB.built=key;RB.okey='';setTimeout(rbCamApply,0);for(const id in RB.frogs)RB.frogs[id].el=null}
+  <div class="rbwx ${RB.wx?.k==='snow'?'snow':RB.wx?.k==='rain'||RB.wx?.k==='storm'?'rain':''}" aria-hidden="true"></div><div class="rbtk" id="rbTk" aria-live="polite"></div><div class="rbzh">Pinch or double-tap to zoom in · drag to look around</div></div><div id="rbCam"><button data-cam="all">Whole scene</button><button data-cam="pier">Pier</button><button data-cam="rink">Rink</button><button data-cam="hut">Cabin</button><button data-cam="tent">First aid</button><button data-cam="opp">Opponent</button></div><div class="rbfx" id="rbFx"></div>`;RB.built=key;RB.okey='';setTimeout(rbCamApply,0);for(const id in RB.frogs)RB.frogs[id].el=null}
  const mine=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg),L=$('rbFrogs'),now=new Set(mine.map(p=>p.id)),cnt={},TD=ymd(new Date());RB.bed=rbBedtime();if(RB.Gd!==TD){RB.Gd=TD;RB.G={};RB.ht={};RB.OG={}}
  // roster changes since this phone last looked: new frogs hop in, dropped frogs wave and hop away
  const live=!!ROSTER_TS,prev=live?(ui.rbIds||null):null,names=ui.rbNames||{},added=prev?mine.filter(p=>!prev.includes(p.id)):[],gone=prev?prev.filter(id=>!now.has(id)):[];
@@ -1873,11 +1873,20 @@ const RBM={
  bear:h=>`<ellipse cx="-3" cy="8" rx="2.6" ry="1.2" fill="#5a3a22"/><ellipse cx="3" cy="8" rx="2.6" ry="1.2" fill="#5a3a22"/><ellipse cx="0" cy="2.4" rx="7" ry="6" fill="#7a5132"/><circle cx="-5" cy="-8.6" r="2.2" fill="#7a5132"/><circle cx="5" cy="-8.6" r="2.2" fill="#7a5132"/><circle cx="0" cy="-4.6" r="5.6" fill="#8a5d3b"/>
   <ellipse cx="0" cy="-2.6" rx="2.6" ry="2" fill="#d9b991"/><ellipse cx="0" cy="-3.4" rx="1" ry=".7" fill="#2a1b10"/><circle cx="-2.2" cy="-6" r=".8" fill="#1b1b1b"/><circle cx="2.2" cy="-6" r=".8" fill="#1b1b1b"/><rect x="-5" y="1" width="10" height="1.6" fill="hsl(${h} 60% 45%)"/>`};
 // opponent players wear a jersey in their NHL team colors with their number, plus a name tag (zoomed in)
-function rbOppJersey(p){const tc=TC[p.t]||['#2b3a47','#8a98a5'],ink=rbInk(tc[0]),no=p.no!=null?String(p.no):'',nm=(p.n.split(' ').slice(1).join(' ')||p.n),lab=nm.length>9?nm.slice(0,8)+'.':nm,lw=lab.length*3.05+6;
- return `<g transform="translate(0,1.6)"><path d="M-6.4 -2.4 Q-6.2 -4.2 -4 -4.2 H4 Q6.2 -4.2 6.4 -2.4 L5.8 4.2 Q0 6.8 -5.8 4.2Z" fill="${tc[0]}" stroke="rgba(0,0,0,.25)" stroke-width=".4"/><ellipse cx="-6.6" cy="-1.4" rx="1.8" ry="1.5" fill="${tc[0]}"/><ellipse cx="6.6" cy="-1.4" rx="1.8" ry="1.5" fill="${tc[0]}"/><path d="M-5.6 2.8 Q0 5.6 5.6 2.8" stroke="${tc[1]}" stroke-width="1" fill="none"/><path d="M-1.6 -4.2 L0 -2.6 L1.6 -4.2" stroke="${tc[1]}" stroke-width=".7" fill="none"/>${no?`<text x="0" y="2.6" text-anchor="middle" class="rbno" style="fill:${ink};stroke:${tc[1]};font-size:4.6px">${esc(no)}</text>`:''}</g>
- <g class="rbtag"><rect x="${(-lw/2).toFixed(1)}" y="10" width="${lw.toFixed(1)}" height="7.4" rx="3.7"/><text x="0" y="15.5" text-anchor="middle" class="rbl">${esc(lab)}</text></g>`}
+// opponent players wear their NHL team colors, fitted to each critter's body, with their number; name tag at zoom
+function rbOppJersey(p,m){const tc=TC[p.t]||['#2b3a47','#8a98a5'],c1=tc[0],c2=tc[1],ink=rbInk(c1),no=p.no!=null?esc(String(p.no)):'',nm=(p.n.split(' ').slice(1).join(' ')||p.n),lab=nm.length>9?nm.slice(0,8)+'.':nm,lw=lab.length*3.05+6;
+ const num=(x,y,f)=>no?`<text x="${x}" y="${y}" text-anchor="middle" class="rbno" style="fill:${ink};stroke:${c2};stroke-width:.5px;font-size:${f||4.2}px">${no}</text>`:'';
+ // torso jersey: an ellipse over the body, a hem stripe, the number
+ const torso=(cx,cy,rx,ry,ny)=>`<g><clipPath id="rbj${esc(p.id)}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c1}"/><g clip-path="url(#rbj${esc(p.id)})"><rect x="${cx-rx}" y="${cy+ry*.45}" width="${rx*2}" height="${ry*.28}" fill="${c2}"/><ellipse cx="${cx-rx*.35}" cy="${cy-ry*.45}" rx="${rx*.45}" ry="${ry*.25}" fill="#fff" opacity=".12"/></g>${num(cx,ny??cy+1.4)}</g>`;
+ const J={seal:torso(2.6,3.4,6.2,3.6),crane:torso(2.6,.6,5.6,3.4),yeti:torso(0,4.6,6,3.4,5.6),eagle:torso(0,3.4,5.4,4.2),gator:torso(2.6,3.2,5.6,3),owl:torso(0,3.8,5,3.9),bear:torso(0,4.6,6,3.6),
+  knight:`<rect x="-6" y="2" width="12" height="6.5" rx="2" fill="${c1}"/><rect x="-6" y="6.4" width="12" height="1.2" fill="${c2}"/>${num(0,6.6,4)}`,
+  puck:`<ellipse cx="0" cy="-3" rx="9" ry="3" fill="${c1}"/><ellipse cx="0" cy="-3" rx="9" ry="3" fill="none" stroke="${c2}" stroke-width=".7"/>${num(0,-1.6,3.6)}`,
+  star:`<path d="M0 -10 L2.9 -3.6 L9.6 -3.1 L4.6 1.4 L6.1 8 L0 4.6 L-6.1 8 L-4.6 1.4 L-9.6 -3.1 L-2.9 -3.6Z" fill="${c1}" opacity=".9" stroke="${c2}" stroke-width=".8" stroke-linejoin="round"/>${rbEye(-2,-1.4,1.4)}${rbEye(2,-1.4,1.4)}<path d="M-1.8 1.4 Q0 3 1.8 1.4" stroke="${ink}" stroke-width=".7" fill="none" stroke-linecap="round"/>${num(0,6.4,3.4)}`,
+  rocket:`<path d="M-4.9 -4 Q-5.1 0 -5 5.2 H5 Q5.1 0 4.9 -4Z" fill="${c1}"/><path d="M-5 3.4 H5" stroke="${c2}" stroke-width=".9"/><circle cx="0" cy="-2.4" r="3" fill="#2a4d7a" stroke="#98a4b0" stroke-width=".7"/><circle cx="-1" cy="-2.6" r=".7" fill="#fff"/><circle cx="1" cy="-2.6" r=".7" fill="#fff"/>${num(0,2.9,3)}`,
+  bucket:`<path d="M-7.5 -6 H7.5 L5.8 7 H-5.8Z" fill="${c1}"/><path d="M-6.4 4.4 H6.4" stroke="${c2}" stroke-width=".9"/><ellipse cx="0" cy="-6" rx="7.5" ry="2" fill="#2a2f35" stroke="#c9d1d8" stroke-width=".6"/>${rbEye(-2.4,-.6,1.4)}${rbEye(2.4,-.6,1.4)}${num(0,3.6,3.6)}`};
+ return `${J[m]||torso(0,3,5.6,4)}<g class="rbtag" transform="translate(0,9) scale(.76)"><rect x="${(-lw/2).toFixed(1)}" y="0" width="${lw.toFixed(1)}" height="7.4" rx="3.7"/><text x="0" y="5.5" text-anchor="middle" class="rbl">${esc(lab)}</text></g>`}
 function rbToadSVG(x,h,opp){const m=rbMascot(opp),sk=(x.k==='in'&&RB.ice==='game')||(x.k==='pre'&&RB.ice==='pre');
- return `<g class="rbin">${sk?'<ellipse cx="0" cy="8.6" rx="9" ry="2" fill="#000" opacity=".15"/>':x.k==='in'?'<ellipse class="rbrip" cx="0" cy="8" rx="12" ry="3"/>':''}${(RBM[m]||RBM.owl)(h)}${rbOppJersey(x.p)}${sk&&x.p.pos!=='G'?'<path d="M-6 1 L-12 8.6 L-15.6 8.4" stroke="#222" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-12.6 8.6 H-15.6" stroke="#fff" stroke-width=".7"/>':''}
+ return `<g class="rbin">${sk?'<ellipse cx="0" cy="8.6" rx="9" ry="2" fill="#000" opacity=".15"/>':x.k==='in'?'<ellipse class="rbrip" cx="0" cy="8" rx="12" ry="3"/>':''}${(RBM[m]||RBM.owl)(h)}${rbOppJersey(x.p,m)}${sk&&x.p.pos!=='G'?'<path d="M-6 1 L-12 8.6 L-15.6 8.4" stroke="#222" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-12.6 8.6 H-15.6" stroke="#fff" stroke-width=".7"/>':''}
   ${x.k==='post'&&x.pts!=null?`<g transform="translate(-11,-18)"><line x1="0" y1="6" x2="0" y2="14" stroke="#6b4a2e" stroke-width="1.2"/><rect x="-8" y="-2" width="16" height="9" rx="2" fill="#ead7cc" stroke="#6b4a2e" stroke-width=".7"/><text x="0" y="4.6" text-anchor="middle" class="rbsg">${f1(x.pts)}</text></g>`:''}</g>`}
 function rbOpp(){const L=$('rbOppL');if(!L)return;const o=rbOppList();if(!o){L.innerHTML='';RB.okey='';RB.ofr={};return}
  const items=o.list.map(({p,pts})=>{const g=o.tdy.has(p.t)?(rbLiveG(p.t)||gnGameOf(p.t)):null;return {p,pts,k:!o.tdy.has(p.t)?'rest':g?.state==='in'?'in':g?.state==='post'?'post':'pre'}});
@@ -3301,7 +3310,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797291515';
+const BUILD='1797291813';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -3834,6 +3843,15 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 #rb .rbeye,#rb .rbbulb,#rb .rbtw,#rb .rbfoam,#rb .rbreed,#rb .rbsh,#rb .rbclouds,#rb .rbclouds .rbcl,#rb .rbbn,#rb .rbstar,#rb .rbbirds,#rb .rbbird{animation:none!important}
 #rb .rbo.live .rbin,#rb .rbstr,#rb .rbtape,#rb .rbdpk,#rb .rbfloat,#rb .rbhopb,#rb .rbtw{animation:none!important}#rb .rbsqr{display:none}
 .rbdp{will-change:transform}
+/* constant motion lives outside the scene: weather is a composited overlay; smoke, fire, ducks, fireflies hold still */
+#rb .rbsmoke circle,#rb .rbflame,#rb .rbducks,#rb .rbduckb,#rb .rbfly,#rb .rbbee{animation:none!important}
+#rb .rbsmoke circle{opacity:.45;transform-box:fill-box;transform-origin:center}#rb .rbsmoke circle:nth-child(2){transform:translate(2.5px,-6px) scale(1.5);opacity:.3}#rb .rbsmoke circle:nth-child(3){transform:translate(5px,-12px) scale(2);opacity:.16}
+#rb .rbducks{transform:translate(232px,203px)}#rb .rbfly{opacity:.8}#rb .rbbee{transform:translate(340px,118px)}
+.rbwx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}.rbwx::before{content:'';position:absolute;left:0;right:0;top:-100%;height:200%;will-change:transform}
+.rbwx.snow::before{background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1.4px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.7) 0 1px,transparent 1.2px);background-size:46px 46px,29px 31px;background-position:0 0,13px 9px;animation:rbWxS 9s linear infinite}
+.rbwx.rain::before{background-image:linear-gradient(170deg,transparent 0 46%,rgba(220,235,255,.55) 47% 50%,transparent 51%);background-size:22px 40px;animation:rbWxS 1.1s linear infinite}
+@keyframes rbWxS{to{transform:translateY(50%)}}
+#rb.rbpause .rbwx::before,#rbS.rbpause .rbwx::before{animation-play-state:paused}
 #rb .rbf.blink .rbeye{transform-box:fill-box;transform-origin:center;transform:scaleY(.12)}
 #rb.rbpause *,#rbS.rbpause *{animation-play-state:paused!important}
 #rb.rbfull .rbtop button:not(.rbsbp),#rb.rbfull #rbCam button,.tki{background:rgba(10,18,26,.74)!important}
