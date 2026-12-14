@@ -169,13 +169,13 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 <main>
 <section class="view" id="v-home">
  <div class="sec" id="hiS" hidden><div class="hi" id="hi"></div></div>
- <div class="sec" id="puckS" hidden><div class="puck" id="puck"></div></div>
  <div class="sec" id="muS" hidden><div class="box mu" id="mu"></div></div>
+ <div class="sec" id="puckS" hidden><div class="puck" id="puck"></div></div>
+ <div class="sec" id="sdS" hidden><div class="sh"><div><h2>🎯 Streamer desk</h2><p>Your scouts and AGM on today’s adds</p></div><button class="link" data-go="players">All pickups ›</button></div><div class="box" id="sd"></div></div>
+ <div class="sec" id="agmS" hidden><div class="sh"><div><h2>📞 Your Assistant GM</h2><p id="agmP">Working the phones for the Frogs</p></div><button class="link" id="agmGo">GM office ›</button></div><div class="box" id="agm"></div></div>
  <div class="sec" id="briefS" hidden><div class="brief" id="brief"><h2><span id="bT">Your edge today</span><span id="bD"></span></h2><ul id="myB" class="myb"></ul><div id="lgB"><button class="bm" id="bMore" hidden>Around the league</button><ul id="bL" class="lgl" hidden></ul></div></div></div>
- <div class="sec" id="agmS" hidden><div class="sh"><div><h2>📞 Your Assistant GM</h2><p id="agmP">Working the phones for the Frogs</p></div><button class="link" id="agmGo">GM office ›</button><button class="link" data-wr="1" style="margin-left:10px">🛰️ War Room</button></div><div class="box" id="agm"></div></div>
- <div class="sec" id="sdS" hidden><div class="sh"><div><h2>🎯 Streamer desk</h2><p>Your scouts and AGM on today’s adds</p></div></div><div class="box" id="sd"></div></div>
  <div class="sec" id="tsS" hidden><div class="sh"><div><h2>Top stories</h2><p>Swipe for more. Tap one for the full story.</p></div><button class="link" data-go="news">See all</button></div><div class="ts" id="ts"></div></div>
- <div class="sec"><div class="sh"><div><h2>Best pickups</h2><p>Top available player at each position</p></div><button class="link" data-go="players" data-wt="wire">See all</button></div><div class="box" id="hAdds"></div><p class="hint" id="hAvail"></p></div>
+ <div class="sec" id="bpS"><div class="sh"><div><h2>Best pickups</h2><p>Top available player at each position</p></div><button class="link" data-go="players" data-wt="wire">See all</button></div><div class="box" id="hAdds"></div><p class="hint" id="hAvail"></p></div>
  <div id="rmS" hidden><div id="hRm"></div></div><div id="hNews" hidden></div>
 </section>
 
@@ -183,7 +183,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 
 <section class="view" id="v-players">
  <div class="acts2" id="evB" style="margin:0 0 10px" hidden><button data-evb="1">📊 Player Evaluator (test) ›</button></div>
- <div class="seg2" id="plTab" role="group" aria-label="Player sections"><button data-v="fa" aria-pressed="true">Free agents</button><button data-v="all">All</button><button data-v="st">Streaming</button><button data-v="wl">Watch list</button></div>
+ <div class="seg2" id="plTab" role="group" aria-label="Player sections"><button data-v="fa" aria-pressed="true">Pickups</button><button data-v="all">All</button><button data-v="st">Week plan</button><button data-v="wl">Watch list</button></div>
  <div id="wWire">
  <div class="sh"><div><h2>Free agents</h2><p id="wSub">Best available, by fantasy points per game</p></div></div>
  <div class="chips" id="wPos"><button data-v="F" aria-pressed="true">Forwards</button><button data-v="D">Defense</button><button data-v="G">Goalies</button></div>
@@ -202,7 +202,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div class="chips" id="wlS"><button data-v="alert" aria-pressed="true">Latest</button><button data-v="free">Available</button><button data-v="ppg">Best now</button><button data-v="new">Recently added</button></div>
  <div class="box" id="wlLog"></div>
  <div class="box" id="wlList" style="margin-top:12px"></div>
- <div class="sec" id="hqS" hidden><div class="sh"><div><h2>Scouting HQ</h2><p id="hqP">Your scouts in the field</p></div><button class="link" data-wr="1">🛰️ War Room ›</button></div><div id="hq"></div></div>
+ <div class="sec" id="hqS" hidden><div class="sh"><div><h2>Scouting HQ</h2><p id="hqP">Your scouts in the field</p></div></div><div id="hq"></div></div>
  <div class="sec" id="rdS" hidden><div class="sh"><div><h2>📡 Radar</h2><p id="rdP">Your scouts watch every player in the league</p></div></div><div class="box" id="rd"></div></div>
  </div>
  <div id="wPlan" hidden>
@@ -340,7 +340,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
   <div class="sec" id="teS"><div class="sh"><div><h2 id="teH">Team report</h2><p>Your best lineup compared with a typical team in this league</p></div></div><div id="te"></div></div>
  </div>
  <div id="tTrades" hidden>
-  <div class="sec" id="tfS" hidden><div class="sh"><div><h2>Trade ideas</h2><p>Swaps that look even on paper but help your lineup</p></div></div><div class="box" id="tf"></div></div>
+  <div class="sec" id="tfS" hidden><div class="sh"><div><h2>Trade ideas</h2><p>Swaps that look even on paper but help your lineup</p></div><button class="link" id="tfGM" hidden data-gmo="1">📞 Buy-lows ›</button></div><div class="box" id="tf"></div></div>
   <div class="sh"><div><h2>Check a trade</h2><p>Add players to each side to see who wins the deal</p></div></div>
   <div class="tside"><h3>You give</h3><div class="box"><div id="tg"></div><input class="tadd" id="ag" list="names" placeholder="+ Add a player" aria-label="Add player you give"></div></div>
   <div class="tside"><h3>You get</h3><div class="box"><div id="tt"></div><input class="tadd" id="at" list="names" placeholder="+ Add a player" aria-label="Add player you get"></div></div>
@@ -351,8 +351,9 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  </div>
  <div id="tMoves" hidden>
   <div class="sec" id="mcS" hidden><div class="sh"><div><h2>🧾 Move report card</h2><p>Every add, drop and trade, graded by what happened next</p></div><button class="link" id="mcLB">League ›</button></div><div class="box" id="mc"></div></div>
-  <div class="sec" id="dropS"><div class="sh"><div><h2>Worth grabbing</h2><p>Players other teams dropped who would help you</p></div></div><div class="box" id="dropL"></div></div>
-  <div class="sec"><div class="sh"><div><h2>League activity</h2><p>Every add, drop and trade in Ode to Pain, last 30 days</p></div></div><div class="chips" id="mvF"><button data-v="all" aria-pressed="true">All</button><button data-v="drop">Drops</button><button data-v="add">Adds</button><button data-v="trade">Trades</button></div><div class="box" id="mvL"></div><p class="hint">Rosters are checked twice a day, so a player added and dropped between checks won’t show up.</p></div>
+  <div class="sec" id="dropS" hidden><div class="sh"><div><h2>Worth grabbing</h2><p>Players other teams dropped who would help you</p></div></div><div class="box" id="dropL"></div></div>
+  <p class="hint" style="margin:4px 2px 0"><a data-lgt="act" style="font-weight:600">Every add, drop and trade in the league is in League → Activity ›</a></p>
+  <div class="sec" hidden><div class="sh"><div><h2>League activity</h2><p>Every add, drop and trade in Ode to Pain, last 30 days</p></div></div><div class="chips" id="mvF"><button data-v="all" aria-pressed="true">All</button><button data-v="drop">Drops</button><button data-v="add">Adds</button><button data-v="trade">Trades</button></div><div class="box" id="mvL"></div><p class="hint">Rosters are checked twice a day, so a player added and dropped between checks won’t show up.</p></div>
  </div>
  <datalist id="names"></datalist>
 </section>
@@ -784,7 +785,7 @@ const frogsOK=()=>myTeam()==='RiverFrogs'&&ui.fk===FKH;
 async function fkTry(pw){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('otp-frogs:'+pw.trim().toLowerCase()));const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');if(h===FKH){ui.fk=h;save();toast('🐸 Frogs HQ unlocked on this phone');refresh();renderFK()}else toast('That’s not it')}catch(e){toast('This browser can’t check the passphrase')}}
 function renderFK(){const on=myTeam()==='RiverFrogs';$('fkS').hidden=!on;if(!on)return;const ok=frogsOK();
  $('fkP').textContent=ok?'Unlocked on this phone: scouting, the Assistant GM and the Game Night edge.':'Enter the Frogs passphrase to turn on the Frogs-only tools on this phone.';
- $('fkB').innerHTML=ok?`<span style="flex:1">🐸 Unlocked</span><button class="btn2" id="fkLock">Lock</button>`:`<input id="fkIn" type="password" autocomplete="off" placeholder="Passphrase" style="flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 12px;font-size:16px"><button class="btn2" id="fkGo">Unlock</button>`}
+ $('fkB').innerHTML=ok?`<span style="flex:1">🐸 Unlocked</span><button class="btn2" data-wr="1">🛰️ War Room</button><button class="btn2" id="fkLock">Lock</button>`:`<input id="fkIn" type="password" autocomplete="off" placeholder="Passphrase" style="flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 12px;font-size:16px"><button class="btn2" id="fkGo">Unlock</button>`}
 document.addEventListener('click',e=>{if(e.target.id==='fkGo')fkTry($('fkIn').value);if(e.target.id==='fkLock'){delete ui.fk;save();refresh();renderFK()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='fkIn'&&e.key==='Enter')fkTry(e.target.value)});
 // buy-low finder: good players on other teams in a slump that the numbers say won't last, plus a fair offer from your depth
@@ -1347,14 +1348,23 @@ function renderSD(){
  const posTxt=[['F','F'],['D','D'],['U','UTIL'],['G','G']].filter(([k])=>o[k]>0).map(([k,l])=>`${o[k]} ${l}`).join(' · ');
  const icon={in:'✅',unsure:'❓',out:'⛔'},word={in:'Expected in',unsure:'Unsure',out:'Expected out'};
  const scoutNote=x=>{const p=x.p,b=[];if(p.pos!=='G'&&p.pp?.u)b.push(p.pp.u==='PP1'?'on the top power play':`on ${p.pp.u}`);if(p.pos!=='G'&&p.recPpg!=null&&p.ppg){const r=p.recPpg/p.ppg;if(r>=1.25)b.push(`hot: ${f1(p.recPpg)} pts a game over two weeks`);else if(r<=.75)b.push(`cooled off lately (${f1(p.recPpg)} pts a game)`)}if(p.pos==='G')b.push(`starts about ${Math.round((p.sp||.5)*100)}% of games`);b.push(`${pl(x.g,'game')} in your open spots this week`);return b.join(' · ')};
- $('sd').innerHTML=`<div class="gs"><span><b>${newWeek?'Next week':'This week'}:</b> ${newWeek?`${ADDS_WK} adds`:`${used} of ${ADDS_WK} adds used`} <span class="mute">· ${pl(openNights.length,'night')} left with open spots</span></span><span class="act ${cls}">${call}</span></div>
+ const mL=today?.t0?Math.round((new Date(today.t0)-now)/6e4):0,cdn=mL>90?`${Math.floor(mL/60)}h ${mL%60}m`:`${mL} min`;
+ const clock=!today?.g?.length?`No NHL games today. This plan is for ${dn(D0)}.`:started?`<i class="live"></i> Today’s games have started. This plan is for ${dn(D0)}.`:today.t0?`⏰ <b>Adds lock in ${cdn}</b> · first puck drop ${tm(new Date(today.t0))}${today.f0?` (${today.f0.join(' @ ')})`:''}`:'';
+ $('sd').innerHTML=`${clock?`<p class="sdw sdc">${clock}</p>`:''}<div class="gs"><span><b>${newWeek?'Next week':'This week'}:</b> ${newWeek?`${ADDS_WK} adds`:`${used} of ${ADDS_WK} adds used`} <span class="mute">· ${pl(openNights.length,'night')} left with open spots</span></span><span class="act ${cls}">${call}</span></div>
  <p class="sdw"><b>📞 AGM:</b> ${esc(why)}${cut&&call!=='Hold'?` Make the add before the first puck drop, ${esc(cut)}.`:''}</p>
  <div class="gs"><span><b>${dn(D0)[0].toUpperCase()+dn(D0).slice(1)}:</b> ${tgt.g.length} NHL games · ${nO?`open: ${posTxt}`:'no open spots'}</span></div>
- ${qs.length?`<div class="lh sdl"><span>Play or sit</span></div>`+qs.map(q=>`<div class="sdq">${icon[q.call]} <a data-id="${esc(q.p.id)}">${esc(q.p.n)}</a> <span class="mute">${word[q.call]}</span><br><small>${esc(q.why)}${q.url?` <a href="${esc(q.url)}" target="_blank" rel="noopener">Source ↗</a>`:''}</small></div>`).join(''):''}
+ ${qs.length?`<div class="lh sdl" style="display:block;text-align:left">Play or sit</div>`+qs.map(q=>`<div class="sdq">${icon[q.call]} <a data-id="${esc(q.p.id)}">${esc(q.p.n)}</a> <span class="mute">${word[q.call]}</span><br><small>${esc(q.why)}${q.url?` <a href="${esc(q.url)}" target="_blank" rel="noopener">Source ↗</a>`:''}</small></div>`).join(''):''}
  ${cand.length&&call!=='Hold'?`<div class="lh"><span></span><span>Scouts’ streamers for ${esc(dn(D0))}</span><span>Week</span></div>`+cand.map(x=>`<button class="row sdr" data-id="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span>${actH(x.p)}</span><span class="meta">${esc(x.p.t)} · ${esc(scoutNote(x))}</span></span><span class="val"><b>${f1(x.v)}</b><small class="mute">proj pts</small></span></button>`).join(''):''}
  <p class="hint" style="margin:8px 14px 10px">The desk only informs: it counts your open lineup spots, adds left and the morning play-or-sit check. Your call.${D.gtd?.date&&D.gtd.date!==D0?' The morning play-or-sit check hasn’t run for this day yet.':''}</p>`;
 }
 
+// ---------- Home layout for Frogs: one advice card (AGM + your edge), desk covers the cutoff and pickups ----------
+function homeFold(){const F=frogsOK()&&linked(),br=$('brief'),has=!$('briefS').hidden;
+ if(F){if(br.parentNode!==$('agmS'))$('agmS').appendChild(br);br.hidden=!has;br.classList.add('inagm');$('briefS').hidden=true}
+ else{if(br.parentNode!==$('briefS'))$('briefS').appendChild(br);br.hidden=false;br.classList.remove('inagm')}
+ $('bpS').hidden=F;const w=document.querySelector('#plTab [data-v="wl"]');if(w)w.textContent=F?'Scouts':'Watch list';$('tfGM').hidden=!frogsOK()}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-lgt]');if(a){ui.lgt=a.dataset.lgt;save();location.hash='#league';try{renderLeague()}catch(x){}return}
+ if(e.target.closest('[data-gmo]')){openGMOffice()}});
 // ---------- 🏆 Playoff planner (frogsOK): schedules in the fantasy playoff weeks ----------
 function poWeeks(){
  const po=league?.po,W=league?.weeks||{},w1=D.season?.w1,reg=po?.reg||Math.max(0,...Object.keys(W).map(Number));if(!w1||!reg)return null;
@@ -1478,7 +1488,7 @@ const tm=d=>d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 function renderPuck(){
  if(!D)return;const days=allDays(),T=ymd(new Date()),now=Date.now();
  const today=days.find(x=>x.d===T),next=days.find(x=>x.d>T&&x.t0);
- const el=$('puck');$('puckS').hidden=false;
+ const el=$('puck');$('puckS').hidden=frogsOK()&&linked();
  const nx=next?`Next first puck drop: ${pdate(next.d).toLocaleDateString(undefined,{weekday:'short'})} ${tm(new Date(next.t0))}${next.f0?` (${next.f0.join(' @ ')})`:''}.`:'';
  if(!today||!today.g?.length){el.innerHTML=`<div class="pt"><b>Off</b><span>Night</span></div><div class="px"><strong>No NHL games today</strong>${nx}</div>`;return}
  if(!today.t0){el.innerHTML=`<div class="pt"><b>${today.g.length}</b><span>games</span></div><div class="px"><strong>${pl(today.g.length,'NHL game')} today</strong>Start times load with the next refresh.</div>`;return}
@@ -1488,8 +1498,8 @@ function renderPuck(){
  if(m>0)el.innerHTML=`<div class="pt"><b>${tm(t0).replace(/\s?[AP]M$/i,'')}</b><span>${tm(t0).match(/[AP]M$/i)?.[0]||'First'}</span></div><div class="px"><strong>Streaming cutoff ${cd}</strong>First puck drop: ${today.f0?today.f0.join(' @ '):'—'} · ${pl(n,'game')} today${mine.length?` · ${playing} of your guys play`:''}. Set streamers before then. <a href="${calURL()}">Get reminders</a></div>`;
  else el.innerHTML=`<div class="pt"><b>Live</b><span>${tm(t0)}</span></div><div class="px"><strong><i class="live"></i>Today’s games have started</strong>Pickups now mostly help tomorrow. ${nx}</div>`;
 }
-setInterval(()=>{if(D&&$('v-home').classList.contains('on'))renderPuck()},60000);
-function renderHome(){if(!HIST&&!HISTp)loadHist().then(h=>{if(h?.seasons?.length)refresh()});try{renderHi()}catch(e){}renderPuck();renderBrief();renderMatchup();renderReport();try{renderSD()}catch(e){console.error(e)}
+setInterval(()=>{if(D&&$('v-home').classList.contains('on')){renderPuck();try{renderSD()}catch(e){}}},60000);
+function renderHome(){if(!HIST&&!HISTp)loadHist().then(h=>{if(h?.seasons?.length)refresh()});try{renderHi()}catch(e){}renderPuck();renderBrief();renderMatchup();renderReport();try{renderSD()}catch(e){console.error(e)}try{homeFold()}catch(e){console.error(e)}
  $('mineH').textContent=myTeam()||'Your team';
  const pri=p=>(action(p)?.[0]==='add'?2:0)+p.form,pick=(k,n)=>P.filter(p=>p.pos===k&&status(p)==='free'&&!hurt(p)&&p.gp>=6).sort((a,b)=>pri(b)-pri(a)).slice(0,n);
  $('hAdds').innerHTML=listH([...pick('F',2),...pick('D',1),...pick('G',1)],true)||'<div class="empty">No available players found.</div>';
@@ -1566,7 +1576,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-mcall]');i
 function renderMoves(){
  if(!$('mvL'))return;const mv=(D.moves||[]).slice().reverse(),f=ui.mvf||'all';setP('mvF',f);
  const drops=myTeam()?hotDrops(7).filter(x=>x.v[1]==='Priority add'||x.v[1]==='Worth a look').sort((a,b)=>(b.v[3]||0)-(a.v[3]||0)):[];
- $('dropS').hidden=!myTeam();
+ $('dropS').hidden=true;
  $('dropL').innerHTML=drops.length?drops.slice(0,6).map(({m,p,v})=>`<button class="todo" data-id="${esc(p.id)}">${badge(p)}<span><b>${esc(p.n)} <span class="act ${v[0]}">${v[1]}</span></b><small>Dropped by ${esc(m.team)} ${mdate(m.d)} · ${f1(p.ppg)} pts/g${v[2]?` · ${v[3]>0?'+':'−'}${f1(Math.abs(v[3]*3.5))} pts/wk over ${esc(v[2].n)}`:''}</small></span><span class="go">›</span></button>`).join(''):`<div class="empty">${mv.length?'Nobody dropped this week would help your lineup.':'Moves start showing after the next roster check. The first one runs tonight or tomorrow morning.'}</div>`;
  const l=mv.filter(m=>f==='all'||m.type===f).slice(0,60);let last='';
  $('mvL').innerHTML=l.length?l.map(m=>{const p=byId[m.id];if(!p)return '';const h=m.d!==last?`<div class="lh" style="border-top:1px solid var(--line)"><span></span><span>${mdate(m.d)}</span><span></span></div>`:'';last=m.d;
@@ -2451,10 +2461,10 @@ function openCard(id){
  $('cb').innerHTML=`<div class="seg2" id="cTab" role="group" aria-label="Card sections"><button data-ct="over" aria-pressed="${ct==='over'}">Overview</button><button data-ct="log" aria-pressed="${ct==='log'}">Game log</button><button data-ct="deep" aria-pressed="${ct==='deep'}">Deep dive</button></div>
  <div id="cLog" ${ct==='log'?'':'hidden'}><div class="panel"><p class="mute" style="margin:0">Loading game log…</p></div></div>
  <div id="cOver" ${ct==='over'?'':'hidden'}>
- ${injP}
+ ${doctorH(p)?'':injP}
  ${(()=>{const [vt,vc]=verdictOf(p);return `<div class="panel verdictp" data-v="${vc}"><div class="vt">${esc(vt)}</div><div class="take">${esc(note(p))}</div>${protectedWhy(p)?`<p class="vwhy">🔒 ${esc(protectedWhy(p))}</p>`:''}${quipFor(p)}</div>`})()}
  ${doctorH(p)}
- ${keepCutH(p)}
+ ${s==='mine'&&doctorH(p)?'':keepCutH(p)}
  <div id="cL5"></div>
  ${pnewsH(p)}
  <div class="panel"><div class="kn">${kn}</div></div>
@@ -2557,7 +2567,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797262554';
+const BUILD='1797264024';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -2989,6 +2999,10 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .por i{font-style:normal;text-align:center;font-size:13px;border-radius:6px;padding:2px 0;background:var(--soft)}
 .por i.hi{background:rgba(19,138,82,.16);color:#138a52;font-weight:700}.por i.lo{background:rgba(214,69,65,.14);color:#c23b37;font-weight:700}
 .por>b{text-align:right}
+</style>
+<style>
+.brief.inagm{margin-top:12px}
+.sdc{background:var(--soft);font-size:13.5px}
 </style>
 </body>
 </html>
