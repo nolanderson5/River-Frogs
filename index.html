@@ -1624,20 +1624,21 @@ function rbRinkSpot(self,near){const r=(a,b)=>a+Math.random()*(b-a),sk=rbSkaters
   let m=9;for(const S of sk){const s_=(rbScale(y)+rbScale(S.F.y))/2,d=Math.hypot((x-S.F.x)/(22*s_),(y-S.F.y)/(14*s_));if(d<m)m=d}if(m>bs){bs=m;best=[x,y]}if(m>=1.2)break}return best||rbMid(.5)}
 function rbGoalieSpot(mine){const [x,y]=mine?RB_NET.near:RB_NET.far;return mine?[x,y-5]:[x,y+3]}
 function rbSkaters(){const a=[],pre=RB.ice==='pre';for(const F of Object.values(RB.frogs))if(F.el&&!F.busy&&(F.k==='swim'||(pre&&F.k==='wait')))a.push({F,o:0,g:byId[F.id]?.pos==='G'});for(const O of Object.values(RB.ofr||{}))if(O.el&&(O.it?.k==='in'||(pre&&O.it?.k==='pre')))a.push({F:O,o:1,g:O.it.p.pos==='G'});return a}
-function rbSkMove(S,x,y,ms){const F=S.F,sc=rbScale(y)*(S.o?1.32:1);if(!S.o){const b=F.el.querySelector('.rbbody');if(b)b.setAttribute('transform',x<F.x-2?'scale(-1,1)':x>F.x+2?'':b.getAttribute('transform')||'')}
- F.x=x;F.y=y;F.el.style.transition=`transform ${ms||1300}ms cubic-bezier(.45,.05,.3,1)`;F.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)})`;F.el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${sc.toFixed(3)})`)}
+function rbSkMove(S,x,y,ms,ez){const F=S.F,sc=rbScale(y)*(S.o?1.32:1);if(!S.o){const b=F.el.querySelector('.rbbody');if(b)b.setAttribute('transform',x<F.x-2?'scale(-1,1)':x>F.x+2?'':b.getAttribute('transform')||'')}
+ F.x=x;F.y=y;F.el.style.transition=`transform ${ms||1300}ms ${ez||'cubic-bezier(.45,.05,.3,1)'}`;F.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)})`;F.el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${sc.toFixed(3)})`)}
 function rbPuckTo(x,y,ms){const p=$('rbPuck');if(!p)return;RB.px=x;RB.py=y;p.style.transition=ms?`transform ${ms}ms cubic-bezier(.45,.05,.3,1)`:'none';p.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${rbScale(y).toFixed(3)})`}
 function rbPuckGoal(net){const [x,y]=RB_NET[net];if(!$('rbPuck'))return;RB.pgoal=Date.now();rbPuckTo(x,y-1.5,420);setTimeout(()=>{const l=$('rbLamp'+net);if(l){l.classList.remove('on');void l.getBoundingClientRect();l.classList.add('on')}},420);setTimeout(()=>{const [cx,cy]=rbMid(.5);rbPuckTo(cx,cy,900)},2600)}
-function rbSkTick(){if((RB.ice!=='game'&&RB.ice!=='pre')||document.hidden||$('rb')?.hidden)return;const sk=rbSkaters();if(!sk.length)return;
- for(const S of sk){if(S.g){const [x,y]=rbGoalieSpot(!S.o);rbSkMove(S,x+(Math.random()*8-4)*rbScale(y),y,900);continue}if(Math.random()<.6){const [x,y]=rbRinkSpot(S.F.id,[S.F.x,S.F.y]);rbSkMove(S,x,y)}}
- if(Date.now()-(RB.pgoal||0)<3000)return;const sks=sk.filter(S=>!S.g);if(!sks.length)return;
- if(Math.random()<.12){const net=Math.random()<.5?'far':'near',[nx,ny]=RB_NET[net];rbPuckTo(nx+(Math.random()*20-10)*rbScale(ny),ny+(net==='far'?6:-8),500);return}
- const c=sks[Math.floor(Math.random()*sks.length)],s_=rbScale(c.F.y);rbPuckTo(c.F.x+9*s_,c.F.y+8*s_,1300)}
-
+function rbSkTick(){if((RB.ice!=='game'&&RB.ice!=='pre')||document.hidden||RB.off||$('rb')?.hidden)return;const sk=rbSkaters();if(!sk.length)return;
+ const field=sk.filter(S=>!S.g),gl=sk.filter(S=>S.g);for(const S of gl){if(!S.F.gset){const [x,y]=rbGoalieSpot(!S.o);rbSkMove(S,x,y,900);S.F.gset=1}}
+ if(RB.ice==='pre'){RB.lap=(RB.lap||0)+.11;const n=field.length;field.forEach((S,i)=>{const th=RB.lap+i*2*Math.PI/Math.max(n,1),y=178+27*Math.sin(th),hw=(rbR(y)-rbL(y))/2,x=(rbL(y)+rbR(y))/2+Math.max(10,hw-16)*.86*Math.cos(th);rbSkMove(S,x,y,1250,'linear')});return}
+ RB.gt=(RB.gt||0)+1;if(RB.gt%2===0)for(const S of field){const F=S.F;if(F.hx==null){const [x,y]=rbRinkSpot(F.id);F.hx=x;F.hy=y}const s_=rbScale(F.hy);rbSkMove(S,F.hx+(Math.random()*2-1)*10*s_,Math.max(150,Math.min(212,F.hy+(Math.random()*2-1)*5*s_)),2300,'cubic-bezier(.4,0,.2,1)')}
+ if(!field.length)return;if(Date.now()-(RB.pgoal||0)<3000)return;if(!RB.carry||!field.some(S=>S.F===RB.carry)||RB.gt%3===0){const c=field.filter(S=>S.F!==RB.carry);RB.carry=(c.length?c:field)[Math.floor(Math.random()*(c.length||field.length))].F;var pass=1}
+ const C=RB.carry,s_=rbScale(C.y);rbPuckTo(C.x+9*s_,C.y+8*s_,pass?650:2300)}
 // RB.lf = Set of NHL teams to treat as live (testing only)
 const rbLiveG=t=>RB.pf?.has(t)?{state:'post',det:'Final',t:new Date().toISOString(),h:{ab:t,sc:3},a:{ab:'XXX',sc:2}}:RB.lf?.has(t)?{state:'in',det:'2nd 8:41',t:new Date().toISOString(),h:{ab:t,sc:1},a:{ab:'XXX',sc:1}}:null;
 // river ice: 'game' while your players or your opponent's are live (pond hockey), 'cold' at 30°F or below, '' otherwise
-function rbIceNow(){if(RB.iceF!=null)return RB.iceF;const st=t=>(rbLiveG(t)||sbGame(t))?.state,live=t=>st(t)==='in';if(P.some(p=>status(p)==='mine'&&!hurt(p)&&live(p.t)))return 'game';const o=rbOppList();if(o&&o.list.some(x=>o.tdy.has(x.p.t)&&live(x.p.t)))return 'game';
+function rbIceNow(){const r=rbIceNow0();if(r!==RB.iceL){RB.iceL=r;for(const F of Object.values(RB.frogs)){F.hx=F.hy=null}RB.carry=null}return r}
+function rbIceNow0(){if(RB.iceF!=null)return RB.iceF;const st=t=>(rbLiveG(t)||sbGame(t))?.state,live=t=>st(t)==='in';if(P.some(p=>status(p)==='mine'&&!hurt(p)&&live(p.t)))return 'game';const o=rbOppList();if(o&&o.list.some(x=>o.tdy.has(x.p.t)&&live(x.p.t)))return 'game';
  const T=ymd(new Date()),td=(D?.season?.days||[]).find(x=>x.d===T),tdy=new Set(td?.g?.flat()||[]),t0=td?.t0?Date.parse(td.t0):new Date().setHours(18,0,0,0);
  if(Date.now()>=t0-150*6e4&&(P.some(p=>status(p)==='mine'&&!hurt(p)&&tdy.has(p.t)&&st(p.t)!=='post')||o?.list.some(x=>tdy.has(x.p.t)&&st(x.p.t)!=='post')))return 'pre';return RB.wx&&RB.wx.t<=30?'cold':''}
 function rbState(p){const inj=injTag(p);if(isIR(p)||(inj&&hurt(p)))return {k:'hurt',why:inj||'IR'};const T=ymd(new Date()),d=allDays().find(x=>x.d===T),g=d?.g?.find(x=>x.includes(p.t));
@@ -1772,12 +1773,10 @@ function rbSplash(F,v,c){const L=$('rbFrogs');if(!L)return;const g=document.crea
  g.innerHTML=`<circle r="5" class="rbspl"/><text y="-14" text-anchor="middle" class="rbplus ${c||''}">+${f1(v)}</text>`;L.appendChild(g);setTimeout(()=>g.remove(),2600)}
 // the life: resting frogs wander, waiting frogs fidget, swimmers drift downstream (to the game) and loop back upstream
 function rbStart(){if(RB.tick)return;RB.blink=setInterval(()=>{if(document.hidden||RB.off)return;const fs=Object.values(RB.frogs).filter(F=>F.el&&!F.home);for(let i=0;i<2&&fs.length;i++){const F=fs[Math.floor(Math.random()*fs.length)];F.el.classList.add('blink');setTimeout(()=>F.el?.classList.remove('blink'),150)}},1800);
- if(!RB.io&&'IntersectionObserver' in window&&$('rbS')){RB.io=new IntersectionObserver(es=>{for(const e of es){RB.off=!e.isIntersecting&&!rbIsFull();$('rbS')?.classList.toggle('rbpause',RB.off)}});RB.io.observe($('rbS'))}RB.skate=setInterval(rbSkTick,1400);
- RB.tick=setInterval(()=>{if(document.hidden||RB.off||$('rb')?.hidden||!$('v-trade')?.classList.contains('on'))return;rbSort();if(!RB.ice&&Math.random()<.07){const [fx,fy]=rbMid(.25+Math.random()*.65);rbFish(fx+(Math.random()*40-20)*rbScale(fy),fy)}const fs=Object.values(RB.frogs).filter(F=>F.el&&!F.busy&&!F.home&&F.k==='rest');
-  for(let i=0;i<2&&fs.length;i++){const F=fs[Math.floor(Math.random()*fs.length)];if(Date.now()-(F.dropT||0)<25000)continue;const [x,y]=rbSpot(F.k,0,0,F.id);const nx=F.x+Math.max(-34,Math.min(34,x-F.x)),ny=F.y+Math.max(-16,Math.min(16,y-F.y));
-   const ok=F.k==='done'?rbOkR(nx,ny):(F.x>200?rbOkR(nx,ny):rbOkL(nx,ny));if(ok&&rbGap(nx,ny,F.id)>=Math.min(1,rbGap(F.x,F.y,F.id)))rbHop(F,nx,ny)}
-  const wf=Object.values(RB.frogs).filter(F=>F.el&&F.k==='wait');if(wf.length&&Math.random()<.5){const F=wf[Math.floor(Math.random()*wf.length)];F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop')}
-  const os=Object.values(RB.ofr||{}).filter(F=>F.el);if(os.length&&Math.random()<.45){const F=os[Math.floor(Math.random()*os.length)];F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop')}},2600);
+ if(!RB.io&&'IntersectionObserver' in window&&$('rbS')){RB.io=new IntersectionObserver(es=>{for(const e of es){RB.off=!e.isIntersecting&&!rbIsFull();$('rbS')?.classList.toggle('rbpause',RB.off)}});RB.io.observe($('rbS'))}RB.skate=setInterval(rbSkTick,1200);
+ RB.tick=setInterval(()=>{if(document.hidden||RB.off||$('rb')?.hidden||!$('v-trade')?.classList.contains('on'))return;rbSort();RB.tc=(RB.tc||0)+1;if(RB.tc%4)return;
+  const fs=Object.values(RB.frogs).filter(F=>F.el&&!F.busy&&!F.home&&F.k==='rest'&&Date.now()-(F.dropT||0)>25000);if(!fs.length)return;const F=fs[Math.floor(Math.random()*fs.length)],[x,y]=rbSpot('rest',0,0,F.id);
+  const nx=F.x+Math.max(-22,Math.min(22,x-F.x)),ny=F.y+Math.max(-10,Math.min(10,y-F.y)),ok=F.x>200?rbOkR(nx,ny):rbOkL(nx,ny);if(ok&&rbGap(nx,ny,F.id)>=Math.min(1,rbGap(F.x,F.y,F.id)))rbHop(F,nx,ny)},2600);
  RB.swim=setInterval(()=>{if(document.hidden||$('rb')?.hidden||RB.ice)return;for(const F of Object.values(RB.frogs)){if(!F.el||F.busy||F.k!=='swim')continue;F.t=((F.t??Math.random()*.85)+0.005)%0.88;const [x,y]=rbMid(F.t);
   const side=(F.side??=((Math.random()*2-1)*0.5));const w=rbR(y)-rbL(y);rbPlace(F,x+side*w*0.6,y,F.t>0.01)}},700)}
 function rbStop(){clearInterval(RB.blink);clearInterval(RB.tick);clearInterval(RB.swim);clearInterval(RB.skate);clearInterval(RB.chat);RB.tick=RB.swim=RB.skate=RB.chat=null}
@@ -3269,7 +3268,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797289398';
+const BUILD='1797289657';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -3800,6 +3799,7 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .rbpup{transition:transform .35s ease-out}
 /* performance: no always-on animations in the scene except the few that matter; JS blinks instead of CSS */
 #rb .rbeye,#rb .rbbulb,#rb .rbtw,#rb .rbfoam,#rb .rbreed,#rb .rbsh,#rb .rbclouds,#rb .rbclouds .rbcl,#rb .rbbn,#rb .rbstar,#rb .rbbirds,#rb .rbbird{animation:none!important}
+#rb .rbo.live .rbin,#rb .rbstr,#rb .rbtape,#rb .rbdpk,#rb .rbfloat,#rb .rbhopb,#rb .rbtw{animation:none!important}#rb .rbsqr{display:none}
 #rb .rbf.blink .rbeye{transform-box:fill-box;transform-origin:center;transform:scaleY(.12)}
 #rb.rbpause *,#rbS.rbpause *{animation-play-state:paused!important}
 #rb.rbfull .rbtop button:not(.rbsbp),#rb.rbfull #rbCam button,.tki{background:rgba(10,18,26,.74)!important}
