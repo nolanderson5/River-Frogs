@@ -1644,7 +1644,8 @@ function rbSkMove(S,x,y,ms,ez){const F=S.F,sc=rbScale(y)*(S.o?1.32:1);if(!S.o){c
  F.x=x;F.y=y;F.el.style.transition=`transform ${ms||1300}ms ${ez||'cubic-bezier(.45,.05,.3,1)'}`;F.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)})`;F.el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${sc.toFixed(3)})`)}
 function rbPuckTo(x,y,ms){const p=$('rbPuck');if(!p)return;RB.px=x;RB.py=y;p.style.transition=ms?`transform ${ms}ms cubic-bezier(.45,.05,.3,1)`:'none';p.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${rbScale(y).toFixed(3)})`}
 function rbPuckGoal(net){const [x,y]=RB_NET[net];if(!$('rbPuck'))return;RB.pgoal=Date.now();rbPuckTo(x,y-1.5,420);setTimeout(()=>{const l=$('rbLamp'+net);if(l){l.classList.remove('on');void l.getBoundingClientRect();l.classList.add('on')}},420);setTimeout(()=>{const [cx,cy]=rbMid(.5);rbPuckTo(cx,cy,900)},2600)}
-function rbSkTick(){if((RB.ice!=='game'&&RB.ice!=='pre')||document.hidden||RB.off||$('rb')?.hidden)return;const sk=rbSkaters();if(!sk.length)return;
+function rbSkTick(){try{rbSkTick0()}catch(e){console.error(e)}}
+function rbSkTick0(){if((RB.ice!=='game'&&RB.ice!=='pre')||document.hidden||RB.off||$('rb')?.hidden)return;const sk=rbSkaters();if(!sk.length)return;
  const field=sk.filter(S=>!S.g),gl=sk.filter(S=>S.g);for(const S of gl){if(!S.F.gset){const [x,y]=rbGoalieSpot(!S.o);rbSkMove(S,x,y,900);S.F.gset=1}}
  if(RB.ice==='pre'){rbDrill(field);return}
  RB.gt=(RB.gt||0)+1;if(RB.gt%4===0)for(const S of field){const F=S.F;if(F.hx==null){const [x,y]=rbRinkSpot(F.id);F.hx=x;F.hy=y}const s_=rbScale(F.hy);rbSkMove(S,F.hx+(Math.random()*2-1)*6*s_,Math.max(150,Math.min(212,F.hy+(Math.random()*2-1)*3*s_)),3600,'cubic-bezier(.4,0,.2,1)')}
@@ -1717,7 +1718,8 @@ function rbBubble(F,txt,sub,open,keep){const L=$('rbFrogs');if(!L)return;if(!kee
 function rbNote(p,st){if(st.k==='hurt')return st.why==='IR'?'On IR, resting up':`${st.why}, resting up`;if(st.k==='rest')return 'No game today, chilling';
  if(st.k==='wait')return `${st.vs}${st.t?' · '+new Date(st.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}`;
  if(st.k==='swim')return `${st.vs} · ${st.det||'live'}${st.pts!=null?' · '+f1(st.pts)+' pts':''}`;return `${st.vs} · final ${st.sc||''}${st.pts!=null?' · '+f1(st.pts)+' pts':''}`}
-function renderRB(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked()&&myTeam();el.hidden=!on;if(!on){rbFull(false);return rbStop()}
+function renderRB(){try{renderRB0()}catch(e){console.error('Riverbank',e)}}
+function renderRB0(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked()&&myTeam();el.hidden=!on;if(!on){rbFull(false);return rbStop()}
  $('rbH').textContent=ui.rbOff?'Show':'Hide';$('rb').hidden=!!ui.rbOff;if(ui.rbOff)return rbStop();rbWxFetch();
  const C=rbSky(),W=RB.wx,ice=rbIceNow(),key=C.k+'|'+(W?.k||'')+'|'+ice;RB.ice=ice;
  if(RB.built!==key||!$('rbFrogs')){$('rb').innerHTML=`<div class="rbtop"><button id="rbX" aria-label="Close">✕</button><button class="rbsbp" data-rbx="score" id="rbSB" aria-label="Matchup"></button><span class="rbtr"><button id="rbTilt" class="${ui.rbTilt?'on':''}" aria-label="Tilt to look around">3D</button><button id="rbSnd" aria-label="Sound">${ui.rbMute?'🔇':'🔊'}</button><button id="rbInfo" aria-label="Guide">i</button></span></div><div class="rbsc">${(()=>{const m=rbScene(C,W,ice);return `<svg class="rbbg" viewBox="0 0 400 225" aria-hidden="true">${RB.bgH}</svg><svg viewBox="0 0 400 225" class="rbsvg" role="img" aria-label="The Riverbank">${m}</svg>`})()}
@@ -3310,7 +3312,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797291813';
+const BUILD='1797291884';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
