@@ -734,6 +734,29 @@ def main():
     except Exception as e:
         log.append(f'Injury report failed, keeping the last one: {e}')
 
+    # ---------- jersey numbers (NHL team rosters; last known number kept if a call fails) ----------
+    prev_no = {p['id']: p['no'] for p in (prev.get('players') or []) if p.get('no') is not None}
+    nums = {}
+    try:
+        from concurrent.futures import ThreadPoolExecutor
+        def fetch_ros(t):
+            try:
+                j = json.loads(get(f'https://api-web.nhle.com/v1/roster/{t}/current', tries=2))
+            except Exception:
+                return {}
+            return {x['id']: x.get('sweaterNumber') for grp in ('forwards', 'defensemen', 'goalies') for x in (j.get(grp) or []) if x.get('id')}
+        with ThreadPoolExecutor(8) as ex:
+            for m in ex.map(fetch_ros, sorted({p['t'] for p in players if p.get('t')})):
+                nums.update(m)
+    except Exception as e:
+        log.append(f'Jersey numbers failed: {e}')
+    for p in players:
+        n = nums.get(p.get('nhl'))
+        if n is not None:
+            p['no'] = n
+        elif p['id'] in prev_no:
+            p['no'] = prev_no[p['id']]
+
     # ---------- NHL EDGE tracking (once a day; carried over otherwise) ----------
     prev_edge = {p['id']: p['edge'] for p in (prev.get('players') or []) if p.get('edge')}
     fresh = prev.get('edge_ts') == T and len(prev_edge) > 100

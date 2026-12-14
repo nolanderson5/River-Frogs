@@ -1528,16 +1528,25 @@ function rbSpot(k,i,n,self){const r=(a,b)=>a+Math.random()*(b-a);
  let best=null,bs=-1;for(let a=0;a<80;a++){const right=k==='done'||Math.random()<.62,y=r(right?160:146,211),x=right?r(rbR(y)+20,372):r(46,rbL(y)-24);
   if(!(right?rbOkR(x,y):rbOkL(x,y)))continue;const g=rbGap(x,y,self);if(g>bs){bs=g;best=[x,y]}if(g>=1.15)break}
  return best||(k==='done'?[350,200]:[90,205])}
-function rbFrogSVG(p,st){const tc=TC[p.t]||['#0b1f33','#174a7c'],nm=(p.n.split(' ').slice(1).join(' ')||p.n),lab=nm.length>8?nm.slice(0,7)+'.':nm;
- const glow=st.k==='done'&&st.pts!=null&&st.pts>=(p.pos==='G'?10:8);
+// readable text color on a team color
+const rbInk=c=>{const h=String(c||'').replace('#','');if(h.length<6)return '#fff';const [r,g,b]=[0,2,4].map(k=>parseInt(h.slice(k,k+2),16)/255);return (.299*r+.587*g+.114*b)>.62?'#111':'#fff'};
+// your frogs suit up: helmet + jersey in their NHL team's colors, number on the chest; goalies get pads and a mask
+function rbFrogSVG(p,st){const tc=TC[p.t]||['#2b3a47','#8a98a5'],j1=tc[0],j2=tc[1],ink=rbInk(j1),G=p.pos==='G',nm=(p.n.split(' ').slice(1).join(' ')||p.n),lab=nm.length>9?nm.slice(0,8)+'.':nm,no=p.no!=null?String(p.no):'';
+ const glow=st.k==='done'&&st.pts!=null&&st.pts>=(G?10:8),lw=lab.length*3.05+6;
  return `<g class="rbin">${st.k==='swim'?'<ellipse cx="0" cy="5" rx="11" ry="3" fill="#4c9b47"/><ellipse class="rbrip" cx="0" cy="5" rx="14" ry="3.6"/>':''}${glow?'<circle cx="0" cy="-1" r="15" fill="url(#rbGlow)"/>':''}
-  <g class="rbbody"><ellipse cx="-7.5" cy="3.2" rx="3.8" ry="2.2" fill="#3f8f3a" transform="rotate(-20 -7.5 3.2)"/><ellipse cx="7.5" cy="3.2" rx="3.8" ry="2.2" fill="#3f8f3a" transform="rotate(20 7.5 3.2)"/>
-  <ellipse cx="0" cy="0" rx="8.6" ry="6.4" fill="#5bb54c"/><ellipse cx="0" cy="2" rx="5.6" ry="3.8" fill="#c4e8a6"/><path d="M-6.2 -4.6 Q0 -7.4 6.2 -4.6" stroke="${tc[0]}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <g class="rbbody"><ellipse cx="-7.5" cy="3.6" rx="3.8" ry="2.2" fill="#3f8f3a" transform="rotate(-20 -7.5 3.6)"/><ellipse cx="7.5" cy="3.6" rx="3.8" ry="2.2" fill="#3f8f3a" transform="rotate(20 7.5 3.6)"/>
+  ${G?`<rect x="-10.6" y="1.2" width="4.4" height="6" rx="1.4" fill="#f5f5f2" stroke="${j1}" stroke-width=".7"/><rect x="6.2" y="1.2" width="4.4" height="6" rx="1.4" fill="#f5f5f2" stroke="${j1}" stroke-width=".7"/>`:''}
+  <ellipse cx="0" cy="0" rx="8.6" ry="6.4" fill="#5bb54c"/>
+  <path d="M-8.5 -.4 Q-8.3 -1.6 -6 -1.7 H6 Q8.3 -1.6 8.5 -.4 L8 3.6 Q0 7.6 -8 3.6Z" fill="${j1}"/><path d="M-8.1 2.6 Q0 6.4 8.1 2.6" stroke="${j2}" stroke-width="1.1" fill="none"/>
+  <ellipse cx="-8.6" cy=".8" rx="2" ry="1.7" fill="${j1}"/><ellipse cx="8.6" cy=".8" rx="2" ry="1.7" fill="${j1}"/><path d="M-1.8 -1.7 L0 0 L1.8 -1.7" stroke="${j2}" stroke-width=".8" fill="none"/>
+  ${no?`<text x="0" y="4.3" text-anchor="middle" class="rbno" style="fill:${ink};stroke:${j2}">${esc(no)}</text>`:''}
+  <path d="M-6.4 -4.2 Q0 -9.6 6.4 -4.2 Q0 -6 -6.4 -4.2Z" fill="${j1}"/>
   <circle cx="-3.9" cy="-5.6" r="3" fill="#5bb54c"/><circle cx="3.9" cy="-5.6" r="3" fill="#5bb54c"/><circle cx="-3.9" cy="-5.8" r="2" fill="#fff"/><circle cx="3.9" cy="-5.8" r="2" fill="#fff"/>
-  <circle cx="-3.4" cy="-5.7" r="1" fill="#1b2a1b"/><circle cx="4.4" cy="-5.7" r="1" fill="#1b2a1b"/><path d="M-2.4 .6 Q0 2 2.4 .6" stroke="#2c5e2a" stroke-width=".8" fill="none" stroke-linecap="round"/>
+  <circle cx="-3.4" cy="-5.7" r="1" fill="#1b2a1b"/><circle cx="4.4" cy="-5.7" r="1" fill="#1b2a1b"/><path d="M-2.2 -2.6 Q0 -1.5 2.2 -2.6" stroke="#2c5e2a" stroke-width=".8" fill="none" stroke-linecap="round"/>
+  ${G?'<path d="M-3 -3.6 V-1.6 M0 -3.4 V-1.4 M3 -3.6 V-1.6 M-3.6 -2.6 H3.6" stroke="#cfd5da" stroke-width=".5" fill="none"/>':''}
   ${st.k==='hurt'?'<text class="rbz" x="7" y="-9">z</text><text class="rbz z2" x="10" y="-13">z</text>':''}</g>
   ${st.k==='done'&&st.pts!=null?`<g transform="translate(10,-16)"><line x1="0" y1="6" x2="0" y2="14" stroke="#6b4a2e" stroke-width="1.2"/><rect x="-8" y="-2" width="16" height="9" rx="2" fill="${glow?'#f6d36b':'#efd9b2'}" stroke="#6b4a2e" stroke-width=".7"/><text x="0" y="4.6" text-anchor="middle" class="rbsg">${f1(st.pts)}</text></g>`:''}
-  <text class="rbl" x="0" y="15" text-anchor="middle">${esc(lab)}</text></g>`}
+  <g class="rbtag"><rect x="${(-lw/2).toFixed(1)}" y="9.4" width="${lw.toFixed(1)}" height="7.4" rx="3.7"/><text x="0" y="14.9" text-anchor="middle" class="rbl">${esc(lab)}</text></g></g>`}
 function rbPlace(F,x,y,anim){F.x=x;F.y=y;const s=rbScale(y);F.el.style.transition=anim?'':'none';F.el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${s.toFixed(3)})`);
  F.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`;if(!anim)void F.el.getBBox?.()}
 function rbHop(F,x,y){const fl=x<F.x;F.el.querySelector('.rbbody')?.setAttribute('transform',fl?'scale(-1,1)':'');F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop');rbPlace(F,x,y,true)}
@@ -1699,7 +1708,7 @@ document.addEventListener('click',e=>{const box=e.target.closest('#rb,#rbS');if(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('rb')?.classList.contains('rbfull')&&!$('sheet')?.open&&!$('card')?.open)rbFull(false)});
 addEventListener('hashchange',()=>rbFull(false));
 document.addEventListener('click',e=>{if(e.target.closest('#rbH')){ui.rbOff=!ui.rbOff;save();RB.built='';renderRB();return}
- const f=e.target.closest('[data-rbf]');if(f){const F=RB.frogs[f.dataset.rbf],p=byId[f.dataset.rbf];if(!F||!p)return;F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop');rbBubble(F,p.n,rbNote(p,F.st||rbState(p))+' · tap for card',true)}});
+ const f=e.target.closest('[data-rbf]');if(f){const F=RB.frogs[f.dataset.rbf],p=byId[f.dataset.rbf];if(!F||!p)return;F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop');rbBubble(F,p.n,`${p.no!=null?'#'+p.no+' ':''}${p.t} · ${rbNote(p,F.st||rbState(p))} ›`,true)}});
 setInterval(()=>{try{if(document.visibilityState==='visible'&&!$('rbS')?.hidden&&$('v-trade')?.classList.contains('on'))renderRB()}catch(e){}},30000);
 // ---------- 🏆 Playoff planner (frogsOK): schedules in the fantasy playoff weeks ----------
 function poWeeks(){
@@ -2965,7 +2974,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797284880';
+const BUILD='1797285033';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -3449,7 +3458,7 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 <style>
 .rbw{border-radius:16px;overflow:hidden;box-shadow:0 0 0 .5px var(--line),0 6px 18px rgba(10,30,50,.08)}
 .rbsvg{display:block;width:100%;height:auto}
-.rbf{cursor:pointer}.rbl{font:600 5.9px -apple-system,BlinkMacSystemFont,"Inter",sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(10,25,20,.55);stroke-width:1.8px}
+.rbf{cursor:pointer}.rbl{font:600 5.3px -apple-system,BlinkMacSystemFont,"Inter",sans-serif;fill:#fff;letter-spacing:.1px}.rbtag rect{fill:rgba(14,24,30,.62)}.rbno{font:800 5px -apple-system,BlinkMacSystemFont,"Inter",sans-serif;paint-order:stroke;stroke-width:.7px}
 .rbb.swim{animation:rbBob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .rbb.wait{animation:rbIdle 4s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
 @keyframes rbBob{0%,100%{transform:translate(0,0)}50%{transform:translate(1.5px,1.6px)}}
