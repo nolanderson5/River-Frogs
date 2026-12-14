@@ -1,0 +1,1 @@
+Read AGENTS.md and CLAUDE.md at the repo root before making changes. Key rules: the app is one file (index.html); every index.html change must also set const BUILD and write the same value to version.txt; push to main.
