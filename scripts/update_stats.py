@@ -307,7 +307,7 @@ def main():
     draft = prev.get('draft') or {}
     try:
         url = (f'https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/{ESPN_SEASON}/segments/0/leagues/{LEAGUE_ID}'
-               '?view=mRoster&view=mTeam&view=mMatchupScore&view=mDraftDetail')
+               '?view=mRoster&view=mTeam&view=mMatchupScore&view=mDraftDetail&view=mSettings')
         js = json.loads(get(url, tries=1))
         teams = {}
         for tm in js.get('teams', []):
@@ -537,8 +537,24 @@ def main():
             log.append(f'ESPN projections unavailable: {str(e)[:80]}')
         if teams and owner:
             me = next((n for n in teams.values() if 'riverfrogs' in n.lower().replace(' ', '')), None)
+            # playoff format + each matchup week's real dates (ESPN scoring periods are days; anchor on today's period)
+            po = None
+            try:
+                ss = ((js.get('settings') or {}).get('scheduleSettings')) or {}
+                spn = int(js.get('scoringPeriodId') or 0)
+                pday = lambda i: (today - timedelta(days=spn - int(i))).isoformat()
+                mp = {}
+                for k, v in (ss.get('matchupPeriods') or {}).items():
+                    v = [int(x) for x in v or []]
+                    if v and spn:
+                        mp[str(k)] = [pday(min(v)), pday(max(v))]
+                po = {'teams': ss.get('playoffTeamCount'), 'len': ss.get('playoffMatchupPeriodLength') or 1,
+                      'reg': ss.get('matchupPeriodCount'), 'mp': mp}
+                log.append(f"Playoffs: {po['teams']} teams, rounds of {po['len']} week(s) after week {po['reg']}; {len(mp)} matchup periods dated")
+            except Exception as e:
+                log.append(f'playoff settings failed: {str(e)[:60]}')
             league = {'me': me, 'owner': owner, 'inj': inj, 'matchups': matchups, 'scores': scores, 'weeks': allwk, 'cur': cur,
-                      'teams': tinfo, 'results': results, 'hist': hist}
+                      'teams': tinfo, 'results': results, 'hist': hist, 'po': po or (prev.get('league') or {}).get('po')}
             log.append(f'ESPN: {len(teams)} teams, {len(owner)} rostered players')
         else:
             log.append('ESPN: no roster data (league probably private)')

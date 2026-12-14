@@ -173,6 +173,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div class="sec" id="muS" hidden><div class="box mu" id="mu"></div></div>
  <div class="sec" id="briefS" hidden><div class="brief" id="brief"><h2><span id="bT">Your edge today</span><span id="bD"></span></h2><ul id="myB" class="myb"></ul><div id="lgB"><button class="bm" id="bMore" hidden>Around the league</button><ul id="bL" class="lgl" hidden></ul></div></div></div>
  <div class="sec" id="agmS" hidden><div class="sh"><div><h2>📞 Your Assistant GM</h2><p id="agmP">Working the phones for the Frogs</p></div><button class="link" id="agmGo">GM office ›</button><button class="link" data-wr="1" style="margin-left:10px">🛰️ War Room</button></div><div class="box" id="agm"></div></div>
+ <div class="sec" id="sdS" hidden><div class="sh"><div><h2>🎯 Streamer desk</h2><p>Your scouts and AGM on today’s adds</p></div></div><div class="box" id="sd"></div></div>
  <div class="sec" id="tsS" hidden><div class="sh"><div><h2>Top stories</h2><p>Swipe for more. Tap one for the full story.</p></div><button class="link" data-go="news">See all</button></div><div class="ts" id="ts"></div></div>
  <div class="sec"><div class="sh"><div><h2>Best pickups</h2><p>Top available player at each position</p></div><button class="link" data-go="players" data-wt="wire">See all</button></div><div class="box" id="hAdds"></div><p class="hint" id="hAvail"></p></div>
  <div id="rmS" hidden><div id="hRm"></div></div><div id="hNews" hidden></div>
@@ -327,7 +328,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <section class="view" id="v-trade">
- <div class="seg2" id="tTab" role="group" aria-label="Team sections"><button data-v="roster" aria-pressed="true">Roster</button><button data-v="report">Report</button><button data-v="trades">Trades</button><button data-v="moves">Moves</button></div>
+ <div class="seg2" id="tTab" role="group" aria-label="Team sections"><button data-v="roster" aria-pressed="true">Roster</button><button data-v="report">Report</button><button data-v="trades">Trades</button><button data-v="moves">Moves</button><button data-v="po" id="tPoB" hidden>Playoffs</button></div>
  <div id="tRoster">
   <div class="sec"><div class="sh"><div><h2 id="mineH">Your team</h2><p>Best first at each position. Tap anyone for the full take.</p></div></div><div class="box" id="hMine"></div></div>
   <div class="sec" id="tcS" hidden><div class="sh"><div><h2>Tough calls</h2><p>Hurt or slumping players: hold or cut?</p></div></div><div class="box" id="tc"></div></div>
@@ -343,6 +344,9 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
   <div class="tside"><h3>You give</h3><div class="box"><div id="tg"></div><input class="tadd" id="ag" list="names" placeholder="+ Add a player" aria-label="Add player you give"></div></div>
   <div class="tside"><h3>You get</h3><div class="box"><div id="tt"></div><input class="tadd" id="at" list="names" placeholder="+ Add a player" aria-label="Add player you get"></div></div>
   <div class="verdict" id="tv"></div>
+ </div>
+ <div id="tPO" hidden>
+  <div class="sec"><div class="sh"><div><h2>🏆 Playoff planner</h2><p>Frogs HQ: who plays the most in the fantasy playoffs</p></div></div><div id="po"></div></div>
  </div>
  <div id="tMoves" hidden>
   <div class="sec" id="mcS" hidden><div class="sh"><div><h2>🧾 Move report card</h2><p>Every add, drop and trade, graded by what happened next</p></div><button class="link" id="mcLB">League ›</button></div><div class="box" id="mc"></div></div>
@@ -1301,6 +1305,101 @@ function lgInfo(){const sc=ui.sc||{},sk=sc.sk||{},go=sc.go||{},lab={G:'Goal',A:'
  const T=league.teams||{},mgrs=Object.keys(T).sort((a,b)=>(T[a].seed||99)-(T[b].seed||99)).map(n=>`<div class="lgr">${tlogo(n)}<div class="who"><b>${esc(TT(n))}</b><span>${esc((T[n].mgr||[]).join(' & '))}</span></div></div>`).join('');
  return sec('Ode to Pain','12 teams · head-to-head points · keeper league',`<div class="box"><ul class="myb" style="padding:10px 14px"><li><b>Season:</b> ${Object.keys(league.weeks||{}).length} matchup weeks, Monday to Sunday.</li><li><b>Keepers:</b> 2 per team. Keeping a player costs a pick 2 rounds earlier than the round he went in. Undrafted pickups count as round 22. Rounds 1–2 can’t be kept. Keeper value stays with the player when he’s traded or picked up.</li><li><b>Adds:</b> 5 per week.</li></ul></div>`)+sec('Skater scoring','',`<div class="box">${rows(sk)}</div>`)+sec('Goalie scoring','',`<div class="box">${rows(go)}</div>`)+sec('Managers','',`<div class="box">${mgrs}</div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('#lgW button,#lgAF button,#lgR button');if(!b)return;const id=b.parentNode.id;if(id==='lgW')ui.lgw=+b.dataset.v;if(id==='lgAF')ui.lgaf=b.dataset.v;if(id==='lgR')ui.lgr=+b.dataset.v;save();renderLeague()});
+// ---------- 🎯 Streamer desk (frogsOK): today's add-or-hold call from the scouts + AGM ----------
+const ADDS_WK=5;
+function addsUsed(){const mt=myTeam();if(!mt)return 0;const mon=ymd(mondayOf(new Date()));return allMoves().filter(m=>m.type==='add'&&TT(m.team)===TT(mt)&&m.d>=mon).length}
+const sdBack=(p,d)=>!(hurt(p)&&!(injOf(p)?.ret&&d>=injOf(p).ret));
+function sdOpen(d,tms,out){const pf=myActive().filter(p=>tms.has(p.t)&&!out.has(p.id)&&sdBack(p,d));const nF=pf.filter(p=>p.pos==='F').length,nD=pf.filter(p=>p.pos==='D').length,nG=pf.filter(p=>p.pos==='G').length;
+ return {F:Math.max(0,9-nF),D:Math.max(0,5-nD),U:Math.max(0,1-Math.max(0,nF-9)-Math.max(0,nD-5)),G:Math.max(0,2-nG)}}
+const sdFits=(o,pos)=>pos==='G'?o.G>0:(o[pos]>0||o.U>0);
+const sdN=o=>o.F+o.D+o.U+o.G;
+function renderSD(){
+ const on=frogsOK()&&linked();$('sdS').hidden=!on;if(!on)return;
+ const days=allDays(),now=Date.now(),T=ymd(new Date()),sun=ymd(new Date(mondayOf(new Date()).getTime()+6*864e5));
+ const today=days.find(x=>x.d===T),started=today?.t0&&now>=new Date(today.t0).getTime();
+ const tgt=days.find(x=>x.d>=T&&x.g?.length&&!(x.d===T&&started)),dn=d=>d===T?'tonight':pdate(d).toLocaleDateString(undefined,{weekday:'long'});
+ const used=addsUsed(),left=Math.max(0,ADDS_WK-used);
+ if(!tgt){$('sd').innerHTML=`<div class="empty">No NHL games coming up. Nothing to stream.</div>`;return}
+ const D0=tgt.d,tms=new Set(tgt.g.flat()),newWeek=D0>sun;
+ // play-or-sit: morning research (ai.json gtd) first, then injury report
+ const G=D.gtd&&D.gtd.date===D0?D.gtd.players||{}:{};
+ const qs=P.filter(p=>status(p)==='mine'&&!isIR(p)&&tms.has(p.t)&&(G[p.id]||injTag(p))).map(p=>{const g=G[p.id];const call=g?.play||(hurt(p)&&sdBack(p,D0)===false?'out':'unsure');
+  return {p,call,why:g?.why||`${injTag(p)||'Status unclear'} on the injury report. No word from the morning check yet.`,url:g?.url,res:!!g}});
+ const out=new Set(qs.filter(q=>q.call==='out').map(q=>q.p.id));
+ const o=sdOpen(D0,tms,out),nO=sdN(o);
+ // rest of this matchup week: nights with open spots
+ const wk=days.filter(x=>x.d>=D0&&x.d<=ymd(new Date(mondayOf(pdate(D0)).getTime()+6*864e5))&&x.g?.length).map(x=>{const s=new Set(x.g.flat());return {d:x.d,s,o:sdOpen(x.d,s,x.d===D0?out:new Set())}});
+ const openNights=wk.filter(x=>sdN(x.o)>0);
+ const lf=newWeek?ADDS_WK:left;
+ // candidates: available, healthy, playing on the target day in a spot you can fill; value = rest of the week in open spots
+ const cand=P.filter(p=>status(p)==='free'&&!hurt(p)&&tms.has(p.t)&&p.gp>=(p.pos==='G'?5:6)&&sdFits(o,p.pos)).map(p=>{const per=p.proj*(p.pos==='G'?(p.sp||.5):1);let v=0,g=0;for(const x of wk)if(x.s.has(p.t)&&sdFits(x.o,p.pos)){v+=per;g++}return {p,per,v,g}}).sort((a,b)=>b.v-a.v||b.per-a.per).slice(0,3);
+ // the call
+ const rank=[...openNights].sort((a,b)=>sdN(b.o)-sdN(a.o)||(a.s.size-b.s.size)),top=rank.slice(0,lf).map(x=>x.d);
+ let call,cls,why;
+ if(!lf){call='Hold';cls='a-sell';why=`All ${ADDS_WK} adds are used this week. They reset Monday.`}
+ else if(!nO){call='Hold';cls='a-sell';why=`Your lineup is full ${dn(D0)}${qs.some(q=>q.call==='unsure')?', as long as the question marks below play':''}. ${openNights.length?`Save adds for ${openNights.slice(0,3).map(x=>dn(x.d)).join(', ')}, when you have open spots.`:'No open spots the rest of the week either.'}`}
+ else if(!cand.length||cand[0].per<(cand[0].p.pos==='G'?1.5:1.2)){call='Hold';cls='a-sell';why=`You have ${pl(nO,'open spot')} ${dn(D0)}, but nobody available is worth an add.`}
+ else if(lf>=openNights.length){call='Use it';cls='a-add';why=`You have ${pl(lf,'add')} left and only ${pl(openNights.length,'night')} with open spots, so there’s no reason to save them.`}
+ else if(top.includes(D0)){call='Use it';cls='a-add';why=`${dn(D0)[0].toUpperCase()+dn(D0).slice(1)} is one of your best nights to stream (${pl(nO,'open spot')}). You have ${pl(lf,'add')} left for ${pl(openNights.length,'night')} with gaps.`}
+ else{call='Lean hold';cls='a-sell';why=`Only ${pl(nO,'open spot')} ${dn(D0)}. Your bigger gaps come ${rank.slice(0,lf).map(x=>dn(x.d)).join(', ')}, and you have ${pl(lf,'add')} left.`}
+ const t0=tgt.t0?new Date(tgt.t0):null,cut=t0?`${D0===T?'':pdate(D0).toLocaleDateString(undefined,{weekday:'short'})+' '}${tm(t0)}${tgt.f0?` (${tgt.f0.join(' @ ')})`:''}`:'';
+ const posTxt=[['F','F'],['D','D'],['U','UTIL'],['G','G']].filter(([k])=>o[k]>0).map(([k,l])=>`${o[k]} ${l}`).join(' · ');
+ const icon={in:'✅',unsure:'❓',out:'⛔'},word={in:'Expected in',unsure:'Unsure',out:'Expected out'};
+ const scoutNote=x=>{const p=x.p,b=[];if(p.pos!=='G'&&p.pp?.u)b.push(p.pp.u==='PP1'?'on the top power play':`on ${p.pp.u}`);if(p.pos!=='G'&&p.recPpg!=null&&p.ppg){const r=p.recPpg/p.ppg;if(r>=1.25)b.push(`hot: ${f1(p.recPpg)} pts a game over two weeks`);else if(r<=.75)b.push(`cooled off lately (${f1(p.recPpg)} pts a game)`)}if(p.pos==='G')b.push(`starts about ${Math.round((p.sp||.5)*100)}% of games`);b.push(`${pl(x.g,'game')} in your open spots this week`);return b.join(' · ')};
+ $('sd').innerHTML=`<div class="gs"><span><b>${newWeek?'Next week':'This week'}:</b> ${newWeek?`${ADDS_WK} adds`:`${used} of ${ADDS_WK} adds used`} <span class="mute">· ${pl(openNights.length,'night')} left with open spots</span></span><span class="act ${cls}">${call}</span></div>
+ <p class="sdw"><b>📞 AGM:</b> ${esc(why)}${cut&&call!=='Hold'?` Make the add before the first puck drop, ${esc(cut)}.`:''}</p>
+ <div class="gs"><span><b>${dn(D0)[0].toUpperCase()+dn(D0).slice(1)}:</b> ${tgt.g.length} NHL games · ${nO?`open: ${posTxt}`:'no open spots'}</span></div>
+ ${qs.length?`<div class="lh sdl"><span>Play or sit</span></div>`+qs.map(q=>`<div class="sdq">${icon[q.call]} <a data-id="${esc(q.p.id)}">${esc(q.p.n)}</a> <span class="mute">${word[q.call]}</span><br><small>${esc(q.why)}${q.url?` <a href="${esc(q.url)}" target="_blank" rel="noopener">Source ↗</a>`:''}</small></div>`).join(''):''}
+ ${cand.length&&call!=='Hold'?`<div class="lh"><span></span><span>Scouts’ streamers for ${esc(dn(D0))}</span><span>Week</span></div>`+cand.map(x=>`<button class="row sdr" data-id="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span>${actH(x.p)}</span><span class="meta">${esc(x.p.t)} · ${esc(scoutNote(x))}</span></span><span class="val"><b>${f1(x.v)}</b><small class="mute">proj pts</small></span></button>`).join(''):''}
+ <p class="hint" style="margin:8px 14px 10px">The desk only informs: it counts your open lineup spots, adds left and the morning play-or-sit check. Your call.${D.gtd?.date&&D.gtd.date!==D0?' The morning play-or-sit check hasn’t run for this day yet.':''}</p>`;
+}
+
+// ---------- 🏆 Playoff planner (frogsOK): schedules in the fantasy playoff weeks ----------
+function poWeeks(){
+ const po=league?.po,W=league?.weeks||{},w1=D.season?.w1,reg=po?.reg||Math.max(0,...Object.keys(W).map(Number));if(!w1||!reg)return null;
+ const curCalc=Math.round((mondayOf(new Date())-pdate(w1))/6048e5)+1,off=linked()&&league.cur?league.cur-curCalc:0;
+ const monN=n=>ymd(new Date(pdate(w1).getTime()+(n-1-off)*6048e5)),last=allDays().at(-1)?.d;
+ let wk=[];const est=!(po?.mp&&Object.keys(po.mp).some(k=>+k>reg));
+ if(!est)wk=Object.keys(po.mp).map(Number).filter(k=>k>reg).sort((a,b)=>a-b).map(k=>({n:k,a:po.mp[k][0],b:po.mp[k][1]}));
+ else for(let n=reg+1;n<=reg+4;n++){const a=monN(n);if(last&&a>last)break;wk.push({n,a,b:ymd(new Date(pdate(a).getTime()+6*864e5))})}
+ if(!wk.length)return null;
+ const len=Math.max(1,po?.len||1),rounds=[];wk.forEach((w,i)=>{const r=Math.floor(i/len);(rounds[r]=rounds[r]||{r:r+1,weeks:[],a:w.a,b:w.b}).weeks.push(w.n);rounds[r].b=w.b});
+ for(const R of rounds){R.days={};R.tg={};for(const x of allDays()){if(x.d<R.a||x.d>R.b||!x.g?.length)continue;const s=new Set(x.g.flat());R.days[x.d]=s;for(const t of s)R.tg[t]=(R.tg[t]||0)+1}}
+ return {rounds,est,teams:po?.teams,reg};
+}
+function poProj(roster,days){let tot=0;for(const d of Object.keys(days)){const play=roster.filter(p=>days[d].has(p.t)&&sdBack(p,d));
+ const F=play.filter(p=>p.pos==='F').map(p=>p.proj).sort((a,b)=>b-a),Dd=play.filter(p=>p.pos==='D').map(p=>p.proj).sort((a,b)=>b-a),Gg=play.filter(p=>p.pos==='G').map(p=>p.proj*(p.sp||.5)).sort((a,b)=>b-a);
+ const u=[...F.slice(9),...Dd.slice(5)].sort((a,b)=>b-a).slice(0,1),s=a=>a.reduce((x,y)=>x+y,0);tot+=s(F.slice(0,9))+s(Dd.slice(0,5))+s(u)+s(Gg.slice(0,2))}return tot}
+function renderPO(){
+ const on=frogsOK()&&linked();$('tPoB').hidden=!on;if(!on){if(ui.tt==='po')ttab('roster');return}
+ if(ui.tt!=='po')return;
+ const W=poWeeks(),el=$('po');if(!W){el.innerHTML='<div class="empty">The playoff weeks aren’t in the schedule yet.</div>';return}
+ const R=W.rounds,mt=myTeam(),rng=r=>`${nice(r.a)}–${nice(r.b)}`,gOf=(p,r)=>r.tg[p.t]||0,tot=p=>R.reduce((a,r)=>a+gOf(p,r),0);
+ const per=p=>p.proj*(p.pos==='G'?(p.sp||.5):1),ppts=p=>R.reduce((a,r)=>a+Object.keys(r.days).filter(d=>r.days[d].has(p.t)&&sdBack(p,d)).length*per(p),0);
+ // every team's lineup projection for each round
+ const tms=teams(),roster=t=>active(P.filter(p=>league.owner[p.id]===t));
+ const pr=R.map(r=>{const v=tms.map(t=>[t,poProj(roster(t),r.days)]).sort((a,b)=>b[1]-a[1]);return {mine:v.find(x=>x[0]===mt)?.[1]||0,rk:v.findIndex(x=>x[0]===mt)+1,avg:v.reduce((a,x)=>a+x[1],0)/v.length}});
+ const meT=league.teams?.[mt],seed=meT?.seed,nT=W.teams;
+ const mine=P.filter(p=>status(p)==='mine').map(p=>({p,g:R.map(r=>gOf(p,r)),t:tot(p),v:ppts(p)})).sort((a,b)=>b.v-a.v);
+ const avgG=mine.length?mine.reduce((a,x)=>a+x.t,0)/mine.length:0;
+ const lightR=mine.filter(x=>x.t<=avgG-1.5&&x.p.proj>0).slice(0,4);
+ const nhl=Object.keys(R.reduce((a,r)=>Object.assign(a,r.tg),{})).map(t=>[t,R.reduce((a,r)=>a+(r.tg[t]||0),0)]).sort((a,b)=>b[1]-a[1]);
+ const best=nhl.filter(x=>x[1]===nhl[0][1]).map(x=>x[0]),worst=nhl.filter(x=>x[1]===nhl.at(-1)[1]).map(x=>x[0]);
+ const fa=P.filter(p=>status(p)==='free'&&p.gp>=(p.pos==='G'?5:6)&&!(hurt(p)&&!injOf(p)?.ret)).map(p=>({p,g:R.map(r=>gOf(p,r)),t:tot(p),v:ppts(p)})).sort((a,b)=>b.v-a.v).slice(0,8);
+ const cell=(g,r)=>{const n=Object.keys(r.days).length,hi=n>=6?4:3;return `<i class="${g>=hi?'hi':g<=hi-2?'lo':''}">${g}</i>`};
+ const hdr=`<div class="poh"><span></span><span>Player</span>${R.map(r=>`<span>R${r.r}</span>`).join('')}<span>Pts</span></div>`;
+ const rowH=x=>`<button class="por" data-id="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span>${actH(x.p)}</span><span class="meta">${esc(x.p.t)}</span></span>${x.g.map((g,i)=>cell(g,R[i])).join('')}<b>${Math.round(x.v)}</b></button>`;
+ el.innerHTML=`<div class="box"><ul class="myb" style="padding:10px 14px">
+  <li><b>Playoff weeks:</b> ${R.map(r=>`Round ${r.r} = ${r.weeks.length>1?'weeks '+r.weeks.join('–'):'week '+r.weeks[0]} (${rng(r)})`).join(' · ')}${W.est?'. <span class="mute">Estimated until ESPN’s playoff settings load with the next stats refresh.</span>':''}</li>
+  ${seed?`<li><b>Right now:</b> ${ordn(seed)} seed${nT?`, and the top ${nT} make it`:''}. ${nT?(seed<=nT?'You’re in.':`You’re ${seed-nT} spot${seed-nT===1?'':'s'} out.`):''}</li>`:''}
+  ${R.map((r,i)=>`<li><b>Round ${r.r}:</b> your lineup projects about ${Math.round(pr[i].mine)} pts, ${ordn(pr[i].rk)} of ${tms.length} teams (league average ${Math.round(pr[i].avg)}).</li>`).join('')}
+  <li><b>Best NHL schedules:</b> ${best.slice(0,8).join(', ')} (${nhl[0][1]} games). <b>Lightest:</b> ${worst.slice(0,8).join(', ')} (${nhl.at(-1)[1]}).</li>
+  ${lightR.length?`<li><b>Light playoff schedules on your roster:</b> ${lightR.map(x=>`<a data-id="${esc(x.p.id)}">${esc(x.p.n)}</a> (${x.t})`).join(', ')}. Your team averages ${f1(avgG)} games.</li>`:''}
+ </ul></div>
+ <div class="sec"><div class="sh"><div><h2>Your roster</h2><p>Games each playoff round and projected playoff points. Green = busy week, red = light week.</p></div></div><div class="box po" style="--poc:repeat(${R.length},26px)">${hdr}${mine.map(rowH).join('')}</div></div>
+ <div class="sec"><div class="sh"><div><h2>Built for the playoffs</h2><p>Available players with the most projected playoff points. Good stash or trade targets as March gets close.</p></div></div><div class="box po" style="--poc:repeat(${R.length},26px)">${hdr}${fa.map(rowH).join('')||'<div class="empty">Nobody stands out yet.</div>'}</div></div>
+ <p class="hint">Projections use today’s numbers and skip injured players until their return date, so they’ll move as the season goes.</p>`;
+}
 // ---------- History (history.json from the free history bot) ----------
 function seasonDetail(S,mine,key){const done=S.filter(s=>s.teams?.length);if(!done.length)return '';
  const yr=done.some(s=>s.yr===ui.hy)?ui.hy:done[0].yr,s=done.find(x=>x.yr===yr),ys=y=>`${y-1}–${String(y).slice(-2)}`;
@@ -1389,7 +1488,7 @@ function renderPuck(){
  else el.innerHTML=`<div class="pt"><b>Live</b><span>${tm(t0)}</span></div><div class="px"><strong><i class="live"></i>Today’s games have started</strong>Pickups now mostly help tomorrow. ${nx}</div>`;
 }
 setInterval(()=>{if(D&&$('v-home').classList.contains('on'))renderPuck()},60000);
-function renderHome(){if(!HIST&&!HISTp)loadHist().then(h=>{if(h?.seasons?.length)refresh()});try{renderHi()}catch(e){}renderPuck();renderBrief();renderMatchup();renderReport();
+function renderHome(){if(!HIST&&!HISTp)loadHist().then(h=>{if(h?.seasons?.length)refresh()});try{renderHi()}catch(e){}renderPuck();renderBrief();renderMatchup();renderReport();try{renderSD()}catch(e){console.error(e)}
  $('mineH').textContent=myTeam()||'Your team';
  const pri=p=>(action(p)?.[0]==='add'?2:0)+p.form,pick=(k,n)=>P.filter(p=>p.pos===k&&status(p)==='free'&&!hurt(p)&&p.gp>=6).sort((a,b)=>pri(b)-pri(a)).slice(0,n);
  $('hAdds').innerHTML=listH([...pick('F',2),...pick('D',1),...pick('G',1)],true)||'<div class="empty">No available players found.</div>';
@@ -1888,7 +1987,7 @@ function teamEval(){
   ${ups.length?`<div class="sh" style="margin-top:16px"><div><h2>Upgrades on waivers</h2><p>Clear upgrades over your weakest droppable player. Keepers and young risers are never suggested as drops.</p></div></div><div class="box">${ups.slice(0,4).map(u=>`<div class="tp" data-id="${esc(u.fa.id)}" style="cursor:pointer"><span><b>Add ${esc(u.fa.n)}</b> <span class="mute">${esc(u.fa.t)}</span><br><span class="mute" style="font-size:12.5px">${u.worst?`Drop ${esc(u.worst.n)} · +${f1(u.g)} pts/game`:`Fills an open ${POSW[u.fa.pos].replace(/s$|men$/,m=>m==='men'?'man':'')} spot · ${f1(u.fa.ppg)} pts/game`}${u.fa.gw?` · ${u.fa.gw} gm this wk`:''}</span></span><span class="act a-add">Add</span></div>`).join('')}</div>`:''}
   ${flags.length?`<div class="sh" style="margin-top:16px"><div><h2>Roster alerts</h2></div></div><div class="box">${flags.slice(0,6).map(([c,l,p,t])=>`<div class="fl" data-id="${esc(p.id)}" style="cursor:pointer"><span class="act ${c}">${l}</span><span><b>${esc(p.n)}</b> — ${esc(t)}</span></div>`).join('')}</div>`:''}`;
 }
-function renderTrade(){teamEval();renderFinder();renderMoves();try{renderMC()}catch(e){console.error(e)}
+function renderTrade(){teamEval();renderFinder();renderMoves();try{renderMC()}catch(e){console.error(e)}try{renderPO()}catch(e){console.error(e)}
  const li=(id,side)=>{const p=byId[id];return p?`<div class="tp"><span><b>${esc(p.n)}</b><br><span class="mute" style="font-size:12.5px">${esc(p.t)} · ${f1(p.ppg)} pts/g · ~${Math.round(p.ros)} pts left</span></span><button data-rm="${esc(id)}" data-s="${side}" aria-label="Remove ${esc(p.n)}">Remove</button></div>`:''};
  $('tg').innerHTML=ui.give.map(i=>li(i,'give')).join('');$('tt').innerHTML=ui.get.map(i=>li(i,'get')).join('');
  const sum=(a,k)=>a.map(i=>byId[i]).filter(Boolean).reduce((s,p)=>s+p[k],0),g=sum(ui.give,'rosv'),t=sum(ui.get,'rosv'),net=t-g;
@@ -2371,12 +2470,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('#gDay button');i
 $('wkSel').addEventListener('change',e=>{ui.wk=e.target.value;renderPlanner();save()});
 $('teamSel').addEventListener('change',e=>{ui.team=e.target.value||null;refresh()});chip('wFil','wfil',renderWaivers);chip('pF','pf',renderPlayers);chip('pS','ps',renderPlayers);
 const ntab=v=>{setP('nTab',v);$('nNews').hidden=v!=='news';$('nPP').hidden=v!=='pp';$('nGS').hidden=v!=='gs';$('nRM').hidden=v!=='rm'};
-const ttab=v=>{ui.tt=v;setP('tTab',v);$('tRoster').hidden=v!=='roster';$('tReport').hidden=v!=='report';$('tTrades').hidden=v!=='trades';$('tMoves').hidden=v!=='moves';save()};
+const ttab=v=>{ui.tt=v;setP('tTab',v);$('tRoster').hidden=v!=='roster';$('tReport').hidden=v!=='report';$('tTrades').hidden=v!=='trades';$('tMoves').hidden=v!=='moves';$('tPO').hidden=v!=='po';save();if(v==='po')try{renderPO()}catch(e){console.error(e)}};
 const pltab=v=>{ui.pl=v;setP('plTab',v);$('wWire').hidden=v!=='fa';$('plAll').hidden=v!=='all';$('wPlan').hidden=v!=='st';$('wWatch').hidden=v!=='wl';if(v==='wl')renderWatch();save()};
 const wtab=v=>pltab(v==='plan'?'st':'fa');
 $('tTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ttab(b.dataset.v)});
 $('plTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pltab(b.dataset.v)});
-ttab(['roster','report','trades','moves'].includes(ui.tt)?ui.tt:'roster');
+ttab(['roster','report','trades','moves','po'].includes(ui.tt)?ui.tt:'roster');
 chip('mvF','mvf',renderMoves);pltab(['fa','all','st'].includes(ui.pl)?ui.pl:'fa');
 $('bMore').addEventListener('click',()=>{$('brief').classList.toggle('open');renderBrief()});
 chip('wpPos','wpos',renderWaivers);
@@ -2423,12 +2522,12 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797116588';
+const BUILD='1797258263';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
  // AI-written keys (news, lines, goalies, rumors, briefing, experts, write-ups) live in ai.json so they never collide with the stats bot
- AI_TS=ai?.ts||'';if(ai)for(const k of ['lines','linechg','news','goalies','rumors','briefing','experts','pnotes','injx'])if(ai[k]!=null)d[k]=ai[k];
+ AI_TS=ai?.ts||'';if(ai)for(const k of ['lines','linechg','news','goalies','rumors','briefing','experts','pnotes','injx','gtd'])if(ai[k]!=null)d[k]=ai[k];
  // line combos come from the free lines bot (Daily Faceoff, several times a day)
  mergeLines(d,lb);
  D=d;P=d.players||[];byId=Object.fromEntries(P.map(p=>[p.id,p]));league=d.league;W={...W0,...(d.weights||{})};applyLines();weeks();
@@ -2843,6 +2942,18 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 [data-skin=hud][data-tone=day] #boot.on{background:radial-gradient(120% 70% at 50% 0%,#16304f 0%,#0a1626 55%,#070f1b 100%)}
 [data-skin=hud][data-tone=day] .mu{--ink:#eaf2f8;--ink2:#b5c6d6;--mute:#8aa0b5;--line:rgba(170,198,224,.14);--soft:rgba(170,198,224,.08);--amber:#f5b841;color:#eaf2f8}
 [data-skin=hud][data-tone=day] .mu .mdopen{color:#8cc4ff}
+</style>
+<style>
+.sdw{margin:0;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
+.sdq{padding:9px 14px;border-bottom:1px solid var(--line);font-size:14px}.sdq small{color:var(--mute);font-size:12.5px}
+.sdl{grid-template-columns:1fr;text-align:left}
+.sdr .meta{white-space:normal;overflow:visible;text-overflow:clip}
+.poh,.por{display:grid;grid-template-columns:40px minmax(0,1fr) var(--poc,repeat(4,26px)) 38px;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.poh{font-size:11px;font-weight:600;color:var(--mute);text-align:center}.poh span:nth-child(2){text-align:left}
+.por{width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;color:inherit;font:inherit}
+.por i{font-style:normal;text-align:center;font-size:13px;border-radius:6px;padding:2px 0;background:var(--soft)}
+.por i.hi{background:rgba(19,138,82,.16);color:#138a52;font-weight:700}.por i.lo{background:rgba(214,69,65,.14);color:#c23b37;font-weight:700}
+.por>b{text-align:right}
 </style>
 </body>
 </html>
