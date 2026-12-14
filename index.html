@@ -1542,13 +1542,13 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
   <linearGradient id="rbMtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${S(C.m1,.12)}"/><stop offset="1" stop-color="${S(C.m1,-.06)}"/></linearGradient>
   <filter id="rbDof" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation=".5"/></filter><filter id="rbDof2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter><clipPath id="rbRC"><path d="${RB_RIVER}"/></clipPath><clipPath id="rbOC"><circle cx="9" cy="9" r="7"/></clipPath>
   <linearGradient id="rbHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night?'#3a4f7a':'#ffffff'}" stop-opacity="0"/><stop offset="1" stop-color="${night?'#3a4f7a':'#ffffff'}" stop-opacity="${night?.35:.42}"/></linearGradient><radialGradient id="rbFrogG" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#86d873"/><stop offset=".55" stop-color="#5bb54c"/><stop offset="1" stop-color="#3f8f3a"/></radialGradient><radialGradient id="rbGlow"><stop offset="0" stop-color="#ffe27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
- <rect x="-80" y="-140" width="560" height="140" fill="${sky1}"/><rect x="-80" width="560" height="140" fill="url(#rbSky)"/><g id="rbPar1">${stars}${sun}
+ <rect x="-80" y="-700" width="560" height="700" fill="${sky1}"/><rect x="-80" width="560" height="140" fill="url(#rbSky)"/><g id="rbPar1">${stars}${sun}
  <g class="rbclouds">${clouds}</g>${birds}</g><g id="rbPar2" opacity=".92">${lfar}
  <path d="M120 128 L160 92 L178 104 L200 80 L224 106 L246 90 L290 128Z" fill="url(#rbMtn)"/><path d="M160 92 L178 104 L170 118Z M200 80 L224 106 L211 120Z M246 90 L290 128 L266 128 L252 108Z" fill="${S(C.m1,-.16)}"/>
  <path d="M193 89 L200 80 L208 90 L204 88 L200 91 L196 88Z M154 98 L160 92 L166 96 L162 96 L160 98 L157 97Z M241 95 L246 90 L251 94 L248 94 L246 96 L243 95Z" fill="#fff" opacity="${wk==='snow'?.95:.8}"/>
  <path d="M100 130 L150 106 L190 124 L230 108 L270 122 L310 104 L350 130Z" fill="${C.m2}"/><path d="M150 106 L190 124 L168 124Z M230 108 L270 122 L248 124Z M310 104 L350 130 L326 130Z" fill="${S(C.m2,-.14)}"/></g><rect x="-40" y="88" width="480" height="48" fill="url(#rbHaze)" pointer-events="none"/><!--rbcut-->
  ${Array.from({length:34},(_,i)=>`<circle cx="${96+i*7.3}" cy="${127.5+((i*5)%3)}" r="${4.4+((i*7)%3)}" fill="${S(C.tr,-.22-((i%3)*.04))}"/>`).join('')}
- <path d="M0 132 Q100 118 200 128 T400 126 V225 H0Z" fill="${C.g1}"/><path d="M-80 222 H139 L126 330 H-80Z M321 222 H480 V330 H340Z" fill="${C.g2}"/><path d="M138 224 L322 224 L344 330 L124 330Z" fill="${ice?(night?'#6f93ad':'#bfe2f1'):C.w2}"/>
+ <path d="M0 132 Q100 118 200 128 T400 126 V225 H0Z" fill="${C.g1}"/><path d="M-80 222 H139 L112 700 H-80Z M321 222 H480 V700 H370Z" fill="${C.g2}"/><path d="M138 224 L322 224 L370 700 L112 700Z" fill="${ice?(night?'#6f93ad':'#bfe2f1'):C.w2}"/>
  ${tree(150,132,.55,C.tr,C.tr2)}${tree(170,130,.45,C.tr2,C.tr)}${tree(236,131,.5,C.tr,C.tr2)}${tree(262,134,.62,C.tr2,C.tr)}${tree(292,136,.7,C.tr,C.tr2)}${tree(118,138,.7,C.tr2,C.tr)}
  ${bridge}
  <path d="M0 140 Q80 132 170 140 L188 129 C176 150 168 160 156 178 C146 196 144 212 138 225 H0Z" fill="${C.g2}"/><path d="M0 172 Q60 164 120 176 Q80 196 0 200Z" fill="${S(C.g2,.08)}" opacity=".6"/>
@@ -1562,7 +1562,7 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
  ${snowCap?`<path d="M0 140 Q80 132 170 140 L188 129 C176 150 168 160 156 178 C146 196 144 212 138 225 H0Z" fill="#fff" opacity="${snowCap}"/><path d="M216 129 C246 146 282 156 282 172 C282 188 300 206 322 225 H400 V134 Q300 128 216 129Z" fill="#fff" opacity="${snowCap}"/>`:''}
  ${pier}${bush(300,150,.8)}${bush(340,170,1)}${flowers}${xtree}${snowman}
  ${rbPath(C)}${bigL}${bigR}${hut}${bush(104,160,.9)}${bush(8,200,1.2)}${rbProps(C,ice,night||dusk)}${rbSign()}<g id="rbHutM"></g>${flies}`
- +`${ice==='pre'?'<g id="rbDrill"></g>':''}${ice==='game'?'<g id="rbPuck"><ellipse rx="1.9" ry=".9" fill="#111"/><ellipse cy="-.3" rx="1.9" ry=".6" fill="#333"/></g>':''}<g id="rbOppL"></g><g id="rbFrogs"></g><g id="rbFx2"></g>${rbFg(C)}${fog}${flash}${C.k==='day'?'':`<rect x="-80" y="-40" width="560" height="305" fill="${C.k==='dawn'?'#ff9a5c':dusk?'#8a4fc0':'#0b1440'}" opacity="${C.k==='dawn'?.08:dusk?.1:.16}" pointer-events="none"/>`}`;
+ +`${ice==='pre'?'<g id="rbDrill"></g>':''}${ice==='game'?'<g id="rbPuck"><ellipse rx="1.9" ry=".9" fill="#111"/><ellipse cy="-.3" rx="1.9" ry=".6" fill="#333"/></g>':''}<g id="rbOppL"></g><g id="rbFrogs"></g><g id="rbFx2"></g>${rbFg(C)}${fog}${flash}${C.k==='day'?'':`<rect x="-80" y="-700" width="560" height="1400" fill="${C.k==='dawn'?'#ff9a5c':dusk?'#8a4fc0':'#0b1440'}" opacity="${C.k==='dawn'?.08:dusk?.1:.16}" pointer-events="none"/>`}`;
  const cut=all.indexOf('<!--rbcut-->');RB.bgH=all.slice(0,cut);return all.slice(cut)}
 // ---------- frogs ----------
 // ---------- lived-in: path, woodpile, mailbox, practice net, canoe, fishing rod, fire pit; wildlife; blurry foreground for depth ----------
@@ -1946,7 +1946,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-rbwatch]'))ret
 var RBC={cx:200,cy:112.5,z:1,anim:0,iner:0,ptr:new Map(),vx:0,vy:0,moved:false,drag:false,lastTap:0};
 const rbIsFull=()=>!!$('rb')?.classList.contains('rbfull');
 function rbVp(){const s=$('rb')?.querySelector('.rbsc');return {w:s?.clientWidth||400,h:s?.clientHeight||225}}
-function rbCamLim(){const v=rbVp(),a=v.w/v.h;return {a,zf:a>=1.2?225*a/400:.8,zx:4.6}}
+function rbCamLim(){const v=rbVp(),a=v.w/v.h;return {a,zf:225*a/400,zx:4.6}}
 // parallax: sky and mountains lag behind the camera so the bank feels close and the peaks far away
 function rbPar(){if(rbIsFull())rbCamApply()}
 function rbLod(){const w=$('rb');if(!w)return;const z=rbIsFull()?RBC.z:0,l=z<1.5?0:z<2.4?1:2;if(w.dataset.lod!==String(l)){w.dataset.lod=l;w.classList.toggle('rbL0',l===0);w.classList.toggle('rbL1',l===1);w.classList.toggle('rbL2',l===2)}}
@@ -1966,7 +1966,7 @@ function rbPt(X,Y){if(rbIsFull()){const sc=$('rb').querySelector('.rbsc').getBou
 const RB_CAM={pier:[146,180,2.4],hut:[38,170,2.7],opp:[296,142,2.3],rink:[214,182,1.7],tent:[358,196,2.7]};
 function rbFull(on,pt){const w=$('rb');if(!w)return;if(on===rbIsFull())return;const svg=w.querySelector('.rbsvg');
  if(on){document.body.appendChild(w);w.classList.add('rbfull');document.documentElement.classList.add('rbnoscroll');RBC.zb=0;rbFxPanel();
-  const {zf,a}=rbCamLim(),port=a<1.2;RB.port=port;RBC.z=pt?.z??(port?1:zf);RBC.cx=pt?.x??(port?150:200);RBC.cy=pt?.y??112.5;rbCamApply();const hz=w.querySelector('.rbzh');if(hz)hz.textContent=port?'Turn your phone sideways for the whole river':'Pinch or double-tap to zoom in';hz?.classList.add('on');
+  const {zf,a}=rbCamLim(),port=a<1.2;RB.port=port;RBC.z=pt?.z??zf;RBC.cx=pt?.x??200;RBC.cy=pt?.y??112.5;rbCamApply();const hz=w.querySelector('.rbzh');if(hz)hz.textContent=port?'Pinch to zoom in · turn sideways for a bigger view':'Pinch or double-tap to zoom in';hz?.classList.add('on');
   try{const d=document.documentElement;if(d.requestFullscreen&&!document.fullscreenElement&&matchMedia('(pointer:coarse)').matches){RB.fs=1;d.requestFullscreen({navigationUI:'hide'}).catch(()=>{RB.fs=0})}}catch(x){}setTimeout(()=>w.querySelector('.rbzh')?.classList.remove('on'),3800)}
  else{try{if(document.fullscreenElement&&RB.fs)document.exitFullscreen().catch(()=>{})}catch(x){}RB.fs=0;cancelAnimationFrame(RBC.anim);cancelAnimationFrame(RBC.iner);RBC.ptr.clear();w.classList.remove('rbfull');document.documentElement.classList.remove('rbnoscroll');RBC.zb=0;rbCamApply();$('rbS')?.appendChild(w)}}
 document.addEventListener('pointerdown',e=>{if(rbDragStart(e))return;const sc=e.target.closest('#rb.rbfull .rbsc');if(!sc)return;const mm=e.target.closest('.rbmm');RBC.drag=false;
@@ -1987,7 +1987,7 @@ addEventListener('pointerup',rbPtrEnd);addEventListener('pointercancel',rbPtrEnd
 document.addEventListener('click',e=>{if(RBC.drag&&e.target.closest('#rb')){RBC.drag=false;e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('wheel',e=>{const sc=e.target.closest('#rb.rbfull .rbsc');if(!sc)return;e.preventDefault();const p=rbPt(e.clientX,e.clientY),r=sc.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
  const {zf,zx,a}=rbCamLim();cancelAnimationFrame(RBC.anim);RBC.z=Math.max(zf,Math.min(zx,RBC.z*Math.exp(-e.deltaY*.0018)));const h=225/RBC.z,w=h*a;RBC.cx=p.x-(fx-.5)*w;RBC.cy=p.y-(fy-.5)*h;rbCamApply()},{passive:false});
-addEventListener('resize',()=>{if(!rbIsFull())return;const {zf,a}=rbCamLim(),port=a<1.2;if(port!==RB.port){RB.port=port;if(!port)rbCamTo(200,112.5,zf,600);else rbCamTo(150,112.5,1,600)}else rbCamApply()});
+addEventListener('resize',()=>{if(!rbIsFull())return;const {zf,a}=rbCamLim(),port=a<1.2;if(port!==RB.port){RB.port=port;rbCamTo(200,112.5,zf,600)}else rbCamApply()});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&RB.fs&&rbIsFull()){RB.fs=0;rbFull(false)}});
 // ---------- sound (synthesized, no files): ribbit, plop, splash, goal horn + crowd; mute in the Explore bar (ui.rbMute) ----------
 const RBS={ctx:null};
@@ -3329,7 +3329,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797292300';
+const BUILD='1797292503';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
