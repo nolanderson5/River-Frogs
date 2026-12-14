@@ -56,3 +56,4 @@
 - Exact matchup scores (Dec 14, Nolan: 'we want exact numbers'): scores are kept to 2 decimals everywhere (parseESPN, live_scores.py, update_stats.py league.scores) and shown exactly with fx()/fxd() (up to 2 decimals, no trailing zeros: 123.25, 122.5, 120) on the matchup card (countUp data-dec), Game Night sheet and day-by-day sheet. Projections stay 1 decimal (f1).
 
 - Live lights (Dec 14 fix): sbGame(team) only trusts the ESPN scoreboard (GNSB, now stamped with .d) if it's from today, and treats a 'live' game last seen >12 min ago as not live (the scoreboard poll stops after game hours, which left red live dots on). sbFresh() refreshes the scoreboard when the roster renders (>3 min old). Used by the roster rows and the Riverbank.
+- The Cards/List toggle element was removed entirely (.seg2 display:flex overrode its hidden attribute, so it still showed). A global [hidden]{display:none!important} rule now makes hidden always win.
