@@ -1949,7 +1949,7 @@ function rbInfo(){const {opp}=gnSides(),mine=P.filter(p=>status(p)==='mine'),n=k
  <p class="hint" style="margin:8px 14px">Drag to look around, pinch or double-tap to zoom. Zoom in for names and what everyone’s doing. Tap a player for his card. In Explore you can pick a frog up and drop him somewhere else.</p>`)}
 document.addEventListener('click',e=>{const x=e.target.closest('[data-rbxs]');if(!x)return;const k=x.dataset.rbxs;$('sheet').close();setTimeout(()=>{if(k==='pier')rbPier();else if(k==='hut')rbHut();else if(k==='cabin')rbCabin();else openGN()},80)});
 // Game Night → watch it on the pond: opens Explore framed on the rink
-document.addEventListener('click',e=>{if(!e.target.closest('[data-rbwatch]'))return;$('sheet').close();if(location.hash!=='#trade')location.hash='#trade';setTimeout(()=>{try{RB.built='';renderRB();rbFull(true,{x:214,y:178,z:1.55})}catch(x){}},150)});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-rbwatch]'))return;$('sheet').close();if(location.hash!=='#trade')location.hash='#trade';setTimeout(()=>{try{RB.built='';renderRB();rbFull(true,{x:214,y:178})}catch(x){}},150)});
 // ---------- Explore camera: the scene is a camera view (SVG viewBox) — drag with momentum, pinch / double-tap / wheel to zoom, tap a frog to glide to him, shortcut chips and a mini-map ----------
 var RBC={cx:200,cy:112.5,z:1,anim:0,iner:0,ptr:new Map(),vx:0,vy:0,moved:false,drag:false,lastTap:0};
 const rbIsFull=()=>!!$('rb')?.classList.contains('rbfull');
@@ -1974,7 +1974,7 @@ function rbPt(X,Y){if(rbIsFull()){const sc=$('rb').querySelector('.rbsc').getBou
 const RB_CAM={pier:[146,180,2.4],hut:[38,170,2.7],opp:[296,142,2.3],rink:[214,182,1.7],tent:[358,196,2.7]};
 function rbFull(on,pt){const w=$('rb');if(!w)return;if(on===rbIsFull())return;const svg=w.querySelector('.rbsvg');
  if(on){document.body.appendChild(w);w.classList.add('rbfull');document.documentElement.classList.add('rbnoscroll');RBC.zb=0;rbFxPanel();
-  const {zf,a}=rbCamLim(),port=a<1.2;RB.port=port;RBC.z=pt?.z??zf;RBC.cx=pt?.x??200;RBC.cy=pt?.y??112.5;rbCamApply();const hz=w.querySelector('.rbzh');if(hz)hz.textContent=port?'Pinch to zoom in · turn sideways for a bigger view':'Pinch or double-tap to zoom in';hz?.classList.add('on');
+  const {zf,a}=rbCamLim(),port=a<1.2;RB.port=port;RBC.z=zf;RBC.cx=pt?.x??200;RBC.cy=pt?.y??112.5;rbCamApply();const hz=w.querySelector('.rbzh');if(hz)hz.textContent=port?'Pinch to zoom in · turn sideways for a bigger view':'Pinch or double-tap to zoom in';hz?.classList.add('on');
   try{const d=document.documentElement;if(d.requestFullscreen&&!document.fullscreenElement&&matchMedia('(pointer:coarse)').matches){RB.fs=1;d.requestFullscreen({navigationUI:'hide'}).catch(()=>{RB.fs=0})}}catch(x){}setTimeout(()=>w.querySelector('.rbzh')?.classList.remove('on'),3800)}
  else{try{if(document.fullscreenElement&&RB.fs)document.exitFullscreen().catch(()=>{})}catch(x){}RB.fs=0;cancelAnimationFrame(RBC.anim);cancelAnimationFrame(RBC.iner);RBC.ptr.clear();w.classList.remove('rbfull');document.documentElement.classList.remove('rbnoscroll');RBC.zb=0;rbCamApply();$('rbS')?.appendChild(w)}}
 document.addEventListener('pointerdown',e=>{if(rbDragStart(e))return;const sc=e.target.closest('#rb.rbfull .rbsc');if(!sc)return;const mm=e.target.closest('.rbmm');RBC.drag=false;
@@ -3337,7 +3337,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797292722';
+const BUILD='1797292862';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
