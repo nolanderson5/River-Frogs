@@ -1449,12 +1449,8 @@ function cardNavH(id){if(!lrOn()||!CNAV?.includes(id))return '';const i=CNAV.ind
 // drift down the river while they play, and come back to the far bank with their points. Sky follows the time of day, weather is live
 // (Open-Meteo, free, no key), new pickups hop in and dropped players wave goodbye. Tap a frog for a quick note; tap the note for his card. ----------
 var RB={built:'',frogs:{},wx:null,wxT:0,tick:null,swim:null,skate:null,bub:null,RBP:{},G:{},OG:{},ht:{},xf:null,ice:'',lf:null,iceF:null};
-const RB_LAT=41.88,RB_LON=-87.63;
-// where the phone is (asked once, remembered per phone); falls back to Chicago
-var RB_GEO=(()=>{try{const g=JSON.parse(localStorage.getItem('rf-geo')||'null');if(g&&Date.now()-g.t<7*864e5)return g}catch(e){}return null})();
-function rbGeo(){if(RB.geoAsk||!navigator.geolocation)return;RB.geoAsk=1;
- try{navigator.geolocation.getCurrentPosition(p=>{const g={la:+p.coords.latitude.toFixed(2),lo:+p.coords.longitude.toFixed(2),t:Date.now()};const moved=!RB_GEO||Math.abs(RB_GEO.la-g.la)>.05||Math.abs(RB_GEO.lo-g.lo)>.05;RB_GEO=g;try{localStorage.setItem('rf-geo',JSON.stringify(g))}catch(e){}if(moved){RB.wxT=0;rbWxFetch()}},()=>{},{maximumAge:36e5,timeout:15e3})}catch(e){}}
-const rbLat=()=>RB_GEO?.la??RB_LAT,rbLon=()=>RB_GEO?.lo??RB_LON;
+const RB_LAT=44.98,RB_LON=-93.27;
+// Riverbank weather is Minneapolis (by request). weather_bot.py writes weather.json every 15 min; the phone also reads Open-Meteo directly
 // snow on the ground: 0 none, 1 a dusting, 2 covered. From Open-Meteo snow depth + the last 2 days of snowfall
 function rbGround(sd,sf,t,falling){const inch=(sd||0)*39.37;if(inch>=2)return 2;if(inch>=.3)return 1;if(falling)return 1;if((sf||0)>=.5&&t!=null&&t<=34)return 1;return 0}
 function rbSky(){const h=new Date().getHours()+new Date().getMinutes()/60;
@@ -1464,15 +1460,15 @@ function rbSky(){const h=new Date().getHours()+new Date().getMinutes()/60;
  return {k:'dusk',s1:'#f39a5c',s2:'#8a63b0',m1:'#8a6f9c',m2:'#6d5a88',tr:'#2f6a45',tr2:'#3d7f50',g1:'#4f9a49',g2:'#62ad55',sand:'#d9b483',w1:'#5f7fbf',w2:'#3e5d9c',rock:'#9a5544',sun:'#ffd08a'}}
 // weather: 'clear' | 'cloudy' | 'rain' | 'snow' | 'fog' | 'storm'
 function rbWxKind(c){if(c==null)return 'clear';if(c>=95)return 'storm';if((c>=71&&c<=77)||c===85||c===86)return 'snow';if((c>=51&&c<=67)||(c>=80&&c<=82))return 'rain';if(c===45||c===48)return 'fog';if(c>=2)return 'cloudy';return 'clear'}
-function rbWxFetch(){const n=Date.now();rbGeo();if(n-RB.wxT<15*60e3)return;RB.wxT=n;
- if(!RB.wx){try{const c=JSON.parse(localStorage.getItem('rf-wx')||'null');if(c&&n-c.ts<3*36e5)RB.wx=c}catch(e){}}
- const la=rbLat(),lo=rbLon(),base=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`;
- const snowQ=fetch(`${base}&current=snow_depth&daily=snowfall_sum&past_days=2&forecast_days=1`,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
- fetch(`${base}&current=temperature_2m,weather_code,wind_speed_10m`,{cache:'no-store'})
-  .then(r=>r.ok?r.json():null).then(async j=>{if(!j?.current)return;const sj=await snowQ,k=rbWxKind(j.current.weather_code),t=Math.round(j.current.temperature_2m);
-   const sd=sj?.current?.snow_depth,sf=(sj?.daily?.snowfall_sum||[]).slice(0,3).reduce((a,b)=>a+(+b||0),0);
-   RB.wx={k,t,w:Math.round(j.current.wind_speed_10m||0),c:j.current.weather_code,g:rbGround(sd,sf,t,k==='snow'),sd:sd??null,ts:Date.now()};
-   try{localStorage.setItem('rf-wx',JSON.stringify(RB.wx))}catch(e){}RB.built='';renderRB()}).catch(()=>{})}
+function rbWxSet(w){if(!w||w.t==null)return;if(RB.wx&&RB.wx.ts>w.ts)return;const ch=!RB.wx||RB.wx.k!==w.k||RB.wx.g!==w.g||RB.wx.t!==w.t;RB.wx=w;try{localStorage.setItem('rf-wx',JSON.stringify(w))}catch(e){}if(ch){RB.built='';renderRB()}}
+function rbWxFetch(){const n=Date.now();if(n-RB.wxT<10*60e3)return;RB.wxT=n;
+ if(!RB.wx){try{const c=JSON.parse(localStorage.getItem('rf-wx')||'null');if(c&&n-c.ts<3*36e5&&c.src)RB.wx=c}catch(e){}}
+ // the bot's copy first (instant, same origin), then a direct live read
+ fetch('weather.json?'+n,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ts)rbWxSet({k:rbWxKind(j.code),t:j.t,w:j.wind,c:j.code,g:j.g||0,ts:j.ts*1000,src:'bot'})}).catch(()=>{});
+ const base=`https://api.open-meteo.com/v1/forecast?latitude=${RB_LAT}&longitude=${RB_LON}&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FChicago`;
+ fetch(`${base}&current=temperature_2m,weather_code,wind_speed_10m,snow_depth&daily=snowfall_sum&past_days=2&forecast_days=1`,{cache:'no-store'})
+  .then(r=>r.ok?r.json():null).then(j=>{if(!j?.current)return;const c=j.current,k=rbWxKind(c.weather_code),t=Math.round(c.temperature_2m),sf=(j.daily?.snowfall_sum||[]).slice(0,3).reduce((a,b)=>a+(+b||0),0);
+   rbWxSet({k,t,w:Math.round(c.wind_speed_10m||0),c:c.weather_code,g:rbGround(c.snow_depth,sf,t,k==='snow'),ts:Date.now(),src:'live'})}).catch(()=>{})}
 const RB_WXW={clear:'Clear',cloudy:'Cloudy',rain:'Rain',snow:'Snow',fog:'Fog',storm:'Storms'};
 // river geometry (viewBox 0 0 400 225): left/right edge x at a given y, and a point on the river's middle
 const rbL=y=>y<130?190:y<175?190-(y-130)*0.9:y<225?149.5-(y-175)*0.25:137;
@@ -1813,7 +1809,7 @@ function rbNote(p,st){if(st.k==='gtd')return st.live?`Game-time call · ${st.vs}
  if(st.k==='swim')return `${st.vs} · ${st.det||'live'}${st.pts!=null?' · '+f1(st.pts)+' pts':''}`;return `${st.vs} · final ${st.sc||''}${st.pts!=null?' · '+f1(st.pts)+' pts':''}`}
 function renderRB(){try{renderRB0()}catch(e){console.error('Riverbank',e)}}
 function renderRB0(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked()&&myTeam();el.hidden=!on;if(!on){rbFull(false);return rbStop()}
- $('rbH').textContent=ui.rbOff?'Show':'Hide';$('rb').hidden=!!ui.rbOff;if(ui.rbOff)return rbStop();rbWxFetch();
+ $('rbH').textContent=ui.rbOff?'Show':'Hide';$('rb').hidden=!!ui.rbOff;if(ui.rbOff)return rbStop();rbWxFetch();if(!RB.wxI)RB.wxI=setInterval(()=>{if(!document.hidden)rbWxFetch()},10*60e3);
  const C=rbSky(),W=RB.wx,ice=rbIceNow(),key=C.k+'|'+(W?.k||'')+'|'+(W?.g||0)+'|'+ice;RB.ice=ice;
  if(RB.built!==key||!$('rbFrogs')){$('rb').innerHTML=`<div class="rbtop"><button id="rbX" aria-label="Close">✕</button><button class="rbsbp" data-rbx="score" id="rbSB" aria-label="Matchup"></button><span class="rbtr"><button id="rbTilt" class="${ui.rbTilt?'on':''}" aria-label="Tilt to look around">3D</button><button id="rbSnd" aria-label="Sound">${ui.rbMute?'🔇':'🔊'}</button><button id="rbInfo" aria-label="Guide">i</button></span></div><div class="rbsc">${(()=>{const m=rbScene(C,W,ice);return `<svg class="rbbg" viewBox="0 0 400 225" aria-hidden="true">${RB.bgH}</svg><svg viewBox="0 0 400 225" class="rbsvg" role="img" aria-label="The Riverbank">${m}</svg>`})()}
   <div class="rbmm" aria-label="Map"><svg viewBox="0 0 400 225" preserveAspectRatio="none"><rect width="400" height="132" fill="${C.s1}"/><rect y="128" width="400" height="97" fill="${C.g2}"/><path d="${RB_RIVER}" fill="${C.w2}"/><rect x="12" y="150" width="44" height="34" fill="#8a4f34"/><circle cx="127" cy="146" r="9" fill="#2f7d3d"/><rect id="rbMmR" x="0" y="0" width="400" height="225" rx="10" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="12"/></svg></div>
@@ -3407,7 +3403,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797308765';
+const BUILD='1797308915';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
