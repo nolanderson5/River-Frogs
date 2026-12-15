@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ran": "2026-12-15T04:29:28+00:00",
+ "ran": "2026-12-15T11:50:34+00:00",
  "log": [
   "NHL: 826 skaters, 81 goalies, 684 recent",
   "MoneyPuck: 826 skaters, 81 goalies",
@@ -13,20 +13,21 @@
   "player list returned 1732",
   "Activity names not in player list: ",
   "ESPN activity: 85 unknown players, 85 resolved by lookup",
-  "ESPN activity: 163 transaction items, 163 matched to players",
+  "ESPN activity: 155 transaction items, 155 matched to players",
   "ESPN draft: 264 picks, 264 matched",
   "ESPN player pages: 1000 players, 1000 with stats",
   "ESPN projections/ownership: 527 players",
   "Playoffs: 6 teams, rounds of 1 week(s) after week 24; 0 matchup periods dated",
   "ESPN: 12 teams, 279 rostered players",
-  "League moves logged: 250 in the last 30 days",
+  "League moves logged: 237 in the last 30 days",
   "Season ledger: 664 moves",
-  "Injury report: 55 players",
+  "Injury report: 51 players",
+  "NHL EDGE: 519 players refreshed",
   "ESPN match skipped (name mix-up): Elias Pettersson, Anders Lee",
-  "Biggest scoring gaps vs ESPN: Kevin Lankinen ours 0.51 espn 0.28; Dmitri Simashev ours 2.81 espn 3.06; Brady Tkachuk ours 7.06 espn 7.33; Cutter Gauthier ours 7.26 espn 7.62; Scott Wedgewood ours 5.3 espn 4.9",
-  "Scoring check vs ESPN: median gap 0.00 pts/g, 90th pct 0.08 over 474 players",
+  "Biggest scoring gaps vs ESPN: Matt Boldy ours 6.02 espn 6.19; Sam Bennett ours 4.63 espn 4.81; Logan Cooley ours 5.63 espn 5.82; Brady Tkachuk ours 7.06 espn 7.33; Cutter Gauthier ours 7.26 espn 7.62",
+  "Scoring check vs ESPN: median gap 0.00 pts/g, 90th pct 0.01 over 474 players",
   "Ages for 520 players",
-  "Wrote 523 players, 148 picks",
+  "Wrote 523 players, 172 picks",
   "Wrote puckdrop.ics"
  ]
 }
