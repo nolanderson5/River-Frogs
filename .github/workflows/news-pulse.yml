@@ -1,31 +1,43 @@
 name: News pulse
+# GitHub starts frequent schedules late (asked every 15 min, ran every ~90 min).
+# So one run stays awake and runs the pulse itself every 10 min, for up to ~5.5 h.
+# The hourly schedule is only a safety net: with cancel-in-progress off, a new
+# start waits in line while a loop is running, then takes over when it ends.
 on:
   schedule:
-    - cron: '*/15 13-23 * * *'   # 7 AM – 6 PM Central
-    - cron: '*/15 0-5 * * *'     # 6 PM – midnight Central
+    - cron: '7 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
   group: pulse
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   pulse:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - name: Pull news, injuries and league moves
-        run: python3 scripts/news_pulse.py
-      - name: Phone alerts (ntfy)
+      - name: Pulse loop (every 10 min, 7 AM – midnight Central)
         env:
           NTFY_TOPICS: ${{ secrets.NTFY_TOPICS }}
-        run: python3 scripts/alerts.py
-      - name: Commit pulse.json
         run: |
           git config user.name "Ode to Pain Scout bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pulse.json; git add alerts_state.json 2>/dev/null || true
-          git diff --cached --quiet && exit 0
-          git commit -m "News pulse $(date -u +%H:%M)"
-          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 4; done
+          start=$(date +%s)
+          while :; do
+            h=$(TZ=America/Chicago date +%-H)
+            if [ "$h" -lt 7 ]; then echo "Outside 7 AM – midnight Central, stopping"; break; fi
+            if [ $(( $(date +%s) - start )) -gt 19800 ]; then echo "5.5 h up, handing off"; break; fi
+            git pull -q --rebase -X theirs origin main || git rebase --abort || true
+            python3 scripts/news_pulse.py || echo "pulse failed this round"
+            python3 scripts/alerts.py || echo "alerts failed this round"
+            python3 scripts/weather_bot.py || echo "weather failed this round"
+            git add pulse.json weather.json; git add alerts_state.json 2>/dev/null || true
+            if ! git diff --cached --quiet; then
+              git commit -q -m "News pulse $(date -u +%H:%M)"
+              for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q && break; sleep 4; done
+            fi
+            # sleep to the next 10-minute mark
+            now=$(date +%s); sleep $(( 600 - now % 600 + 5 ))
+          done
