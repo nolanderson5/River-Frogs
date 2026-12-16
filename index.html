@@ -3248,7 +3248,7 @@ function openWR(re){if(!frogsOK())return;$('shb').dataset.gn='';const now=Date.n
   ['🎞️','Game-log bot','Every player’s stats from every game',gl,13*60,GL?`${Object.keys(GL.s||{}).length} skaters, ${Object.keys(GL.g||{}).length} goalies · through ${nice(GL.last)}`:'opens when you view a game log','4:40 AM and 12:40 PM'],
   ['📈','Stats bot','Projections, schedule, ESPN league, NHL EDGE',null,D.league_ts===ymd(new Date())?null:0,`${P.length} players · ${Object.keys(league?.teams||{}).length} teams · updated ${D.league_ts===ymd(new Date())?'today':D.league_ts?nice(D.league_ts):'—'}`,'twice a day'],
   ['🔴','Live scores',inG?'ESPN every 30 seconds while games are on':'Wakes up when games start',lv,inG?3:null,inG?`${ESPN_OK?'Reading ESPN directly':'Using the backup feed'}`:'Off until puck drop','every 30 s during games'],
-  ['🧠','Research sweep (Claude)','Trade rumors, injury expert takes, expert rankings',AI_TS,26*60,`${Object.keys(D.pnotes||{}).length} player write-ups · ${(D.rumors||[]).length} rumors · ${Object.keys(D.injx||{}).length} injury takes`,'6:35 AM'],
+  ['🧠','Research sweep (Claude, optional)','Old researched rumors and injury takes; bots cover the daily work now',AI_TS,60*24*60,`${Object.keys(D.pnotes||{}).length} player write-ups · ${(D.rumors||[]).length} rumors · ${Object.keys(D.injx||{}).length} injury takes`,'6:35 AM'],
   ['📞','Assistant GM','Buy-lows, waiver moves, auto-scouting',null,ui.agmDay===ymd(new Date())?null:0,`${Object.values(A).filter(a=>a.by==='agm'&&!a.report).length} of its scouts out · auto-scouting ${ui.agmAuto===false?'off':'on'}${ui.agmDay===ymd(new Date())?' · ran today':''}`,'each morning'],
   ['🔭','Scouts & Radar',inG?'Sweeping the league and watching live box scores for scouted players':'Sweeping every player and writing field notes after every game',null,null,`${pl(act.length,'scout')} in the field`,inG?'every minute during games':'after every game']];
  const dot=(ts,mx)=>{if(mx==null)return 'on';const m=ageM(ts);return m==null?'off':m<=mx?'on':m<=mx*2?'late':'off'};
@@ -3527,7 +3527,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797455933';
+const BUILD='1797456009';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{

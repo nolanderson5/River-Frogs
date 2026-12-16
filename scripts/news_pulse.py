@@ -1,7 +1,7 @@
 """News pulse: every 30 minutes (free GitHub Actions). Pulls ESPN's NHL news wire, the league-wide
 injury report and Ode to Pain's latest transactions, and writes pulse.json for the app.
 No Claude usage. Never touches data.json."""
-import json, re, sys, unicodedata, urllib.request, datetime
+import json, re, sys, unicodedata, urllib.request, urllib.parse, datetime
 
 UA = {'User-Agent': 'Mozilla/5.0 (OdeToPainScout; +https://github.com/nolanderson5/river-frogs)'}
 LEAGUE = 'https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/2027/segments/0/leagues/1116025547'
@@ -275,6 +275,29 @@ def main():
             for x in items:
                 if STRONG.search(x['h'] + ' ' + x['s']) or re.search(r'\b(traded|acquired) (to|from|by)\b', x['h'], re.I):
                     add_r(x['t'], x['h'], x['s'], [byeid[e]] if e in byeid else [], x.get('url') or '', x.get('src') or 'ESPN Fantasy')
+        # insider trade talk from Google News RSS (free, no key): headlines + links from Sportsnet (Friedman), TSN (Insider Trading),
+        # Daily Faceoff, The Hockey News, etc. Only the headline and source are kept; players are tagged by name match.
+        import email.utils, html as _html, xml.etree.ElementTree as ET
+        full_names = sorted({p['n'] for p in players if len(p['n']) > 6}, key=len, reverse=True)
+        INS_SRC = re.compile(r'sportsnet|tsn|daily faceoff|hockey news|the athletic|espn|nhl\.com|nhltraderumors|bleacher', re.I)
+        for q in ('NHL trade rumors', 'Friedman 32 Thoughts', 'TSN Insider Trading', 'NHL trade board'):
+            try:
+                req = urllib.request.Request('https://news.google.com/rss/search?q=' + urllib.parse.quote(q + ' when:10d') + '&hl=en-US&gl=US&ceid=US:en', headers=UA)
+                root = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
+            except Exception as e:
+                print('rumor feed failed:', q, str(e)[:60]); continue
+            for it in root.iter('item'):
+                title = _html.unescape(it.findtext('title') or '')
+                src = (it.find('source').text if it.find('source') is not None else '') or ''
+                head = re.sub(r'\s+-\s+[^-]+$', '', title).strip() if src else title
+                if not INS_SRC.search(src):
+                    continue
+                try:
+                    dt = email.utils.parsedate_to_datetime(it.findtext('pubDate') or '')
+                except Exception:
+                    continue
+                names = [n for n in full_names if n.lower() in head.lower()][:4]
+                add_r(dt.strftime('%Y-%m-%dT%H:%M:%SZ'), head, '', names, it.findtext('link') or '', src)
         out['rumors'] = [{k: v for k, v in r.items() if k != 't'} for r in sorted(rum, key=lambda r: r['t'], reverse=True)[:25]]
         print('trade talk:', len(out['rumors']), 'items')
     except Exception as e:

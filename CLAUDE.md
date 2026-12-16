@@ -121,3 +121,5 @@
   - Trade talk: pulse.json `rumors` from ESPN wire headlines / ESPN Fantasy blurbs with strong trade wording (STRONG regex; "traded/acquired to/from/by" in a headline = hot). Merged into D.rumors (bot:1) after Claude's. It catches real trades and ESPN-reported trade talk, NOT Friedman/Insider Trading depth.
   - Briefing: autoBrief (see above).
   - health_check: Claude sweep allowed up to 4.5 days old; new check that pulse gtd is for today.
+  - Insider rumors (Dec 16): the trade-talk step also reads Google News RSS (news.google.com/rss/search, free, no key) for "NHL trade rumors", "Friedman 32 Thoughts", "TSN Insider Trading", "NHL trade board" (last 10 days), keeps only items from known hockey outlets (INS_SRC), stores headline + source + link (no article text), tags players by full-name match.
+  - Goal: zero Claude usage. The 6:35 AM Claude task (trig_018R3ytBkZiAptNrfc5TqK7b) is no longer needed; health_check no longer checks ai.json; War Room lists it as optional. ai.json is still merged if it exists.
