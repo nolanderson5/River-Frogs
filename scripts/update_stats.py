@@ -759,6 +759,61 @@ def main():
         elif p['id'] in prev_no:
             p['no'] = prev_no[p['id']]
 
+    # ---------- career lines for the card back (NHL regular seasons; once a day, carried over otherwise) ----------
+    # players[].car = [[season "2025-26", team, gp, g, a, pts, ppp, sog]] (goalies: [season, team, gp, w, sv%, gaa, so]), newest first, max 6
+    prev_car = {p['id']: p['car'] for p in (prev.get('players') or []) if p.get('car')}
+    car_ts = prev.get('car_ts')
+    if not (car_ts == T and len(prev_car) > 100):
+        from concurrent.futures import ThreadPoolExecutor
+        own_ids = set(((league or {}).get('owner') or {}).keys())
+        want = [p for p in players if p.get('nhl') and not p.get('stub')]
+        want.sort(key=lambda p: (p['id'] not in own_ids, -(p.get('gp') or 0)))
+        want = want[:450]
+        def fetch_car(p):
+            try:
+                j = json.loads(get(f'https://api-web.nhle.com/v1/player/{p["nhl"]}/landing', tries=2))
+            except Exception:
+                return p['id'], None
+            rows = {}
+            for r in j.get('seasonTotals') or []:
+                if r.get('leagueAbbrev') != 'NHL' or r.get('gameTypeId') != 2:
+                    continue
+                sid = str(r.get('season') or '')
+                if len(sid) != 8:
+                    continue
+                key = f'{sid[:4]}-{sid[6:]}'
+                tm = ((r.get('teamCommonName') or {}).get('default')) or ((r.get('teamName') or {}).get('default')) or ''
+                if p['pos'] == 'G':
+                    row = [key, tm, r.get('gamesPlayed') or 0, r.get('wins') or 0, round(r.get('savePctg') or 0, 3), round(r.get('goalsAgainstAvg') or 0, 2), r.get('shutouts') or 0]
+                else:
+                    row = [key, tm, r.get('gamesPlayed') or 0, r.get('goals') or 0, r.get('assists') or 0, r.get('points') or 0, r.get('powerPlayPoints') if r.get('powerPlayPoints') is not None else (r.get('powerPlayGoals') or 0), r.get('shots') or 0]
+                if key in rows:  # traded mid-season: add the lines up, keep the last team
+                    o = rows[key]
+                    if p['pos'] == 'G':
+                        o[2] += row[2]; o[3] += row[3]; o[6] += row[6]; o[1] = tm
+                    else:
+                        for i in range(2, 8):
+                            o[i] += row[i]
+                        o[1] = tm
+                else:
+                    rows[key] = row
+            car = sorted(rows.values(), key=lambda x: x[0], reverse=True)[:6]
+            return p['id'], (car or None)
+        got = {}
+        try:
+            with ThreadPoolExecutor(8) as ex:
+                for pid, c in ex.map(fetch_car, want):
+                    if c:
+                        got[pid] = c
+        except Exception as e:
+            log.append(f'Career lines failed: {str(e)[:80]}')
+        if len(got) > 100:
+            prev_car.update(got); car_ts = T
+        log.append(f'Career lines: {len(got)} players refreshed')
+    for p in players:
+        if prev_car.get(p['id']):
+            p['car'] = prev_car[p['id']]
+
     # ---------- NHL EDGE tracking (once a day; carried over otherwise) ----------
     prev_edge = {p['id']: p['edge'] for p in (prev.get('players') or []) if p.get('edge')}
     fresh = prev.get('edge_ts') == T and len(prev_edge) > 100
@@ -869,7 +924,7 @@ def main():
             del p[k]
 
     out = dict(prev)
-    out.update({'asof': T, 'players': players, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report, 'injuries': injuries, 'moves': moves, 'ledger': ledger, 'draft': draft, 'edge_ts': edge_ts,
+    out.update({'asof': T, 'players': players, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report, 'injuries': injuries, 'moves': moves, 'ledger': ledger, 'draft': draft, 'edge_ts': edge_ts, 'car_ts': car_ts,
                 'league': league if league else (prev.get('league') if prev.get('league_ts', '') >= (today - timedelta(days=2)).isoformat() else None),
                 'note': 'NHL stats API and MoneyPuck advanced stats, refreshed automatically each morning.'})
     if league:

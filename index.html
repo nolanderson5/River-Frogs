@@ -30,6 +30,32 @@ button{cursor:pointer}
 .mcr{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:start;padding:10px 14px;border-top:1px solid var(--line)}.mcr b{font-size:14px;font-weight:600}.mcr>div>span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
 .mcg{display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 4px;border-radius:8px;color:#fff;font-weight:800;font-size:13px}.mcn{background:transparent;color:var(--mute)}
 .mchl{margin:0 14px 10px;border-radius:12px;background:color-mix(in srgb,#2fbf71 10%,transparent)}.mchl.bad{background:color-mix(in srgb,#c8102e 9%,transparent)}.mchl>span{display:block;padding:8px 14px 0;font-size:12px;font-weight:700;color:var(--ink2)}.mchl .mcr{border:0}
+
+/* hockey-card front (Dec 16) */
+.ch.hc{border-bottom:4px solid var(--tc2,#174a7c)}
+.ch.hc::after{display:none}
+.ch.hc::before{content:"";position:absolute;inset:7px 7px 0 7px;border:1.5px solid rgba(255,255,255,.32);border-bottom:0;border-radius:13px 13px 0 0;pointer-events:none;z-index:0}
+.ch.hc.foil::before{border-color:rgba(255,222,140,.85);box-shadow:inset 0 0 0 1px rgba(255,222,140,.25)}
+.ch .hcn{position:absolute;right:10px;top:-14px;font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800;font-size:160px;line-height:1;color:rgba(255,255,255,.09);letter-spacing:-.05em;pointer-events:none;z-index:0}
+.ch .hcf{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:0}
+.ch.hc.foil .hcf{opacity:1;background:linear-gradient(112deg,transparent 28%,rgba(255,255,255,.16) 42%,rgba(255,232,160,.14) 50%,rgba(160,220,255,.10) 56%,transparent 70%);background-size:260% 100%;background-position:100% 0;animation:hcfoil 1.6s .15s ease-out both}
+@keyframes hcfoil{from{background-position:100% 0}to{background-position:-60% 0}}
+@media (prefers-reduced-motion:reduce){.ch.hc.foil .hcf{animation:none;background-position:30% 0}}
+.ch .hcset{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.72;margin:12px 2px 8px}
+.ch .mono.logo{background:#fff;padding:7px;box-shadow:0 0 0 2px var(--tc2,#174a7c)}
+.ch .mono.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.ch.hc .bd.rc{background:#fff;color:#0b1f33;letter-spacing:.06em}
+.ch.hc .bd.kp{background:rgba(255,222,140,.95);color:#3b2a00}
+/* card back */
+.cback table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.cback th{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:700;text-align:right;padding:4px 4px 6px;border-bottom:1.5px solid var(--line)}
+.cback th:first-child,.cback td:first-child,.cback th:nth-child(2),.cback td:nth-child(2){text-align:left}
+.cback td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.cback tr.now td{font-weight:700;background:color-mix(in srgb,var(--tc1,#174a7c) 9%,transparent)}
+.cback tr.tot td{font-weight:800;border-bottom:0;border-top:1.5px solid var(--line)}
+.cback .facts{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.cback .facts li{font-size:13.5px;line-height:1.4;padding-left:14px;position:relative}
+.cback .facts li::before{content:"";position:absolute;left:0;top:.5em;width:6px;height:6px;border-radius:2px;background:var(--tc1,#174a7c)}
 </style>
 </head>
 <body>
@@ -512,7 +538,7 @@ dialog::backdrop{background:rgba(5,15,25,.55)}
 .quip b{font-style:normal;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--red);display:block;margin-bottom:2px}
 </style>
 <dialog id="sheet" aria-label="Story"><div class="shh"><button id="shx" aria-label="Close">✕</button></div><div id="shb"></div></dialog>
-<dialog id="card" aria-labelledby="cn"><div class="ch" id="chd"><div class="r1"><span class="mono" id="cmo"></span><div class="nmw"><h2 id="cn"></h2><p id="cm"></p></div><div class="cbt"><button id="cw" aria-pressed="false" aria-label="Add to watch list">☆</button><button id="cx" aria-label="Close">✕</button></div></div><div class="badges" id="cbd"></div><div class="ss" id="css"></div></div><div class="cb" id="cb"></div></dialog>
+<dialog id="card" aria-labelledby="cn"><div class="ch hc" id="chd"><span class="hcn" id="chn" aria-hidden="true"></span><span class="hcf" id="chf" aria-hidden="true"></span><div class="r1"><span class="mono" id="cmo"></span><div class="nmw"><h2 id="cn"></h2><p id="cm"></p></div><div class="cbt"><button id="cw" aria-pressed="false" aria-label="Add to watch list">☆</button><button id="cx" aria-label="Close">✕</button></div></div><div class="badges" id="cbd"></div><div class="hcset" id="chs"></div><div class="ss" id="css"></div></div><div class="cb" id="cb"></div></dialog>
 
 <script>
 {
@@ -2432,7 +2458,7 @@ function doctorH(p){if(!frogsOK())return '';const i=injOf(p),tag=injTag(p);if(!i
  const noteOk=i.note&&!/^(out|ir|day-to-day|injured reserve)$/i.test(i.note.trim());
  // what this means for your matchups
  const W=league?.weeks||{},w1=D.season?.w1,wkOf=d=>w1?Math.floor(dDiff(w1,d)/7)+1:null,cw=wkOf(T),rw=ret?wkOf(ret):null;
- if(ret){out.push(`<b>Expected back:</b> ${nice(ret)}${wk!=null?` (${wk<1?'a few days':wk===1?'about a week':'about '+wk+' weeks'})`:''}. He’ll miss about ${pl(miss,'game')}${rw&&cw&&rw>cw?`, covering ${rw-cw===1?'the rest of this week and next':`the rest of this week and ${rw-cw} more`}`:''}.`)}
+ if(ret){out.push(`<b>Expected back:</b> ${nice(ret)}${wk!=null?` (${wk<1?'a few days':wk===1?'about a week':'about '+wk+' weeks'})`:''}. ${miss?`He’ll miss about ${pl(miss,'game')}`:'His team doesn’t play before then, so he shouldn’t miss a game'}${miss&&rw&&cw&&rw>cw?`, covering ${rw-cw===1?'the rest of this week and next':`the rest of this week and ${rw-cw} more`}`:''}.`)}
  else out.push(`<b>No return date yet.</b> For this kind of injury the usual absence is ${dx[2][0]===dx[2][1]?dx[2][0]+' weeks':`${dx[2][0]}–${dx[2][1]} weeks`}.`);
  const stated=noteOk&&/(week|month|day|season)/i.test(i.note);
  if(ret&&wk!=null&&stated)out.push(`<b>Timeline check:</b> the team gave a specific timeline, so trust the date more than usual.`);
@@ -3265,15 +3291,53 @@ function renderHQ(){if($('hqS'))$('hqS').hidden=true;if($('rdS'))$('rdS').hidden
  ${pick.length?`<p class="mute" style="font-size:13px;margin:12px 2px 6px">Send a scout after someone on your watch list:</p><div class="chips hqpick">${pick.map(id=>`<button data-asgp="${esc(id)}">${esc(byId[id].n)}</button>`).join('')}</div>`:!act.length&&!fin.length?`<div class="empty" style="text-align:left">Open any player’s card and tap a length under <b>Assign a scout</b>. The scout writes up every game he plays, flags role changes, news and injuries, then brings back a call: add him, keep watching, or pass.</div>`:''}`}
 const dfoH=p=>{if(!DFO_SLUG[p.t])return '';const u=`https://www.dailyfaceoff.com/teams/${DFO_SLUG[p.t]}/line-combinations`;
  return `<div class="dfo2"><a href="${esc(u)}" target="_blank" rel="noopener">📋 ${esc(p.t)} line combos on Daily Faceoff ↗</a>${p.pos==='G'?`<a href="https://www.dailyfaceoff.com/starting-goalies/" target="_blank" rel="noopener">🥅 Starting goalies ↗</a>`:''}</div>`};
+// ---------- hockey-card look (Dec 16): front = card header, back = top of Deep dive ----------
+function hcSeason(){const w=D.season?.w1;const y=w?+w.slice(0,4):(new Date().getMonth()>=8?new Date().getFullYear():new Date().getFullYear()-1);return `${y}-${String((y+1)%100).padStart(2,'0')}`}
+function hcKept(p){return !!(D.draft&&D.draft[p.id]?.k)}
+function hcRookie(p){const c=p.car;if(!c||!c.length)return false;const cur=hcSeason(),prior=c.filter(r=>r[0]!==cur).reduce((a,r)=>a+(+r[2]||0),0);return prior<25&&(p.age||99)<=26}
+function hcFront(p,tc){const h=$('chd');h.style.setProperty('--tc1',tc[0]);h.style.setProperty('--tc2',tc[1]);
+ h.classList.toggle('foil',p.tier==='Elite'||hcKept(p));
+ $('chn').textContent=p.no!=null?p.no:'';
+ const m=$('cmo');m.classList.remove('logo');
+ if(frogsOK()&&/^[A-Z]{3}$/.test(p.t)){m.classList.add('logo');m.innerHTML=`<img src="https://assets.nhle.com/logos/nhl/svg/${p.t}_light.svg" alt="${esc(p.t)}" referrerpolicy="no-referrer">`;m.querySelector('img').onerror=()=>{m.classList.remove('logo');m.textContent=p.t}}
+ const i=CNAV?CNAV.indexOf(p.id):-1,no=i>=0?i+1:p.rank;
+ $('chs').innerHTML=`<span>Ode to Pain Scout · ${hcSeason().replace('-','–')}</span><span>No. ${esc(String(no))}</span>`;
+ // replay the foil sweep on every open
+ const f=$('chf');f.style.animation='none';void f.offsetWidth;f.style.animation='';
+}
+function hcFacts(p){const out=[],e=p.edge||{},pctl=x=>Math.min(99,Math.round(x*100));
+ if(p.nd&&p.nd[0])out.push(p.nd[1]?`Drafted in ${p.nd[0]}, round ${p.nd[1]}, pick ${p.nd[2]}.`:`Undrafted; signed as a free agent.`);
+ if(p.pos!=='G'){
+  if(e.spdP>=.85)out.push(`Top skating speed ${f1(e.spd)} mph, faster than ${pctl(e.spdP)}% of NHL skaters this season.`);
+  else if(e.shtP>=.85)out.push(`Hardest shot ${f1(e.sht)} mph, harder than ${pctl(e.shtP)}% of NHL skaters.`);
+  if(e.hdP>=.8&&e.hd)out.push(`${e.hd} shots from right in front of the net this season, more than ${pctl(e.hdP)}% of skaters.`);
+  if(p.pp?.u==='PP1')out.push(`Plays on ${TEAM[p.t]?TEAM[p.t].replace(/^the /,''):p.t}'s top power-play unit.`);
+ }else if(e.qP>=.75)out.push(`Saved .900 or better in ${Math.round((e.q<=1?e.q*100:e.q))}${e.q<=1?'%':''} of his games${e.q<=1?'':''}, better than ${pctl(e.qP)}% of goalies.`);
+ const c=p.car||[],best=[...c].sort((a,b)=>(p.pos==='G'?b[3]-a[3]:b[5]-a[5]))[0];
+ if(best&&c.length>1)out.push(p.pos==='G'?`Career high: ${best[3]} wins in ${best[0].replace('-','–')}.`:`Career high: ${best[5]} points in ${best[0].replace('-','–')}.`);
+ return out.slice(0,3)}
+function hcBack(p){const g=p.pos==='G',cur=hcSeason(),S=p.s||{};
+ let rows=(p.car||[]).map(r=>[...r]);
+ // this season straight from today's stats (fresher than the career feed)
+ const now=g?[cur,'',S.GP||p.gp||0,S.W||0,p.svp||0,S.GP?S.GA/S.GP:0,S.SO||0]:[cur,'',p.gp||0,S.G||0,S.A||0,(S.G||0)+(S.A||0),S.PPP||0,S.SOG||0];
+ const ix=rows.findIndex(r=>r[0]===cur);if(ix>=0){now[1]=rows[ix][1];rows[ix]=now}else rows.unshift(now);
+ rows=rows.slice(0,6);
+ const hd=g?['Season','Team','GP','W','SV%','GAA','SO']:['Season','Team','GP','G','A','PTS','PPP','SOG'];
+ const fmt=(r,j)=>g&&j===4?('.'+String(Math.round((+r[j]||0)*1000)).padStart(3,'0')):g&&j===5?(+r[j]||0).toFixed(2):r[j];
+ const tm=x=>{const t=String(x||'');return t.length>12?t.split(' ').slice(-1)[0]:t};
+ let tot='';if(!g&&rows.length>1){const t=[2,3,4,5,6,7].map(j=>rows.reduce((a,r)=>a+(+r[j]||0),0));tot=`<tr class="tot"><td>Last ${rows.length}</td><td></td>${t.map(x=>`<td>${x}</td>`).join('')}</tr>`}
+ const body=rows.map(r=>`<tr class="${r[0]===cur?'now':''}"><td>${esc(r[0].replace('-','–'))}</td><td>${esc(tm(r[1])||(r[0]===cur?p.t:''))}</td>${r.slice(2).map((_,k)=>`<td>${esc(String(fmt(r,k+2)))}</td>`).join('')}</tr>`).join('');
+ const facts=hcFacts(p);
+ return `<div class="panel cback"><h3>Card back</h3><table><thead><tr>${hd.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body}${tot}</tbody></table>${p.car?'':'<p class="mute" style="font-size:12.5px;margin:8px 0 0">Past seasons show up after the next stats update.</p>'}${facts.length?`<ul class="facts">${facts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`}
 function openCard(id){
  const p=byId[id];if(!p)return;const g=p.pos==='G',s=status(p),a=action(p);
  const tc=TC[p.t]||['#0b1f33','#174a7c'],posN=g?'Goalie':p.pos==='D'?'Defenseman':({C:'Center',L:'Left wing',R:'Right wing'}[p.sl]||'Forward');
  $('chd').style.background=`linear-gradient(135deg,${tc[0]} 0%,${tc[0]} 45%,${tc[1]} 140%)`;
- $('cmo').textContent=p.t;$('cn').textContent=p.n;$('cw').dataset.id=p.id;cardStar(p);
+ $('cmo').textContent=p.t;$('cn').textContent=p.n;$('cw').dataset.id=p.id;cardStar(p);try{hcFront(p,tc)}catch(e){console.error(e)}
  $('cm').textContent=`${posN}${p.age?` · Age ${p.age}`:''} · ${TEAM[p.t]?TEAM[p.t].replace(/^the /,'').replace(/^./,c=>c.toUpperCase()):p.t}`;
  const own=s==='mine'?'On your team':s==='free'?(guessed(p)?'Likely available':'Available'):linked()?esc(league.owner[p.id]):'Likely rostered';
  const it=injTag(p);
- $('cbd').innerHTML=`${it?`<span class="bd hurt">${it}</span>`:''}${edgeTags(p).map(t=>`<span class="bd edge">${t}</span>`).join('')}${p.tier==='Elite'?'<span class="bd tier">Elite</span>':''}<span class="bd">#${p.rank} ${p.pos==='G'?'G':p.pos==='D'?'D':'F'}</span>${p.pp?.u==='PP1'?'<span class="bd">PP1</span>':''}<span class="bd ${s==='free'?'free':''}">${own}</span>${D.draft?`<span class="bd">${kTag(p)}</span>`:''}`;
+ $('cbd').innerHTML=`${it?`<span class="bd hurt">${it}</span>`:''}${edgeTags(p).map(t=>`<span class="bd edge">${t}</span>`).join('')}${hcRookie(p)?'<span class="bd rc">RC</span>':''}${p.tier==='Elite'?'<span class="bd tier">Elite</span>':''}${hcKept(p)?'<span class="bd kp">Keeper</span>':''}<span class="bd">#${p.rank} ${p.pos==='G'?'G':p.pos==='D'?'D':'F'}</span>${p.pp?.u==='PP1'?'<span class="bd">PP1</span>':''}<span class="bd ${s==='free'?'free':''}">${own}</span>${D.draft?`<span class="bd">${kTag(p)}</span>`:''}`;
  const S=p.s,cell=(v,l)=>{const n=typeof v==='number'||/^[+-]?\d+(\.\d+)?$/.test(String(v));const num=parseFloat(v);return n&&!/^\./.test(String(v))?`<div><b class="cnt" data-to="${num}" data-dec="${String(v).includes('.')?1:0}" data-pre="${String(v).startsWith('+')?'+':''}" data-suf="">${v}</b><span>${l}</span></div>`:`<div><b>${v}</b><span>${l}</span></div>`};
  $('css').innerHTML=g?cell(S.GP||p.gp,'GP')+cell(S.W||0,'W')+cell('.'+String(Math.round((p.svp||0)*1000)).padStart(3,'0'),'SV%')+cell(S.GP?f1(S.GA/S.GP).replace(/^0/,''):'—','GA/GP')+cell(S.SO||0,'SO')
   :cell(p.gp,'GP')+cell(S.G,'G')+cell(S.A,'A')+cell(S.G+S.A,'PTS')+cell((S.PM>0?'+':'')+S.PM,'+/−')+cell(f1(p.ppg),'FP/G');
@@ -3316,6 +3380,7 @@ function openCard(id){
  ${cmp}
  </div>
  <div id="cDeep" ${ct==='deep'?'':'hidden'}>
+ ${(()=>{try{return hcBack(p)}catch(e){console.error(e);return ''}})()}
  ${sourcesH(p)}
  ${edgeH(p)}
  <div class="panel"><h3>Where his ${Math.round(p.tot)} fantasy points come from</h3>${mixH(p)}</div>
@@ -3411,7 +3476,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797453368';
+const BUILD='1797453889';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
