@@ -56,6 +56,11 @@ button{cursor:pointer}
 .cback .facts{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
 .cback .facts li{font-size:13.5px;line-height:1.4;padding-left:14px;position:relative}
 .cback .facts li::before{content:"";position:absolute;left:0;top:.5em;width:6px;height:6px;border-radius:2px;background:var(--tc1,#174a7c)}
+
+.newsp .pnote.espn{border-left:3px solid #c8102e;padding-left:12px}
+.pnote.older{opacity:.8}
+.pnote .pnold{font-size:13px;margin:6px 0 0;color:var(--mute)}
+.pnote .pnold span{font-weight:700;margin-right:4px}
 </style>
 </head>
 <body>
@@ -2600,11 +2605,28 @@ function newsFor(p){const out=[],ln=p.n;
  if(p.espn?.chg>=3)out.push({k:'up',t:`Trending in fantasy: ESPN ownership up ${p.espn.chg}% this week to ${p.espn.own}%.`});
  for(const r of D?.rumors||[])if((r.players||[]).includes(ln))out.push({d:r.date,k:'rumor',t:`${r.headline}. ${r.fantasy||''}`,src:r.source,url:r.url});
  return {pn,items:out}}
-function pnewsH(p){const {pn,items}=newsFor(p);if(!pn&&!items.length)return '';
+// ---------- ESPN Fantasy player news (Dec 16): the same blurbs as the ESPN fantasy app's player card ----------
+// Freshest first: the phone asks ESPN directly when a card opens (LIVEPN), the news bot keeps pulse.json pnews as backup.
+var LIVEPN={};const PN_URL=e=>`https://site.api.espn.com/apis/fantasy/v2/games/fhl/news/players?playerId=${e}&limit=4`;
+function pnParse(js,e){const out=[],st=x=>String(x||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+ for(const a of js?.feed||js?.articles||js?.items||[]){const h=st(a.headline||a.title).slice(0,200),b=st(a.story||a.description).slice(0,600);if(!h&&!b)continue;
+  out.push({t:a.published||a.lastModified||'',h,s:b,src:/roto/i.test(String(a.type||a.source||''))?'RotoWire via ESPN':'ESPN Fantasy',url:a.links?.web?.href||''})}
+ return out}
+function espnNews(p){if(!p?.eid)return [];const e=String(p.eid),a=[...(LIVEPN[e]?.items||[]),...((PULSE?.pnews||{})[e]||[])],seen=new Set();
+ const wk=Date.now()-7*864e5;return a.filter(x=>{const k=x.t+'|'+x.h;if(seen.has(k))return false;seen.add(k);return !x.t||new Date(x.t).getTime()>=wk}).sort((x,y)=>String(y.t).localeCompare(String(x.t))).slice(0,3)}
+async function pnFetch(p){if(!p?.eid)return;const e=String(p.eid),c=LIVEPN[e];if(c&&Date.now()-c.at<5*6e4)return;
+ try{const r=await fetch(PN_URL(e),{cache:'no-store'});if(!r.ok)throw 0;LIVEPN[e]={at:Date.now(),items:pnParse(await r.json(),e)}}catch(x){LIVEPN[e]={at:Date.now(),items:c?.items||[]};return}
+ const box=$('cNews');if($('card').open&&$('card').dataset.id===p.id&&box)box.outerHTML=pnewsH(p)||'<div id="cNews"></div>'}
+function pnoteTime(pn){if(!pn?.date)return 0;const y=new Date().getFullYear();let t=new Date(`${pn.date} ${y} 07:00`).getTime();if(t>Date.now()+864e5)t=new Date(`${pn.date} ${y-1} 07:00`).getTime();return isNaN(t)?0:t}
+function pnewsH(p){const {pn,items}=newsFor(p),en=espnNews(p);if(!pn&&!items.length&&!en.length)return '<div id="cNews"></div>';
+ const enH=en.length?`<div class="pnote espn"><div class="pnh"><b>${esc(en[0].h||'ESPN Fantasy update')}</b><span>${en[0].t?esc(ago(en[0].t)):''}</span></div>${en[0].s?`<p>${esc(en[0].s)}</p>`:''}<p class="pns">${en[0].url?`<a href="${esc(en[0].url)}" target="_blank" rel="noopener">${esc(en[0].src)}</a>`:esc(en[0].src)}</p>${en.slice(1).map(x=>`<p class="pnold"><span>${x.t?esc(ago(x.t)):''}</span> ${esc(x.h)}</p>`).join('')}</div>`:'';
+ const espnFirst=en.length&&(!pn||new Date(en[0].t).getTime()>pnoteTime(pn));
  const ic={news:'📰',up:'▲',down:'▼',inj:'🩹',move:'⇄',rumor:'🔥'};
  const src=(a)=>(Array.isArray(a)?a:[]).map(x=>x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name||'Source')}</a>`:esc(x.name||'')).join(' · ');
- return `<div class="panel newsp"><h3>Latest</h3>
- ${pn?`<div class="pnote"><div class="pnh"><b>${esc(pn.head||'Scout report')}</b><span>${esc(pn.date||'')}</span></div><p>${esc(pn.text||'')}</p>${pn.src?.length?`<p class="pns">Sources: ${src(pn.src)}</p>`:''}</div>`:''}
+ return `<div class="panel newsp" id="cNews"><h3>Latest</h3>
+ ${espnFirst?enH:''}
+ ${pn?`<div class="pnote${espnFirst?' older':''}"><div class="pnh"><b>${esc(espnFirst?'Scout write-up · '+(pn.head||''):(pn.head||'Scout report'))}</b><span>${esc(pn.date||'')}</span></div><p>${esc(pn.text||'')}</p>${pn.src?.length?`<p class="pns">Sources: ${src(pn.src)}</p>`:''}</div>`:''}
+ ${!espnFirst?enH:''}
  ${items.length?`<ul class="tl">${items.slice(0,8).map(x=>`<li class="${x.k}${x.imp?' '+x.imp:''}"><i>${ic[x.k]||'•'}</i><div>${x.ago?`<span class="tld">${esc(ago(x.ago))}</span>`:x.d?`<span class="tld">${esc(mdShort(x.d))}</span>`:''}${esc(x.t)}${x.url?` <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.src||'Source')}</a>`:''}</div></li>`).join('')}</ul>`:''}
  </div>`}
 // ---------- plain-English skill summary ----------
@@ -3295,7 +3317,7 @@ const dfoH=p=>{if(!DFO_SLUG[p.t])return '';const u=`https://www.dailyfaceoff.com
 function hcSeason(){const w=D.season?.w1;const y=w?+w.slice(0,4):(new Date().getMonth()>=8?new Date().getFullYear():new Date().getFullYear()-1);return `${y}-${String((y+1)%100).padStart(2,'0')}`}
 function hcKept(p){return !!(D.draft&&D.draft[p.id]?.k)}
 function hcRookie(p){const c=p.car;if(!c||!c.length)return false;const cur=hcSeason(),prior=c.filter(r=>r[0]!==cur).reduce((a,r)=>a+(+r[2]||0),0);return prior<25&&(p.age||99)<=26}
-function hcFront(p,tc){const h=$('chd');h.style.setProperty('--tc1',tc[0]);h.style.setProperty('--tc2',tc[1]);
+function hcFront(p,tc){try{pnFetch(p)}catch(e){}const h=$('chd');h.style.setProperty('--tc1',tc[0]);h.style.setProperty('--tc2',tc[1]);
  h.classList.toggle('foil',p.tier==='Elite'||hcKept(p));
  $('chn').textContent=p.no!=null?p.no:'';
  const m=$('cmo');m.classList.remove('logo');
@@ -3476,7 +3498,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797453889';
+const BUILD='1797454454';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{

@@ -51,6 +51,67 @@ def main():
     except Exception as e:
         print('news failed:', e)
 
+    # 1b) ESPN Fantasy player news (the blurbs in the ESPN fantasy app's player card), keyed by ESPN player id.
+    #     One league-wide call first; then a rotating batch of rostered players so every rostered player is
+    #     re-checked every couple of hours. pulse.json pnews = {eid: [{t, h, s, src, url}]} newest first, max 4, last 7 days.
+    def strip_html(x):
+        return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', x or '')).strip()
+    def parse_feed(js, want=None):
+        got = {}
+        for a in (js.get('feed') or js.get('articles') or js.get('items') or []):
+            ids = set()
+            for k in ('playerId', 'athleteId'):
+                if a.get(k):
+                    ids.add(str(a[k]))
+            for c in a.get('categories') or []:
+                if c.get('type') == 'athlete' and (c.get('athleteId') or (c.get('athlete') or {}).get('id')):
+                    ids.add(str(c.get('athleteId') or c['athlete']['id']))
+            if want and not ids:
+                ids.add(str(want))
+            h = strip_html(a.get('headline') or a.get('title'))[:200]
+            body = strip_html(a.get('story') or a.get('description') or '')[:600]
+            if not h and not body:
+                continue
+            t = a.get('published') or a.get('lastModified') or ''
+            src = 'RotoWire via ESPN' if 'roto' in str(a.get('type') or a.get('source') or '').lower() else 'ESPN Fantasy'
+            url = ((a.get('links') or {}).get('web') or {}).get('href') or ''
+            for i in ids:
+                got.setdefault(i, []).append({'t': t, 'h': h, 's': body, 'src': src, 'url': url})
+        return got
+    try:
+        pn = {k: v for k, v in (old.get('pnews') or {}).items()}
+        cut7 = (now - datetime.timedelta(days=7)).strftime('%Y-%m-%dT%H:%M')
+        def merge(d):
+            for i, items in d.items():
+                cur = pn.get(i) or []
+                keys = {(x['t'], x['h']) for x in cur}
+                cur += [x for x in items if (x['t'], x['h']) not in keys]
+                pn[i] = sorted([x for x in cur if x['t'][:16] >= cut7], key=lambda x: x['t'], reverse=True)[:4]
+        n0 = 0
+        try:
+            d = parse_feed(get('https://site.api.espn.com/apis/fantasy/v2/games/fhl/news/players?limit=100&days=3'))
+            n0 = sum(len(v) for v in d.values()); merge(d)
+        except Exception as e:
+            print('fantasy news (league-wide) failed:', str(e)[:80])
+        owner = ((out.get('roster') or {}).get('owner')) or ((data.get('league') or {}).get('owner')) or {}
+        eids = [str(p['eid']) for p in players if p.get('eid') and p['id'] in owner]
+        frogs = [str(p['eid']) for p in players if p.get('eid') and owner.get(p['id']) == 'RiverFrogs']
+        k = int(now.timestamp() // 600) % max(1, (len(eids) + 29) // 30)
+        batch = list(dict.fromkeys(frogs + eids[k * 30:(k + 1) * 30]))
+        n1 = 0
+        for e in batch:
+            try:
+                d = parse_feed(get(f'https://site.api.espn.com/apis/fantasy/v2/games/fhl/news/players?playerId={e}&limit=4'), want=e)
+                d = {e: d.get(e) or []}
+                n1 += len(d[e]); merge(d)
+            except Exception:
+                pass
+        out['pnews'] = {i: v for i, v in pn.items() if v}
+        print('ESPN fantasy player news:', n0, 'league-wide items,', n1, 'items from', len(batch), 'player checks;', len(out['pnews']), 'players with news')
+    except Exception as e:
+        print('fantasy player news failed:', str(e)[:80])
+        out['pnews'] = old.get('pnews') or {}
+
     # 2) league-wide injury report
     try:
         js = get('https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries')
