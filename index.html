@@ -949,8 +949,16 @@ async function buyTrade(t){if(!t)return;const tok=(buyTrade.t=(buyTrade.t||0)+1)
   <div class="acts2"><button data-shg="${esc(o.give.map(y=>y.id).join(','))}" data-sht="${esc(t.id)}">Open in trade checker</button></div></div>`}).join(''):`<div class="panel"><p style="margin:0">No fair offer from the players you can spare. ${r.blocked?`Getting him would probably take one of your protected players (keepers, young risers or untouchables), so try building it yourself if you’re willing to part with one.`:'He may just be worth more than your depth right now.'}</p></div>`}
  <div class="acts2" style="margin:4px 0 10px"><button data-shg="" data-sht="${esc(t.id)}">Build my own trade</button></div>
  <p class="mute" style="font-size:12px;margin:4px 2px 10px">Ideas, not orders. They use projections and each team’s best lineup; the other manager may see it differently.</p>`}
+// fallback league notes built from today's data when the morning write-up is missing or more than a day old
+function briefStale(){const d=D.briefing?.date;if(!d)return true;const y=new Date();y.setDate(y.getDate()-1);return d<ymd(y)}
+function autoBrief(){const out=[],md=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString(undefined,{month:'short',day:'numeric'}):s};
+ try{const lc=(D.linechg||[]).filter(x=>x.dir==='up'),pp=lc.find(x=>/PP1|1st|top/i.test(x.to||''))||lc[0];if(pp)out.push(`Line move: ${pp.player} (${pp.team}) moved up from the ${pp.from} to the ${pp.to}.`)}catch(e){}
+ try{const b=P.filter(p=>p.pos!=='G'&&p.gp>=10&&(p.due||0)>.3&&!hurt(p)).sort((a,b)=>b.brk-a.brk)[0];if(b)out.push(`Breakout watch: ${b.n} (${b.t}) is scoring below what his chances suggest, with ${f1(b.spg)} shots a game${b.pp?.u==='PP1'?' and a top power-play spot':''}.`)}catch(e){}
+ try{const h=P.filter(p=>hurt(p)&&injOf(p)?.ret).sort((a,b)=>(b.espn?.pj||b.ppg||0)-(a.espn?.pj||a.ppg||0))[0];if(h){const i=injOf(h);out.push(`Injury: ${h.n} (${h.t}) is out${i.type?` with a ${i.type.toLowerCase()} injury`:''}, expected back around ${md(i.ret)}.`)}}catch(e){}
+ try{const c=WK.cur||{},ts=Object.keys(c),mx=Math.max(0,...ts.map(t=>c[t])),hi=ts.filter(t=>c[t]===mx).sort();if(mx>=3&&hi.length&&hi.length<=8)out.push(`Busiest schedules for the rest of this week: ${hi.join(', ')} (${mx} games each).`)}catch(e){}
+ return out}
 function renderBrief(){try{renderAGM()}catch(e){}
- const mb=myBriefing(),b=D.briefing;
+ const mb=myBriefing(),stale=briefStale(),b=stale?{points:autoBrief()}:D.briefing;
  // league-wide notes, minus any sell-high call on a star
  const pts=(b?.points||[]).filter(x=>{if(!/sell/i.test(x))return true;return !P.some(p=>x.includes(p.n)&&!sellable(p)&&(p.tier==='Elite'||p.rank<=40))});
  $('briefS').hidden=!(mb.length||pts.length);if($('briefS').hidden)return;
@@ -2677,7 +2685,7 @@ function renderCW(){const el=$('gsTS');if(!el)return;const d=gsDay();if(!d||!d.d
  const mt=myTeam(),mine=mt&&linked()?P.filter(p=>p.pos==='G'&&status(p)==='mine'&&!isIR(p)).sort((a,b)=>b.proj-a.proj):[];
  const myRows=mine.map(p=>{const z=d.all.find(q=>q.team===p.t);if(!z)return `<div class="gsr" data-id="${esc(p.id)}"><span class="gst">${esc(p.t)}</span><span class="gsn"><b>${esc(p.n)}</b></span><span class="gsp"><span class="mute">No game</span></span></div>`;
   if(z.id===p.id)return gsRow(z);return `<div class="gsr" data-id="${esc(p.id)}"><span class="gst">${esc(p.t)}</span><span class="gsn"><b>${esc(p.n)}</b><small>${esc(z.n)} ${z.st==='confirmed'?'is confirmed':'is expected'} to start</small></span><span class="gsp"><span class="act a-sell">Backup</span><b>${100-gsOdds(z,byId[z.id])}%</b></span></div>`}).join('');
- $('gsT').innerHTML=`<div class="gsh">${gsBar(d)}</div>${myRows?`<div class="crs-t">Your goalies today</div>${myRows}`:''}<button class="bm" data-go="news" data-tab="gs" style="width:100%;padding:12px">All ${d.all.length} starters and odds ›</button>`}
+ $('gsT').innerHTML=`<div class="gsh">${gsBar(d)}</div>${myRows?`<div class="crs-t">Your goalies today</div>${myRows}`:''}<button class="more" data-go="news" data-tab="gs">All ${d.all.length} starters and odds ›</button>`}
 function creaseH(){
  const gl=D.gl,today=ymd(new Date());if(!gl?.games)return '';
  const hasN=gl.next?.games?.length,useN=ui.gday==='next'&&hasN,day=useN?gl.next:(gl.date===today?gl:null),wd=useN?'tomorrow':'today';
@@ -3403,7 +3411,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797308915';
+const BUILD='1797453368';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{

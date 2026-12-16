@@ -318,6 +318,7 @@ def main():
     league = None
     espn_moves = []
     espn_info = {}
+    espn_cand = {}  # pid -> [(matched_by_espn_id, info)]; two ESPN players can share a name
     draft = prev.get('draft') or {}
     try:
         url = (f'https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/{ESPN_SEASON}/segments/0/leagues/{LEAGUE_ID}'
@@ -542,9 +543,10 @@ def main():
                         elif st.get('statSourceId') == 0:
                             act = st.get('appliedAverage')
                 rt = ((e.get('ratings') or {}).get('0') or {})
-                espn_info[pid] = {k: v for k, v in {'own': round(own.get('percentOwned') or 0, 1), 'chg': round(own.get('percentChange') or 0, 1),
+                byid = espn2pid.get(pl.get('id')) == pid
+                espn_cand.setdefault(pid, []).append((byid, {k: v for k, v in {'own': round(own.get('percentOwned') or 0, 1), 'chg': round(own.get('percentChange') or 0, 1),
                                   'pj': round(pj, 2) if pj else None, 'act': round(act, 2) if act else None,
-                                  'rk': rt.get('totalRanking') or None, 'prk': rt.get('positionalRanking') or None}.items() if v is not None}
+                                  'rk': rt.get('totalRanking') or None, 'prk': rt.get('positionalRanking') or None}.items() if v is not None}))
                 n_es += 1
             log.append(f'ESPN projections/ownership: {n_es} players')
         except Exception as e:
@@ -814,17 +816,25 @@ def main():
         pass
     bad = []
     for p in players:
-        e = espn_info.get(p['id'])
-        if not e:
+        cands = espn_cand.get(p['id']) or []
+        if not cands:
             continue
-        # guard against same-name mix-ups (e.g. two Elias Petterssons): ESPN's actual average must match ours
+        # guard against same-name mix-ups (e.g. two Elias Petterssons): pick the ESPN entry whose
+        # actual average matches ours; an entry matched by ESPN id (from a league roster) is trusted
         mine = None
         st = p.get('s') or {}
         if p['pos'] != 'G' and (p.get('gp') or 0) >= 5:
             mine = sum(SC[k] * st.get(k, 0) for k in SC) / p['gp']
-        if mine is not None and e.get('act') is not None and abs(mine - e['act']) > .5:
+        def gap(c):
+            return abs(mine - c[1]['act']) if (mine is not None and c[1].get('act') is not None) else 0
+        cands.sort(key=lambda c: (not c[0], gap(c)))
+        byid, e = cands[0]
+        if not byid and len(cands) > 1:
+            byid, e = min(cands, key=gap)
+        if not byid and gap((byid, e)) > .5:
             bad.append(p['n']); continue
         p['espn'] = e
+        espn_info[p['id']] = e
     if bad:
         log.append('ESPN match skipped (name mix-up): ' + ', '.join(bad[:10]))
     # sanity check: our fantasy pts/game vs ESPN's actual average in this league's scoring
