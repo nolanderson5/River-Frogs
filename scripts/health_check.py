@@ -40,8 +40,9 @@ def main():
     checks = [
         ('Stats (data.json, twice a day)', age_h(d.get('updated') or d.get('ts') or d.get('asof')) <= 16,
          f"last update {d.get('updated') or d.get('ts') or d.get('asof') or 'unknown'}"),
-        ("Claude's morning sweep (ai.json: news, write-ups, briefing)", str(ai.get('ts', ''))[:10] == today_ct or age_h(ai.get('ts')) <= 20,
+        ("Claude's research sweep (ai.json: rumors, injury takes)", age_h(ai.get('ts')) <= 4.5 * 24,
          f"last save {ai.get('ts') or 'unknown'}. Open Claude and ask it to check the 6:35 AM scheduled task."),
+        ('Play-or-sit check (pulse.json gtd)', (pu.get('gtd') or {}).get('date') == today_ct, f"check is for {(pu.get('gtd') or {}).get('date') or 'unknown'}"),
         ('News pulse (pulse.json, every 15 min)', age_h(pu.get('ts')) <= 1.5, f"last run {pu.get('ts') or 'unknown'}"),
         ('Line combos (lines.json, every 2 h)', age_h(lb.get('ts')) <= 30, f"last change {lb.get('ts') or 'unknown'}"),
         ("Starting goalies (in pulse.json)", (pu.get('goalies') or {}).get('date') == today_ct or not (pu.get('goalies') or {}).get('games'),

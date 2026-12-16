@@ -1370,9 +1370,9 @@ function renderSD(){
  if(!tgt){$('sd').innerHTML=`<div class="empty">No NHL games coming up. Nothing to stream.</div>`;return}
  const D0=tgt.d,tms=new Set(tgt.g.flat()),newWeek=D0>sun;
  // play-or-sit: morning research (ai.json gtd) first, then injury report
- const G=D.gtd&&D.gtd.date===D0?D.gtd.players||{}:{};
+ const G=gtdFor(D0);
  const qs=P.filter(p=>status(p)==='mine'&&!isIR(p)&&tms.has(p.t)&&(G[p.id]||injTag(p))).map(p=>{const g=G[p.id];const call=g?.play||(hurt(p)&&sdBack(p,D0)===false?'out':'unsure');
-  return {p,call,why:g?.why||`${injTag(p)||'Status unclear'} on the injury report. No word from the morning check yet.`,url:g?.url,res:!!g}});
+  return {p,call,why:g?.why||`${injTag(p)||'Status unclear'} on the injury report. No news yet on whether he plays.`,url:g?.url,res:!!g}});
  const out=new Set(qs.filter(q=>q.call==='out').map(q=>q.p.id));
  const o=sdOpen(D0,tms,out),nO=sdN(o);
  // rest of this matchup week: nights with open spots
@@ -1401,7 +1401,7 @@ function renderSD(){
  <div class="gs"><span><b>${dn(D0)[0].toUpperCase()+dn(D0).slice(1)}:</b> ${tgt.g.length} NHL games · ${nO?`open: ${posTxt}`:'no open spots'}</span></div>
  ${qs.length?`<div class="lh sdl" style="display:block;text-align:left">Play or sit</div>`+qs.map(q=>`<div class="sdq">${icon[q.call]} <a data-id="${esc(q.p.id)}">${esc(q.p.n)}</a> <span class="mute">${word[q.call]}</span><br><small>${esc(q.why)}${q.url?` <a href="${esc(q.url)}" target="_blank" rel="noopener">Source ↗</a>`:''}</small></div>`).join(''):''}
  ${cand.length&&call!=='Hold'?`<div class="lh"><span></span><span>Scouts’ streamers for ${esc(dn(D0))}</span><span>Week</span></div>`+cand.map(x=>`<button class="row sdr" data-id="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span>${actH(x.p)}</span><span class="meta">${esc(x.p.t)} · ${esc(scoutNote(x))}</span></span><span class="val"><b>${f1(x.v)}</b><small class="mute">proj pts</small></span></button>`).join(''):''}
- <p class="hint" style="margin:8px 14px 10px">${ROSTER_TS?`Rosters checked with ESPN ${ago(ROSTER_TS)}. `:''}The desk only informs: it counts your open lineup spots, adds left and the morning play-or-sit check. Your call.${D.gtd?.date&&D.gtd.date!==D0?' The morning play-or-sit check hasn’t run for this day yet.':''}</p>`;
+ <p class="hint" style="margin:8px 14px 10px">${ROSTER_TS?`Rosters checked with ESPN ${ago(ROSTER_TS)}. `:''}The desk only informs: it counts your open lineup spots, adds left and the play-or-sit check (updated every 10 minutes from ESPN news and line combos). Your call.${D.gtd?.date&&D.gtd.date!==D0?' The morning play-or-sit check hasn’t run for this day yet.':''}</p>`;
 }
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -2482,7 +2482,7 @@ function doctorH(p){if(!frogsOK())return '';const i=injOf(p),tag=injTag(p);if(!i
  return `<div class="panel doc"><h3>🩺 Team Doctor <span class="act ${dx[4]==='high'?'a-sell':dx[4]==='low'?'a-add':'a-watch'}">${esc(dx[1])}</span></h3>
  ${noteOk?`<p class="docq">“${esc(i.note)}”<small>ESPN injury report</small></p>`:''}
  <ul class="myb">${out.map(x=>`<li>${x}</li>`).join('')}<li><b>Setback risk:</b> ${risk}</li></ul>
- ${(()=>{const x=D.injx?.[p.n];if(!x||ageDays(x.date)>7)return '';return `<div class="docx"><b>🩻 Expert opinion</b><p>${esc(x.take)}</p>${(x.src||[]).length?`<small>${x.src.map(s_=>s_.url?`<a href="${esc(s_.url)}" target="_blank" rel="noopener">${esc(s_.name)}</a>`:esc(s_.name)).join(' · ')} · ${esc(x.date)}</small>`:''}</div>`})()}
+ ${(()=>{const x=D.injx?.[p.n];if(!x||ageDays(x.date)>7){const n=espnNews(p).find(y=>/injur|lower-body|upper-body|\bir\b|reserve|day-to-day|skate|practice|return|out |sidelined|surgery|week-to-week|game-time|concussion|illness/i.test(y.h+' '+y.s));return n?`<div class="docx"><b>🩻 Latest from ESPN</b><p>${esc(n.h)}${n.s&&n.s!==n.h?' '+esc(n.s):''}</p><small>${n.t?esc(ago(n.t))+' · ':''}${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.src)}</a>`:esc(n.src)}</small></div>`:''}return `<div class="docx"><b>🩻 Expert opinion</b><p>${esc(x.take)}</p>${(x.src||[]).length?`<small>${x.src.map(s_=>s_.url?`<a href="${esc(s_.url)}" target="_blank" rel="noopener">${esc(s_.name)}</a>`:esc(s_.name)).join(' · ')} · ${esc(x.date)}</small>`:''}</div>`})()}
  <p class="mute" style="font-size:12px;margin:6px 0 0">Built from ESPN’s injury report, the team’s listed return date and typical recovery times for this kind of injury. Not medical advice, just fantasy math.</p></div>`}
 function keepCutH(p){const k=keepCut(p);if(!k)return '';return `<div class="panel kc"><h3>Keep or cut? <span class="act ${k.cls}">${k.lean}</span></h3><ul class="myb">${k.why.map(x=>`<li>${x}</li>`).join('')}</ul><p class="mute" style="font-size:12px;margin:6px 0 0">Scout’s lean, not a rule. The math assumes you’d actually play a pickup in his spot.</p></div>`}
 function keeperInfo(p){const k=KR(),dr=D?.draft?.[p.id],st=status(p);
@@ -2544,7 +2544,7 @@ const gsCls=st=>st==='confirmed'?'a-add':st==='projected'?'a-drop':'a-watch';
 const gsLine=st=>st==='confirmed'?'is confirmed to start':st==='projected'?'is projected to start':'is likely starting';
 function toast(msg){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.innerHTML=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),6000)}
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t))/6e4));return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} hr ago`:`${Math.round(m/1440)} d ago`};
-function applyPulse(j){if(!j||!D)return;PULSE=j;memoReset();
+function applyPulse(j){if(!j||!D)return;PULSE=j;memoReset();try{pulseBots(j)}catch(e){console.error(e)}
  if(j.roster?.owner&&league&&Date.parse(j.roster.ts)>Date.parse(D.league_ts||0)&&(!ROSTER_TS||Date.parse(j.roster.ts)>Date.parse(ROSTER_TS))){const o=j.roster.owner,ir=new Set(j.roster.ir||[]),known=new Set(Object.keys(o));
   for(const id in league.owner)if(!known.has(id)&&byId[id]?.eid)delete league.owner[id];Object.assign(league.owner,o);
   league.inj=league.inj||{};for(const id in o){const x=league.inj[id];if(ir.has(id))league.inj[id]={...(x||{}),ir:1};else if(x?.ir){delete x.ir;if(!Object.keys(x).length)delete league.inj[id]}}
@@ -2596,7 +2596,7 @@ const mdShort=d=>{try{const x=/^\d{4}-/.test(d)?pdate(d):new Date(d+' '+new Date
 function newsFor(p){const out=[],ln=p.n;
  const pn=D?.pnotes?.[ln];
  for(const w of wireFor(p).slice(0,4))out.push({ago:w.t,k:'news',t:w.head+(w.desc&&w.desc!==w.head?'. '+w.desc:''),src:'ESPN',url:w.url});
- for(const x of D?.news||[])if(x.player===ln)out.push({d:x.date,k:'news',imp:x.impact,t:x.text,src:x.source,url:x.url});
+ for(const x of D?.news||[])if(x.player===ln&&!x.espn)out.push({d:x.date,k:'news',imp:x.impact,t:x.text,src:x.source,url:x.url});
  for(const x of D?.linechg||[])if(x.player===ln)out.push({d:x.date,k:x.dir==='up'?'up':'down',t:`${x.dir==='up'?'Moved up':'Moved down'}: ${x.from} → ${x.to}.`});
  const inj=injOf(p);if(inj&&(inj.note||inj.st))out.push({d:inj.ret?'':'',k:'inj',t:`${INJ[inj.st]||'Injured'}${inj.type?` (${inj.type})`:''}${inj.ret?`, expected back ${mdShort(inj.ret)}`:''}.${inj.note&&inj.note.length>20?' '+inj.note:''}`});
  else if(injTag(p)==='Not playing')out.push({k:'inj',t:'Hasn’t played in two weeks while his team has. Likely hurt, scratched or sent down.'});
@@ -2605,6 +2605,36 @@ function newsFor(p){const out=[],ln=p.n;
  if(p.espn?.chg>=3)out.push({k:'up',t:`Trending in fantasy: ESPN ownership up ${p.espn.chg}% this week to ${p.espn.own}%.`});
  for(const r of D?.rumors||[])if((r.players||[]).includes(ln))out.push({d:r.date,k:'rumor',t:`${r.headline}. ${r.fantasy||''}`,src:r.source,url:r.url});
  return {pn,items:out}}
+// ---------- bots that replaced the daily Claude sweep (Dec 16) ----------
+// play-or-sit: news_pulse.py writes pulse.json gtd {date, players, next:{date, players}} every 10 min.
+var GTD_ALL={};
+function gtdFor(d){const g=GTD_ALL[d];return g||(D.gtd&&D.gtd.date===d?D.gtd.players||{}:{})}
+function pulseBots(j){
+ GTD_ALL={};const g=j.gtd;if(g?.date)GTD_ALL[g.date]={...(D.gtd?.date===g.date?D.gtd.players:{}),...(g.players||{})};if(g?.next?.date)GTD_ALL[g.next.date]={...(D.gtd?.date===g.next.date?D.gtd.players:{}),...(g.next.players||{})};
+ const T=ymd(new Date());if(GTD_ALL[T])D.gtd={date:T,players:GTD_ALL[T]};
+ // ESPN Fantasy blurbs -> the app's news list (News tab, Top stories), newest first, last 3 days
+ const pn=j.pnews||{},byE={};for(const p of P)if(p.eid)byE[String(p.eid)]=p;
+ const cut=Date.now()-3*864e5,items=[];
+ for(const e in pn){const p=byE[e];if(!p)continue;for(const x of pn[e].slice(0,2)){const t=new Date(x.t).getTime();if(!(t>=cut))continue;const txt=x.h+' '+x.s;
+  const imp=/\b(won't play|will not play|ruled out|will miss|out (for|indefinitely)|placed on|surgery|scratched|sidelined)\b/i.test(txt)?'down':/\b(will return|returns|promoted|top line|first line|top power-play|scored twice|hat trick|activated|will play)\b/i.test(txt)?'up':'watch';
+  items.push({team:p.t,player:p.n,date:new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'}),t:x.t,text:x.h+(x.s&&x.s!==x.h?' '+(x.s.length>230?x.s.slice(0,230).replace(/\s+\S*$/,'')+'…':x.s):''),source:x.src||'ESPN Fantasy',url:x.url||`https://www.espn.com/nhl/player/_/id/${e}`,impact:imp,espn:1})}}
+ items.sort((a,b)=>String(b.t).localeCompare(String(a.t)));
+ const own=(D.news||[]).filter(x=>!x.espn),seen=new Set(items.map(x=>x.player));
+ // keep Claude's items only for players ESPN has nothing newer on
+ D.news=[...items,...own.filter(x=>!seen.has(x.player))].slice(0,60);
+ // trade talk picked up by the news bot (ESPN wire + ESPN Fantasy blurbs), merged with any researched rumors
+ if(Array.isArray(j.rumors)&&j.rumors.length){const ai=(D.rumors||[]).filter(x=>!x.bot),hs=new Set(ai.map(x=>String(x.headline).toLowerCase()));D.rumors=[...ai,...j.rumors.filter(x=>!hs.has(String(x.headline).toLowerCase())).map(x=>({...x,bot:1}))]}
+}
+// auto write-up from the app's own numbers (replaces the morning Claude write-up when that's missing or 2+ days old)
+function autoNote(p){if(!p)return null;const g=p.pos==='G',bits=[],tn=TEAM[p.t]?TEAM[p.t].replace(/^the /,''):p.t;
+ if(!g){if(p.line)bits.push(`Skates on ${tn}'s ${ORD[p.line.i]} ${p.line.k==='F'?'line':'pair'}${p.line.mates?.length?` with ${p.line.mates.join(' and ')}`:''}${p.pp?.u==='PP1'?' and the top power-play unit':p.pp?.u?` and the ${p.pp.u}`:''}.`);
+  else if(p.pp?.u==='PP1')bits.push(`On ${tn}'s top power-play unit.`);
+  if(p.rec&&p.trend!=null&&p.rec.gp>=3)bits.push(`${p.rec.g||0} goals and ${p.rec.a||0} assists in his last ${p.rec.gp} games (${f1(Math.max(0,p.recPpg))} fantasy pts a game vs ${f1(p.ppg)} for the season).`);
+  if(p.hasXG&&Math.abs(p.gap)>=2)bits.push(p.gap>0?`His chances were worth about ${f1(p.gap)} more goals than he has, so more scoring should come.`:`He has ${f1(-p.gap)} more goals than his chances usually produce, so expect some cooling.`);
+ }else{bits.push(`.${String(Math.round((p.svp||0)*1000)).padStart(3,'0')} save percentage and about ${Math.round((p.sp||0)*100)}% of ${tn}'s starts.`);if(GST[p.id])bits.push(`He ${gsLine(GST[p.id])} today.`)}
+ if(WK.has&&p.gw!=null)bits.push(`${pl(p.gw,'game')} left this week (about ${f1(p.wk)} projected points).`);
+ const k=keeperInfo(p);if(k?.ok&&(p.age||99)<=24)bits.push(`Keeper angle: keeping him would cost a round ${k.cost} pick.`);
+ return bits.length?{head:'Scout notes',date:'Updated now',text:bits.join(' '),auto:1}:null}
 // ---------- ESPN Fantasy player news (Dec 16): the same blurbs as the ESPN fantasy app's player card ----------
 // Freshest first: the phone asks ESPN directly when a card opens (LIVEPN), the news bot keeps pulse.json pnews as backup.
 var LIVEPN={};const PN_URL=e=>`https://site.api.espn.com/apis/fantasy/v2/games/fhl/news/players?playerId=${e}&limit=4`;
@@ -2617,15 +2647,15 @@ function espnNews(p){if(!p?.eid)return [];const e=String(p.eid),a=[...(LIVEPN[e]
 async function pnFetch(p){if(!p?.eid)return;const e=String(p.eid),c=LIVEPN[e];if(c&&Date.now()-c.at<5*6e4)return;
  try{const r=await fetch(PN_URL(e),{cache:'no-store'});if(!r.ok)throw 0;LIVEPN[e]={at:Date.now(),items:pnParse(await r.json(),e)}}catch(x){LIVEPN[e]={at:Date.now(),items:c?.items||[]};return}
  const box=$('cNews');if($('card').open&&$('card').dataset.id===p.id&&box)box.outerHTML=pnewsH(p)||'<div id="cNews"></div>'}
-function pnoteTime(pn){if(!pn?.date)return 0;const y=new Date().getFullYear();let t=new Date(`${pn.date} ${y} 07:00`).getTime();if(t>Date.now()+864e5)t=new Date(`${pn.date} ${y-1} 07:00`).getTime();return isNaN(t)?0:t}
-function pnewsH(p){const {pn,items}=newsFor(p),en=espnNews(p);if(!pn&&!items.length&&!en.length)return '<div id="cNews"></div>';
+function pnoteTime(pn){if(!pn?.date||pn.auto)return 0;const y=new Date().getFullYear();let t=new Date(`${pn.date} ${y} 07:00`).getTime();if(t>Date.now()+864e5)t=new Date(`${pn.date} ${y-1} 07:00`).getTime();return isNaN(t)?0:t}
+function pnewsH(p){let {pn,items}=newsFor(p);const en=espnNews(p);if(!pn||ageDays(pn.date)>=2)pn=autoNote(p)||pn;if(!pn&&!items.length&&!en.length)return '<div id="cNews"></div>';
  const enH=en.length?`<div class="pnote espn"><div class="pnh"><b>${esc(en[0].h||'ESPN Fantasy update')}</b><span>${en[0].t?esc(ago(en[0].t)):''}</span></div>${en[0].s?`<p>${esc(en[0].s)}</p>`:''}<p class="pns">${en[0].url?`<a href="${esc(en[0].url)}" target="_blank" rel="noopener">${esc(en[0].src)}</a>`:esc(en[0].src)}</p>${en.slice(1).map(x=>`<p class="pnold"><span>${x.t?esc(ago(x.t)):''}</span> ${esc(x.h)}</p>`).join('')}</div>`:'';
  const espnFirst=en.length&&(!pn||new Date(en[0].t).getTime()>pnoteTime(pn));
  const ic={news:'📰',up:'▲',down:'▼',inj:'🩹',move:'⇄',rumor:'🔥'};
  const src=(a)=>(Array.isArray(a)?a:[]).map(x=>x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name||'Source')}</a>`:esc(x.name||'')).join(' · ');
  return `<div class="panel newsp" id="cNews"><h3>Latest</h3>
  ${espnFirst?enH:''}
- ${pn?`<div class="pnote${espnFirst?' older':''}"><div class="pnh"><b>${esc(espnFirst?'Scout write-up · '+(pn.head||''):(pn.head||'Scout report'))}</b><span>${esc(pn.date||'')}</span></div><p>${esc(pn.text||'')}</p>${pn.src?.length?`<p class="pns">Sources: ${src(pn.src)}</p>`:''}</div>`:''}
+ ${pn?`<div class="pnote${espnFirst?' older':''}"><div class="pnh"><b>${esc(pn.auto?'Scout notes':espnFirst?'Scout write-up · '+(pn.head||''):(pn.head||'Scout report'))}</b><span>${esc(pn.date||'')}</span></div><p>${esc(pn.text||'')}</p>${pn.src?.length?`<p class="pns">Sources: ${src(pn.src)}</p>`:''}</div>`:''}
  ${!espnFirst?enH:''}
  ${items.length?`<ul class="tl">${items.slice(0,8).map(x=>`<li class="${x.k}${x.imp?' '+x.imp:''}"><i>${ic[x.k]||'•'}</i><div>${x.ago?`<span class="tld">${esc(ago(x.ago))}</span>`:x.d?`<span class="tld">${esc(mdShort(x.d))}</span>`:''}${esc(x.t)}${x.url?` <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.src||'Source')}</a>`:''}</div></li>`).join('')}</ul>`:''}
  </div>`}
@@ -2944,7 +2974,7 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-rmi]');if(
 function renderRumors(){
  const all=freshRumors(),f=ui.rmf||'all';
  const l=f==='hot'?all.filter(x=>x.heat==='hot'):f==='fried'?all.filter(x=>/friedman/i.test(x.source||'')):f==='ins'?all.filter(x=>INS.test(x.source||'')):all;
- $('rmL').innerHTML=l.length?l.map(rumorH).join(''):`<div class="empty">${all.length?'Nothing in this filter right now.':'Trade rumors post with the morning refresh.'}</div>`;
+ $('rmL').innerHTML=l.length?l.map(rumorH).join(''):`<div class="empty">${all.length?'Nothing in this filter right now.':'No trade talk in the last 10 days.'}</div>`;
  setP('rmF',f);
  const top=all.filter(x=>x.heat==='hot').concat(all.filter(x=>x.heat!=='hot')).slice(0,2);
  $('rmS').hidden=true;$('hRm').innerHTML=top.map(rumorH).join('');
@@ -2963,9 +2993,8 @@ $('lq')?.addEventListener('input',()=>renderLines());
 function renderNews(){renderGS();renderRumors();
  {const wa=wire(),w=wa.slice(0,ui.wireAll?15:5);$('wireS').hidden=!w.length;$('wireP').textContent=PULSE?`ESPN\u2019s NHL news wire · checked ${ago(PULSE.ts)}`:'';
   $('wireL').innerHTML=w.map(x=>{const p=(x.pids||[]).map(id=>byId[id]).find(Boolean);return `<div class="nw" ${p?`data-id="${esc(p.id)}"`:''}><div class="h"><b>${esc(x.head)}</b></div>${x.desc?`<p>${esc(x.desc)}</p>`:''}<time>${esc(ago(x.t))}</time>${x.url?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">ESPN</a>`:''}${p?' · <span class="more">'+esc(p.n)+' ›</span>':''}</div>`}).join('')+(wa.length>5?`<button class="bm" data-wireall="1" style="width:100%;padding:12px">${ui.wireAll?'Show fewer':'Show '+(Math.min(15,wa.length)-5)+' more'}</button>`:'')}
- {const ds=[D.briefing?.date,...(D.news||[]).map(x=>x.date),...(D.rumors||[]).map(x=>x.date)].filter(x=>/^\d{4}-\d\d-\d\d/.test(x||'')).sort(),last=ds[ds.length-1];
-  if(last){const days=Math.round((pdate(ymd(new Date()))-pdate(last.slice(0,10)))/864e5),lab=pdate(last.slice(0,10)).toLocaleDateString(undefined,{month:'short',day:'numeric'});
-   $('nUpd').innerHTML=days>=2?`<b class="down">Last updated ${lab}.</b> The morning news sweep hasn\u2019t run since then. Stats, schedule, injuries and your league still refresh on their own.`:`News, rumors and lines updated ${days?'yesterday':'this morning'} (${lab}).`}else $('nUpd').textContent=''}
+ {const es=(D.news||[]).filter(x=>x.espn&&x.t).map(x=>x.t).sort(),le=es[es.length-1];
+  $('nUpd').innerHTML=le?`Player news from ESPN Fantasy, checked every 10 minutes. Newest item ${esc(ago(le))}.`:PULSE?.ts?`Player news from ESPN Fantasy, checked every 10 minutes (last check ${esc(ago(PULSE.ts))}).`:''}
  const n=freshNews();
  $('nList').innerHTML=n.length?n.map(newsH).join(''):'<div class="empty">The first sweep of all 32 teams’ beat writers hasn’t posted yet. It runs every morning at 6:35.</div>';
  renderLines();return;
@@ -3219,7 +3248,7 @@ function openWR(re){if(!frogsOK())return;$('shb').dataset.gn='';const now=Date.n
   ['🎞️','Game-log bot','Every player’s stats from every game',gl,13*60,GL?`${Object.keys(GL.s||{}).length} skaters, ${Object.keys(GL.g||{}).length} goalies · through ${nice(GL.last)}`:'opens when you view a game log','4:40 AM and 12:40 PM'],
   ['📈','Stats bot','Projections, schedule, ESPN league, NHL EDGE',null,D.league_ts===ymd(new Date())?null:0,`${P.length} players · ${Object.keys(league?.teams||{}).length} teams · updated ${D.league_ts===ymd(new Date())?'today':D.league_ts?nice(D.league_ts):'—'}`,'twice a day'],
   ['🔴','Live scores',inG?'ESPN every 30 seconds while games are on':'Wakes up when games start',lv,inG?3:null,inG?`${ESPN_OK?'Reading ESPN directly':'Using the backup feed'}`:'Off until puck drop','every 30 s during games'],
-  ['🧠','Morning sweep (Claude)','News write-ups, rumors and the briefing',AI_TS,26*60,`${Object.keys(D.pnotes||{}).length} player write-ups · ${(D.news||[]).length} news items`,'6:35 AM'],
+  ['🧠','Research sweep (Claude)','Trade rumors, injury expert takes, expert rankings',AI_TS,26*60,`${Object.keys(D.pnotes||{}).length} player write-ups · ${(D.rumors||[]).length} rumors · ${Object.keys(D.injx||{}).length} injury takes`,'6:35 AM'],
   ['📞','Assistant GM','Buy-lows, waiver moves, auto-scouting',null,ui.agmDay===ymd(new Date())?null:0,`${Object.values(A).filter(a=>a.by==='agm'&&!a.report).length} of its scouts out · auto-scouting ${ui.agmAuto===false?'off':'on'}${ui.agmDay===ymd(new Date())?' · ran today':''}`,'each morning'],
   ['🔭','Scouts & Radar',inG?'Sweeping the league and watching live box scores for scouted players':'Sweeping every player and writing field notes after every game',null,null,`${pl(act.length,'scout')} in the field`,inG?'every minute during games':'after every game']];
  const dot=(ts,mx)=>{if(mx==null)return 'on';const m=ageM(ts);return m==null?'off':m<=mx?'on':m<=mx*2?'late':'off'};
@@ -3498,7 +3527,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797454454';
+const BUILD='1797455933';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{

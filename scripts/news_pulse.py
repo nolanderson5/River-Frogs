@@ -245,7 +245,119 @@ def main():
     except Exception as e:
         print('goalies failed:', e)
 
-    strip = lambda o: {k: ({kk: vv for kk, vv in v.items() if kk != 'ts'} if k == 'roster' and v else v) for k, v in o.items() if k != 'ts'}
+    # 6b) trade talk (no AI): ESPN NHL wire + ESPN Fantasy blurbs that mention trades / insiders.
+    #     pulse.json rumors = [{date "Mon D", players, teams, headline, text, source, url, heat, fantasy}] last 10 days, max 25.
+    try:
+        TR = re.compile(r"\b(trade (talk|rumou?rs?|board|bait|market|request|target|interest|chatter)|on the trade block|on the block|shopping|being shopped|could be traded|could be moved|available in a trade|trade deadline|32 thoughts|insider trading|asking price|trade(d)? to|acquired?|interest in|would like to move|wants out|requested a trade)\b", re.I)
+        STRONG = re.compile(r"\b(trade (talk|rumou?rs?|board|bait|market|request|chatter)|on the trade block|on the block|being shopped|could be traded|could be moved|requested a trade|wants out|32 thoughts|insider trading|asking price)\b", re.I)
+        HOT = re.compile(r"\b(acquired?|traded to|deal (is )?(close|done|finalized)|requested a trade|wants out|being shopped|on the block)\b", re.I)
+        rum, seenh = [], set()
+        abbr = {p['n']: p['t'] for p in players}
+        def add_r(t, head, text, names, url, src):
+            k = (head or '')[:80].lower()
+            if not head or k in seenh:
+                return
+            seenh.add(k)
+            try:
+                dt = datetime.datetime.fromisoformat(t.replace('Z', '+00:00'))
+            except Exception:
+                return
+            if dt < now - datetime.timedelta(days=10):
+                return
+            txt = (head + ' ' + text)
+            rum.append({'t': t, 'date': dt.strftime('%b ') + str(dt.day), 'players': names[:4], 'teams': sorted({abbr[n] for n in names if n in abbr})[:3],
+                        'headline': head[:160], 'text': text[:280], 'source': src, 'url': url, 'heat': 'hot' if HOT.search(txt) else 'warm', 'fantasy': ''})
+        for n in out.get('news') or []:
+            if TR.search(n.get('head') or '') or STRONG.search(n.get('desc') or ''):
+                add_r(n.get('t') or '', n.get('head') or '', n.get('desc') or '', n.get('names') or [], n.get('url') or '', 'ESPN')
+        byeid = {str(p.get('eid')): p['n'] for p in players if p.get('eid')}
+        for e, items in (out.get('pnews') or {}).items():
+            for x in items:
+                if STRONG.search(x['h'] + ' ' + x['s']) or re.search(r'\b(traded|acquired) (to|from|by)\b', x['h'], re.I):
+                    add_r(x['t'], x['h'], x['s'], [byeid[e]] if e in byeid else [], x.get('url') or '', x.get('src') or 'ESPN Fantasy')
+        out['rumors'] = [{k: v for k, v in r.items() if k != 't'} for r in sorted(rum, key=lambda r: r['t'], reverse=True)[:25]]
+        print('trade talk:', len(out['rumors']), 'items')
+    except Exception as e:
+        print('trade talk failed:', str(e)[:80])
+        out['rumors'] = old.get('rumors') or []
+
+    # 7) play-or-sit check for River Frogs players whose team plays today (replaces the morning Claude check).
+    #    Reads ESPN Fantasy news (pnews), the injury report and the latest line combos. Same shape as ai.json gtd.
+    try:
+        from zoneinfo import ZoneInfo
+        import os
+        today = os.environ.get('OTP_TODAY') or datetime.datetime.now(ZoneInfo('America/Chicago')).date().isoformat()
+        day = next((d for d in (data.get('sched') or []) if d.get('d') == today), None)
+        playing = {t for g in (day or {}).get('g', []) for t in g}
+        owner = ((out.get('roster') or {}).get('owner')) or ((data.get('league') or {}).get('owner')) or {}
+        inj_all = {**(data.get('injuries') or {}), **(out.get('injuries') or {})}
+        try:
+            lj = json.load(open('lines.json')).get('lines') or {}
+        except Exception:
+            lj = {}
+        def in_lines(p):
+            L = lj.get(p['t']) or {}
+            names = {nz(n) for grp in ('f', 'd') for row in (L.get(grp) or []) for n in row} | {nz(n) for n in (L.get('g') or [])}
+            return (nz(p['n']) in names) if names else None
+        OUT = re.compile(r"\b(will not play|won't play|wont play|ruled out|will miss|is out|be out|out (for|against|vs\.?|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|scratched|healthy scratch|won't dress|will not dress|not expected to play|not in the lineup|placed on (ir|injured reserve|long-term)|sidelined|won't suit up)\b", re.I)
+        IN = re.compile(r"\b(will play|expected to play|will return|set to return|returns? to the lineup|will be in the lineup|in the lineup|cleared to play|will dress|will make his return|expected to suit up|will suit up|good to go|activated)\b", re.I)
+        UNS = re.compile(r"\b(game-time decision|questionable|day-to-day|uncertain|doubtful|status .* in question|undecided|will be evaluated|morning skate)\b", re.I)
+        cut = (now - datetime.timedelta(hours=30)).strftime('%Y-%m-%dT%H:%M')
+        def check(today):
+          day = next((d for d in (data.get('sched') or []) if d.get('d') == today), None)
+          playing = {t for g in (day or {}).get('g', []) for t in g}
+          res = {}
+          for p in players:
+              if owner.get(p['id']) != 'RiverFrogs' or p['t'] not in playing:
+                  continue
+              inj = inj_all.get(p['id']) or {}
+              st = str(inj.get('st') or '').lower()
+              il = in_lines(p)
+              news = [x for x in ((out.get('pnews') or {}).get(str(p.get('eid'))) or []) if x.get('t', '')[:16] >= cut]
+              flagged = bool(inj) or il is False or any(UNS.search(x['h'] + ' ' + x['s']) or OUT.search(x['h'] + ' ' + x['s']) for x in news)
+              if not flagged:
+                  continue
+              call, why, url = None, '', f"https://www.espn.com/nhl/player/_/id/{p.get('eid')}" if p.get('eid') else 'https://www.espn.com/nhl/injuries'
+              wd = datetime.date.fromisoformat(today).strftime('%A').lower()
+              days_ = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
+              for x in news:  # newest first
+                  txt = x['h'] + ' ' + x['s']
+                  named = [d for d in days_ if re.search(r'\b' + d + r'\b', x['h'].lower())]
+                  if named and wd not in named:
+                      continue  # about another day's game
+                  o, i, u = OUT.search(txt), IN.search(txt), UNS.search(txt)
+                  if o and not i:
+                      call = 'out'
+                  elif i and not o:
+                      call = 'in'
+                  elif o or i or u:
+                      call = 'unsure'
+                  if call:
+                      why = (x['h'] or x['s'])[:180] + f" ({x.get('src') or 'ESPN'})"
+                      url = x.get('url') or url
+                      break
+              if not call:
+                  if inj and ('out' in st or 'reserve' in st) and (not inj.get('ret') or inj['ret'] > today):
+                      call, why = 'out', f"{'On injured reserve' if 'reserve' in st else 'Listed ' + str(inj.get('st'))}{(' (' + inj['type'] + ')') if inj.get('type') else ''}" + (f", expected back {inj['ret']}." if inj.get('ret') else '.') + ' No word today that he plays.'
+                  elif inj and il is False:
+                      call, why = 'out', f"{'On injured reserve' if 'reserve' in st else 'Listed ' + str(inj.get('st') or 'injured')} and missing from {p['t']}'s latest lines. Not official."
+                  elif inj:
+                      call, why = 'unsure', f"Listed {inj.get('st') or 'day-to-day'} but still in {p['t']}'s latest lines. Waiting on morning skate news."
+                  else:
+                      call, why = 'unsure', f"Not in {p['t']}'s latest lines (could be a scratch or lineup change). Not official."
+              res[p['id']] = {'play': call, 'why': why, 'url': url, 'by': 'bot'}
+          return res
+        res = check(today)
+        tmr = (datetime.date.fromisoformat(today) + datetime.timedelta(days=1)).isoformat()
+        out['gtd'] = {'date': today, 'players': res, 'ts': now.strftime('%Y-%m-%dT%H:%M:%SZ'),
+                      'next': {'date': tmr, 'players': check(tmr)}}
+        print('play-or-sit:', ', '.join(f"{k}={v['play']}" for k, v in res.items()) or 'nobody to check', '| tomorrow:', ', '.join(f"{k}={v['play']}" for k, v in out['gtd']['next']['players'].items()) or 'nobody')
+    except Exception as e:
+        print('play-or-sit failed:', str(e)[:80])
+        if old.get('gtd'):
+            out['gtd'] = old['gtd']
+
+    strip = lambda o: {k: ({kk: vv for kk, vv in v.items() if kk != 'ts'} if k in ('roster', 'gtd') and v else v) for k, v in o.items() if k != 'ts'}
     same = json.dumps(strip(out), sort_keys=True) == json.dumps(strip(old), sort_keys=True)
     if same:
         print('No changes'); return
