@@ -1493,10 +1493,10 @@ const RB_LAT=44.98,RB_LON=-93.27;
 // snow on the ground: 0 none, 1 a dusting, 2 covered. From Open-Meteo snow depth + the last 2 days of snowfall
 function rbGround(sd,sf,t,falling){const inch=(sd||0)*39.37;if(inch>=2)return 2;if(inch>=.3)return 1;if(falling)return 1;if((sf||0)>=.5&&t!=null&&t<=34)return 1;return 0}
 function rbSky(){const h=new Date().getHours()+new Date().getMinutes()/60;
- if(h<5.5||h>=20.5)return {k:'night',s1:'#0b1633',s2:'#223a66',m1:'#22355a',m2:'#2c4670',tr:'#173226',tr2:'#1e3f2f',g1:'#1f4a2e',g2:'#2a5c39',sand:'#6b6048',w1:'#1d4f78',w2:'#14385a',rock:'#4a3328',sun:'#f3ecd2'};
- if(h<8)return {k:'dawn',s1:'#ffc79e',s2:'#9fd2f0',m1:'#9ab5c9',m2:'#7d9db6',tr:'#3f8a4a',tr2:'#4fa055',g1:'#6cbf4f',g2:'#82d05c',sand:'#ecd29a',w1:'#56b6d8',w2:'#2f8fc0',rock:'#b5674a',sun:'#ffe1a8'};
- if(h<17)return {k:'day',s1:'#5ec2ef',s2:'#d8f1fb',m1:'#9cc6dc',m2:'#7aaecb',tr:'#3d9a4a',tr2:'#56b558',g1:'#74c95a',g2:'#8fdc66',sand:'#f1d9a0',w1:'#4cc3e6',w2:'#2496c9',rock:'#c06a4c',sun:'#fff4c6'};
- return {k:'dusk',s1:'#f39a5c',s2:'#8a63b0',m1:'#8a6f9c',m2:'#6d5a88',tr:'#2f6a45',tr2:'#3d7f50',g1:'#4f9a49',g2:'#62ad55',sand:'#d9b483',w1:'#5f7fbf',w2:'#3e5d9c',rock:'#9a5544',sun:'#ffd08a'}}
+ if(h<5.5||h>=20.5)return {k:'night',s1:'#101b31',s2:'#2b405b',m1:'#35475a',m2:'#465c68',tr:'#263b32',tr2:'#30483a',g1:'#304c38',g2:'#3c5941',sand:'#786d57',w1:'#31566c',w2:'#203e55',rock:'#665344',sun:'#f3e7c7'};
+ if(h<8)return {k:'dawn',s1:'#d99b7d',s2:'#bfd2d7',m1:'#a2acb0',m2:'#778c91',tr:'#45664e',tr2:'#55775a',g1:'#78865f',g2:'#929874',sand:'#d1ba94',w1:'#6696a2',w2:'#426f7e',rock:'#a17a61',sun:'#f8d7a2'};
+ if(h<17)return {k:'day',s1:'#79aec4',s2:'#e2e8e4',m1:'#a6bdc0',m2:'#7e9b9b',tr:'#476c50',tr2:'#59805c',g1:'#7a9063',g2:'#9aa078',sand:'#d2bc93',w1:'#649eaa',w2:'#3b7484',rock:'#9d795f',sun:'#f5e1b5'};
+ return {k:'dusk',s1:'#b87967',s2:'#716d88',m1:'#887f8d',m2:'#625e70',tr:'#3b5b46',tr2:'#486b4e',g1:'#637b58',g2:'#7e8b63',sand:'#c6ab86',w1:'#586f8a',w2:'#394f70',rock:'#8c6856',sun:'#f1c58f'}}
 // weather: 'clear' | 'cloudy' | 'rain' | 'snow' | 'fog' | 'storm'
 function rbWxKind(c){if(c==null)return 'clear';if(c>=95)return 'storm';if((c>=71&&c<=77)||c===85||c===86)return 'snow';if((c>=51&&c<=67)||(c>=80&&c<=82))return 'rain';if(c===45||c===48)return 'fog';if(c>=2)return 'cloudy';return 'clear'}
 function rbWxSet(w){if(!w||w.t==null)return;if(RB.wx&&RB.wx.ts>w.ts)return;const ch=!RB.wx||RB.wx.k!==w.k||RB.wx.g!==w.g||RB.wx.t!==w.t;RB.wx=w;try{localStorage.setItem('rf-wx',JSON.stringify(w))}catch(e){}if(ch){RB.built='';renderRB()}}
@@ -1529,7 +1529,7 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
  const sun=grey?'':night?`<circle cx="${sunX}" cy="${sunY}" r="18" fill="${C.sun}" opacity=".12"/><circle cx="${sunX}" cy="${sunY}" r="10" fill="${C.sun}"/><circle cx="${sunX-3}" cy="${sunY-2}" r="2" fill="#d8d0b4"/><circle cx="${sunX+3}" cy="${sunY+3}" r="1.4" fill="#d8d0b4"/><circle cx="${sunX+3.6}" cy="${sunY-3}" r=".9" fill="#d8d0b4"/>`
   :`<g transform="translate(${sunX},${sunY})"><g opacity="${C.k==='day'?.18:.12}">${Array.from({length:12},(_,i)=>`<polygon points="-2.4,-22 2.4,-22 0,-44" fill="${C.sun}" transform="rotate(${i*30})"/>`).join('')}</g><circle r="28" fill="${C.sun}" opacity=".18"/><circle r="16" fill="${C.sun}"/><circle cx="-4" cy="-4" r="6" fill="#fff" opacity=".35"/></g>`;
  const birds=!night&&wk!=='storm'&&wk!=='rain'?`<g class="rbbirds">${[[60,40,1],[72,34,.8],[84,44,.9],[230,22,.7],[240,28,.6]].map(([x,y,k],i)=>`<g transform="translate(${x},${y}) scale(${k})"><path class="rbbird" style="animation-delay:${i*.13}s" d="M-4 0 Q-2 -2.4 0 0 Q2 -2.4 4 0" stroke="${night?'#9fb0c4':'#2b3440'}" stroke-width=".9" fill="none" stroke-linecap="round"/></g>`).join('')}</g>`:'';
- const tree=(x,y,s,c1,c2)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-3 0 C-4 -18 -2 -30 0 -40 C2 -30 4 -18 3 0Z" fill="#6b4630"/><path d="M0.6 -2 C1 -16 1.4 -28 0.6 -38" stroke="#57381f" stroke-width="1.2" fill="none"/><circle cx="0" cy="-46" r="16" fill="${c1}"/><circle cx="-12" cy="-38" r="12" fill="${c1}"/><circle cx="12" cy="-39" r="12" fill="${c2}"/><circle cx="4" cy="-54" r="10" fill="${c2}"/>
+ const tree=(x,y,s,c1,c2)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-3 0 C-4 -18 -2 -30 0 -40 C2 -30 4 -18 3 0Z" fill="#6b4630"/><path d="M0.6 -2 C1 -16 1.4 -28 0.6 -38" stroke="#57381f" stroke-width="1.2" fill="none"/><circle cx="0" cy="-46" r="16" fill="url(#rbCanopy)"/><circle cx="-12" cy="-38" r="12" fill="${c1}"/><circle cx="12" cy="-39" r="12" fill="${c2}"/><circle cx="4" cy="-54" r="10" fill="url(#rbCanopy)"/>
   <circle cx="7" cy="-36" r="9" fill="${S(c1,-.18)}" opacity=".8"/><circle cx="-6" cy="-52" r="6" fill="${S(c2,.2)}" opacity=".7"/><circle cx="-14" cy="-42" r="4" fill="${S(c1,.15)}" opacity=".6"/></g>`;
  const canopy=(pts,c1,c2)=>pts.map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${i%2?c2:c1}"/>`).join('');
  const bigL=`<g class="rbtree" id="rbTL"><path d="M18 225 C22 170 30 120 44 70 C50 50 60 38 76 30 L82 36 C66 46 58 60 54 80 C46 120 42 170 44 225Z" fill="#6b4630"/><path d="M38 225 C38 170 42 120 52 84" stroke="#4f321e" stroke-width="2.4" fill="none" opacity=".6"/><path d="M27 200 Q30 196 29 190 M33 160 Q36 156 35 150" stroke="#4f321e" stroke-width="1" fill="none"/><path d="M46 92 C70 84 92 88 110 100" stroke="#6b4630" stroke-width="5" fill="none" stroke-linecap="round"/>
@@ -1586,17 +1586,20 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
  const gs=W?.g||0,snowCap=gs>=2?.55:gs===1?.28:0;
  const lfar=`<path d="M60 130 L95 104 L118 114 L150 92 L176 108 L214 86 L246 106 L272 96 L310 112 L350 98 L380 130Z" fill="${S(C.m1,.28)}" opacity=".75"/>`;
  const all=`<defs><linearGradient id="rbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky1}"/><stop offset="1" stop-color="${sky2}"/></linearGradient>
-  <linearGradient id="rbWat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${S(C.w1,.12)}"/><stop offset=".45" stop-color="${C.w1}"/><stop offset="1" stop-color="${C.w2}"/></linearGradient>
+  <linearGradient id="rbWat" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="${S(C.w1,.2)}"/><stop offset=".38" stop-color="${C.w1}"/><stop offset="1" stop-color="${C.w2}"/></linearGradient>
+  <linearGradient id="rbBank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.g1}"/><stop offset="1" stop-color="${S(C.g2,-.12)}"/></linearGradient>
+  <linearGradient id="rbCanopy" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${S(C.tr2,.12)}"/><stop offset=".55" stop-color="${C.tr}"/><stop offset="1" stop-color="${S(C.tr,-.2)}"/></linearGradient>
+  <radialGradient id="rbSkyGlow" cx="${sunX/400}" cy="${sunY/140}" r=".68"><stop offset="0" stop-color="${C.sun}" stop-opacity="${grey?0:.2}"/><stop offset="1" stop-color="${C.sun}" stop-opacity="0"/></radialGradient>
   <linearGradient id="rbMtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${S(C.m1,.12)}"/><stop offset="1" stop-color="${S(C.m1,-.06)}"/></linearGradient>
   <filter id="rbDof" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation=".5"/></filter><filter id="rbDof2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter><clipPath id="rbRC"><path d="${RB_RIVER}"/></clipPath><clipPath id="rbOC"><circle cx="9" cy="9" r="7"/></clipPath>
   <linearGradient id="rbHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night?'#3a4f7a':'#ffffff'}" stop-opacity="0"/><stop offset="1" stop-color="${night?'#3a4f7a':'#ffffff'}" stop-opacity="${night?.35:.42}"/></linearGradient><radialGradient id="rbFrogG" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#86d873"/><stop offset=".55" stop-color="#5bb54c"/><stop offset="1" stop-color="#3f8f3a"/></radialGradient><radialGradient id="rbGlow"><stop offset="0" stop-color="#ffe27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
- <rect x="-80" y="-700" width="560" height="700" fill="${sky1}"/><rect x="-80" width="560" height="140" fill="url(#rbSky)"/><g id="rbPar1">${stars}${sun}
+ <rect x="-80" y="-700" width="560" height="700" fill="${sky1}"/><rect x="-80" width="560" height="140" fill="url(#rbSky)"/><rect x="-80" width="560" height="140" fill="url(#rbSkyGlow)"/><g id="rbPar1">${stars}${sun}
  <g class="rbclouds">${clouds}</g>${birds}</g><g id="rbPar2" opacity=".92">${lfar}
  <path d="M120 128 L160 92 L178 104 L200 80 L224 106 L246 90 L290 128Z" fill="url(#rbMtn)"/><path d="M160 92 L178 104 L170 118Z M200 80 L224 106 L211 120Z M246 90 L290 128 L266 128 L252 108Z" fill="${S(C.m1,-.16)}"/>
  <path d="M193 89 L200 80 L208 90 L204 88 L200 91 L196 88Z M154 98 L160 92 L166 96 L162 96 L160 98 L157 97Z M241 95 L246 90 L251 94 L248 94 L246 96 L243 95Z" fill="#fff" opacity="${wk==='snow'?.95:.8}"/>
  <path d="M100 130 L150 106 L190 124 L230 108 L270 122 L310 104 L350 130Z" fill="${C.m2}"/><path d="M150 106 L190 124 L168 124Z M230 108 L270 122 L248 124Z M310 104 L350 130 L326 130Z" fill="${S(C.m2,-.14)}"/></g><rect x="-40" y="88" width="480" height="48" fill="url(#rbHaze)" pointer-events="none"/><!--rbcut-->
  ${Array.from({length:34},(_,i)=>`<circle cx="${96+i*7.3}" cy="${127.5+((i*5)%3)}" r="${4.4+((i*7)%3)}" fill="${S(C.tr,-.22-((i%3)*.04))}"/>`).join('')}
- <path d="M0 132 Q100 118 200 128 T400 126 V225 H0Z" fill="${C.g1}"/><path d="M-80 222 H139 L112 700 H-80Z M321 222 H480 V700 H370Z" fill="${C.g2}"/><path d="M138 224 L322 224 L370 700 L112 700Z" fill="${ice?(night?'#6f93ad':'#bfe2f1'):C.w2}"/>
+ <path d="M0 132 Q100 118 200 128 T400 126 V225 H0Z" fill="url(#rbBank)"/><path d="M-80 222 H139 L112 700 H-80Z M321 222 H480 V700 H370Z" fill="${ice?(night?'#6f93ad':'#bfe2f1'):'url(#rbBank)'}"/><path d="M138 224 L322 224 L370 700 L112 700Z" fill="${ice?(night?'#6f93ad':'#bfe2f1'):C.w2}"/>
  ${tree(150,132,.55,C.tr,C.tr2)}${tree(170,130,.45,C.tr2,C.tr)}${tree(236,131,.5,C.tr,C.tr2)}${tree(262,134,.62,C.tr2,C.tr)}${tree(292,136,.7,C.tr,C.tr2)}${tree(118,138,.7,C.tr2,C.tr)}
  ${bridge}
  <path d="M0 140 Q80 132 170 140 L188 129 C176 150 168 160 156 178 C146 196 144 212 138 225 H0Z" fill="${C.g2}"/><path d="M0 172 Q60 164 120 176 Q80 196 0 200Z" fill="${S(C.g2,.08)}" opacity=".6"/>
@@ -3527,7 +3530,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797456009';
+const BUILD='1797457318';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -4009,7 +4012,7 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .cnav button{width:36px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:20px;line-height:1}
 </style>
 <style>
-.rbw{border-radius:16px;overflow:hidden;box-shadow:0 0 0 .5px var(--line),0 6px 18px rgba(10,30,50,.08)}
+.rbw{border:1px solid rgba(255,255,255,.16);border-radius:18px;overflow:hidden;background:#1d3039;box-shadow:0 12px 28px rgba(18,34,40,.14),0 2px 6px rgba(18,34,40,.08)}
 .rbsvg{display:block;width:100%;height:auto;position:relative}.rbbg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}.rbsc{overflow:hidden}
 .rbf{cursor:pointer}.rbl{font:600 5.3px -apple-system,BlinkMacSystemFont,"Inter",sans-serif;fill:#fff;letter-spacing:.1px}.rbtag rect{fill:rgba(14,24,30,.62)}.rbno{font:800 5px -apple-system,BlinkMacSystemFont,"Inter",sans-serif;paint-order:stroke;stroke-width:.7px}
 .rbb.swim{animation:rbBob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
@@ -4051,7 +4054,7 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .rbflm{animation:rbFlm .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}@keyframes rbFlm{to{transform:scaleY(.7)}}
 .rbbee{animation:rbBee 7s linear infinite}@keyframes rbBee{0%{transform:translate(336px,122px)}25%{transform:translate(352px,102px)}50%{transform:translate(380px,116px)}75%{transform:translate(360px,134px)}100%{transform:translate(336px,122px)}}
 #rb .rbtop,#rb .rbfx{display:none}
-#rb.rbfull{position:fixed;inset:0;z-index:95;border-radius:0;box-shadow:none;background:#0e1a22;display:flex;flex-direction:column;overflow-y:auto;padding-top:env(safe-area-inset-top);animation:rbIn .38s cubic-bezier(.2,.9,.3,1)}@keyframes rbIn{from{opacity:.4;transform:translateY(40px)}}
+#rb.rbfull{position:fixed;inset:0;z-index:95;border:0;border-radius:0;box-shadow:none;background:#0e1a22;display:flex;flex-direction:column;overflow-y:auto;padding-top:env(safe-area-inset-top);animation:rbIn .38s cubic-bezier(.2,.9,.3,1)}@keyframes rbIn{from{opacity:.4;transform:translateY(40px)}}
 #rb.rbfull .rbtop{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#fff}.rbtop b{font-size:17px;white-space:nowrap}.rbtop span{flex:1;font-size:12.5px;opacity:.7;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rbtop button{all:unset;cursor:pointer;flex:none;width:32px;height:32px;border-radius:16px;background:rgba(255,255,255,.15);color:#fff;text-align:center;line-height:32px;font-size:15px}
 #rb .rbmm,#rb #rbCam,#rb .rbzh{display:none}.rbsc{position:relative}
