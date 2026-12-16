@@ -290,7 +290,7 @@ def main():
                 title = _html.unescape(it.findtext('title') or '')
                 src = (it.find('source').text if it.find('source') is not None else '') or ''
                 head = re.sub(r'\s+-\s+[^-]+$', '', title).strip() if src else title
-                if not INS_SRC.search(src):
+                if not INS_SRC.search(src) or re.search(r'what to watch|nhl tonight|how to watch|odds|picks|prediction|betting|best bets|power rankings', head, re.I):
                     continue
                 try:
                     dt = email.utils.parsedate_to_datetime(it.findtext('pubDate') or '')

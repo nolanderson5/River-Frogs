@@ -8,8 +8,8 @@ This is a fantasy hockey web app for the ESPN league "Ode to Pain". The owner is
 
 1. **The app is one file: `index.html`.** All the HTML, CSS and JavaScript live in it. The script runs inside one block `{ ... }`, so `let`/`const` names are not reachable from the browser console; function declarations are.
 2. **Every time `index.html` changes**, set `const BUILD='<unix time>'` inside it AND write the same number to `version.txt`. Phones compare the two and reload when they differ; skip this and people stay on the old version.
-3. **Push to `main`.** That is what the live app serves. Commit small, clear changes.
-4. **Don't edit data files by hand.** `data.json`, `pulse.json`, `live.json`, `lines.json`, `gamelog.json` and `history.json` are written by the bots in `scripts/` (GitHub Actions in `.github/workflows/`). Change the script instead. `ai.json` is written only by the 6:35 AM Claude scheduled task.
+3. **Work in a pull request, then merge to `main`.** That is what the live app serves. Commit small, clear changes. The bots commit to `main` every 10 minutes, so only touch the files your change needs, or the pull request will conflict.
+4. **Don't edit data files by hand.** `data.json`, `pulse.json`, `live.json`, `lines.json`, `gamelog.json` and `history.json` are written by the bots in `scripts/` (GitHub Actions in `.github/workflows/`). Change the script instead. `ai.json` is old Claude research (optional now); the free bots in `news_pulse.py` do the daily work (ESPN Fantasy news, play-or-sit, trade-rumor headlines).
 5. **Never put secrets in the repo.** ESPN cookies (ESPN_S2, SWID) and the ntfy topics live in GitHub secrets. The "Frogs HQ" passphrase is never stored; only its SHA-256 hash is in the code.
 6. **Keep the style Nolan wants:** clean, professional, ESPN- or Apple-like. Write plain, simple wording in the app. No gimmicks: he removed scouting missions, talking frogs, Santa hats, sparklines and "last 10". Check `CLAUDE.md` before adding something similar.
 7. **After each change, add a short note to `CLAUDE.md`** saying what changed and why, so the next person (or AI) knows.
@@ -23,4 +23,4 @@ This is a fantasy hockey web app for the ESPN league "Ode to Pain". The owner is
 ## Things only Claude can do
 
 - The Claude artifact copy of the app (slug 0082ea56-ac18-4ab9-bd35-059e648ec6d2) is published from Claude. Other tools can skip it; phones use GitHub.
-- The 6:35 AM research task that writes `ai.json` runs on Nolan's Claude plan.
+- The optional 6:35 AM research task that writes `ai.json` runs on Nolan's Claude plan.
