@@ -82,6 +82,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .view{display:none}.view.on{display:block}
 .sec{margin:0 0 26px}
 .sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 2px 8px}
+#rbS .sh>div{min-width:0}#rbS .sh>span{flex:none;white-space:nowrap}
 .sh h2{font-size:19px}
 .sh p{margin:2px 0 0;font-size:13.5px;color:var(--mute)}
 .link{color:var(--blue);font-weight:600;font-size:14px;background:none;border:0;padding:6px 0;white-space:nowrap}
@@ -1553,6 +1554,16 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
  const bush=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})"><circle cx="0" cy="0" r="9" fill="${C.tr2}"/><circle cx="9" cy="2" r="7" fill="${C.tr}"/><circle cx="-9" cy="2" r="7" fill="${C.tr}"/><circle cx="3" cy="4" r="6" fill="${S(C.tr,-.18)}" opacity=".7"/><circle cx="-3" cy="-4" r="3.4" fill="${S(C.tr2,.25)}" opacity=".6"/>${!night?'<circle cx="-5" cy="0" r=".9" fill="#d6363b"/><circle cx="6" cy="-2" r=".9" fill="#d6363b"/><circle cx="1" cy="3" r=".8" fill="#d6363b"/>':''}</g>`;
  const flowers=night?'':[[30,206],[92,214],[62,196],[352,200],[372,214],[118,200],[340,178],[74,190]].map(([x,y],i)=>`<g transform="translate(${x},${y})"><path d="M0 0 V3" stroke="#3f8a3c" stroke-width=".5"/>${[0,72,144,216,288].map(a=>`<circle r="1" cx="${(Math.cos(a*Math.PI/180)*1.3).toFixed(2)}" cy="${(Math.sin(a*Math.PI/180)*1.3).toFixed(2)}" fill="${['#ffd166','#ff8fab','#fff','#ffd166','#ff8fab','#cdb4ff','#fff','#ff8fab'][i]}"/>`).join('')}<circle r=".7" fill="#f4a261"/></g>`).join('');
  const hutRoofL=[[-2,17],[20,-1],[42,17]],roofB=[];for(let k=0;k<=8;k++)roofB.push([-2+k*2.75,17-k*2.25]);for(let k=1;k<=8;k++)roofB.push([20+k*2.75,-1+k*2.25]);
+ const lodgeF=`<g class="rbx" data-rbv="1"><title>The Lodge</title><g transform="translate(34,196)"><ellipse cx="0" cy="1" rx="48" ry="4" fill="#000" opacity=".16"/>
+  <rect x="22" y="-92" width="9" height="26" fill="#7d7468"/><rect x="21" y="-94" width="11" height="3" fill="#6a6258"/>
+  <rect x="-42" y="-56" width="84" height="56" fill="#7a5134"/>${Array.from({length:9},(_,i)=>`<path d="M-42 ${-50+i*6} H42" stroke="#664229" stroke-width=".8"/>`).join('')}${[-42,42].map(x=>Array.from({length:9},(_,i)=>`<circle cx="${x}" cy="${-53+i*6}" r="1.6" fill="#8f6440" stroke="#5a3a24" stroke-width=".4"/>`).join('')).join('')}
+  <path d="M-50 -54 L0 -90 L50 -54Z" fill="#4a3020"/><path d="M-50 -54 L0 -90 L50 -54 L46 -54 L0 -86 L-46 -54Z" fill="#3a2618"/>${(W?.g||0)?`<path d="M-50 -54 L0 -90 L50 -54 L44 -55 L0 -85 L-44 -55Z" fill="#f4f8fa" opacity="${(W?.g||0)>=2?.9:.6}"/>`:''}
+  <circle cx="0" cy="-66" r="5" fill="${lit?'#ffcf6b':'#9fc3dc'}" stroke="#3a2618" stroke-width="1.4"/><path d="M0 -71 V-61 M-5 -66 H5" stroke="#3a2618" stroke-width=".7"/>
+  <rect x="-24" y="-52" width="48" height="8" rx="1.4" fill="#e9dfc5" stroke="#5a3a24" stroke-width=".7"/><text x="0" y="-46" text-anchor="middle" style="font:800 5.6px Georgia,serif;letter-spacing:.8px" fill="#173d2b">THE LODGE</text>
+  ${[-26,26].map(x=>`<rect x="${x-9}" y="-38" width="18" height="14" rx="1" fill="${lit?'#ffcf6b':'#8fb3c9'}" stroke="#3a2618" stroke-width="1.6"/><path d="M${x} -38 V-24 M${x-9} -31 H${x+9}" stroke="#3a2618" stroke-width=".8"/>${lit?`<ellipse cx="${x}" cy="-31" rx="16" ry="11" fill="#ffcf6b" opacity=".18"/>`:''}<rect x="${x-10}" y="-24" width="20" height="2.4" fill="#5a3a24"/>`).join('')}
+  <rect x="-7" y="-22" width="14" height="22" rx="1.4" fill="#4a2e1c"/><rect x="-5.6" y="-20.6" width="11.2" height="9" rx=".8" fill="#5c3a24"/><circle cx="4.2" cy="-10" r=".9" fill="#d4a943"/>${xm?'<circle cx="0" cy="-14" r="4" fill="none" stroke="#2f7d3d" stroke-width="2"/><circle cx="0" cy="-10.6" r=".9" fill="#c0392b"/>':''}
+  <rect x="-48" y="-2" width="96" height="3.4" fill="#5a3a24"/><path d="M-10 1.4 H10" stroke="#3a2618" stroke-width=".6"/>
+  ${xm?Array.from({length:13},(_,i)=>`<circle cx="${-46+i*7.6}" cy="${-54.6+Math.sin(i)*.8}" r="1" fill="${['#ffd36b','#ff6b6b','#7fd1ff','#9ff28a'][i%4]}"/>`).join(''):''}</g></g>`;
  const hut=`<g class="rbx" data-rbx="cabin"><title>The cabin: tonight’s results</title><g transform="translate(10,145) scale(1.18)">
   <rect x="27" y="0" width="5" height="10" fill="#7a4632"/><rect x="26.4" y="-.8" width="6.2" height="1.8" fill="#5e3424"/><g class="rbsmoke">${[0,1.7,3.4].map(d=>`<circle cx="29.5" cy="-3" r="2" style="animation-delay:${d}s"/>`).join('')}</g>
   <path d="M-2 17 L20 -1 L42 17Z" fill="#8a4f34"/><path d="M12.7 5 H27.3 M7.8 9 H32.2 M2.9 13 H37.1" stroke="#6e3a25" stroke-width=".6"/><path d="M-2 17 L20 -1 L42 17" stroke="#6e3a25" stroke-width="1" fill="none" stroke-linejoin="round"/>
@@ -1611,8 +1622,8 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
  ${ice?'':`<path class="rbfoam" d="M188 129 C176 150 168 160 156 178 C146 196 144 212 138 225" stroke="#fff" stroke-width="1.3" fill="none" opacity=".55" transform="translate(1.4,0)"/><path class="rbfoam" style="animation-delay:-3s" d="M214 129 C246 146 282 156 282 172 C282 188 300 206 322 225" stroke="#fff" stroke-width="1.3" fill="none" opacity=".5" transform="translate(-1.6,0)"/>`}
  <g stroke="#fff" stroke-linecap="round" stroke-width=".8">${shimmer}</g>${pads}${ducks}`}${reeds}${stones}${tufts}
  ${snowCap?`<path d="M0 140 Q80 132 170 140 L188 129 C176 150 168 160 156 178 C146 196 144 212 138 225 H0Z" fill="#fff" opacity="${snowCap}"/><path d="M216 129 C246 146 282 156 282 172 C282 188 300 206 322 225 H400 V134 Q300 128 216 129Z" fill="#fff" opacity="${snowCap}"/>`:''}
- ${pier}${bush(300,150,.8)}${bush(340,170,1)}${flowers}${xtree}${snowman}
- ${rbPath(C)}${bigL}${bigR}${hut}${bush(104,160,.9)}${bush(8,200,1.2)}${rbProps(C,ice,night||dusk)}${rbSign()}<g id="rbHutM"></g>${flies}`
+ ${pier}${bush(300,150,.8)}${bush(340,170,1)}${flowers}
+ ${rbPath(C)}${bigL}${bigR}${lodgeF}${bush(104,160,.9)}${rbProps(C,ice,night||dusk)}${rbSign()}${flies}`
  +`${ice==='pre'?'<g id="rbDrill"></g>':''}${ice==='game'?'<g id="rbPuck"><ellipse rx="1.9" ry=".9" fill="#111"/><ellipse cy="-.3" rx="1.9" ry=".6" fill="#333"/></g>':''}<g id="rbOppL"></g><g id="rbFrogs"></g><g id="rbFx2"></g>${rbFg(C)}${fog}${flash}${C.k==='day'?'':`<rect x="-80" y="-700" width="560" height="1400" fill="${C.k==='dawn'?'#ff9a5c':dusk?'#8a4fc0':'#0b1440'}" opacity="${C.k==='dawn'?.08:dusk?.1:.16}" pointer-events="none"/>`}`;
  const cut=all.indexOf('<!--rbcut-->');RB.bgH=all.slice(0,cut);return all.slice(cut)}
 // ---------- frogs ----------
@@ -1631,7 +1642,7 @@ function rbProps(C,ice,lit){const ab=rbAb(myTeam())||'RF';
   :`<g class="rbbird2" transform="translate(86,86)"><g class="rbhopb"><ellipse cx="0" cy="0" rx="3" ry="2.2" fill="#d22b2b"/><circle cx="-2.4" cy="-1.6" r="1.6" fill="#d22b2b"/><path d="M-2.4 -3 L-1.6 -4.6 L-1.2 -2.8Z" fill="#d22b2b"/><path d="M-3.4 -1.9 L-3.9 -.9 L-2.6 -1Z" fill="#222"/><path d="M-4 -1.6 L-5.2 -1.3 L-4 -1Z" fill="#f2a33a"/><path d="M2.6 0 L5 -1.4 L4.4 .8Z" fill="#a51f1f"/></g></g>`;
  const squirrel=`<g class="rbsqr"><g transform="rotate(-78)"><path d="M3 0 Q8 -5 5 -8 Q2 -6 3 0Z" fill="#9a6a3c"/><ellipse cx="0" cy="0" rx="3.2" ry="1.8" fill="#a8743f"/><circle cx="-3" cy="-.4" r="1.4" fill="#a8743f"/><circle cx="-3.4" cy="-.8" r=".3" fill="#111"/></g></g>`;
  const tent=`<g class="rbx" data-rbx="hut"><title>First aid: who’s hurt</title><g transform="translate(360,197)"><ellipse cx="0" cy="1" rx="15" ry="2.6" fill="#000" opacity=".14"/><path d="M-13 0 L0 -18 L13 0Z" fill="#f4f1ea"/><path d="M0 -18 L13 0 L5 0Z" fill="#dcd6c8"/><path d="M-3.6 0 L0 -8 L3.6 0Z" fill="#7a2a2a"/><rect x="-5.8" y="-13.4" width="3.4" height="1.2" fill="#d6282e" transform="translate(4.2,0)"/><rect x="-.6" y="-15" width="1.2" height="4.4" fill="#d6282e"/><rect x="-2.2" y="-13.4" width="4.4" height="1.2" fill="#d6282e"/><path d="M0 -18 V-22" stroke="#6b4630" stroke-width=".7"/><path d="M0 -22 L4 -21 L0 -20Z" fill="#d6282e"/>${lit?'<circle cx="0" cy="-3" r="6" fill="#ffd27a" opacity=".2"/>':''}</g><rect x="344" y="174" width="32" height="26" fill="transparent"/></g>`;
- return `${wood}${rod}${fire}${bird}${squirrel}${tent}`}
+ return `${bird}${squirrel}`}
 function rbFg(C){return `<g id="rbFg" pointer-events="none" opacity=".9">${[[-4,0],[6,1],[16,0],[26,2],[392,0],[384,1],[374,2],[404,1]].map(([x,o],i)=>`<path d="M${x} 228 Q${x+(i%2?4:-4)} ${212-o*2} ${x+(i%2?9:-7)} ${200-o*3}" stroke="${rbShade(C.tr,-.3)}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M${x+3} 228 Q${x+6} 216 ${x+12} ${208-o*2}" stroke="${rbShade(C.tr2,-.2)}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`).join('')}<ellipse cx="14" cy="214" rx="1.6" ry="4.4" fill="#6b3f22" transform="rotate(18 14 214)"/><ellipse cx="388" cy="212" rx="1.6" ry="4.4" fill="#6b3f22" transform="rotate(-16 388 212)"/></g>`}
 // ---------- depth sort: frogs closer to the camera draw on top ----------
 function rbSort(){const L=$('rbFrogs');if(!L)return;const fs=[...L.children].filter(n=>n.classList.contains('rbf')),ys=fs.map(n=>RB.frogs[n.dataset.rbf]?.y??(+n.dataset.y||0));
@@ -1862,11 +1873,12 @@ function renderRB0(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked(
  if(RB.view==='lodge'){RB.lastView='lodge';rbLodge(C,W,ice);try{rbDyn()}catch(x){}return}if(RB.lastView==='lodge'){RB.lastView='pond';RB.init=0;RB.built='';for(const id in RB.frogs){RB.frogs[id].el=null;RB.frogs[id].busy=0}if(RB.gm)RB.gm.el=null}
  if(RB.built!==key||!$('rbFrogs')){$('rb').innerHTML=`<div class="rbtop"><button id="rbX" aria-label="Close">✕</button><button class="rbsbp" data-rbx="score" id="rbSB" aria-label="Matchup"></button><span class="rbtr"><button id="rbTilt" class="${ui.rbTilt?'on':''}" aria-label="Tilt to look around">3D</button><button id="rbSnd" aria-label="Sound">${ui.rbMute?'🔇':'🔊'}</button><button id="rbInfo" aria-label="Guide">i</button></span></div><div class="rbsc"><button class="lgsw" data-rbv="1">Lodge ›</button>${(()=>{const m=rbScene(C,W,ice);return `<svg class="rbbg" viewBox="0 0 400 225" aria-hidden="true">${RB.bgH}</svg><svg viewBox="0 0 400 225" class="rbsvg" role="img" aria-label="The Riverbank">${m}</svg>`})()}
   <div class="rbmm" aria-label="Map"><svg viewBox="0 0 400 225" preserveAspectRatio="none"><rect width="400" height="132" fill="${C.s1}"/><rect y="128" width="400" height="97" fill="${C.g2}"/><path d="${RB_RIVER}" fill="${C.w2}"/><rect x="12" y="150" width="44" height="34" fill="#8a4f34"/><circle cx="127" cy="146" r="9" fill="#2f7d3d"/><rect id="rbMmR" x="0" y="0" width="400" height="225" rx="10" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="12"/></svg></div>
-  <div class="rbwx ${RB.wx?.k==='snow'?'snow':RB.wx?.k==='rain'||RB.wx?.k==='storm'?'rain':''}" aria-hidden="true"></div><div class="rbtk" id="rbTk" aria-live="polite"></div><div class="rbzh">Pinch or double-tap to zoom in · drag to look around</div></div><div id="rbCam"><button data-cam="all">Whole scene</button><button data-cam="pier">Pier</button><button data-cam="rink">Rink</button><button data-cam="hut">Cabin</button><button data-cam="tent">First aid</button><button data-cam="opp">Opponent</button><button data-rbv="1">Lodge ›</button></div><div class="rbfx" id="rbFx"></div>`;RB.built=key;RB.okey='';setTimeout(rbCamApply,0);for(const id in RB.frogs)RB.frogs[id].el=null}
+  <div class="rbwx ${RB.wx?.k==='snow'?'snow':RB.wx?.k==='rain'||RB.wx?.k==='storm'?'rain':''}" aria-hidden="true"></div><div class="rbtk" id="rbTk" aria-live="polite"></div><div class="rbzh">Pinch or double-tap to zoom in · drag to look around</div></div><div id="rbCam"><button data-cam="all">Whole scene</button><button data-cam="pier">Pier</button><button data-cam="rink">Rink</button><button data-cam="opp">Opponent</button><button data-rbv="1">Lodge ›</button></div><div class="rbfx" id="rbFx"></div>`;RB.built=key;RB.okey='';setTimeout(rbCamApply,0);for(const id in RB.frogs)RB.frogs[id].el=null}
  const mine=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg),L=$('rbFrogs'),now=new Set(mine.map(p=>p.id)),cnt={},TD=ymd(new Date());RB.bed=rbBedtime();if(RB.Gd!==TD){RB.Gd=TD;RB.G={};RB.ht={};RB.OG={}}
  // roster changes since this phone last looked: new frogs hop in, dropped frogs wave and hop away
  const live=!!ROSTER_TS,prev=live?(ui.rbIds||null):null,names=ui.rbNames||{},added=prev?mine.filter(p=>!prev.includes(p.id)):[],gone=prev?prev.filter(id=>!now.has(id)):[];
- for(const p of mine){const st=rbState(p),i=cnt[st.k]=(cnt[st.k]||0)+1;let F=RB.frogs[p.id];const sk=JSON.stringify([st.k,st.pts!=null?f1(st.pts):null]);
+ for(const p of mine){const st=rbState(p),i=cnt[st.k]=(cnt[st.k]||0)+1;let F=RB.frogs[p.id];
+  if(st.k==='rest'||st.k==='hurt'){if(F?.el)F.el.remove();const nw=added.some(a=>a.id===p.id)&&!F?.came;RB.frogs[p.id]={...(F||{}),id:p.id,k:st.k,st,el:null,home:0,busy:0,sk:'',came:F?.came||nw};if(nw)rbGMQ({t:'in',name:p.n});continue}const sk=JSON.stringify([st.k,st.pts!=null?f1(st.pts):null]);
   if(!F||!F.el||F.sk!==sk){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbf');g.dataset.rbf=p.id;g.innerHTML=`<title>${esc(p.n)}</title>`+rbFrogSVG(p,st);
    const keep=F&&F.el&&(F.k===st.k||(st.k==='done'&&!F.home));const [x,y]=keep?[F.x,F.y]:rbSpot(st.k,i-1,mine.length,p.id);const wasIn=!!F?.home&&!!F?.el?.classList.contains('inside');
    if(F?.el)F.el.remove();F={...(F||{}),id:p.id,k:st.k,st,sk,el:g};RB.frogs[p.id]=F;L.appendChild(g);
@@ -1876,7 +1888,7 @@ function renderRB0(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked(
   if(added.some(a=>a.id===p.id)&&!F.busy&&!F.came){F.came=1;rbArrive(F,F.x,F.y,p.n)}
   const pv=RB.RBP[p.id];if(st.pts!=null&&pv!=null&&st.pts-pv>=.25)rbSplash(F,st.pts-pv);RB.RBP[p.id]=st.pts;
   const sn=GN?.d===TD&&GN.snap?.[String(p.eid)];if(sn&&!sn.seed&&sn.who==='me'){const gl=+(sn.raw?.[13]||0),gp=RB.G[p.id];if(gp!=null&&gl>gp&&!F.busy)rbGoal(F,p,gl);RB.G[p.id]=gl}}
- const bye=new Set();for(const id in RB.frogs)if(!now.has(id)&&live){bye.add(id);const F=RB.frogs[id];if(F.el)rbLeave(F,names[id]||'');delete RB.frogs[id]}
+ const bye=new Set();for(const id in RB.frogs)if(!now.has(id)&&live){bye.add(id);const F=RB.frogs[id];if(F.el)rbLeave(F,names[id]||'');else if(names[id])rbGMQ({t:'out',name:names[id]});delete RB.frogs[id]}
  for(const id of gone)if(!bye.has(id)&&names[id]&&!document.querySelector(`[data-rbf="${CSS.escape(id)}"]`)){/* dropped while the app was closed: show a quick goodbye frog */
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbf');g.innerHTML=rbFrogSVG({n:names[id],t:'',pos:'F'},{k:'rest'});L.appendChild(g);const F={id,el:g,x:0,y:0};const [sx,sy]=rbSpot('rest',0,0,id);rbPlace(F,sx,sy,false);setTimeout(()=>rbLeave(F,names[id]),600)}
  if(live){ui.rbIds=[...now];ui.rbNames=Object.fromEntries(mine.map(p=>[p.id,p.n]));try{localStorage.setItem(KEY,JSON.stringify(ui))}catch(e){}}else for(const id in RB.frogs)if(!now.has(id)){RB.frogs[id].el?.remove();delete RB.frogs[id]}
@@ -1983,7 +1995,7 @@ function rbSettle(){const fs=[...Object.values(RB.frogs).filter(F=>F.el&&!F.home
  fs.sort((a,b)=>a.x-b.x).slice(0,14).forEach((F,i)=>setTimeout(()=>rbOneShot(F.el,'rbset',700),120+i*110))}
 // ---------- The Lodge (Dec 16, Nolan: "separate their home and play area… satisfying to watch them sleep and rest… rink still viewable from inside… super cozy"). A cutaway cabin: Recovery room (left), main room with fireplace, couch, card table, bar + TV and a big picture window onto the pond (right of the fire), bunk room (right). Shown whenever no game is on or about to start (RB.view 'lodge'); the Pond (the old riverbank scene) takes over for pregame and games. Each frog keeps his jersey + number; name tags when zoomed in Explore. ----------
 const LG_S=.74,LG_IN=[162,236];
-const LG_AWAKE=[[172,176],[189,176],[206,176],[223,176],[151,185],[111,197],[141,197],[126,190],[237,193],[253,195],[179,206],[203,212],[227,206],[151,214],[118,216]];
+const LG_AWAKE=[[172,176],[189,176],[206,176],[223,176],[151,185],[111,197],[141,197],[126,190],[237,193],[253,195],[183,208],[219,208]];
 const LG_HURT=[[28,190],[24,209],[60,210],[72,196]];
 const LG_BED=[[285,71],[325,71],[365,71],[285,111],[325,111],[365,111],[285,151],[325,151],[365,151],[292,206],[332,206],[372,206]];
 const LG_GM=[[150,204],[247,207],[198,216],[124,210]],LG_GM_BED=[143,205];
@@ -2157,13 +2169,13 @@ function rbGMTick0(){if(document.hidden||RB.off||$('rb')?.hidden||!($('v-trade')
  if(Math.random()<.3)rbGMPuff();if(Math.random()<.6)lgOfficeBeat()}
 function lgPlaceOut(G,x,y){G.x=x;G.y=y;G.el.dataset.y=y;const s=rbScale(y);G.el.style.transition='none';G.el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${s.toFixed(3)})`);G.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`}
 // ---------- Riverbank, interactive: score sign, the pier (tonight's lineup), the hut (who's hurt), this week's opponent across the bridge, full-screen explore ----------
-function rbSign(){return `<g class="rbx" data-rbx="score" transform="translate(100,141)"><title>This week’s matchup</title><rect x="-1.3" y="0" width="2.6" height="15" fill="#6b4a2e"/><rect x="-38" y="-22" width="76" height="24" rx="3" fill="#a8774a"/><rect x="-36" y="-20" width="72" height="20" rx="2" fill="#ecd09b"/>
+function rbSign(){return `<g class="rbx" data-rbx="score" transform="translate(128,141)"><title>This week’s matchup</title><rect x="-1.3" y="0" width="2.6" height="15" fill="#6b4a2e"/><rect x="-38" y="-22" width="76" height="24" rx="3" fill="#a8774a"/><rect x="-36" y="-20" width="72" height="20" rx="2" fill="#ecd09b"/>
  <text id="rbScW" x="0" y="-13" text-anchor="middle" class="rbsw"></text><text id="rbScV" x="0" y="-4.2" text-anchor="middle" class="rbsv"></text></g>`}
 const rbAb=n=>String(TI(n)?.abbrev||n||'').replace(/[^A-Za-z0-9]/g,'').slice(0,4).toUpperCase();
 function rbOppList(){const {opp}=gnSides();if(!opp||!league?.owner)return null;const T=ymd(new Date()),E=byEid(),tdy=new Set(allDays().find(x=>x.d===T)?.g?.flat()||[]);
  let l=GN?.d===T?Object.entries(GN.snap||{}).filter(([k,x])=>x.who==='opp'&&x.slot!==7&&x.slot!==8).map(([k,x])=>({p:E[k],pts:+x.tot||0})).filter(o=>o.p):[];
  if(!l.length)l=active(P.filter(p=>league.owner[p.id]===opp)).map(p=>({p,pts:null}));
- const play=l.filter(o=>tdy.has(o.p.t));return {opp,list:(play.length?play:l).sort((a,b)=>b.p.proj-a.p.proj).slice(0,8),tdy}}
+ const play=l.filter(o=>tdy.has(o.p.t));return {opp,list:play.sort((a,b)=>b.p.proj-a.p.proj).slice(0,8),tdy}}
 function rbOSpots(n){const out=[],r1=Math.ceil(n/2);for(let i=0;i<n;i++){const row=i<r1?0:1,k=row?i-r1:i,m=row?n-r1:r1,y=row?151:139,x0=rbR(y)+(row?22:26),x1=row?326:334;
  out.push([m<2?(x0+x1)/2:x0+k*(x1-x0)/(m-1),y+(k%2)*2])}return out}
 function rbVs(p){const g=gnGameOf(p.t);if(g){const home=g.h.ab===p.t;return {g,vs:`${home?'vs':'@'} ${home?g.a.ab:g.h.ab}`}}return {g:null,vs:''}}
@@ -3729,7 +3741,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797482118';
+const BUILD='1797482546';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
