@@ -19,6 +19,8 @@ VIEWS = ['home', 'trade', 'players', 'league', 'news', 'settings']
 NAMES = {'home': 'Today', 'trade': 'Team', 'players': 'Players', 'league': 'League', 'news': 'News', 'settings': 'Settings'}
 ROLL = "GM's app audit"
 MAX_NEW_ISSUES = 4
+# network noise that only happens in the test browser (ESPN only answers the real github.io address; outside hosts can be slow)
+NOISE = re.compile(r'Failed to load resource|net::|CORS policy|Access to fetch|ERR_|Failed to fetch|NetworkError|Load failed', re.I)
 
 
 def gh(method, path, body=None):
@@ -83,8 +85,8 @@ def run_browser(items, stats):
             ctx.add_init_script("localStorage.setItem('rf-hub-v1',JSON.stringify({team:'RiverFrogs',fk:'%s'}))" % FKH)
             pg = ctx.new_page()
             cur = {'v': 'start'}
-            pg.on('pageerror', lambda e: errs.append((cur['v'], str(e).split('\n')[0][:200])))
-            pg.on('console', lambda m: m.type == 'error' and 'Failed to load resource' not in m.text and 'net::' not in m.text and errs.append((cur['v'], m.text[:200])))
+            pg.on('pageerror', lambda e: NOISE.search(str(e)) or errs.append((cur['v'], str(e).split('\n')[0][:200])))
+            pg.on('console', lambda m: m.type == 'error' and not NOISE.search(m.text) and errs.append((cur['v'], m.text[:200])))
             t0 = time.time()
             pg.goto('http://localhost:8799/index.html#home', wait_until='load')
             pg.wait_for_function("document.querySelector('#v-home')&&document.querySelector('#v-home').innerText.length>200", timeout=20000)
