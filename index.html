@@ -1883,7 +1883,7 @@ function renderRB0(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked(
  const n=k=>mine.filter(p=>RB.frogs[p.id]?.k===k).length,sw=n('swim'),wt=n('wait'),dn=n('done');
  $('rbC').textContent=(W?`${W.t}° ${RB_WXW[W.k]} · `:'')+(RB.ice==='pre'?`Rink’s set up: ${pl(wt,'Frog')} warming up${(()=>{const t=Object.values(RB.frogs).filter(F=>F.k==='wait'&&F.st?.t).map(F=>Date.parse(F.st.t)).filter(x=>x>Date.now()-6e4).sort((x,y)=>x-y)[0];return t?' · first puck drop '+new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''})()}`:RB.ice==='game'?`Pond hockey: ${sw?pl(sw,'Frog')+' on the ice':(rbAb(gnSides().opp)||'Opponent')+' skating'}${wt?` · ${wt} warming up`:''}${dn?` · ${dn} in the cabin`:''}`:sw?`${sw} in the water now`:wt?`${wt} warming up for tonight${dn?` · ${dn} in the cabin`:''}`:RB.bed?'Lights out. Everyone’s in the cabin':dn?`${dn} back in the cabin after tonight’s games`:`Everyone’s hanging out on the bank`);
  {const gt=mine.filter(p=>RB.frogs[p.id]?.k==='gtd').length;if(gt&&$('rbC'))$('rbC').textContent+=` · ${pl(gt,'game-time call')}`}
- RB.init=1;rbDyn();try{rbGMEnsure();const o=lgOfficeTime();if(o&&$('rbC'))$('rbC').textContent+=' · GM is in his office '+(o==='pre'?'prepping':o==='post'?'writing postgame notes':'scouting')}catch(x){console.error(x)}rbSort();rbStart();try{rbCrewCheck()}catch(x){console.error(x)}if(RB.ice==='game'&&$('rbPuck')&&RB.px==null){const [cx,cy]=rbMid(.5);rbPuckTo(cx,cy,0)}else if($('rbPuck')&&RB.px!=null)rbPuckTo(RB.px,RB.py,0)}
+ RB.init=1;rbDyn();try{rbGMEnsure();}catch(x){console.error(x)}rbSort();rbStart();try{rbCrewCheck()}catch(x){console.error(x)}if(RB.ice==='game'&&$('rbPuck')&&RB.px==null){const [cx,cy]=rbMid(.5);rbPuckTo(cx,cy,0)}else if($('rbPuck')&&RB.px!=null)rbPuckTo(RB.px,RB.py,0)}
 // ---------- home time: a frog whose game is final walks the path to the cabin and goes inside; late at night (games over) everyone heads in; in the morning they come back out ----------
 function rbBedtime(){const h=new Date().getHours();if(h>=6&&h<23)return false;return !Object.values(RB.frogs).some(F=>F.k==='swim'||F.k==='wait'||F.k==='gtd')}
 function rbHomeCheck(F,p,st){if(!F.el)return;if(F.busy&&F.home&&!F.walkT)F.walkT=Date.now();if(F.busy&&F.walkT&&Date.now()-F.walkT>20000)F.busy=0;if(F.busy)return;F.walkT=0;const want=st.k==='done'||(RB.bed&&st.k==='rest');
@@ -2074,7 +2074,7 @@ function rbLodge(C,W,ice){const dim=rbBedtime(),key='lodge|'+C.k+'|'+(rbXmas()?1
  for(const id of [...Object.keys(RB.frogs)])if(!now.has(id)){const F=RB.frogs[id];if(live&&F.el){const el=F.el;if(names[id])rbGMQ({t:'out',name:names[id]});rbBubble(F,'Dropped',names[id]||'',false,true);F.busy=1;setTimeout(()=>{lgWalk(F,LG_IN[0],LG_IN[1]+8,()=>el.remove())},1400)}else F.el?.remove();delete RB.frogs[id];if(RB.lgSlot)delete RB.lgSlot[id]}
  if(live){ui.rbIds=[...now];ui.rbNames=Object.fromEntries(mine.map(p=>[p.id,p.n]));try{localStorage.setItem(KEY,JSON.stringify(ui))}catch(e){}}
  const rk=$('lgRink');if(rk)rk.innerHTML=out.slice(0,10).map((p,i)=>{const c=(TC[p.t]||['#2b3a47'])[0],a=i/Math.max(1,out.length)*Math.PI*2;return `<circle cx="${(201+Math.cos(a)*28).toFixed(1)}" cy="${(92+Math.sin(a)*5).toFixed(1)}" r="1.5" fill="${c}" stroke="#fff" stroke-width=".4"/>`}).join('');
- $('rbC').textContent=`The Lodge${nAw?` · ${pl(nAw,'Frog')} hanging out`:''}${nSl?` · ${nSl} asleep`:''}${nHu?` · ${nHu} in recovery`:''}${nOut?` · ${nOut} on the pond`:''}`;{const o=lgOfficeTime();if(o)$('rbC').textContent+=' · GM in his office '+(o==='pre'?'prepping':o==='post'?'writing postgame notes':'scouting')}
+ $('rbC').textContent=`The Lodge${nAw?` · ${pl(nAw,'Frog')} hanging out`:''}${nSl?` · ${nSl} asleep`:''}${nHu?` · ${nHu} in recovery`:''}${nOut?` · ${nOut} on the pond`:''}`;
  RB.init=1;try{rbGMEnsure();lgBoardFill()}catch(x){console.error(x)}rbSort();rbStart();if(!RB.lgW)RB.lgW=setInterval(lgWander,9000)}
 // now and then one awake frog gets up and moves to another free spot in the main room
 function lgWander(){try{if(RB.view!=='lodge'||document.hidden||RB.off||$('rb')?.hidden||!($('v-trade')?.classList.contains('on')||rbIsFull()))return;if(Math.random()<.35)return;
@@ -2082,7 +2082,7 @@ function lgWander(){try{if(RB.view!=='lodge'||document.hidden||RB.off||$('rb')?.
  const c=Object.values(RB.frogs).filter(F=>F.el&&!F.busy&&!F.out&&S[F.id]?.[0]==='a'&&['rest','done','wait','gtd'].includes(F.k));if(!c.length)return;
  const F=c[Math.floor(Math.random()*c.length)],to=free[Math.floor(Math.random()*free.length)],[x,y]=lgPos(to);S[F.id]=to;lgWalk(F,x,y)}catch(e){console.error(e)}}
 // ---------- GM office (Dec 16, Nolan: "his own office where he goes before and after games… working, scouting and taking notes… so it feels like real work is being done"): a loft under the Lodge roof — corkboard with today's real memo items (agmMemo), desk with laptop, lamp, coffee and a notepad that fills with lines as he writes. Office hours: morning scouting (8:30–9:30), pregame (RB.ice 'pre'), and ~90 min after the last game goes final. Outside the Lodge he's simply "in the office". ----------
-const LG_DESK=[223,10],LG_BOARD=[183,10],LG_STAIR=[146,192];
+const LG_DESK=[228,4],LG_BOARD=[183,10],LG_STAIR=[146,192];
 function lgOfficeTime(){if(RB.bed)return false;const h=new Date().getHours()+new Date().getMinutes()/60;if(h>=8.5&&h<9.5)return 'scout';if(RB.ice==='pre')return 'pre';
  if(RB.postT&&Date.now()-RB.postT<90*60e3)return 'post';const fs=Object.values(RB.frogs);if(h>=19&&fs.some(F=>F.k==='done')&&!fs.some(F=>['swim','wait','gtd'].includes(F.k)))return 'post';return false}
 function lgOfficeSVG(C){const night=C.k==='night'||C.k==='dusk';return `<g id="lgOff"><path d="M136 16 V-10.9 L200 -23 L264 -10.9 V16Z" fill="#7a5a3e"/>${[-4,3,10].map(y=>`<path d="M136 ${y} H264" stroke="#6d4f36" stroke-width=".5"/>`).join('')}
@@ -2090,44 +2090,41 @@ function lgOfficeSVG(C){const night=C.k==='night'||C.k==='dusk';return `<g id="l
  <rect x="151" y="-6" width="28" height="15" rx="1" fill="#c9a06a" stroke="#6b4630" stroke-width="1"/><g id="lgBoard"></g>
  <rect x="244" y="0" width="10" height="16" rx="1" fill="#8a8f96"/><path d="M245 5.4 H253 M245 10.6 H253" stroke="#6d7279" stroke-width=".5"/><rect x="247.6" y="2.4" width="3" height=".9" fill="#c9c9c9"/><rect x="247.6" y="7.6" width="3" height=".9" fill="#c9c9c9"/>
  <rect x="140" y="2" width="9" height="5" rx="1" fill="#173d2b"/><text x="144.5" y="5.6" text-anchor="middle" style="font:800 2.6px -apple-system,sans-serif" fill="#e9dfc5">GM</text>
- <ellipse cx="236" cy="2" rx="${night?14:0}" ry="${night?8:0}" fill="url(#lgLamp)"/></g>`}
+ <ellipse cx="241" cy="2" rx="${night?14:0}" ry="${night?8:0}" fill="url(#lgLamp)"/></g>`}
 function lgDeskSVG(){return `<g id="lgDesk"><rect x="200" y="7" width="42" height="3.2" rx=".8" fill="#6b4630"/><rect x="201.5" y="10" width="2.4" height="6" fill="#5a3a24"/><rect x="238" y="10" width="2.4" height="6" fill="#5a3a24"/><rect x="214" y="10" width="14" height="6" fill="#5a3a24"/>
- <rect x="203" y="-.6" width="11" height="7.4" rx=".6" fill="#1d2b3a" stroke="#0e151d" stroke-width=".4"/><path d="M204.6 4.6 l2 -2 l1.8 1.4 l2.2 -2.6 l2 1.2" stroke="#5be38a" stroke-width=".5" fill="none"/><rect x="202" y="6.6" width="13" height=".9" rx=".3" fill="#9aa3ad"/>
- <rect x="216" y="4.4" width="8" height="2.6" rx=".3" fill="#f4f1ea" transform="rotate(-4 220 5.7)"/><g id="lgPad" transform="rotate(-4 220 5.7)"></g>
- <path d="M236 7 V1.4 L239.6 -.6" stroke="#3a2618" stroke-width=".6" fill="none"/><path d="M237.6 -1.6 h4.4 l-1.2 2.4 h-2Z" fill="#d4a943"/>
- <rect x="230" y="4.2" width="2.6" height="2.8" rx=".5" fill="#f4f1ea"/><path d="M230.8 3.6 q.5 -1 0 -2 M232 3.6 q.5 -1 0 -2" stroke="#d8d8d8" stroke-width=".35" fill="none" opacity=".8"/></g>`}
+ <rect x="201" y="-.6" width="11" height="7.4" rx=".6" fill="#1d2b3a" stroke="#0e151d" stroke-width=".4"/><path id="lgScr" d="M202.6 4.6 l2 -2 l1.8 1.4 l2.2 -2.6 l2 1.2" stroke="#5be38a" stroke-width=".5" fill="none"/><rect x="200" y="6.6" width="13" height=".9" rx=".3" fill="#9aa3ad"/>
+ <rect x="212.6" y="4.4" width="7.4" height="2.6" rx=".3" fill="#f4f1ea" transform="rotate(-4 216 5.7)"/><g id="lgPad" transform="rotate(-4 216 5.7)"></g>
+ <path d="M241 7 V1.4 L243.4 -.6" stroke="#3a2618" stroke-width=".6" fill="none"/><path d="M241.4 -1.6 h3.8 l-1 2.2 h-1.8Z" fill="#d4a943"/>
+ <rect x="236.4" y="4.2" width="2.6" height="2.8" rx=".5" fill="#f4f1ea"/><path d="M237.2 3.6 q.5 -1 0 -2 M238.4 3.6 q.5 -1 0 -2" stroke="#d8d8d8" stroke-width=".35" fill="none" opacity=".8"/></g>`}
 function lgBoardFill(){const b=$('lgBoard');if(!b)return;let m=[];try{m=frogsOK()?agmMemo().slice(0,3):[]}catch(e){}
  const cards=(m.length?m.map(x=>x.h):['Lines check','Goalie starts','Waiver watch']).map(t=>String(t).replace(/<[^>]+>/g,''));
  b.innerHTML=cards.map((t,i)=>{const x=153+i*8.6,y=-4+(i%2)*6;const s=t.length>11?t.slice(0,10)+'…':t;return `<g><rect x="${x}" y="${y}" width="7.6" height="6" rx=".4" fill="${['#f4f1ea','#fff3b0','#d9f0ff'][i]}" transform="rotate(${[-4,3,-2][i]} ${x+3.8} ${y+3})"/><circle cx="${x+3.8}" cy="${y+.6}" r=".55" fill="#c0392b"/><title>${esc(t)}</title><text x="${x+3.8}" y="${y+3.8}" text-anchor="middle" style="font:700 1.2px -apple-system,sans-serif" fill="#2b3a47">${esc(s)}</text></g>`}).join('')+`<path d="M157 -3 L165 3 L174 -2" stroke="#c0392b" stroke-width=".3" fill="none"/>`}
-function lgPadLine(){const p=$('lgPad');if(!p)return;if(p.children.length>=5)p.innerHTML='';const i=p.children.length,w=3+Math.random()*3.6,l=document.createElementNS('http://www.w3.org/2000/svg','path');l.setAttribute('d',`M217 ${5+i*.42} h${w.toFixed(1)}`);l.setAttribute('stroke','#2b3a47');l.setAttribute('stroke-width','.22');l.setAttribute('class','lgink');p.appendChild(l)}
+function lgPadLine(){const p=$('lgPad');if(!p)return;if(p.children.length>=5)p.innerHTML='';const i=p.children.length,w=3+Math.random()*3.6,l=document.createElementNS('http://www.w3.org/2000/svg','path');l.setAttribute('d',`M213.4 ${5+i*.42} h${(w*.85).toFixed(1)}`);l.setAttribute('stroke','#2b3a47');l.setAttribute('stroke-width','.22');l.setAttribute('class','lgink');p.appendChild(l)}
 // one office beat: write a note, step over to the corkboard, or share what he's working on (from the real memo)
-function lgOfficeBeat(kind){const G=RB.gm;if(!G?.el)return;G.busy=1;const r=Math.random();
- if(r<.5){const b=G.el.querySelector('.rbbody');if(b)b.setAttribute('transform','scale(-1,1)');rbOneShot(G.el,'gmwr',1800);setTimeout(lgPadLine,500);setTimeout(lgPadLine,1300);setTimeout(()=>G.busy=0,2000);return}
- if(r<.72){rbGMGo([[...LG_BOARD]],()=>{G.busy=1;const b=G.el.querySelector('.rbbody');if(b)b.setAttribute('transform','scale(-1,1)');rbOneShot(G.el,'gmwr',1400);setTimeout(()=>rbGMGo([[...LG_DESK]]),1700)});return}
- let m=[];try{m=agmMemo()}catch(e){}const it=m[Math.floor(Math.random()*Math.max(1,m.length))];const lead={scout:'Morning scouting',pre:'Pregame prep',post:'Postgame notes'}[kind]||'In the office';
- rbGMSay(lead,it?String(it.h).replace(/<[^>]+>/g,''):'Reviewing tonight’s lines',4200);setTimeout(()=>G.busy=0,4400)}
+function lgScreen(){const sc=$('lgScr');if(!sc)return;let x=202.6,y=4.6,d=`M${x} ${y}`;for(let i=0;i<5;i++){x+=1.6+Math.random()*.6;y=Math.max(.8,Math.min(5.6,y+(Math.random()*3.6-2.2)));d+=` L${x.toFixed(1)} ${y.toFixed(1)}`}sc.setAttribute('d',d)}
+// one quiet office beat: mostly head-down work at the desk (pen + notepad, laptop chart updates); now and then a trip to the corkboard; a memo item is said aloud at most once a day
+function lgOfficeBeat(){const G=RB.gm;if(!G?.el)return;const r=Math.random(),T=ymd(new Date());if(RB.gmSaidD!==T){RB.gmSaidD=T;RB.gmSaid={}}
+ const face=()=>{const b=G.el.querySelector('.rbbody');if(b)b.setAttribute('transform','scale(-1,1)')};
+ if(r<.08){G.busy=1;rbGMGo([[...LG_BOARD]],()=>{G.busy=1;face();rbOneShot(G.el,'gmwr',1400);setTimeout(()=>rbGMGo([[...LG_DESK]],()=>{face()}),2600)});return}
+ if(r<.16){let m=[];try{m=agmMemo()}catch(e){}const it=m.map(x=>String(x.h).replace(/<[^>]+>/g,'')).find(h=>!RB.gmSaid[h]);if(it){RB.gmSaid[it]=1;G.busy=1;rbGMSay('From the GM’s desk',it,4200);setTimeout(()=>G.busy=0,4400);return}}
+ face();rbOneShot(G.el,'gmwr',1800);setTimeout(lgPadLine,500);setTimeout(lgScreen,900);setTimeout(lgPadLine,1300)}
 // ---------- the GM (Nolan's frog: white helmet + visor, green/cream varsity jacket #27 with an R, shirt and tie, cigar). Walks the bank, checks in on hurt and slumping players once a day, greets pickups and sees off drops at the pier. Tap him for the GM office. ----------
-function rbGMSVG(){return `<g class="rbin"><g transform="scale(.86)"><g class="rbwalklegs"><g class="rblimb rbstep-a"><path d="M-3.6 4.6 L-4.6 8.6 L-7.4 9.4 L-3.4 9.6 L-2.6 5Z" fill="#5f7a33"/></g><g class="rblimb rbstep-b"><path d="M3.6 4.6 L4.6 8.6 L7.4 9.4 L3.4 9.6 L2.6 5Z" fill="#5f7a33"/></g></g>
- <ellipse cx="0" cy="9.6" rx="8.5" ry="1.9" fill="#000" opacity=".17"/><g class="rbbody">
- <path d="M-8.6 -1 Q-8.4 -3 -5.6 -3.2 H5.6 Q8.4 -3 8.6 -1 L8.2 5.4 Q0 7.6 -8.2 5.4Z" fill="#173d2b" stroke="#0c2219" stroke-width=".45"/>
- <path d="M-8.6 -1 Q-11 0 -11 4 L-9.8 6.2 L-7.8 5.6 L-7.4 0Z M8.6 -1 Q11 0 11 4 L9.8 6.2 L7.8 5.6 L7.4 0Z" fill="#e9dfc5"/>
- <path d="M-11 4.6 L-7.9 4.4 M11 4.6 L7.9 4.4" stroke="#173d2b" stroke-width=".7"/>
- <path d="M-8.3 4.8 Q0 7 8.3 4.8" stroke="#e9dfc5" stroke-width=".8" fill="none"/>
- <path d="M-2.6 -3.2 L0 1.4 L2.6 -3.2Z" fill="#f4f2ec"/><path d="M-.8 -2.2 L.8 -2.2 L1.1 4.4 L0 5.6 L-1.1 4.4Z" fill="#173d2b"/><path d="M-.9 -.4 L.9 .4 M-1 1.8 L1 2.6" stroke="#c9bf9a" stroke-width=".35"/>
- <path d="M-2.6 -3.2 L-.6 5.4 M2.6 -3.2 L.6 5.4" stroke="#e9dfc5" stroke-width=".55" fill="none"/>
- <text x="4.6" y="3.4" text-anchor="middle" style="font:800 3.6px Georgia,serif" fill="#e9dfc5" stroke="#173d2b" stroke-width=".15">R</text>
+function rbGMSVG(){return `<g class="rbin"><g transform="scale(.86)"><g class="rbwalklegs"><g class="rblimb rbstep-a"><path d="M-3.8 4.4 L-4.2 8.6 L-7.4 9.1 Q-8.2 9.9 -6.8 10 L-3 9.8 L-2.3 4.8Z" fill="#262a32"/></g><g class="rblimb rbstep-b"><path d="M3.8 4.4 L4.2 8.6 L7.4 9.1 Q8.2 9.9 6.8 10 L3 9.8 L2.3 4.8Z" fill="#262a32"/></g></g>
+ <ellipse cx="0" cy="9.9" rx="8.2" ry="1.8" fill="#000" opacity=".17"/><g class="rbbody">
+ <path d="M-8.4 -1.4 Q-10.8 -.2 -10.8 3.8 L-9.6 6 L-7.6 5.4 L-7.2 -.2Z M8.4 -1.4 Q10.8 -.2 10.8 3.8 L9.6 6 L7.6 5.4 L7.2 -.2Z" fill="#30353f"/><path d="M-10.6 5 L-7.8 4.4 M10.6 5 L7.8 4.4" stroke="#f4f2ec" stroke-width=".6"/>
+ <ellipse cx="-9.4" cy="6.5" rx="1.5" ry="1.1" fill="#6f8a3a"/><ellipse cx="9.4" cy="6.5" rx="1.5" ry="1.1" fill="#6f8a3a"/>
+ <path d="M-8.4 -1.2 Q-8.2 -3.2 -5.4 -3.4 H5.4 Q8.2 -3.2 8.4 -1.2 L8 5.6 Q0 7.6 -8 5.6Z" fill="#30353f" stroke="#1b1e24" stroke-width=".45"/>
+ <path d="M-2.9 -3.4 L0 3 L2.9 -3.4Z" fill="#f4f2ec"/><path d="M-.85 -2.4 L.85 -2.4 L1.15 3.4 L0 4.8 L-1.15 3.4Z" fill="#173d2b"/><path d="M-.9 -3.3 h1.8 v1.1 h-1.8z" fill="#123222"/><path d="M-1 -.5 L1 .3 M-1.1 1.7 L1.1 2.5" stroke="#c9bf9a" stroke-width=".35"/>
+ <path d="M-2.9 -3.4 L-4.8 -1.4 L-2.6 -.2 L-3.8 1 L-.5 5.4 L-1.2 3.2Z" fill="#252930"/><path d="M2.9 -3.4 L4.8 -1.4 L2.6 -.2 L3.8 1 L.5 5.4 L1.2 3.2Z" fill="#252930"/>
+ <path d="M4.6 .9 h2.6 l-.5 1.1 h-1.7z" fill="#e9dfc5"/><circle cx="0" cy="5.6" r=".45" fill="#15171c"/>
  <ellipse cx="0" cy="-7.4" rx="7.4" ry="5.4" fill="#6f8a3a" stroke="#3f5222" stroke-width=".45"/><path d="M-6.2 -5.2 Q0 -.6 6.2 -5.2 Q4.6 -2.6 0 -2.4 Q-4.6 -2.6 -6.2 -5.2Z" fill="#c8c08a"/>
- <path d="M-5.4 -4.8 Q0 -3 5.4 -4.8" stroke="#3f5222" stroke-width=".55" fill="none"/>
- <circle cx="-3.5" cy="-9.4" r="2.5" fill="#55702c"/><circle cx="3.5" cy="-9.4" r="2.5" fill="#55702c"/>
- <circle cx="-3.5" cy="-9.4" r="1.8" fill="#c9a640"/><circle cx="3.5" cy="-9.4" r="1.8" fill="#c9a640"/>
- <ellipse cx="-3.5" cy="-9.3" rx="1.15" ry=".55" fill="#111"/><ellipse cx="3.5" cy="-9.3" rx="1.15" ry=".55" fill="#111"/>
- <path d="M-5.6 -10.2 Q-3.5 -11.4 -1.4 -10.2 M1.4 -10.2 Q3.5 -11.4 5.6 -10.2" stroke="#3f5222" stroke-width=".7" fill="none"/>
- <path d="M-8 -11.4 C-8.2 -19.4 8.2 -19.4 8 -11.4 L7.4 -10.8 H-7.4Z" fill="#f2efe6" stroke="#cfc9bb" stroke-width=".3"/>
- <path d="M-6.6 -15 H6.6" stroke="#173d2b" stroke-width=".9"/><path d="M-3 -17.2 H3" stroke="#cfc9bb" stroke-width=".5"/>
- <path d="M-7.6 -12.2 H7.6 L7.2 -8.2 H-7.2Z" fill="#cde6f0" opacity=".16" stroke="#e9f3f6" stroke-width=".25"/>
+ <path d="M-5.4 -4.8 Q0 -3 5.4 -4.8" stroke="#3f5222" stroke-width=".55" fill="none"/><g fill="#5c7630" opacity=".7"><circle cx="-2.6" cy="-8.4" r=".7"/><circle cx="2.2" cy="-7.6" r=".6"/><circle cx="4.6" cy="-9.2" r=".5"/></g>
+ <circle cx="-3.6" cy="-11" r="2.8" fill="#6f8a3a" stroke="#3f5222" stroke-width=".4"/><circle cx="3.6" cy="-11" r="2.8" fill="#6f8a3a" stroke="#3f5222" stroke-width=".4"/>
+ <circle cx="-3.6" cy="-10.8" r="1.95" fill="#c9a640"/><circle cx="3.6" cy="-10.8" r="1.95" fill="#c9a640"/><ellipse cx="-3.6" cy="-10.6" rx="1.2" ry=".55" fill="#111"/><ellipse cx="3.6" cy="-10.6" rx="1.2" ry=".55" fill="#111"/>
+ <path d="M-6.1 -11 Q-3.6 -14.6 -1.1 -11 Q-3.6 -11.9 -6.1 -11Z M1.1 -11 Q3.6 -14.6 6.1 -11 Q3.6 -11.9 1.1 -11Z" fill="#5c7630"/><path d="M-6 -11 Q-3.6 -11.9 -1.2 -11 M1.2 -11 Q3.6 -11.9 6 -11" stroke="#3f5222" stroke-width=".5" fill="none"/>
  <rect x="1.6" y="-4.4" width="7" height="1.3" rx=".5" fill="#6b3f22"/><rect x="3.2" y="-4.4" width="1.1" height="1.3" fill="#173d2b"/><circle cx="8.7" cy="-3.75" r=".75" fill="#ff7a2a"/>
  <path class="rbsmk" d="M9 -5 Q8 -7 9.4 -8.6 Q10.8 -10.2 9.6 -12" stroke="#d8d8d8" stroke-width=".6" fill="none" opacity=".55"/>
- </g><g class="rbtag" transform="translate(0,-23)"><rect x="-9" y="-3.6" width="18" height="6" rx="3" fill="#173d2b"/><text y="1" text-anchor="middle" class="rbl" style="font-size:4.2px" fill="#e9dfc5">GM</text></g></g></g>`}
+ </g><g class="rbtag" transform="translate(0,-21)"><rect x="-9" y="-3.6" width="18" height="6" rx="3" fill="#173d2b"/><text y="1" text-anchor="middle" class="rbl" style="font-size:4.2px" fill="#e9dfc5">GM</text></g></g></g>`}
 const RB_GM_IDLE=()=>RB.view==='lodge'?LG_GM:RB.ice==='pre'||RB.ice==='game'?[[rbL(168)-14,168],[rbL(184)-16,184],[118,196]]:[[60,195],[118,197],[96,204],[132,186],[rbL(176)-16,176]];
 function rbGMSide(x,y){return y>128&&x>rbR(Math.max(130,y))-4?'R':'L'}
 function rbGMRoute(to){if(RB.view==='lodge')return [to];const G=RB.gm,a=rbGMSide(G.x,G.y),b=rbGMSide(...to),L2R=[[146,168],[170,144],[188,128],[214,126],[rbR(142)+14,142]];
@@ -2138,29 +2135,27 @@ function rbGMSay(t,s,ms){const G=RB.gm;if(!G?.el)return;for(const F of Object.va
 function rbGMPuff(){const G=RB.gm,L=$('rbFrogs');if(!G?.el||!L||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const s=(RB.view==='lodge'?LG_S:rbScale(G.y))*.86,fl=G.el.querySelector('.rbbody')?.getAttribute('transform')==='scale(-1,1)'?-1:1;
  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('class','rbpuff');c.setAttribute('r',(1.4*s).toFixed(2));c.setAttribute('cx',(G.x+fl*9.6*s).toFixed(1));c.setAttribute('cy',(G.y-14*s).toFixed(1));L.appendChild(c);setTimeout(()=>c.remove(),2600)}
 function rbGMQ(job){(RB.gmQ=RB.gmQ||[]).push(job);if(RB.gmQ.length>6)RB.gmQ.shift()}
-function rbGMEnsure(){const L=$('rbFrogs');if(!L)return;let G=RB.gm;if(G?.el?.isConnected)return;G=RB.gm=G||{id:'gm',x:60,y:195,busy:0};if(RB.gmV!==RB.view){RB.gmV=RB.view;G.off=0;[G.x,G.y]=RB.view==='lodge'?LG_GM[0]:[60,195]}if(RB.view==='lodge'&&!G.el&&lgOfficeTime()){[G.x,G.y]=LG_DESK;G.off=1}
+function rbGMEnsure(){const L=$('rbFrogs');if(!L)return;let G=RB.gm;if(G?.el?.isConnected)return;G=RB.gm=G||{id:'gm',x:60,y:195,busy:0};if(RB.gmV!==RB.view){RB.gmV=RB.view;G.off=0;[G.x,G.y]=RB.view==='lodge'?LG_GM[0]:[60,195]}if(RB.view==='lodge'&&!G.busy){[G.x,G.y]=LG_DESK;G.off=1}
  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbf rbgm rbx');g.dataset.rbx='gm';g.innerHTML='<title>GM Nolan · GM office</title>'+rbGMSVG();L.appendChild(g);G.el=g;G.busy=0;
  const s=RB.view==='lodge'?LG_S:rbScale(G.y);g.dataset.y=G.y;g.style.transition='none';g.setAttribute('transform',`translate(${G.x.toFixed(1)},${G.y.toFixed(1)}) scale(${s.toFixed(3)})`);g.style.transform=`translate(${G.x.toFixed(1)}px,${G.y.toFixed(1)}px) scale(${s.toFixed(3)})`;
- g.classList.toggle('inside',!!RB.bed&&RB.view!=='lodge')}
-// what the GM does next: roster moves first, then one check-in (hurt, then slumping) per player per day, otherwise a slow stroll
+ g.classList.toggle('inside',RB.view!=='lodge');if(RB.view==='lodge'&&G.off){const b=g.querySelector('.rbbody');if(b)b.setAttribute('transform','scale(-1,1)')}}
+// what the GM does: he works at his desk in the Lodge office. He only leaves it when he's needed — to greet a pickup or see off a drop, and to check on each injured player once a day — then goes back up. On the Pond he stays in the office unless a roster move needs him at the pier.
 function rbGMTick(){try{rbGMTick0()}catch(e){console.error(e)}}
+function lgGMUp(G){G.busy=1;rbGMGo([[...LG_STAIR]],()=>{G.busy=1;G.el.classList.add('inside');setTimeout(()=>{lgPlace(G,...LG_DESK);const b=G.el.querySelector('.rbbody');if(b)b.setAttribute('transform','scale(-1,1)');G.el.classList.remove('inside');G.off=1;G.busy=0},900)})}
+function lgGMDown(G){G.busy=1;rbGMGo([[...LG_DESK]],()=>{G.busy=1;G.el.classList.add('inside');setTimeout(()=>{lgPlace(G,...LG_STAIR);G.el.classList.remove('inside');G.off=0;G.busy=0},900)})}
 function rbGMTick0(){if(document.hidden||RB.off||$('rb')?.hidden||!($('v-trade')?.classList.contains('on')||rbIsFull()))return;rbGMEnsure();const G=RB.gm;if(!G?.el||G.busy)return;
- if(RB.view==='lodge'&&G.off&&(RB.gmQ||[]).length){G.busy=1;G.el.classList.add('inside');setTimeout(()=>{lgPlace(G,...LG_STAIR);G.el.classList.remove('inside');G.off=0;G.busy=0},800);return}
- const off=lgOfficeTime();if(off&&RB.view!=='lodge'&&!RB.bed){G.el.classList.add('inside');G.off=0;return}
- if(RB.view==='lodge'&&!(RB.gmQ||[]).length){if(off&&!G.off){G.busy=1;rbGMGo([[...LG_STAIR]],()=>{G.busy=1;G.el.classList.add('inside');setTimeout(()=>{lgPlace(G,...LG_DESK);G.el.classList.remove('inside');G.off=1;G.busy=0},800)});return}
-  if(off&&G.off)return lgOfficeBeat(off);if(!off&&G.off){G.busy=1;G.el.classList.add('inside');setTimeout(()=>{lgPlace(G,...LG_STAIR);G.el.classList.remove('inside');G.off=0;G.busy=0},800);return}}
- if(RB.view!=='lodge'&&!RB.bed)G.el.classList.remove('inside');
- G.el.classList.toggle('inside',!!RB.bed&&RB.view!=='lodge');if(RB.bed){if(RB.view==='lodge'&&Math.hypot(G.x-LG_GM_BED[0],G.y-LG_GM_BED[1])>3)rbGMGo([[...LG_GM_BED]]);return}if(Math.random()<.5)rbGMPuff();
- const job=(RB.gmQ||[]).shift();if(job){const to=RB.view==='lodge'?[LG_IN[0]-16,214]:[RB_PIER[0]-16,RB_PIER[1]+8];rbGMGo(rbGMRoute(to),()=>{G.busy=1;rbGMSay(job.t==='in'?'Welcome to the Frogs':'Thanks for your work',job.name);setTimeout(()=>G.busy=0,4200)});return}
+ const Q=RB.gmQ||(RB.gmQ=[]);
+ if(RB.view!=='lodge'){const job=Q.shift();if(!job){G.el.classList.add('inside');return}
+  G.busy=1;lgPlaceOut(G,...RB_DOOR);G.el.classList.remove('inside');rbGMGo(rbGMRoute([RB_PIER[0]-16,RB_PIER[1]+8]),()=>{G.busy=1;rbGMSay(job.t==='in'?'Welcome to the Frogs':'Thanks for your work',job.name);setTimeout(()=>rbGMGo(rbGMRoute([...RB_DOOR]),()=>{G.el.classList.add('inside');G.busy=0}),4200)});return}
  const T=ymd(new Date());if(RB.gmD!==T){RB.gmD=T;RB.gmSeen={}}const seen=RB.gmSeen;
- const pick=k=>Object.values(RB.frogs).find(F=>F.el&&!F.busy&&!F.home&&!seen[F.id]&&(k==='hurt'?F.k==='hurt':!F.lb&&(F.k==='rest'||F.k==='wait')&&(byId[F.id]?.trend??0)<=-.5&&(byId[F.id]?.rec?.gp||0)>=4));
- const F=pick('hurt')||pick('slump');
- if(F){seen[F.id]=1;const p=byId[F.id],side=rbGMSide(F.x,F.y),tx=RB.view==='lodge'?Math.min(F.x+15,392):side==='R'?Math.min(F.x+13,394):Math.max(F.x-13,50);
-  rbGMGo(rbGMRoute([tx,F.y]),()=>{G.busy=1;const b=G.el.querySelector('.rbbody');if(b)b.setAttribute('transform',F.x<G.x?'scale(-1,1)':'');let sub;
-   if(F.k==='hurt'){const i=injOf(p),r=i?.ret;sub=`${p.n} · ${r?'back around '+new Date(r+'T12:00').toLocaleDateString([],{month:'short',day:'numeric'}):(injTag(p)||'day to day')}`}
-   else sub=`${p.n} · ${f1(p.recPpg)} pts/g lately (${f1(p.ppg)} season)`;
-   rbGMSay(F.k==='hurt'?'GM check-in':'GM pep talk',sub,4200);setTimeout(()=>G.busy=0,4600)});return}
- if(Math.random()<.45)return;const sp=RB_GM_IDLE(),[x,y]=sp[Math.floor(Math.random()*sp.length)];if(Math.hypot(x-G.x,y-G.y)<6)return;rbGMGo(rbGMRoute([x+(Math.random()*6-3),y+(Math.random()*4-2)]))}
+ const hurt=Object.values(RB.frogs).find(F=>F.el&&!F.busy&&!F.out&&!seen[F.id]&&F.k==='hurt'&&RB.lgSlot?.[F.id]?.[0]==='h');
+ if((Q.length||hurt)&&G.off){lgGMDown(G);return}
+ const job=Q.shift();if(job){G.busy=1;rbGMGo([[LG_IN[0]-16,214]],()=>{G.busy=1;rbGMSay(job.t==='in'?'Welcome to the Frogs':'Thanks for your work',job.name);setTimeout(()=>G.busy=0,4200)});return}
+ if(hurt){seen[hurt.id]=1;const p=byId[hurt.id],i=injOf(p),r=i?.ret;G.busy=1;rbGMGo([[Math.min(hurt.x+15,392),hurt.y]],()=>{G.busy=1;const b=G.el.querySelector('.rbbody');if(b)b.setAttribute('transform','scale(-1,1)');
+  rbGMSay('GM check-in',`${p.n} · ${r?'back around '+new Date(r+'T12:00').toLocaleDateString([],{month:'short',day:'numeric'}):(injTag(p)||'day to day')}`,4200);setTimeout(()=>G.busy=0,4600)});return}
+ if(!G.off){lgGMUp(G);return}
+ if(Math.random()<.3)rbGMPuff();if(Math.random()<.6)lgOfficeBeat()}
+function lgPlaceOut(G,x,y){G.x=x;G.y=y;G.el.dataset.y=y;const s=rbScale(y);G.el.style.transition='none';G.el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${s.toFixed(3)})`);G.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`}
 // ---------- Riverbank, interactive: score sign, the pier (tonight's lineup), the hut (who's hurt), this week's opponent across the bridge, full-screen explore ----------
 function rbSign(){return `<g class="rbx" data-rbx="score" transform="translate(100,141)"><title>This week’s matchup</title><rect x="-1.3" y="0" width="2.6" height="15" fill="#6b4a2e"/><rect x="-38" y="-22" width="76" height="24" rx="3" fill="#a8774a"/><rect x="-36" y="-20" width="72" height="20" rx="2" fill="#ecd09b"/>
  <text id="rbScW" x="0" y="-13" text-anchor="middle" class="rbsw"></text><text id="rbScV" x="0" y="-4.2" text-anchor="middle" class="rbsv"></text></g>`}
@@ -3734,7 +3729,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797481577';
+const BUILD='1797482118';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
