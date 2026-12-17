@@ -854,7 +854,7 @@ function agmAuto(){return;const T=ymd(new Date());if(ui.agmDay===T)return;ui.agm
 function renderAGM(){const on=frogsOK();$('evB').hidden=!on;$('agmS').hidden=!on;if(!on)return;try{agmAuto()}catch(e){}const m=agmMemo();
  $('agm').innerHTML=m.length?`<ul class="agml">${m.slice(0,3).map(x=>`<li><span>${x.emo}</span><div><b>${x.h}</b><p>${x.t}</p></div></li>`).join('')}</ul>`:'<div class="empty">Nothing urgent. Your AGM will flag moves as they come up.</div>'}
 function openGMOffice(){if(!frogsOK())return;const bl=buyLows(),m=agmMemo();
- openSheet(`<div class="sht"><span>📞 GM office · Frogs only</span></div><h2 class="shh2">Your Assistant GM</h2>
+ openSheet(`<div class="sht"><span>📞 GM office · Frogs only</span></div><div class="gmhd"><img src="gm.jpg" alt="GM Nolan" width="56" height="56"><div><h2 class="shh2">GM Nolan’s office</h2><p>Your Assistant GM’s memo and buy-low board</p></div></div>
  <div class="panel"><h3>Today’s memo</h3><ul class="agml">${m.map(x=>`<li><span>${x.emo}</span><div><b>${x.h}</b><p>${x.t}</p></div></li>`).join('')||'<li><div>Nothing urgent today.</div></li>'}</ul></div>
  <div class="panel"><h3>🛒 Buy-low board</h3>${bl.length?bl.map(x=>`<div class="lgr">${tlogo(x.owner)}<div class="who"><b><a data-pid="${esc(x.p.id)}">${esc(x.p.n)}</a> <span class="mute">· ${esc(x.p.pos)} · ${esc(x.owner)}</span></b><span style="white-space:normal">${x.why.join('; ')}. Offer: ${esc(x.give.n)} (${f1(x.give.proj)} vs ${f1(x.p.proj)} proj)${x.weak.length?`. They need ${x.weak.map(k=>({F:'forwards',D:'defense',G:'a goalie'}[k])).join(' and ')}.`:'.'}</span></div></div>`).join(''):'<p class="mute" style="margin:0">No clear buy-lows right now.</p>'}</div>
  <div class="panel"><h3>Auto-scouting</h3><p style="margin:0 0 10px;font-size:14px">Once a day the AGM sends scouts (1 week) after up to 2 free agents who look better than your weakest player. It keeps no more than 4 out at once.</p><div class="acts2"><button data-agmauto="1" class="${ui.agmAuto===false?'':'on'}">${ui.agmAuto===false?'Turn auto-scouting on':'✓ Auto-scouting is on'}</button></div></div>
@@ -1881,7 +1881,7 @@ function renderRB0(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked(
  const n=k=>mine.filter(p=>RB.frogs[p.id]?.k===k).length,sw=n('swim'),wt=n('wait'),dn=n('done');
  $('rbC').textContent=(W?`${W.t}° ${RB_WXW[W.k]} · `:'')+(RB.ice==='pre'?`Rink’s set up: ${pl(wt,'Frog')} warming up${(()=>{const t=Object.values(RB.frogs).filter(F=>F.k==='wait'&&F.st?.t).map(F=>Date.parse(F.st.t)).filter(x=>x>Date.now()-6e4).sort((x,y)=>x-y)[0];return t?' · first puck drop '+new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''})()}`:RB.ice==='game'?`Pond hockey: ${sw?pl(sw,'Frog')+' on the ice':(rbAb(gnSides().opp)||'Opponent')+' skating'}${wt?` · ${wt} warming up`:''}${dn?` · ${dn} in the cabin`:''}`:sw?`${sw} in the water now`:wt?`${wt} warming up for tonight${dn?` · ${dn} in the cabin`:''}`:RB.bed?'Lights out. Everyone’s in the cabin':dn?`${dn} back in the cabin after tonight’s games`:`Everyone’s hanging out on the bank`);
  {const gt=mine.filter(p=>RB.frogs[p.id]?.k==='gtd').length;if(gt&&$('rbC'))$('rbC').textContent+=` · ${pl(gt,'game-time call')}`}
- RB.init=1;rbDyn();rbSort();rbStart();try{rbCrewCheck()}catch(x){console.error(x)}if(RB.ice==='game'&&$('rbPuck')&&RB.px==null){const [cx,cy]=rbMid(.5);rbPuckTo(cx,cy,0)}else if($('rbPuck')&&RB.px!=null)rbPuckTo(RB.px,RB.py,0)}
+ RB.init=1;rbDyn();try{rbGMEnsure()}catch(x){console.error(x)}rbSort();rbStart();try{rbCrewCheck()}catch(x){console.error(x)}if(RB.ice==='game'&&$('rbPuck')&&RB.px==null){const [cx,cy]=rbMid(.5);rbPuckTo(cx,cy,0)}else if($('rbPuck')&&RB.px!=null)rbPuckTo(RB.px,RB.py,0)}
 // ---------- home time: a frog whose game is final walks the path to the cabin and goes inside; late at night (games over) everyone heads in; in the morning they come back out ----------
 function rbBedtime(){const h=new Date().getHours();if(h>=6&&h<23)return false;return !Object.values(RB.frogs).some(F=>F.k==='swim'||F.k==='wait'||F.k==='gtd')}
 function rbHomeCheck(F,p,st){if(!F.el)return;if(F.busy&&F.home&&!F.walkT)F.walkT=Date.now();if(F.busy&&F.walkT&&Date.now()-F.walkT>20000)F.busy=0;if(F.busy)return;F.walkT=0;const want=st.k==='done'||(RB.bed&&st.k==='rest');
@@ -1944,11 +1944,11 @@ function rbSplash(F,v,c){const L=$('rbFrogs');if(!L)return;const g=document.crea
  g.innerHTML=`<circle r="5" class="rbspl"/><text y="-14" text-anchor="middle" class="rbplus ${c||''}">+${f1(v)}</text>`;L.appendChild(g);setTimeout(()=>g.remove(),2600)}
 // the life: resting frogs wander, waiting frogs fidget, swimmers drift downstream (to the game) and loop back upstream
 function rbStart(){if(RB.tick)return;RB.blink=setInterval(()=>{if(document.hidden||RB.off)return;const fs=Object.values(RB.frogs).filter(F=>F.el&&!F.home);for(let i=0;i<2&&fs.length;i++){const F=fs[Math.floor(Math.random()*fs.length)];F.el.classList.add('blink');setTimeout(()=>F.el?.classList.remove('blink'),150)}},1800);
- if(!RB.io&&'IntersectionObserver' in window&&$('rbS')){RB.io=new IntersectionObserver(es=>{for(const e of es){RB.off=!e.isIntersecting&&!rbIsFull();$('rbS')?.classList.toggle('rbpause',RB.off)}});RB.io.observe($('rbS'))}RB.skate=setInterval(rbSkTick,1200);RB.walk=setInterval(rbBankWalk,8200);
+ if(!RB.io&&'IntersectionObserver' in window&&$('rbS')){RB.io=new IntersectionObserver(es=>{for(const e of es){RB.off=!e.isIntersecting&&!rbIsFull();$('rbS')?.classList.toggle('rbpause',RB.off)}});RB.io.observe($('rbS'))}RB.skate=setInterval(rbSkTick,1200);RB.walk=setInterval(rbBankWalk,8200);RB.gmI=setInterval(rbGMTick,6500);
  RB.tick=setInterval(()=>{if(document.hidden||RB.off||$('rb')?.hidden||!$('v-trade')?.classList.contains('on'))return;rbSort()},2600);
  RB.swim=setInterval(()=>{if(document.hidden||$('rb')?.hidden||RB.ice)return;for(const F of Object.values(RB.frogs)){if(!F.el||F.busy||F.k!=='swim')continue;F.t=((F.t??Math.random()*.85)+0.005)%0.88;const [x,y]=rbMid(F.t);
   const side=(F.side??=((Math.random()*2-1)*0.5));const w=rbR(y)-rbL(y);rbPlace(F,x+side*w*0.6,y,F.t>0.01)}},700)}
-function rbStop(){clearInterval(RB.blink);clearInterval(RB.tick);clearInterval(RB.swim);clearInterval(RB.skate);clearInterval(RB.walk);clearInterval(RB.chat);RB.tick=RB.swim=RB.skate=RB.walk=RB.chat=null}
+function rbStop(){clearInterval(RB.blink);clearInterval(RB.tick);clearInterval(RB.swim);clearInterval(RB.skate);clearInterval(RB.walk);clearInterval(RB.gmI);RB.gmI=null;clearInterval(RB.chat);RB.tick=RB.swim=RB.skate=RB.walk=RB.chat=null}
 // ---------- comings and goings: a pickup floats in on a raft under the bridge and hops onto the pier; a dropped player packs a bindle and rafts away downstream ----------
 const RB_RAFT='<g class="rbraft"><ellipse class="rbrip" cx="0" cy="7" rx="15" ry="3.4"/><rect x="-12" y="3.5" width="24" height="5" rx="2.2" fill="#9b6b3d"/><path d="M-6 3.5 V8.5 M0 3.5 V8.5 M6 3.5 V8.5" stroke="#6e4a29" stroke-width=".6"/></g>';
 const RB_BINDLE='<g class="rbbin" transform="translate(5,-3)"><line x1="0" y1="0" x2="6" y2="-10" stroke="#6b4a2e" stroke-width="1"/><circle cx="6.4" cy="-10.6" r="2.8" fill="#d6363b"/><circle cx="5.6" cy="-11.4" r=".55" fill="#fff"/><circle cx="7.2" cy="-10" r=".55" fill="#fff"/></g>';
@@ -1958,11 +1958,61 @@ function rbSet(el,x,y,tr){const s=rbScale(y);el.style.transition=tr;el.style.tra
 function rbRide(el,t0,t1,done){let t=t0;const at=t=>{const [mx,my]=rbMid(t),w=rbR(my)-rbL(my);return [mx-.36*w,my]};rbSet(el,...at(t),'none');
  const iv=setInterval(()=>{if(!el.isConnected){clearInterval(iv);return}t+=.018;const [x,y]=at(Math.min(t,t1));rbSet(el,x,y,'transform .3s linear');if(t>=t1){clearInterval(iv);setTimeout(done,320)}},280)}
 const RB_PIER=[158,183];
-function rbArrive(F,x,y,name){const el=F.el;F.busy=1;const raft=rbAdd(el,RB_RAFT,1);
+function rbArrive(F,x,y,name){const el=F.el;F.busy=1;rbGMQ({t:'in',name});const raft=rbAdd(el,RB_RAFT,1);
  rbRide(el,.01,.56,()=>{raft?.remove();F.x=RB_PIER[0]+8;F.busy=1;el.style.transition='';rbHop(F,...RB_PIER);
   setTimeout(()=>{rbBubble(F,'Picked up',name,false,true);setTimeout(()=>{rbHop(F,x,y);F.busy=0},1800)},1000)})}
-function rbLeave(F,name){const el=F.el;F.busy=1;rbBubble(F,'Dropped',name,false,true);
+function rbLeave(F,name){const el=F.el;F.busy=1;if(name)rbGMQ({t:'out',name});rbBubble(F,'Dropped',name,false,true);
  setTimeout(()=>{el.style.transition='';rbHop(F,...RB_PIER);setTimeout(()=>{rbAdd(el,RB_BINDLE);rbAdd(el,RB_RAFT,1);rbRide(el,.56,1.12,()=>el.remove())},1300)},1400)}
+// ---------- the GM (Nolan's frog: white helmet + visor, green/cream varsity jacket #27 with an R, shirt and tie, cigar). Walks the bank, checks in on hurt and slumping players once a day, greets pickups and sees off drops at the pier. Tap him for the GM office. ----------
+function rbGMSVG(){return `<g class="rbin"><g class="rbwalklegs"><g class="rblimb rbstep-a"><path d="M-3.6 4.6 L-4.6 8.6 L-7.4 9.4 L-3.4 9.6 L-2.6 5Z" fill="#5f7a33"/></g><g class="rblimb rbstep-b"><path d="M3.6 4.6 L4.6 8.6 L7.4 9.4 L3.4 9.6 L2.6 5Z" fill="#5f7a33"/></g></g>
+ <ellipse cx="0" cy="9.6" rx="8.5" ry="1.9" fill="#000" opacity=".17"/><g class="rbbody">
+ <path d="M-8.6 -1 Q-8.4 -3 -5.6 -3.2 H5.6 Q8.4 -3 8.6 -1 L8.2 5.4 Q0 7.6 -8.2 5.4Z" fill="#173d2b"/>
+ <path d="M-8.6 -1 Q-11 0 -11 4 L-9.8 6.2 L-7.8 5.6 L-7.4 0Z M8.6 -1 Q11 0 11 4 L9.8 6.2 L7.8 5.6 L7.4 0Z" fill="#e9dfc5"/>
+ <path d="M-11 4.6 L-7.9 4.4 M11 4.6 L7.9 4.4" stroke="#173d2b" stroke-width=".7"/>
+ <path d="M-8.3 4.8 Q0 7 8.3 4.8" stroke="#e9dfc5" stroke-width=".8" fill="none"/>
+ <path d="M-2.6 -3.2 L0 1.4 L2.6 -3.2Z" fill="#f4f2ec"/><path d="M-.8 -2.2 L.8 -2.2 L1.1 4.4 L0 5.6 L-1.1 4.4Z" fill="#173d2b"/><path d="M-.9 -.4 L.9 .4 M-1 1.8 L1 2.6" stroke="#c9bf9a" stroke-width=".35"/>
+ <path d="M-2.6 -3.2 L-.6 5.4 M2.6 -3.2 L.6 5.4" stroke="#e9dfc5" stroke-width=".55" fill="none"/>
+ <text x="4.6" y="3.4" text-anchor="middle" style="font:800 3.6px Georgia,serif" fill="#e9dfc5" stroke="#173d2b" stroke-width=".15">R</text>
+ <ellipse cx="0" cy="-7.4" rx="7.4" ry="5.4" fill="#6f8a3a"/><path d="M-6.2 -5.2 Q0 -.6 6.2 -5.2 Q4.6 -2.6 0 -2.4 Q-4.6 -2.6 -6.2 -5.2Z" fill="#c8c08a"/>
+ <path d="M-5.4 -4.8 Q0 -3 5.4 -4.8" stroke="#3f5222" stroke-width=".55" fill="none"/>
+ <circle cx="-3.5" cy="-9.4" r="2.5" fill="#55702c"/><circle cx="3.5" cy="-9.4" r="2.5" fill="#55702c"/>
+ <circle cx="-3.5" cy="-9.4" r="1.8" fill="#c9a640"/><circle cx="3.5" cy="-9.4" r="1.8" fill="#c9a640"/>
+ <ellipse cx="-3.5" cy="-9.3" rx="1.15" ry=".55" fill="#111"/><ellipse cx="3.5" cy="-9.3" rx="1.15" ry=".55" fill="#111"/>
+ <path d="M-5.6 -10.2 Q-3.5 -11.4 -1.4 -10.2 M1.4 -10.2 Q3.5 -11.4 5.6 -10.2" stroke="#3f5222" stroke-width=".7" fill="none"/>
+ <path d="M-8 -9.4 C-8.2 -17.6 8.2 -17.6 8 -9.4 L7.4 -8.8 H-7.4Z" fill="#f2efe6" stroke="#cfc9bb" stroke-width=".3"/>
+ <path d="M-6.6 -13.4 H6.6" stroke="#173d2b" stroke-width=".9"/><path d="M-3 -15.6 H3" stroke="#cfc9bb" stroke-width=".5"/>
+ <path d="M-7.6 -11.6 H7.6 L7.2 -7.6 H-7.2Z" fill="#cde6f0" opacity=".2" stroke="#e9f3f6" stroke-width=".25"/>
+ <rect x="1.6" y="-4.4" width="7" height="1.3" rx=".5" fill="#6b3f22"/><rect x="3.2" y="-4.4" width="1.1" height="1.3" fill="#173d2b"/><circle cx="8.7" cy="-3.75" r=".75" fill="#ff7a2a"/>
+ <path class="rbsmk" d="M9 -5 Q8 -7 9.4 -8.6 Q10.8 -10.2 9.6 -12" stroke="#d8d8d8" stroke-width=".6" fill="none" opacity=".55"/>
+ </g><g class="rbtag" transform="translate(0,-21)"><rect x="-9" y="-3.6" width="18" height="6" rx="3" fill="#173d2b"/><text y="1" text-anchor="middle" class="rbl" style="font-size:4.2px" fill="#e9dfc5">GM</text></g></g>`}
+const RB_GM_IDLE=()=>RB.ice==='pre'||RB.ice==='game'?[[rbL(168)-14,168],[rbL(184)-16,184],[118,196]]:[[60,195],[118,197],[96,204],[132,186],[rbL(176)-16,176]];
+function rbGMSide(x,y){return y>128&&x>rbR(Math.max(130,y))-4?'R':'L'}
+function rbGMRoute(to){const G=RB.gm,a=rbGMSide(G.x,G.y),b=rbGMSide(...to),L2R=[[146,168],[170,144],[188,128],[214,126],[rbR(142)+14,142]];
+ return a===b?[to]:a==='L'?[...L2R,to]:[...L2R.slice().reverse(),to]}
+function rbGMGo(pts,done){const G=RB.gm;if(!G?.el?.isConnected){if(G)G.busy=0;return}G.busy=1;if(!pts.length){G.busy=0;done&&done();return}
+ const [x,y]=pts.shift(),d=Math.hypot(x-G.x,y-G.y),ms=Math.max(700,Math.min(5200,d*48));G.el.dataset.y=y;rbWalkTo(G,x,y,ms);setTimeout(()=>rbGMGo(pts,done),ms+80)}
+function rbGMSay(t,s,ms){const G=RB.gm;if(!G?.el)return;rbBubble(G,t,s,false,true);const b=$('rbFrogs')?.lastElementChild;rbSort();setTimeout(()=>{if(b?.classList.contains('rbbub'))b.remove()},ms||3800)}
+function rbGMPuff(){const G=RB.gm,L=$('rbFrogs');if(!G?.el||!L||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const s=rbScale(G.y)*1.12,fl=G.el.querySelector('.rbbody')?.getAttribute('transform')==='scale(-1,1)'?-1:1;
+ const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('class','rbpuff');c.setAttribute('r',(1.4*s).toFixed(2));c.setAttribute('cx',(G.x+fl*9.6*s).toFixed(1));c.setAttribute('cy',(G.y-14*s).toFixed(1));L.appendChild(c);setTimeout(()=>c.remove(),2600)}
+function rbGMQ(job){(RB.gmQ=RB.gmQ||[]).push(job);if(RB.gmQ.length>6)RB.gmQ.shift()}
+function rbGMEnsure(){const L=$('rbFrogs');if(!L)return;let G=RB.gm;if(G?.el?.isConnected)return;G=RB.gm=G||{id:'gm',x:60,y:195,busy:0};
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbf rbgm rbx');g.dataset.rbx='gm';g.innerHTML='<title>GM Nolan · GM office</title>'+rbGMSVG();L.appendChild(g);G.el=g;G.busy=0;
+ const s=rbScale(G.y)*1.12;g.dataset.y=G.y;g.style.transition='none';g.setAttribute('transform',`translate(${G.x.toFixed(1)},${G.y.toFixed(1)}) scale(${s.toFixed(3)})`);g.style.transform=`translate(${G.x.toFixed(1)}px,${G.y.toFixed(1)}px) scale(${s.toFixed(3)})`;
+ g.classList.toggle('inside',!!RB.bed)}
+// what the GM does next: roster moves first, then one check-in (hurt, then slumping) per player per day, otherwise a slow stroll
+function rbGMTick(){try{rbGMTick0()}catch(e){console.error(e)}}
+function rbGMTick0(){if(document.hidden||RB.off||$('rb')?.hidden||!($('v-trade')?.classList.contains('on')||rbIsFull()))return;rbGMEnsure();const G=RB.gm;if(!G?.el||G.busy)return;
+ G.el.classList.toggle('inside',!!RB.bed);if(RB.bed)return;if(Math.random()<.5)rbGMPuff();
+ const job=(RB.gmQ||[]).shift();if(job){const to=[RB_PIER[0]-16,RB_PIER[1]+8];rbGMGo(rbGMRoute(to),()=>{G.busy=1;rbGMSay(job.t==='in'?'Welcome to the Frogs':'Thanks for your work',job.name);setTimeout(()=>G.busy=0,4200)});return}
+ const T=ymd(new Date());if(RB.gmD!==T){RB.gmD=T;RB.gmSeen={}}const seen=RB.gmSeen;
+ const pick=k=>Object.values(RB.frogs).find(F=>F.el&&!F.busy&&!F.home&&!seen[F.id]&&(k==='hurt'?F.k==='hurt':(F.k==='rest'||F.k==='wait')&&(byId[F.id]?.trend??0)<=-.5&&(byId[F.id]?.rec?.gp||0)>=4));
+ const F=pick('hurt')||pick('slump');
+ if(F){seen[F.id]=1;const p=byId[F.id],side=rbGMSide(F.x,F.y),tx=side==='R'?Math.min(F.x+13,394):Math.max(F.x-13,50);
+  rbGMGo(rbGMRoute([tx,F.y]),()=>{G.busy=1;const b=G.el.querySelector('.rbbody');if(b)b.setAttribute('transform',F.x<G.x?'scale(-1,1)':'');let sub;
+   if(F.k==='hurt'){const i=injOf(p),r=i?.ret;sub=`${p.n} · ${r?'back around '+new Date(r+'T12:00').toLocaleDateString([],{month:'short',day:'numeric'}):(injTag(p)||'day to day')}`}
+   else sub=`${p.n} · ${f1(p.recPpg)} pts/g lately (${f1(p.ppg)} season)`;
+   rbGMSay(F.k==='hurt'?'GM check-in':'GM pep talk',sub,4200);setTimeout(()=>G.busy=0,4600)});return}
+ if(Math.random()<.45)return;const sp=RB_GM_IDLE(),[x,y]=sp[Math.floor(Math.random()*sp.length)];if(Math.hypot(x-G.x,y-G.y)<6)return;rbGMGo(rbGMRoute([x+(Math.random()*6-3),y+(Math.random()*4-2)]))}
 // ---------- Riverbank, interactive: score sign, the pier (tonight's lineup), the hut (who's hurt), this week's opponent across the bridge, full-screen explore ----------
 function rbSign(){return `<g class="rbx" data-rbx="score" transform="translate(100,141)"><title>This week’s matchup</title><rect x="-1.3" y="0" width="2.6" height="15" fill="#6b4a2e"/><rect x="-38" y="-22" width="76" height="24" rx="3" fill="#a8774a"/><rect x="-36" y="-20" width="72" height="20" rx="2" fill="#ecd09b"/>
  <text id="rbScW" x="0" y="-13" text-anchor="middle" class="rbsw"></text><text id="rbScV" x="0" y="-4.2" text-anchor="middle" class="rbsv"></text></g>`}
@@ -2176,7 +2226,7 @@ document.addEventListener('click',e=>{const box=e.target.closest('#rb,#rbS');if(
  const tb_=e.target.closest('#rbTilt');if(tb_){rbTiltToggle(tb_);return}
  const sn_=e.target.closest('#rbSnd');if(sn_){ui.rbMute=!ui.rbMute;save();sn_.textContent=ui.rbMute?'🔇':'🔊';if(!ui.rbMute)rbSfx('ribbit');return}
  const cm=e.target.closest('[data-cam]');if(cm){const k=cm.dataset.cam;if(k==='all')rbCamTo(200,112.5,rbCamLim().zf,800);else rbCamTo(...RB_CAM[k],800);return}
- const x=e.target.closest('[data-rbx]');if(x){const k=x.dataset.rbx;if(k==='full')rbFull(true);else if(k==='pier')rbPier();else if(k==='hut')rbHut();else if(k==='cabin')rbCabin();else if(k==='zam')rbCrewSetup(true);else openGN();return}
+ const x=e.target.closest('[data-rbx]');if(x){const k=x.dataset.rbx;if(k==='full')rbFull(true);else if(k==='pier')rbPier();else if(k==='hut')rbHut();else if(k==='cabin')rbCabin();else if(k==='zam')rbCrewSetup(true);else if(k==='gm')openGMOffice();else openGN();return}
  const o=e.target.closest('[data-rbo]');if(o){const F=RB.ofr?.[o.dataset.rbo];if(!F)return;const p=F.it.p,{g,vs}=rbVs(p),{opp}=gnSides();F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop');
   const sub=F.it.k==='rest'?'No game today':F.it.k==='pre'?`${vs}${g?.t?' · '+new Date(g.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}`:F.it.k==='in'?`${vs} · ${g?.det||'live'}${F.it.pts!=null?' · '+f1(F.it.pts)+' pts':''}`:`${vs} · final${F.it.pts!=null?' · '+f1(F.it.pts)+' pts':''}`;
   rbBubble(F,`${p.n} (${rbAb(opp)})`,sub+' ›',true);rbFocus(F.x,F.y-8);return}
@@ -3536,7 +3586,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797477600';
+const BUILD='1797480366';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -4107,6 +4157,10 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .rbcabw{margin:0 -4px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 .5px var(--line),0 6px 18px rgba(0,0,0,.18)}.rbcab{display:block;width:100%;height:auto}.rbinf{cursor:pointer}.rbcab .rbtag{opacity:1}
 .rbcrew.walk .rbcw{animation:rbWalk .36s ease-in-out infinite}@keyframes rbWalk{50%{transform:translateY(-1.4px)}}.rbcrew.hop .rbcw{animation:rbWalk .2s 2}.rbtrail,.rbcrew,.rbzamd,.rbtear{pointer-events:none}
 .rbf.inside{opacity:0;pointer-events:none;transition:opacity .5s}
+
+.rbgm{cursor:pointer}.rbpuff{fill:#e6e6e6;opacity:.55;animation:rbPuff 2.6s ease-out forwards;transform-box:fill-box;transform-origin:center}@keyframes rbPuff{to{opacity:0;transform:translate(3px,-9px) scale(2.6)}}
+#rb .rbpuff{animation:rbPuff 2.6s ease-out forwards!important}
+.gmhd{display:flex;align-items:center;gap:12px;margin:2px 0 10px}.gmhd img{width:56px;height:56px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #173d2b}.gmhd .shh2{margin:0}.gmhd p{margin:2px 0 0;font-size:13px;opacity:.7}
 .rbtag{transition:opacity .3s}#rb.rbL0 .rbtag{opacity:0}#rb:not(.rbfull) .rbtag{opacity:0}
 .rbdet{opacity:0;transition:opacity .35s}#rb.rbL1 .rbdet,#rb.rbL2 .rbdet{opacity:1}
 .rbtape{animation:rbTape 1.1s ease-in-out infinite alternate}@keyframes rbTape{from{transform:translate(0,0)}to{transform:translate(-.5px,4px)}}
