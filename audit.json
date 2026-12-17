@@ -1,35 +1,15 @@
 {
- "ts": "2026-12-17T04:52:39+00:00",
- "score": 68,
- "prev_score": 98,
+ "ts": "2026-12-17T04:55:13+00:00",
+ "score": 98,
+ "prev_score": 68,
  "stats": {
   "size_kb": 651,
   "dead": 8,
-  "ready_ms": 1061,
+  "ready_ms": 862,
   "heap_mb": 10.1,
-  "errors": 2
+  "errors": 0
  },
  "items": [
-  {
-   "id": "0af59aa6b0",
-   "area": "start",
-   "sev": "high",
-   "title": "Script error on start: Access to fetch at 'https://site.api.espn.com/apis/site/v2/sports/hock",
-   "detail": "Access to fetch at 'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261216' from origin 'http://localhost:8799' has been blocked by CORS policy: No 'Access-Control-Allow-Or",
-   "fix": "Fix this JavaScript error that appears on start: `Access to fetch at 'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261216' from origin 'http://localhost:8799' has been blocked by CORS policy: No 'Access-Control-Allow-Or`. Reproduce by opening the app at 390\u00d7844 with Frogs HQ unlocked.",
-   "shot": null,
-   "new": true
-  },
-  {
-   "id": "a50c73be24",
-   "area": "Player card",
-   "sev": "high",
-   "title": "Script error on Player card: Access to fetch at 'https://site.api.espn.com/apis/fantasy/v2/games/fh",
-   "detail": "Access to fetch at 'https://site.api.espn.com/apis/fantasy/v2/games/fhl/news/players?playerId=5206628&limit=4' from origin 'http://localhost:8799' has been blocked by CORS policy: No 'Access-Control-A",
-   "fix": "Fix this JavaScript error that appears on Player card: `Access to fetch at 'https://site.api.espn.com/apis/fantasy/v2/games/fhl/news/players?playerId=5206628&limit=4' from origin 'http://localhost:8799' has been blocked by CORS policy: No 'Access-Control-A`. Reproduce by opening the app at 390\u00d7844 with Frogs HQ unlocked.",
-   "shot": null,
-   "new": true
-  },
   {
    "id": "c64f0da827",
    "area": "Code",
@@ -87,6 +67,10 @@
   {
    "d": "2026-12-17",
    "score": 68
+  },
+  {
+   "d": "2026-12-17",
+   "score": 98
   }
  ]
 }
