@@ -1,0 +1,17 @@
+{
+ "about": "Creative improvement ideas for Ode to Pain Scout. Claude adds ideas here when Nolan works with it (or anyone can). The weekly GM app audit turns every open idea into a ready-to-do GitHub issue (label gm-idea) and lists them in the GM office. Set status to \"done\" when one ships.",
+ "ideas": [
+  {"id": "lodge-rooms", "title": "Open the Lodge on the main room and swipe between rooms", "by": "Claude", "added": "2026-12-16", "status": "open",
+   "why": "In the small view the whole Lodge is visible at once, so players look tiny. Games like this frame one room at a time and let you swipe to the next.",
+   "task": "In the small (non-Explore) Lodge view, frame the main room by default (crop the SVG viewBox to roughly x 100–300 of the lodge). Add a horizontal swipe (and 4 small dots under the scene) that glides the frame between Recovery, Main room, GM office (loft) and Bunks, snapping to each. Keep Explore as is. Remember the last room per phone (ui.lgRoom)."},
+  {"id": "smooth-cards", "title": "Player cards grow out of the row you tap", "by": "Claude", "added": "2026-12-16", "status": "open",
+   "why": "Right now the card pops up. Apple-style apps make the tapped row expand into the full card, which feels more connected and polished.",
+   "task": "When a roster row is tapped, animate the row into the player card (View Transitions API where supported, otherwise a 220 ms scale+fade from the row's position). Swipe down on the card to close, shrinking it back into the row. Respect prefers-reduced-motion. Test on iPhone Safari size 390×844."},
+  {"id": "pond-bench", "title": "A bench on the Pond for players waiting their turn", "by": "Claude", "added": "2026-12-16", "status": "open",
+   "why": "On game nights players warming up or waiting for a later game stand loose on the ice edge. A real bench (yours on the near side, theirs across) reads like hockey and keeps the rink clean.",
+   "task": "Draw a wooden team bench along the near bank (Frogs) and the far bank (opponent) on the Pond. Players with a game later tonight ('wait'/'gtd') sit on their bench instead of standing at the edge; players on the ice stay on the ice. Keep jersey numbers visible."},
+  {"id": "lodge-tv", "title": "Last night's results on the Lodge TV", "by": "Claude", "added": "2026-12-16", "status": "open",
+   "why": "The TV is decoration right now. Showing real recaps there makes checking in rewarding without any tapping.",
+   "task": "Make the Lodge TV (lgScene bar TV) cycle every 5 s through: last night's Frogs total, the top Frogs performer with points, the current matchup score, and tonight's first puck drop. Use data the app already has (GN snapshots / gamelog.json / league scores). Small white text that fits the TV screen."}
+ ]
+}

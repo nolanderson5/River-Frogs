@@ -24,3 +24,9 @@ This is a fantasy hockey web app for the ESPN league "Ode to Pain". The owner is
 
 - The Claude artifact copy of the app (slug 0082ea56-ac18-4ab9-bd35-059e648ec6d2) is published from Claude. Other tools can skip it; phones use GitHub.
 - The optional 6:35 AM research task that writes `ai.json` runs on Nolan's Claude plan.
+
+## The GM's weekly app audit and the ideas queue
+
+- `scripts/app_audit.py` + `.github/workflows/app-audit.yml` (Sundays 7:17 AM CT, or run it by hand from Actions) open the app in a phone-sized browser with Frogs HQ unlocked, walk every tab, a player card and the Riverbank, and check for script errors, a slow start, pages wider than the phone, overlapping headers, tiny tap targets, file size and unused functions. They write `audit.json` + screenshots in `audit/` (bot files — don't edit by hand) and keep GitHub issues in sync: one rolling issue "GM's app audit", plus one task issue per important finding (label `gm-audit`, closed automatically once fixed) and per creative idea (label `gm-idea`).
+- `ideas.json` is the creative-ideas queue. Claude adds ideas there when Nolan works with it; any tool may. Each idea needs id, title, why, task (written so a coding agent can do it), by, added, status ("open"/"done"). When you ship an idea, set its status to "done".
+- If you are handed a `gm-audit` or `gm-idea` issue: do exactly the task, follow the rules above, and say in the PR which issue it fixes.
