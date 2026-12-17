@@ -1,31 +1,7 @@
 {
- "ok": true,
- "ran": "2026-12-17T04:54:18+00:00",
+ "ok": false,
+ "ran": "2026-12-17T10:51:55+00:00",
  "log": [
-  "NHL: 827 skaters, 81 goalies, 681 recent",
-  "MoneyPuck: 827 skaters, 81 goalies",
-  "Schedule: 11 days",
-  "Season schedule: 185 game days from 2026-09-29",
-  "ESPN lineup slots: {3: 107, 4: 59, 5: 24, 6: 12, 7: 59, 8: 18}; injured/IR: 30",
-  "history 2026: HTTP Error 401: ",
-  "history 2026: HTTP Error 404: ",
-  "ESPN teams: 12 with logos 12; results this season 66; past-season games 0",
-  "player list returned 1736",
-  "Activity names not in player list: ",
-  "ESPN activity: 89 unknown players, 89 resolved by lookup",
-  "ESPN activity: 171 transaction items, 171 matched to players",
-  "ESPN draft: 264 picks, 264 matched",
-  "ESPN player pages: 1000 players, 1000 with stats",
-  "ESPN projections/ownership: 524 players",
-  "Playoffs: 6 teams, rounds of 1 week(s) after week 24; 0 matchup periods dated",
-  "ESPN: 12 teams, 278 rostered players",
-  "League moves logged: 240 in the last 30 days",
-  "Season ledger: 685 moves",
-  "Injury report: 52 players",
-  "Biggest scoring gaps vs ESPN: Ilya Sorokin ours 6.33 espn 6.11; Cale Makar ours 5.22 espn 5.47; Brady Tkachuk ours 7.14 espn 7.4; Adin Hill ours 5.05 espn 4.76; Cutter Gauthier ours 7.26 espn 7.64",
-  "Scoring check vs ESPN: median gap 0.00 pts/g, 90th pct 0.08 over 477 players",
-  "Ages for 518 players",
-  "Wrote 520 players, 203 picks",
-  "Wrote puckdrop.ics"
+  "er/summary', base)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/River-Frogs/River-Frogs/scripts/update_stats.py\", line 53, in stats\n    js = json.loads(get(url))\n                    ^^^^^^^^\n  File \"/home/runner/work/River-Frogs/River-Frogs/scripts/update_stats.py\", line 37, in get\n    with urllib.request.urlopen(req, timeout=60) as r:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 521, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 630, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 400: Bad Request\n"
  ]
 }
