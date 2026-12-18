@@ -15,12 +15,26 @@ jobs:
               try:
                   r=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30);b=r.read().decode();print(lbl,'OK',b[:150])
               except urllib.error.HTTPError as e: print(lbl,e.code,e.read().decode()[:400])
-          srt=json.dumps([{'property':'points','direction':'DESC'},{'property':'playerId','direction':'ASC'}])
+          import urllib.parse as up
+          def raw(lbl,rep,pairs):
+              u=f'https://api.nhle.com/stats/rest/en/{rep}?'+'&'.join(f'{k}={up.quote(v,safe="")}' for k,v in pairs)
+              try:
+                  r=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30);j=json.loads(r.read().decode());print(lbl,'OK total',j.get('total'),'rows',len(j.get('data',[])),str(j.get('data',[{}])[:1])[:120])
+              except urllib.error.HTTPError as e: print(lbl,e.code,e.read().decode()[:200])
           A='gameTypeId=2 and seasonId<=20262027 and seasonId>=20262027'
-          t('canon','skater/summary',{'isAggregate':'false','isGame':'false','start':0,'limit':100,'sort':srt,'cayenneExp':A})
-          t('canon realtime','skater/realtime',{'isAggregate':'false','isGame':'false','start':0,'limit':100,'sort':json.dumps([{'property':'hits','direction':'DESC'},{'property':'playerId','direction':'ASC'}]),'cayenneExp':A})
-          t('canon pp','skater/powerplay',{'isAggregate':'false','isGame':'false','limit':5,'cayenneExp':A})
-          t('canon goalie','goalie/summary',{'isAggregate':'false','isGame':'false','limit':5,'cayenneExp':A})
-          for k,v in {'d1':'gameDate<="2026-12-18 23:59:59" and gameDate>="2026-12-04" and gameTypeId=2','d2':'gameDate<="2026-12-18 23:59:59" and gameDate>="2026-12-04" and gameTypeId="2"','d3':'gameTypeId=2 and gameDate<="2026-12-18 23:59:59" and gameDate>="2026-12-04"','d4':'gameTypeId=2 and gameDate<="2026-12-18" and gameDate>="2026-12-04"'}.items():
-              t(k,'skater/summary',{'isAggregate':'true','isGame':'true','limit':3,'cayenneExp':v})
+          def S(*p): return json.dumps([{'property':x,'direction':d} for x,d in p],separators=(',',':'))
+          base=lambda srt,exp,agg='false',game='false',lim='100',st='0':[('isAggregate',agg),('isGame',game),('sort',srt),('start',st),('limit',lim),('factCayenneExp','gamesPlayed>=1'),('cayenneExp',exp)]
+          raw('sum3','skater/summary',base(S(('points','DESC'),('gamesPlayed','ASC'),('playerId','ASC')),A))
+          raw('sum3 p2','skater/summary',base(S(('points','DESC'),('gamesPlayed','ASC'),('playerId','ASC')),A,st='100'))
+          raw('sum2','skater/summary',base(S(('points','DESC'),('playerId','ASC')),A))
+          raw('sum lim50','skater/summary',base(S(('points','DESC'),('gamesPlayed','ASC'),('playerId','ASC')),A,lim='50'))
+          raw('rt','skater/realtime',base(S(('hits','DESC'),('playerId','ASC')),A))
+          raw('rt3','skater/realtime',base(S(('hits','DESC'),('gamesPlayed','ASC'),('playerId','ASC')),A))
+          raw('pp','skater/powerplay',base(S(('ppTimeOnIcePerGame','DESC'),('playerId','ASC')),A))
+          raw('pp3','skater/powerplay',base(S(('ppTimeOnIcePerGame','DESC'),('gamesPlayed','ASC'),('playerId','ASC')),A))
+          raw('g','goalie/summary',base(S(('gamesStarted','DESC'),('playerId','ASC')),A))
+          raw('g3','goalie/summary',base(S(('wins','DESC'),('savePct','DESC'),('playerId','ASC')),A))
+          D='gameDate<="2026-12-18 23:59:59" and gameDate>="2026-12-04" and gameTypeId=2'
+          raw('rec','skater/summary',base(S(('points','DESC'),('gamesPlayed','ASC'),('playerId','ASC')),D,agg='true',game='true'))
+          raw('rec nogp','skater/summary',[x for x in base(S(('points','DESC'),('gamesPlayed','ASC'),('playerId','ASC')),D,agg='true',game='true') if x[0]!='factCayenneExp'])
           PY
