@@ -1,0 +1,25 @@
+name: diag nhl
+on:
+  push:
+    branches: [diag-nhl]
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.parse,json
+          UA={'User-Agent':'Mozilla/5.0'}
+          def t(lbl,rep,q):
+              u=f'https://api.nhle.com/stats/rest/en/{rep}?'+urllib.parse.urlencode(q)
+              try:
+                  r=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30);b=r.read().decode();print(lbl,'OK',b[:150])
+              except urllib.error.HTTPError as e: print(lbl,e.code,e.read().decode()[:400])
+          for sid in ['20262027','20252026']:
+            exp=f'seasonId={sid} and gameTypeId=2'
+            srt=json.dumps([{'property':'points','direction':'DESC'},{'property':'playerId','direction':'ASC'}])
+            t(sid+' full','skater/summary',{'isAggregate':'false','isGame':'false','start':0,'limit':100,'sort':srt,'cayenneExp':exp})
+            t(sid+' nosort','skater/summary',{'isAggregate':'false','isGame':'false','start':0,'limit':100,'cayenneExp':exp})
+            t(sid+' minimal','skater/summary',{'cayenneExp':exp,'limit':5})
+          t('season list','season',{})
+          PY
