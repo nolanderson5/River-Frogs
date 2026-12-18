@@ -15,11 +15,14 @@ jobs:
               try:
                   r=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30);b=r.read().decode();print(lbl,'OK',b[:150])
               except urllib.error.HTTPError as e: print(lbl,e.code,e.read().decode()[:400])
-          for sid in ['20262027','20252026']:
-            exp=f'seasonId={sid} and gameTypeId=2'
-            srt=json.dumps([{'property':'points','direction':'DESC'},{'property':'playerId','direction':'ASC'}])
-            t(sid+' full','skater/summary',{'isAggregate':'false','isGame':'false','start':0,'limit':100,'sort':srt,'cayenneExp':exp})
-            t(sid+' nosort','skater/summary',{'isAggregate':'false','isGame':'false','start':0,'limit':100,'cayenneExp':exp})
-            t(sid+' minimal','skater/summary',{'cayenneExp':exp,'limit':5})
-          t('season list','season',{})
+          V={'ge-le':'seasonId>=20262027 and seasonId<=20262027 and gameTypeId=2',
+             'paren':'(seasonId=20262027) and (gameTypeId=2)',
+             'quoted':'seasonId="20262027" and gameTypeId=2',
+             'dates':'gameDate>="2026-10-01" and gameDate<="2026-12-18" and gameTypeId=2',
+             'gtype only':'gameTypeId=2'}
+          for k,v in V.items(): t(k,'skater/summary',{'isAggregate':'true','isGame':'false','limit':3,'cayenneExp':v})
+          for k,v in V.items(): t('ns '+k,'skater/summary',{'limit':3,'cayenneExp':v})
+          t('param season','skater/summary',{'limit':3,'seasonId':'20262027','cayenneExp':'gameTypeId=2'})
+          t('goalie ge-le','goalie/summary',{'limit':3,'cayenneExp':V['ge-le']})
+          t('realtime ge-le','skater/realtime',{'limit':3,'cayenneExp':V['ge-le']})
           PY
