@@ -42,14 +42,30 @@ def get(url, tries=3, headers=None):
             time.sleep(3 * (i + 1))
 
 
+def nhl_exp(exp):
+    # Dec 17 2026: api.nhle.com/stats rejects anything not written the way NHL.com writes it ("Unsupported request (SEASON/CANONICAL_ORDER/...)").
+    # Season filter must be a range in this order: gameTypeId=2 and seasonId<=X and seasonId>=X. Date filter: gameDate<="D 23:59:59" and gameDate>="D" and gameTypeId=2.
+    m = re.fullmatch(r'\s*seasonId=(\d+) and gameTypeId=2\s*', exp)
+    if m:
+        return f'gameTypeId=2 and seasonId<={m[1]} and seasonId>={m[1]}'
+    m = re.fullmatch(r'\s*gameDate>="([\d-]+)" and gameTypeId=2\s*', exp)
+    if m:
+        return f'gameDate<="{chicago_today().isoformat()} 23:59:59" and gameDate>="{m[1]}" and gameTypeId=2'
+    return exp
+
+
+def nhl_url(report, exp, sort, start, limit=100, agg='false', game='false'):
+    # parameters in NHL.com's own order, compact sort JSON
+    srt = json.dumps([{'property': sort, 'direction': 'DESC'}, {'property': 'playerId', 'direction': 'ASC'}] if sort != 'playerId' else [{'property': 'playerId', 'direction': 'ASC'}], separators=(',', ':'))
+    pairs = [('isAggregate', agg), ('isGame', game), ('sort', srt), ('start', str(start)), ('limit', str(limit)), ('factCayenneExp', 'gamesPlayed>=1'), ('cayenneExp', nhl_exp(exp))]
+    return f'https://api.nhle.com/stats/rest/en/{report}?' + '&'.join(f'{k}={urllib.parse.quote(v, safe="")}' for k, v in pairs)
+
+
 def stats(report, exp, sort='points', extra='', cap=1200):
     out, start = [], 0
+    ex = dict(urllib.parse.parse_qsl(extra)) if extra else {}
     while start < cap:
-        q = {'isAggregate': 'false', 'isGame': 'false', 'start': start, 'limit': 100,
-             'sort': json.dumps([{'property': sort, 'direction': 'DESC'}, {'property': 'playerId', 'direction': 'ASC'}]), 'cayenneExp': exp}
-        if extra:
-            q.update(dict(urllib.parse.parse_qsl(extra)))
-        url = f'https://api.nhle.com/stats/rest/en/{report}?' + urllib.parse.urlencode(q)
+        url = nhl_url(report, exp, sort, start, agg=ex.get('isAggregate', 'false'), game=ex.get('isGame', 'false'))
         js = json.loads(get(url))
         rows = js.get('data', [])
         out += rows
