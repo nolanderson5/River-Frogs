@@ -1,7 +1,33 @@
 {
- "ok": false,
- "ran": "2026-12-18T14:29:03+00:00",
+ "ok": true,
+ "ran": "2026-12-18T15:18:51+00:00",
  "log": [
-  "er/summary', base)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/River-Frogs/River-Frogs/scripts/update_stats.py\", line 53, in stats\n    js = json.loads(get(url))\n                    ^^^^^^^^\n  File \"/home/runner/work/River-Frogs/River-Frogs/scripts/update_stats.py\", line 37, in get\n    with urllib.request.urlopen(req, timeout=60) as r:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 521, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 630, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 400: Bad Request\n"
+  "NHL: 829 skaters, 81 goalies, 677 recent",
+  "MoneyPuck: 829 skaters, 81 goalies",
+  "Schedule: 11 days",
+  "Season schedule: 185 game days from 2026-09-29",
+  "ESPN lineup slots: {3: 107, 4: 59, 5: 23, 6: 12, 7: 61, 8: 17}; injured/IR: 27",
+  "history 2026: HTTP Error 401: ",
+  "history 2026: HTTP Error 404: ",
+  "ESPN teams: 12 with logos 12; results this season 66; past-season games 0",
+  "player list returned 1737",
+  "Activity names not in player list: ",
+  "ESPN activity: 89 unknown players, 89 resolved by lookup",
+  "ESPN activity: 173 transaction items, 173 matched to players",
+  "ESPN draft: 264 picks, 264 matched",
+  "ESPN player pages: 1000 players, 1000 with stats",
+  "ESPN projections/ownership: 526 players",
+  "Playoffs: 6 teams, rounds of 1 week(s) after week 24; 0 matchup periods dated",
+  "ESPN: 12 teams, 278 rostered players",
+  "League moves logged: 213 in the last 30 days",
+  "Season ledger: 695 moves",
+  "Injury report: 49 players",
+  "Career lines: 450 players refreshed",
+  "NHL EDGE: 520 players refreshed",
+  "Biggest scoring gaps vs ESPN: Matt Boldy ours 5.97 espn 6.13; Sam Bennett ours 4.54 espn 4.71; Logan Cooley ours 5.58 espn 5.76; Brady Tkachuk ours 7.14 espn 7.4; Cutter Gauthier ours 7.3 espn 7.64",
+  "Scoring check vs ESPN: median gap 0.00 pts/g, 90th pct 0.01 over 479 players",
+  "Ages for 521 players",
+  "Wrote 522 players, 227 picks",
+  "Wrote puckdrop.ics"
  ]
 }
