@@ -168,6 +168,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .rk{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--soft);line-height:1}
 .rk.f{background:light-dark(#e6effc,#16263a)}.rk.d{background:light-dark(#e7f6ee,#12291f)}.rk.g{background:light-dark(#fff4e0,#2c2214)}
 .rk b{display:block;font-size:13px;font-weight:700;color:var(--ink2)}
+#wOrd{margin:0 0 12px}#wOrd button{flex:1}.rk.eo b{font-size:14px;color:var(--ink)}.ours{font-size:11.5px;font-weight:600;color:var(--ink2);background:var(--soft);border-radius:6px;padding:1px 6px;white-space:nowrap}.wvr{color:#b7791f;font-weight:600}.esrc{margin:2px 14px 10px;font-size:12px}
 .rk small{display:block;font-size:11px;color:var(--mute);font-weight:600}
 .who{display:block;min-width:0}
 .nm{display:flex;align-items:center;gap:6px;font-weight:600;font-size:15.5px}
@@ -218,8 +219,9 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div class="acts2" id="evB" style="margin:0 0 10px" hidden><button data-evb="1">Player Evaluator ›</button></div>
  <div class="seg2" id="plTab" role="group" aria-label="Player sections"><button data-v="fa" aria-pressed="true">Pickups</button><button data-v="all">All</button><button data-v="st">Week plan</button><button data-v="wl">Watch list</button></div>
  <div id="wWire">
- <div class="sh"><div><h2>Free agents</h2><p id="wSub">Best available, by fantasy points per game</p></div></div>
- <div class="chips" id="wPos"><button data-v="F" aria-pressed="true">Forwards</button><button data-v="D">Defense</button><button data-v="G">Goalies</button></div>
+ <div class="seg2" id="wOrd" role="group" aria-label="List order"><button data-v="espn" aria-pressed="true">ESPN order</button><button data-v="ours">Our ranking</button></div>
+ <div class="sh"><div><h2 id="wH">Free agents</h2><p id="wSub">Best available, by fantasy points per game</p></div></div>
+ <div class="chips" id="wPos"><button data-v="A" id="wPosA">All</button><button data-v="F" aria-pressed="true">Forwards</button><button data-v="D">Defense</button><button data-v="G">Goalies</button></div>
  <div class="chips" id="wFil"><button data-v="all" aria-pressed="true">Best value</button><button data-v="hot">Trending up</button><button data-v="pp">On top power play</button><button data-v="brk">Breakout signs</button><button data-v="wk">This week</button><button data-v="young">Young guns</button></div>
  <div class="box" id="wList"></div>
  <p class="hint" id="wAvail"></p>
@@ -771,7 +773,7 @@ let SHOWK=false;
 function row(p,withNote,right){
  const s=status(p),st=s==='mine'?'':s==='free'?(guessed(p)?'Likely available':(p.espn?.own!=null?`${p.espn.own}% rostered${p.espn.chg>=3?' ▲':''}`:'')):linked()?esc(league.owner[p.id]):'';
  const bits=[esc(TEAM[p.t]?p.t:p.t)];if(SHOWK){if(p.age)bits.push('Age '+p.age);bits.push(kTag(p))}if(WK.has)bits.push(p.gw?pl(p.gw,'game')+' this week':'no games this week');
- if(p.pos==='G'){if(GST[p.id])bits.push(`<b class="up">${GST[p.id]==='confirmed'?'Starting today':GST[p.id]==='projected'?'Projected to start':'Likely starting'}</b>`);else if(GTEAM[p.t])bits.push('Backup today')}if(st)bits.push(st);
+ if(p.pos==='G'){if(GST[p.id])bits.push(`<b class="up">${GST[p.id]==='confirmed'?'Starting today':GST[p.id]==='projected'?'Projected to start':'Likely starting'}</b>`);else if(GTEAM[p.t])bits.push('Backup today')}if(st)bits.push(st);if(s==='free'&&ESPNRK[p.id]&&!$('wWire').hidden&&ui.word==='ours')bits.splice(1,0,`<span class="ours">ESPN #${ESPNRK[p.id]}</span>`);
  return `<button class="row" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${watched(p.id)?'<i class="wst" aria-label="On your watch list">★</i>':''}${esc(p.n)}</span>${injTag(p)?`<span class="act a-ir">${injTag(p)}</span>`:actH(p)}</span><span class="meta">${bits.join(' · ')}</span>${withNote?`<span class="note">${esc(note(p))}</span>`:''}</span><span class="val">${right||`<b>${f1(p.ppg)}</b>${trendH(p)}`}</span></button>`;
 }
 const WKR={h:'Proj. total',f:p=>`<b>${f1(p.wk)}</b><small class="mute">pts · ${pl(p.gw,'game')} left</small>`};
@@ -2947,7 +2949,7 @@ function renderPlanner(){
  sel.innerHTML=wl.map((w,i)=>{const n=weekNum(w.mon),end=ymd(new Date(pdate(w.mon).getTime()+6*864e5));return `<option value="${w.mon}"${w.mon===ui.wk?' selected':''}>${i===0?'This week':i===1?'Next week':(n?`Week ${n}`:'Week of')}${n&&i<2?` (Wk ${n})`:''} · ${fmt(w.mon)}–${fmt(end)}</option>`}).join('');
  const wk=wl.find(w=>w.mon===ui.wk),today=ymd(new Date()),isCur=wk===wl[0];
  const days={};for(const d of wk.days){if(!isCur||d.d>=today){days[d.d]=new Set(d.g.flat())}}
- const k=ui.wpos,mine=myActive(),hasR=mine.length>=8;
+ const k=ui.wpos==='A'?'F':ui.wpos,mine=myActive(),hasR=mine.length>=8;
  const tc={};for(const d in days)for(const t of days[d])tc[t]=(tc[t]||0)+1;
  const ts=Object.entries(tc).sort((a,b)=>b[1]-a[1]),mx=ts[0]?.[1]||0,mn=ts.length?ts[ts.length-1][1]:0;
  // open slots per day
@@ -2999,7 +3001,38 @@ function creaseH(){
  h+=`<div class="crs-t">Available and starting ${wd}</div>`+(av.length?av.map(({z,p})=>`<button class="row" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${esc(p.n)}</span>${injTag(p)?`<span class="act a-ir">${injTag(p)}</span>`:`<span class="act ${gsCls(z.st)}">${gsWord(z.st)}</span>`}</span><span class="meta">${where(z)}</span><span class="note">${z.note?`${z.src?esc(z.src.trim())+': ':''}${esc(z.note)}`:`Averaging ${f1(p.ppg)} pts a start this year${p.espn?.own!=null?` · ${p.espn.own}% rostered`:''}`}</span></span><span class="val"><b>${f1(p.proj)}</b><small class="mute">proj.</small></span></button>`).join(''):`<div class="wsum">No available goalies are listed to start ${wd}.</div>`);
  return h+`<div class="crs-t">Best available goalies this season</div>`;
 }
+// ---------- Pickups: ESPN's own free-agent order (to match the ESPN app) + our ranking, each showing the other's rank ----------
+function ourOrder(k){const l=P.filter(p=>p.pos===k&&status(p)==='free'&&p.gp>=(k==='G'?5:6));l.sort((a,b)=>((action(b)?.[0]==='add'?2:0)+b.form)-((action(a)?.[0]==='add'?2:0)+a.form));l.sort((a,b)=>(hurt(a)?1:0)-(hurt(b)?1:0));return l}
+var LIVEFA=null,FA_T=0,ESPNRK={},OURRK={};
+const ESPN_POSID={1:'F',2:'F',3:'F',4:'D',5:'G'},ESPN_SLOTW={1:'C',2:'LW',3:'RW',4:'D',5:'G'};
+// asks ESPN directly (same league API the phone already reads for rosters); any failure just falls back to the bots' ownership numbers
+function pollFA(force){if(!D)return;const n=Date.now();if(!force&&n-FA_T<110e3)return;FA_T=n;
+ const flt={players:{filterStatus:{value:['FREEAGENT','WAIVERS']},limit:200,sortPercOwned:{sortPriority:1,sortAsc:false},sortDraftRanks:{sortPriority:100,sortAsc:true,value:'STANDARD'}}};
+ fetch(ESPN_LIVE.split('?')[0]+'?view=kona_player_info',{cache:'no-store',headers:{'X-Fantasy-Filter':JSON.stringify(flt)}}).then(r=>r.ok?r.json():null).then(j=>{const a=j?.players;if(!a?.length)return;
+  const e2p={};for(const p of P)if(p.eid)e2p[p.eid]=p.id;
+  LIVEFA={ts:new Date().toISOString(),list:a.map(e=>{const pl=e.player||{},o=pl.ownership||{};return {eid:pl.id,pid:e2p[pl.id]||null,n:pl.fullName||'',pos:ESPN_POSID[pl.defaultPositionId]||'F',sl:ESPN_SLOTW[pl.defaultPositionId]||'F',own:Math.round((o.percentOwned||0)*10)/10,chg:Math.round((o.percentChange||0)*10)/10,wv:e.status==='WAIVERS',inj:pl.injured?(pl.injuryStatus||'').replace('_',' '):''}}).filter(x=>x.n)};
+  if(ui.pl==='fa'&&$('v-players').classList.contains('on'))renderWaivers()}).catch(()=>{})}
+function espnOrder(k){const tk=x=>x.pid&&linked()&&league.owner[x.pid];
+ if(LIVEFA&&Date.now()-Date.parse(LIVEFA.ts)<15*60e3)return {live:1,ts:LIVEFA.ts,l:LIVEFA.list.filter(x=>(k==='A'||(x.pid?byId[x.pid]?.pos:x.pos)===k)&&!tk(x))};
+ const l=P.filter(p=>(k==='A'||p.pos===k)&&status(p)==='free'&&p.espn?.own!=null).sort((a,b)=>b.espn.own-a.espn.own||(b.espn.chg||0)-(a.espn.chg||0)).map(p=>({pid:p.id,n:p.n,pos:p.pos,own:p.espn.own,chg:p.espn.chg||0}));
+ return {live:0,ts:D.ts||D.league_ts,l}}
+function espnRow(x,i){const p=x.pid?byId[x.pid]:null,pos=p?p.pos:x.pos,ok=OURRK[x.pid];
+ const bits=[];if(p){bits.push(esc(p.t),slotOf(p));if(WK.has)bits.push(p.gw?pl(p.gw,'game')+' this week':'no games this week')}else bits.push(x.sl||pos);
+ if(x.wv)bits.push('<span class="wvr">Waivers</span>');const ot=ok?`<span class="ours">Our rank: #${ok} ${({F:'forward',D:'defenseman',G:'goalie'})[pos]||''}</span>`:'<span class="ours">Not ranked by us yet</span>';
+ const inj=p?injTag(p):(x.inj&&x.inj!=='ACTIVE'?x.inj:'');const ch=x.chg>=.1?`<small class="up">▲ ${f1(x.chg)}</small>`:x.chg<=-.1?`<small class="down">▼ ${f1(-x.chg)}</small>`:'<small class="mute">no change</small>';
+ const inner=`<span class="rk eo ${pos.toLowerCase()}"><b>${i+1}</b></span><span class="who"><span class="nm"><span class="t">${p&&watched(p.id)?'<i class="wst" aria-label="On your watch list">★</i>':''}${esc(x.n)}</span>${inj?`<span class="act a-ir">${esc(inj)}</span>`:''}</span><span class="meta">${bits.join(' · ')}</span><span class="note">${ot}</span></span><span class="val"><b>${f1(x.own)}%</b>${ch}</span>`;
+ return p?`<button class="row" data-id="${esc(p.id)}">${inner}</button>`:`<div class="row">${inner}</div>`}
+function renderEspnFA(k){pollFA();const o=espnOrder(k),l=o.l.slice(0,ui.lim||40);
+ $('wH').textContent='Free agents · ESPN order';$('wSub').textContent='Same order as the ESPN app (most rostered first), so you can find them fast. Tap a player for our card.';
+ $('wList').innerHTML=l.length?'<div class="lh"><span>#</span><span>Player</span><span>% Rostered</span></div>'+l.map(espnRow).join('')+(o.l.length>l.length?'<button class="more" id="wMore">Show more</button>':''):'<div class="empty">Nobody fits right now.</div>';
+ $('wAvail').innerHTML=(o.live?`Order read straight from ESPN ${ago(o.ts)}. `:`ESPN's live list didn't load, so this uses ESPN's ownership numbers from ${o.ts?ago(o.ts):'this morning'}. `)+esc(availNote());}
 function renderWaivers(){renderPlanner();
+ const om=ui.word!=='ours';setP('wOrd',om?'espn':'ours');$('wPosA').hidden=!om;$('wFil').hidden=om;
+ if(!om&&ui.wpos==='A')ui.wpos='F';
+ const kk=ui.wpos||'F';OURRK={};for(const q of (kk==='A'?['F','D','G']:[kk]))ourOrder(q).forEach((p,i)=>OURRK[p.id]=i+1);
+ ESPNRK={};espnOrder(kk==='A'?'A':kk).l.forEach((x,i)=>{if(x.pid)ESPNRK[x.pid]=i+1});
+ if(om){renderEspnFA(kk);setP('wPos',kk);setP('wpPos',kk);return}
+ $('wH').textContent='Free agents · our ranking';
  const k=ui.wpos,f=k==='G'?'all':ui.wfil;
  let l=P.filter(p=>p.pos===k&&status(p)==='free'&&p.gp>=(k==='G'?5:6));
  if(f==='hot')l=l.filter(p=>p.trend!=null).sort((a,b)=>b.trend-a.trend);
@@ -3015,6 +3048,7 @@ function renderWaivers(){renderPlanner();
  $('wList').innerHTML=(k==='G'&&D.gl?creaseH()+listH(l.slice(0,25),true):wsum+listH(l.slice(0,25),true,f==='wk'?WKR:null))||'<div class="empty">Nobody fits right now.</div>';
  SHOWK=false;$('wAvail').textContent=availNote();
  setP('wPos',k);setP('wpPos',k);setP('wFil',ui.wfil);$('wFil').style.display=k==='G'?'none':'';
+ ESPNRK={};espnOrder(k).l.forEach((x,i)=>{if(x.pid)ESPNRK[x.pid]=i+1});
 }
 function renderPlayers(){
  const q=$('q').value.trim().toLowerCase(),f=ui.pf,so=ui.ps;
@@ -3687,13 +3721,15 @@ document.addEventListener('click',e=>{
 });
 $('gear').addEventListener('click',()=>go('settings'));
 const chip=(id,k,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui[k]=b.dataset.v;ui.lim=40;fn();save()});
-chip('wPos','wpos',renderWaivers);
+chip('wPos','wpos',renderWaivers);chip('wOrd','word',renderWaivers);
+document.addEventListener('click',e=>{if(e.target.id!=='wMore')return;ui.lim=(ui.lim||40)+40;renderWaivers()});
+setInterval(()=>{if(document.visibilityState==='visible'&&ui.pl==='fa'&&ui.word!=='ours'&&$('v-players').classList.contains('on'))pollFA()},2*60000);
 document.addEventListener('click',e=>{const b=e.target.closest('#gDay button');if(!b)return;ui.gday=b.dataset.v;save();renderWaivers();try{renderGS()}catch(x){}});
 $('wkSel').addEventListener('change',e=>{ui.wk=e.target.value;renderPlanner();save()});
 $('teamSel').addEventListener('change',e=>{ui.team=e.target.value||null;refresh()});chip('wFil','wfil',renderWaivers);chip('pF','pf',renderPlayers);chip('pS','ps',renderPlayers);
 const ntab=v=>{setP('nTab',v);$('nNews').hidden=v!=='news';$('nPP').hidden=v!=='pp';$('nGS').hidden=v!=='gs';$('nRM').hidden=v!=='rm'};
 const ttab=v=>{ui.tt=v;setP('tTab',v);$('tRoster').hidden=v!=='roster';$('tReport').hidden=v!=='report';$('tTrades').hidden=v!=='trades';$('tMoves').hidden=v!=='moves';$('tPO').hidden=v!=='po';save();if(v==='po')try{renderPO()}catch(e){console.error(e)}};
-const pltab=v=>{ui.pl=v;setP('plTab',v);$('wWire').hidden=v!=='fa';$('plAll').hidden=v!=='all';$('wPlan').hidden=v!=='st';$('wWatch').hidden=v!=='wl';if(v==='wl')renderWatch();save()};
+const pltab=v=>{ui.pl=v;if(v==='fa'&&ui.word!=='ours')pollFA();setP('plTab',v);$('wWire').hidden=v!=='fa';$('plAll').hidden=v!=='all';$('wPlan').hidden=v!=='st';$('wWatch').hidden=v!=='wl';if(v==='wl')renderWatch();save()};
 const wtab=v=>pltab(v==='plan'?'st':'fa');
 $('tTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ttab(b.dataset.v)});
 $('plTab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pltab(b.dataset.v)});
@@ -3744,7 +3780,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797482934';
+const BUILD='1797603773';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
