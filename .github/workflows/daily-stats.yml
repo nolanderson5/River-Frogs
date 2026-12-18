@@ -32,3 +32,8 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "Automatic stats refresh $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 5; done
+      - name: Mark the run as failed if the stats script crashed
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "::error::update_stats.py crashed. Open the 'Build data.json' step for the error. The app keeps showing the last good stats until this is fixed."
+          exit 1

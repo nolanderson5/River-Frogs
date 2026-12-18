@@ -36,10 +36,12 @@ def load(f):
 def main():
     now = datetime.datetime.now(datetime.timezone.utc)
     today_ct = (now - datetime.timedelta(hours=6)).date().isoformat()
-    d, ai, pu, lb = load('data.json'), load('ai.json'), load('pulse.json'), load('lines.json')
+    d, ai, pu, lb, gl = load('data.json'), load('ai.json'), load('pulse.json'), load('lines.json'), load('gamelog.json')
     checks = [
-        ('Stats (data.json, twice a day)', age_h(d.get('updated') or d.get('ts') or d.get('asof')) <= 16,
+        ('Stats (data.json, twice a day)', age_h(d.get('updated') or d.get('ts') or d.get('asof')) <= (16 if d.get('updated') else 40),
          f"last update {d.get('updated') or d.get('ts') or d.get('asof') or 'unknown'}"),
+        ('Game logs (gamelog.json, twice a day)', (gl.get('last') or '') >= (now - datetime.timedelta(hours=6) - datetime.timedelta(days=2)).date().isoformat(),
+         f"has games through {gl.get('last') or 'unknown'}"),
         ('Play-or-sit check (pulse.json gtd)', (pu.get('gtd') or {}).get('date') == today_ct, f"check is for {(pu.get('gtd') or {}).get('date') or 'unknown'}"),
         ('News pulse (pulse.json, every 15 min)', age_h(pu.get('ts')) <= 1.5, f"last run {pu.get('ts') or 'unknown'}"),
         ('Line combos (lines.json, every 2 h)', age_h(lb.get('ts')) <= 30, f"last change {lb.get('ts') or 'unknown'}"),
@@ -66,8 +68,10 @@ def main():
             topic = None
         if topic:
             try:
-                urllib.request.urlopen(urllib.request.Request('https://ntfy.sh/' + topic, data=('Scout health check: ' + ', '.join(n.split(' (')[0] for n, _, _ in bad) + ' did not update.').encode(),
-                                                              headers={'Title': 'Ode to Pain Scout needs a look', 'Tags': 'warning'}), timeout=20)
+                msg = 'Not updating: ' + '; '.join(f"{n.split(' (')[0]} ({w})" for n, _, w in bad) + '. The app is showing older data until this is fixed. Ask Claude to check the bots.'
+                urllib.request.urlopen(urllib.request.Request('https://ntfy.sh/' + topic, data=msg.encode(),
+                                                              headers={'Title': 'Scout bot problem', 'Tags': 'rotating_light', 'Priority': 'high',
+                                                                       'Click': f'https://github.com/{REPO}/actions'}), timeout=20)
             except Exception as e:
                 print('ntfy failed:', e)
     else:

@@ -201,6 +201,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 
 <main>
 <section class="view" id="v-home">
+ <div class="stale" id="staleB" role="status" hidden></div>
  <div class="sec" id="hiS" hidden><div class="hi" id="hi"></div></div>
  <div class="sec" id="muS" hidden><div class="box mu" id="mu"></div></div>
  <div class="sec" id="puckS" hidden><div class="puck" id="puck"></div></div>
@@ -1124,7 +1125,7 @@ function gnSeed(j){try{if(!j?.ln||!league||j.cur!==league.cur||ymd(new Date(j.ts
 function gnScoreboard(){const T=ymd(new Date()).replace(/-/g,'');fetch(`https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=${T}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;
  GNSB={ts:Date.now(),d:ymd(new Date()),games:(j.events||[]).map(ev=>{const c=ev.competitions?.[0]||{},st=ev.status||c.status||{},tm=x=>{const ab=x?.team?.abbreviation||'';return {ab:ESPN_AB[ab]||ab,sc:+x?.score||0}};const h=tm((c.competitors||[]).find(x=>x.homeAway==='home')),a=tm((c.competitors||[]).find(x=>x.homeAway==='away'));
   return {id:ev.id,state:st.type?.state||'pre',det:st.type?.shortDetail||'',t:ev.date,h,a}})};if(gnOpen())openGN(true)}).catch(()=>{})}
-function gnSetBoard(sb){GNSB=sb}
+
 function gnGameOf(team){const g=GNSB?.games?.find(g=>g.h.ab===team||g.a.ab===team);if(g)return g;
  // no live scoreboard: work it out from each game's start time (in progress for ~2h50m after puck drop)
  const T=ymd(new Date()),day=(D?.season?.days||[]).find(x=>x.d===T);if(!day)return null;const gm=day.g?.find(x=>x[0]===team||x[1]===team);if(!gm)return null;
@@ -1271,7 +1272,7 @@ function renderSeason(){const mt=myTeam(),st=mt&&linked()?seasonStory(mt):null;$
 // ---------- League tab ----------
 let HIST=null,HISTp=null;
 function loadHist(){if(HIST)return Promise.resolve(HIST);if(!HISTp)HISTp=fetch('history.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>(HIST=j||{seasons:[]})).catch(()=>(HIST={seasons:[]}));return HISTp}
-const tnameById=id=>{for(const n in league?.teams||{})if(league.teams[n].id===id)return n;return null};
+
 function weekScores(){const wk={};for(const [w,h,hs,a,as] of league?.results||[]){(wk[w]=wk[w]||{})[h]=hs;wk[w][a]=as}return wk}
 function powerRank(){const T=league?.teams||{},wk=weekScores(),ws=Object.keys(wk).map(Number).sort((a,b)=>a-b),last3=ws.slice(-3),out=[];
  for(const n in T){let apW=0,apG=0;for(const w of ws){const sc=wk[w],m=sc[n];if(m==null)continue;for(const t in sc)if(t!==n){apG++;if(m>sc[t])apW++;else if(m===sc[t])apW+=.5}}
@@ -1421,17 +1422,10 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-keepall]')){ui.
 // ---------- Locker room (Frogs): your roster as player tiles — team colors, line/PP role, tonight's game, last-10 form; tap to open, swipe between players ----------
 var CNAV=null;
 function lrOn(){return frogsOK()&&linked()&&myTeam()}
-function lrSpark(p){const r=glRows(p);if(!r||!r.length)return '';const pts=r.slice(-10).map(x=>glPts(p,x)),mx=Math.max(4,...pts),w=84,h=24,st=w/Math.max(1,pts.length-1);
- const xy=pts.map((v,i)=>`${(i*st).toFixed(1)},${(h-2-v/mx*(h-4)).toFixed(1)}`).join(' '),avg=pts.reduce((a,b)=>a+b,0)/pts.length;
- return `<svg class="lrsp" viewBox="0 0 ${w} ${h}" aria-label="Last ${pts.length} games"><polyline points="${xy}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${((pts.length-1)*st).toFixed(1)}" cy="${(h-2-pts.at(-1)/mx*(h-4)).toFixed(1)}" r="2.4" fill="currentColor"/></svg><small>${f1(avg)} last ${pts.length}</small>`}
-function lrTonight(p){const T=ymd(new Date()),d=allDays().find(x=>x.d===T);const g=d?.g?.find(x=>x.includes(p.t));if(!g)return '<span class="lrt off">No game today</span>';
- const home=g[1]===p.t,o=home?g[0]:g[1],gm=GNSB?.games?.find(x=>x.h?.ab===p.t||x.a?.ab===p.t),live=gm&&gm.state==='in',fin=gm&&gm.state==='post';
- return `<span class="lrt ${live?'live':fin?'fin':'on'}">${live?'<i class="live"></i>':''}${home?'vs':'@'} ${esc(o)}${live?' · '+esc(gm.det):fin?` · final ${gm.a.sc}–${gm.h.sc}`:gm?.t?' · '+new Date(gm.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}</span>`}
-function lrRole(p){if(p.pos==='G'){const z=(D.gl?.games||[]).flatMap(x=>[x.ag&&{...x.ag,t:x.a},x.hg&&{...x.hg,t:x.h}]).find(z=>z&&z.t===p.t);return z?(z.id===p.id?gsWord(z.st)+' to start':'Backup tonight'):`Starts ${Math.round((p.sp||.5)*100)}%`}
- const b=[];if(p.line)b.push(p.line.k==='F'?['1st line','2nd line','3rd line','4th line'][p.line.i]||'':['Top pair','2nd pair','3rd pair'][p.line.i]||'');if(p.pp?.u)b.push(p.pp.u);return b.filter(Boolean).join(' · ')||'Depth'}
-function lrTags(p){const t=[],L=locks(),K=myKeeperIds(),inj=injTag(p);
- if(inj)t.push(`<i class="lg hurt">${esc(inj)}</i>`);if(L.has(p.id))t.push('<i class="lg unt">Untouchable</i>');if(K.has(p.id))t.push('<i class="lg kp">Keeper option</i>');
- if(p.pos!=='G'&&p.recPpg!=null&&p.ppg&&p.rec?.gp>=4){const r=p.recPpg/p.ppg;if(r>=1.25)t.push('<i class="lg hot">Hot</i>');else if(r<=.7)t.push('<i class="lg cold">Cold</i>')}return t.join('')}
+
+
+
+
 // today's scoreboard game for an NHL team — only if the scoreboard is from today; a 'live' game seen more than 12 minutes ago is treated as unknown (the poll stops after game hours, which left live lights on)
 function sbGame(t){if(!GNSB||GNSB.d!==ymd(new Date()))return null;const g=GNSB.games?.find(x=>x.h?.ab===t||x.a?.ab===t);if(!g)return null;
  if(g.state==='in'&&Date.now()-GNSB.ts>12*6e4)return {...g,state:'pre',stale:1};return g}
@@ -1440,7 +1434,7 @@ function lrStat(p){const inj=injTag(p);if(inj)return {k:'hurt',t:inj};const T=ym
  if(!g)return {k:'off',t:'No game'};const home=g[1]===p.t,o=home?g[0]:g[1],gm=sbGame(p.t);
  if(gm?.state==='in')return {k:'live',t:`${home?'vs':'@'} ${o} · ${gm.det}`};if(gm?.state==='post')return {k:'fin',t:`${home?'vs':'@'} ${o} · Final ${gm.a.sc}–${gm.h.sc}`};
  return {k:'on',t:`${home?'vs':'@'} ${o}${gm?.t?' · '+new Date(gm.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}`}}
-function lrForm(p){if(p.pos==='G'||p.recPpg==null||!p.ppg||!(p.rec?.gp>=4))return '';const r=p.recPpg/p.ppg;return r>=1.25?'<span class="lfh">▲ Hot</span>':r<=.7?'<span class="lfc">▼ Cold</span>':''}
+
 // ESPN-style roster: Starters / Bench / IR by today's ESPN lineup slot, opponent + game status, today's projection and points
 const LR_SLOT={0:'C',1:'LW',2:'RW',3:'F',4:'D',5:'G',6:'UTIL',7:'BE',8:'IR'},LR_ORD={0:0,1:1,2:2,3:3,4:4,6:5,5:6,7:7,8:8};
 function lrSlot(p){const T=ymd(new Date());if(MYSLOT_D===T&&MYSLOT[p.id]!=null)return MYSLOT[p.id];const g=GN?.d===T&&GN.snap?.[String(p.eid)];if(g&&g.who==='me'&&g.slot!=null)return g.slot;
@@ -2099,8 +2093,7 @@ function lgWander(){try{if(RB.view!=='lodge'||document.hidden||RB.off||$('rb')?.
  const F=c[Math.floor(Math.random()*c.length)],to=free[Math.floor(Math.random()*free.length)],[x,y]=lgPos(to);S[F.id]=to;lgWalk(F,x,y)}catch(e){console.error(e)}}
 // ---------- GM office (Dec 16, Nolan: "his own office where he goes before and after games… working, scouting and taking notes… so it feels like real work is being done"): a loft under the Lodge roof — corkboard with today's real memo items (agmMemo), desk with laptop, lamp, coffee and a notepad that fills with lines as he writes. Office hours: morning scouting (8:30–9:30), pregame (RB.ice 'pre'), and ~90 min after the last game goes final. Outside the Lodge he's simply "in the office". ----------
 const LG_DESK=[228,4],LG_BOARD=[183,10],LG_STAIR=[146,192];
-function lgOfficeTime(){if(RB.bed)return false;const h=new Date().getHours()+new Date().getMinutes()/60;if(h>=8.5&&h<9.5)return 'scout';if(RB.ice==='pre')return 'pre';
- if(RB.postT&&Date.now()-RB.postT<90*60e3)return 'post';const fs=Object.values(RB.frogs);if(h>=19&&fs.some(F=>F.k==='done')&&!fs.some(F=>['swim','wait','gtd'].includes(F.k)))return 'post';return false}
+
 function lgOfficeSVG(C){const night=C.k==='night'||C.k==='dusk';return `<g id="lgOff"><path d="M136 16 V-10.9 L200 -23 L264 -10.9 V16Z" fill="#7a5a3e"/>${[-4,3,10].map(y=>`<path d="M136 ${y} H264" stroke="#6d4f36" stroke-width=".5"/>`).join('')}
  <circle cx="200" cy="-13.6" r="4.4" fill="${C.s1}" stroke="#3a2618" stroke-width="1.2"/><path d="M200 -18 V-9.2 M195.6 -13.6 H204.4" stroke="#3a2618" stroke-width=".6"/>
  <rect x="151" y="-6" width="28" height="15" rx="1" fill="#c9a06a" stroke="#6b4630" stroke-width="1"/><g id="lgBoard"></g>
@@ -2142,7 +2135,7 @@ function rbGMSVG(){return `<g class="rbin"><g transform="scale(.86)"><g class="r
  <rect x="1.6" y="-4.4" width="7" height="1.3" rx=".5" fill="#6b3f22"/><rect x="3.2" y="-4.4" width="1.1" height="1.3" fill="#173d2b"/><circle cx="8.7" cy="-3.75" r=".75" fill="#ff7a2a"/>
  <path class="rbsmk" d="M9 -5 Q8 -7 9.4 -8.6 Q10.8 -10.2 9.6 -12" stroke="#d8d8d8" stroke-width=".6" fill="none" opacity=".55"/>
  </g><g class="rbtag" transform="translate(0,-21)"><rect x="-9" y="-3.6" width="18" height="6" rx="3" fill="#173d2b"/><text y="1" text-anchor="middle" class="rbl" style="font-size:4.2px" fill="#e9dfc5">GM</text></g></g></g>`}
-const RB_GM_IDLE=()=>RB.view==='lodge'?LG_GM:RB.ice==='pre'||RB.ice==='game'?[[rbL(168)-14,168],[rbL(184)-16,184],[118,196]]:[[60,195],[118,197],[96,204],[132,186],[rbL(176)-16,176]];
+
 function rbGMSide(x,y){return y>128&&x>rbR(Math.max(130,y))-4?'R':'L'}
 function rbGMRoute(to){if(RB.view==='lodge')return [to];const G=RB.gm,a=rbGMSide(G.x,G.y),b=rbGMSide(...to),L2R=[[146,168],[170,144],[188,128],[214,126],[rbR(142)+14,142]];
  return a===b?[to]:a==='L'?[...L2R,to]:[...L2R.slice().reverse(),to]}
@@ -3151,7 +3144,7 @@ function teamEval(){
   ${ups.length?`<div class="sh" style="margin-top:16px"><div><h2>Upgrades on waivers</h2><p>Clear upgrades over your weakest droppable player. Keepers and young risers are never suggested as drops.</p></div></div><div class="box">${ups.slice(0,4).map(u=>`<div class="tp" data-id="${esc(u.fa.id)}" style="cursor:pointer"><span><b>Add ${esc(u.fa.n)}</b> <span class="mute">${esc(u.fa.t)}</span><br><span class="mute" style="font-size:12.5px">${u.worst?`Drop ${esc(u.worst.n)} · +${f1(u.g)} pts/game`:`Fills an open ${POSW[u.fa.pos].replace(/s$|men$/,m=>m==='men'?'man':'')} spot · ${f1(u.fa.ppg)} pts/game`}${u.fa.gw?` · ${u.fa.gw} gm this wk`:''}</span></span><span class="act a-add">Add</span></div>`).join('')}</div>`:''}
   ${flags.length?`<div class="sh" style="margin-top:16px"><div><h2>Roster alerts</h2></div></div><div class="box">${flags.slice(0,6).map(([c,l,p,t])=>`<div class="fl" data-id="${esc(p.id)}" style="cursor:pointer"><span class="act ${c}">${l}</span><span><b>${esc(p.n)}</b> — ${esc(t)}</span></div>`).join('')}</div>`:''}`;
 }
-function renderTrade(){try{renderLR()}catch(e){console.error(e)}try{renderRB()}catch(e){console.error(e)}teamEval();renderFinder();renderMoves();try{renderMC()}catch(e){console.error(e)}try{renderPO()}catch(e){console.error(e)}
+function renderTrade(){try{renderLR()}catch(e){console.error(e)}try{if($('v-trade')?.classList.contains('on')||rbIsFull())renderRB()}catch(e){console.error(e)}teamEval();renderFinder();renderMoves();try{renderMC()}catch(e){console.error(e)}try{renderPO()}catch(e){console.error(e)}
  const li=(id,side)=>{const p=byId[id];return p?`<div class="tp"><span><b>${esc(p.n)}</b><br><span class="mute" style="font-size:12.5px">${esc(p.t)} · ${f1(p.ppg)} pts/g · ~${Math.round(p.ros)} pts left</span></span><button data-rm="${esc(id)}" data-s="${side}" aria-label="Remove ${esc(p.n)}">Remove</button></div>`:''};
  $('tg').innerHTML=ui.give.map(i=>li(i,'give')).join('');$('tt').innerHTML=ui.get.map(i=>li(i,'get')).join('');
  const sum=(a,k)=>a.map(i=>byId[i]).filter(Boolean).reduce((s,p)=>s+p[k],0),g=sum(ui.give,'rosv'),t=sum(ui.get,'rosv'),net=t-g;
@@ -3461,9 +3454,7 @@ const addD=(d,n)=>ymd(new Date(pdate(d).getTime()+n*864e5));
 const dDiff=(a,b)=>Math.round((pdate(b)-pdate(a))/864e5);
 const mdY=t=>{const x=new Date(`${t} ${new Date().getFullYear()}`);if(isNaN(x))return null;if(x-new Date()>60*864e5)x.setFullYear(x.getFullYear()-1);return ymd(x)};
 const LEN={3:'3 days',7:'1 week',14:'2 weeks'};
-function asgBtnH(p){const a=ASG()[p.id];if(a){const T=ymd(new Date()),day=Math.min(a.days,dDiff(a.start,T)+1);
- return `<div class="asgon"><span>📋 ${a.report?'Report ready':`Scout on assignment · day ${day} of ${a.days}`}</span><button data-asgview="1">${a.report?'Read report':'Field notes'}</button></div>`}
- return `<div class="asgpick"><span>📋 Assign a scout to follow him</span><div>${[3,7,14].map(n=>`<button data-asg="${n}">${LEN[n]}</button>`).join('')}</div></div>`}
+
 function assign(p,days,quiet){if(!p||!frogsOK())return;const T=ymd(new Date()),L=D.lines?.[p.t]||{};
  const where=(L.f||[]).findIndex(l=>l.includes(p.n)),dw=(L.d||[]).findIndex(l=>l.includes(p.n));
  ASG()[p.id]={start:T,days,at:new Date().toISOString(),base:{ppg:+f1(p.ppg),proj:+f1(p.proj),own:p.espn?.own??null,pp:(L.pp1||[]).includes(p.n)?'PP1':(L.pp2||[]).includes(p.n)?'PP2':'',line:where>=0?`line ${where+1}`:dw>=0?`pair ${dw+1}`:'',st:status(p),owner:linked()?league.owner[p.id]||'free':'',inj:injTag(p)||''}};
@@ -3579,9 +3570,7 @@ function radarFlags(all){if(!GL)return [];const out=[],T=ymd(new Date()),mt=myTe
  for(const id in ui.slive||{}){const L=ui.slive[id],p=byId[id];const n=L?.notes?.[0];if(p&&n&&n.d===T&&Date.now()-Date.parse(n.t)<3*36e5)out.push({sc:7.5,emo:'🔴',p,h:`Live: ${lk(p)}`,t:esc(n.txt)})}
  {const br=out.filter(x=>x.emo==='🔥').sort((a,b)=>b.l3-a.l3).slice(3);for(const x of br)out.splice(out.indexOf(x),1)}
  const seen=new Set();const r=out.sort((a,b)=>b.sc-a.sc).filter(x=>{const k=x.p.id+x.emo;if(seen.has(k))return false;seen.add(k);return true});return all?r:r.slice(0,10)}
-function renderRadar(){const on=frogsOK();$('rdS').hidden=!on;if(!on)return;if(!GL){$('rd').innerHTML='<div class="empty">Sweeping the league…</div>';loadGL().then(renderRadar);return}
- const f=radarFlags(),A=ASG();$('rdP').textContent=f.length?`Your scouts watch every player. ${pl(f.length,'flag')} right now.`:'Your scouts watch every player. All quiet right now.';
- $('rd').innerHTML=f.length?f.map(x=>`<div class="rdr"><span class="rde">${x.emo}</span><div><b>${x.h}</b><p>${x.t}</p></div>${A[x.p.id]?'<small class="mute">scouting</small>':`<button class="rdb" data-asgp="${esc(x.p.id)}">Scout him</button>`}</div>`).join(''):'<div class="empty">Nothing worth your time right now. They’ll flag it when there is.</div>'}
+
 function renderHQ(){if($('hqS'))$('hqS').hidden=true;if($('rdS'))$('rdS').hidden=true;return;const box=$('hq');if(!box)return;const on=frogsOK();$('hqS').hidden=!on;if(!on)return;
  if(!GL){loadGL().then(()=>{asgTick();renderHQ()});}
  const A=ASG(),ids=Object.keys(A).filter(id=>byId[id]),T=ymd(new Date()),act=ids.filter(id=>!A[id].report),fin=ids.filter(id=>A[id].report);
@@ -3591,6 +3580,13 @@ function renderHQ(){if($('hqS'))$('hqS').hidden=true;if($('rdS'))$('rdS').hidden
  const pick=Object.keys(WL()).filter(id=>byId[id]&&!A[id]).slice(0,12);
  box.innerHTML=`${act.length?`<div class="box">${act.map(card).join('')}</div>`:''}${fin.length?`<div class="crs-t" style="border:0;padding-left:2px">Reports</div><div class="box">${fin.map(card).join('')}</div>`:''}
  ${pick.length?`<p class="mute" style="font-size:13px;margin:12px 2px 6px">Send a scout after someone on your watch list:</p><div class="chips hqpick">${pick.map(id=>`<button data-asgp="${esc(id)}">${esc(byId[id].n)}</button>`).join('')}</div>`:!act.length&&!fin.length?`<div class="empty" style="text-align:left">Open any player’s card and tap a length under <b>Assign a scout</b>. The scout writes up every game he plays, flags role changes, news and injuries, then brings back a call: add him, keep watching, or pass.</div>`:''}`}
+// one tap toward adding him in ESPN (Dec 18): ESPN has no public link to one player, so open the league's Add Players page and copy his name for its search box
+const ESPN_ADD='https://fantasy.espn.com/hockey/players/add?leagueId=1116025547';
+const espnAddH=p=>{if(!linked()||status(p)!=='free')return '';const r=ESPNRK[p.id];
+ return `<div class="eadd"><button data-eadd="${esc(p.id)}"><b>Add in ESPN ›</b><small>Opens your league’s Add Players page and copies “${esc(p.n)}” for the search box${r?` · #${r} in ESPN’s list`:''}</small></button></div>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-eadd]');if(!b)return;const p=byId[b.dataset.eadd];if(!p)return;
+ try{navigator.clipboard?.writeText(p.n).then(()=>toast(`Copied “${p.n}”. Paste it in ESPN’s search.`)).catch(()=>{})}catch(x){}
+ window.open(ESPN_ADD,'_blank','noopener')});
 const dfoH=p=>{if(!DFO_SLUG[p.t])return '';const u=`https://www.dailyfaceoff.com/teams/${DFO_SLUG[p.t]}/line-combinations`;
  return `<div class="dfo2"><a href="${esc(u)}" target="_blank" rel="noopener">📋 ${esc(p.t)} line combos on Daily Faceoff ↗</a>${p.pos==='G'?`<a href="https://www.dailyfaceoff.com/starting-goalies/" target="_blank" rel="noopener">🥅 Starting goalies ↗</a>`:''}</div>`};
 // ---------- hockey-card look (Dec 16): front = card header, back = top of Deep dive ----------
@@ -3671,7 +3667,7 @@ function openCard(id){
  <div id="cOver" ${ct==='over'?'':'hidden'}>
  ${doctorH(p)?'':injP}
  ${(()=>{const [vt,vc]=verdictOf(p);return `<div class="panel verdictp" data-v="${vc}"><div class="vt">${esc(vt)}</div><div class="take">${esc(note(p))}</div>${protectedWhy(p)?`<p class="vwhy">🔒 ${esc(protectedWhy(p))}</p>`:''}${quipFor(p)}</div>`})()}
- ${dfoH(p)}
+ ${espnAddH(p)}${dfoH(p)}
  ${doctorH(p)}
  ${s==='mine'&&doctorH(p)?'':keepCutH(p)}
  <div id="cSig"></div>
@@ -3705,9 +3701,15 @@ function route(){
  window.scrollTo(0,0);
  if(v==='home'&&D){countUp($('mu'));wpEffects()}
  if(v==='league'&&D)renderLeague();
+ if(v==='trade'&&D)try{renderRB()}catch(e){} // the Riverbank is built only when the Team tab is open (speed)
 }
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
-function refresh(){memoReset();compute();if(!D)return;try{watchDiff()}catch(e){}$('asof').innerHTML=myTeam()?`<span class="vw">Viewing as <b>${esc(myTeam())}</b> ▾</span> · updated ${ASOF}`:`updated ${ASOF}`;{const ts=$('teamSel'),tt=teams();ts.hidden=!tt.length;ts.classList.toggle('ov',!!myTeam());if(tt.length)ts.innerHTML=`<option value="">Pick your team</option>`+tt.map(t=>`<option value="${esc(t)}"${t===myTeam()?' selected':''}>${t===myTeam()?'Viewing as ':''}${esc(t)}</option>`).join('')}$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';renderHome();renderWaivers();renderPlayers();renderTrade();renderNews();renderWatch();try{renderSeason()}catch(e){}try{renderTough()}catch(e){}try{renderFK()}catch(e){}if($('v-league').classList.contains('on'))try{renderLeague()}catch(e){}save()}
+// stale-data banner (Dec 18: the stats bot silently froze for 2 days): stats are rebuilt ~4:17 AM CT, so yesterday's date is only normal before 10 AM
+function staleCheck(){const el=$('staleB');if(!el||!D?.asof)return;const t=new Date(),td=ymd(t),y=ymd(new Date(t-864e5)),a=String(D.asof);
+ const bad=a<y||(a===y&&t.getHours()>=10);el.hidden=!bad;if(!bad)return;
+ const [Y,M,Dd]=a.split('-').map(Number),nm=new Date(Y,M-1,Dd).toLocaleDateString('en-US',{month:'short',day:'numeric'}),days=Math.round((new Date(td)-new Date(a))/864e5);
+ el.innerHTML=`<b>Stats are ${days} day${days===1?'':'s'} old (last updated ${nm}).</b> The stats bot may be stuck, so projections, form and pickup rankings could be out of date. Live scores, rosters and news are still current.`}
+function refresh(){memoReset();compute();if(!D)return;try{staleCheck()}catch(e){}try{watchDiff()}catch(e){}$('asof').innerHTML=myTeam()?`<span class="vw">Viewing as <b>${esc(myTeam())}</b> ▾</span> · updated ${ASOF}`:`updated ${ASOF}`;{const ts=$('teamSel'),tt=teams();ts.hidden=!tt.length;ts.classList.toggle('ov',!!myTeam());if(tt.length)ts.innerHTML=`<option value="">Pick your team</option>`+tt.map(t=>`<option value="${esc(t)}"${t===myTeam()?' selected':''}>${t===myTeam()?'Viewing as ':''}${esc(t)}</option>`).join('')}$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';renderHome();renderWaivers();renderPlayers();renderTrade();renderNews();renderWatch();try{renderSeason()}catch(e){}try{renderTough()}catch(e){}try{renderFK()}catch(e){}if($('v-league').classList.contains('on'))try{renderLeague()}catch(e){}save()}
 
 document.addEventListener('click',e=>{
  if(e.target.closest('a[href]'))return;
@@ -3780,7 +3782,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797603773';
+const BUILD='1797608072';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -4111,6 +4113,7 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .skl .g5{color:#1f9d55}.skl .g4{color:#2f855a}.skl .g3{color:var(--ink)}.skl .g2{color:var(--ink2)}.skl .g1{color:var(--red)}
 [data-skin=hud] .verdictp[data-v=a-add] .vt{color:#5fe6ab}[data-skin=hud] .verdictp[data-v=a-buy] .vt{color:#8cc4ff}[data-skin=hud] .verdictp[data-v=a-sell] .vt,[data-skin=hud] .verdictp[data-v=a-ir] .vt{color:#ff7d8c}[data-skin=hud] .verdictp[data-v=a-watch] .vt{color:#f7c560}
 [data-skin=hud] .skl .g5{color:#5fe6ab}[data-skin=hud] .skl .g4{color:#9be7c4}[data-skin=hud] .skl .g1{color:#ff7d8c}
+.stale{margin:0 0 14px;padding:11px 14px;border-radius:12px;background:light-dark(#fff4e0,#2c2214);border:1px solid light-dark(#f3d29b,#5a4420);font-size:13.5px;line-height:1.4;color:var(--ink2)}.stale b{color:var(--ink)}
 .wsum{padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink2)}.wsum b{color:var(--ink)}.wsum.ok b{color:#1f9d55}
 [data-skin=hud] .wsum.ok b{color:#5fe6ab}
 .newsp .pnote{padding:2px 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
@@ -4218,6 +4221,7 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .sdc{background:var(--soft);font-size:13.5px}
 </style>
 <style>
+.eadd{margin:12px 0 2px}.eadd button{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 14px;border-radius:12px;border:0;background:#1f6feb;color:#fff;text-align:left;font:inherit;cursor:pointer}.eadd b{font-size:15px}.eadd small{font-size:12px;opacity:.9;line-height:1.35}
 .dfo2{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}.dfo2 a{flex:1 1 auto;text-align:center;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:13.5px;font-weight:600;text-decoration:none}
 </style>
 <style>
