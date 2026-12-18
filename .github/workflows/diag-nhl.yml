@@ -15,14 +15,12 @@ jobs:
               try:
                   r=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30);b=r.read().decode();print(lbl,'OK',b[:150])
               except urllib.error.HTTPError as e: print(lbl,e.code,e.read().decode()[:400])
-          V={'ge-le':'seasonId>=20262027 and seasonId<=20262027 and gameTypeId=2',
-             'paren':'(seasonId=20262027) and (gameTypeId=2)',
-             'quoted':'seasonId="20262027" and gameTypeId=2',
-             'dates':'gameDate>="2026-10-01" and gameDate<="2026-12-18" and gameTypeId=2',
-             'gtype only':'gameTypeId=2'}
-          for k,v in V.items(): t(k,'skater/summary',{'isAggregate':'true','isGame':'false','limit':3,'cayenneExp':v})
-          for k,v in V.items(): t('ns '+k,'skater/summary',{'limit':3,'cayenneExp':v})
-          t('param season','skater/summary',{'limit':3,'seasonId':'20262027','cayenneExp':'gameTypeId=2'})
-          t('goalie ge-le','goalie/summary',{'limit':3,'cayenneExp':V['ge-le']})
-          t('realtime ge-le','skater/realtime',{'limit':3,'cayenneExp':V['ge-le']})
+          srt=json.dumps([{'property':'points','direction':'DESC'},{'property':'playerId','direction':'ASC'}])
+          A='gameTypeId=2 and seasonId<=20262027 and seasonId>=20262027'
+          t('canon','skater/summary',{'isAggregate':'false','isGame':'false','start':0,'limit':100,'sort':srt,'cayenneExp':A})
+          t('canon realtime','skater/realtime',{'isAggregate':'false','isGame':'false','start':0,'limit':100,'sort':json.dumps([{'property':'hits','direction':'DESC'},{'property':'playerId','direction':'ASC'}]),'cayenneExp':A})
+          t('canon pp','skater/powerplay',{'isAggregate':'false','isGame':'false','limit':5,'cayenneExp':A})
+          t('canon goalie','goalie/summary',{'isAggregate':'false','isGame':'false','limit':5,'cayenneExp':A})
+          for k,v in {'d1':'gameDate<="2026-12-18 23:59:59" and gameDate>="2026-12-04" and gameTypeId=2','d2':'gameDate<="2026-12-18 23:59:59" and gameDate>="2026-12-04" and gameTypeId="2"','d3':'gameTypeId=2 and gameDate<="2026-12-18 23:59:59" and gameDate>="2026-12-04"','d4':'gameTypeId=2 and gameDate<="2026-12-18" and gameDate>="2026-12-04"'}.items():
+              t(k,'skater/summary',{'isAggregate':'true','isGame':'true','limit':3,'cayenneExp':v})
           PY
