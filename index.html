@@ -3667,10 +3667,10 @@ function renderHQ(){if($('hqS'))$('hqS').hidden=true;if($('rdS'))$('rdS').hidden
 // one tap toward adding him in ESPN (Dec 18): ESPN has no public link to one player, so open the league's Add Players page and copy his name for its search box
 const ESPN_ADD='https://fantasy.espn.com/hockey/players/add?leagueId=1116025547';
 const espnAddH=p=>{if(!linked()||status(p)!=='free')return '';const r=ESPNRK[p.id];
- return `<div class="eadd"><button data-eadd="${esc(p.id)}"><b>Add in ESPN ›</b><small>Opens your league’s Add Players page and copies “${esc(p.n)}” for the search box${r?` · #${r} in ESPN’s list`:''}</small></button></div>`};
+ return `<div class="eadd"><a href="${ESPN_ADD}" target="_blank" rel="noopener" data-eadd="${esc(p.id)}"><b>Add in ESPN ›</b><small>Copies “${esc(p.n)}” and opens your league’s Add Players page. Paste his name in ESPN’s search box${r?` · #${r} in ESPN’s list`:''}</small></a></div>`};
+// a real link, not window.open: from the Home Screen app, window.open(…,'noopener') could load ESPN inside the app's own window and leave it stuck (Dec 19). The link hands ESPN to Safari / the ESPN app and the Scout stays where it was.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-eadd]');if(!b)return;const p=byId[b.dataset.eadd];if(!p)return;
- try{navigator.clipboard?.writeText(p.n).then(()=>toast(`Copied “${p.n}”. Paste it in ESPN’s search.`)).catch(()=>{})}catch(x){}
- window.open(ESPN_ADD,'_blank','noopener')});
+ try{navigator.clipboard?.writeText(p.n).then(()=>toast(`Copied “${esc(p.n)}”. Paste it in ESPN’s search.`)).catch(()=>{})}catch(x){}});
 const dfoH=p=>{if(!DFO_SLUG[p.t])return '';const u=`https://www.dailyfaceoff.com/teams/${DFO_SLUG[p.t]}/line-combinations`;
  return `<div class="dfo2"><a href="${esc(u)}" target="_blank" rel="noopener">📋 ${esc(p.t)} line combos on Daily Faceoff ↗</a>${p.pos==='G'?`<a href="https://www.dailyfaceoff.com/starting-goalies/" target="_blank" rel="noopener">🥅 Starting goalies ↗</a>`:''}</div>`};
 // ---------- hockey-card look (Dec 16): front = card header, back = top of Deep dive ----------
@@ -3866,7 +3866,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797692649';
+const BUILD='1797693010';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -4306,7 +4306,7 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .sdc{background:var(--soft);font-size:13.5px}
 </style>
 <style>
-.eadd{margin:12px 0 2px}.eadd button{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 14px;border-radius:12px;border:0;background:#1f6feb;color:#fff;text-align:left;font:inherit;cursor:pointer}.eadd b{font-size:15px}.eadd small{font-size:12px;opacity:.9;line-height:1.35}
+.eadd{margin:12px 0 2px}.eadd a{text-decoration:none;box-sizing:border-box}.eadd button,.eadd a{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 14px;border-radius:12px;border:0;background:#1f6feb;color:#fff;text-align:left;font:inherit;cursor:pointer}.eadd b{font-size:15px}.eadd small{font-size:12px;opacity:.9;line-height:1.35}
 .dfo2{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}.dfo2 a{flex:1 1 auto;text-align:center;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:13.5px;font-weight:600;text-decoration:none}
 </style>
 <style>
