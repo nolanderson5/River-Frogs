@@ -206,6 +206,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div class="sec" id="muS" hidden><div class="box mu" id="mu"></div></div>
  <div class="sec" id="puckS" hidden><div class="puck" id="puck"></div></div>
  <div class="sec" id="sdS" hidden><div class="sh"><div><h2>Streamer desk</h2><p>Your scouts and AGM on today’s adds</p></div><button class="link" data-go="players">All pickups ›</button></div><div class="box" id="sd"></div></div>
+ <div class="sec" id="nwS" hidden><div class="sh"><div><h2>Next week’s scouting report</h2><p id="nwP"></p></div><button class="link" data-nw>Open ›</button></div><div class="box" id="nw"></div></div>
  <div class="sec" id="gsTS" hidden><div class="sh"><div><h2>Goalie starts</h2><p>Who’s confirmed in net today</p></div></div><div class="box" id="gsT"></div></div>
  <div class="sec" id="agmS" hidden><div class="sh"><div><h2>📞 Your Assistant GM</h2><p id="agmP">Working the phones for the Frogs</p></div><button class="link" id="agmGo">GM office ›</button></div><div class="box" id="agm"></div></div>
  <div class="sec" id="briefS" hidden><div class="brief" id="brief"><h2><span id="bT">Your edge today</span><span id="bD"></span></h2><ul id="myB" class="myb"></ul><div id="lgB"><button class="bm" id="bMore" hidden>Around the league</button><ul id="bL" class="lgl" hidden></ul></div></div></div>
@@ -1410,6 +1411,89 @@ function renderSD(){
  <p class="hint" style="margin:8px 14px 10px">${ROSTER_TS?`Rosters checked with ESPN ${ago(ROSTER_TS)}. `:''}The desk only informs: it counts your open lineup spots, adds left and the play-or-sit check (updated every 10 minutes from ESPN news and line combos). Your call.${D.gtd?.date&&D.gtd.date!==D0?' The morning play-or-sit check hasn’t run for this day yet.':''}</p>`;
 }
 
+// ---------- Next week's scouting report (Wed–Sun, Today tab + full sheet). Built in the app from live rosters, no AI ----------
+function nwData(){const mt=myTeam();if(!mt||!linked()||!league.weeks)return null;
+ const mon=new Date(mondayOf(new Date()).getTime()+7*864e5);mon.setHours(0,0,0,0);const M=ymd(mon),n=weekNum(M);const pr=(league.weeks[String(n)]||[]).find(x=>x.map(TT).includes(TT(mt)));if(!pr)return null;
+ const opp=TT(pr[0])===TT(mt)?pr[1]:pr[0],all7=Array.from({length:7},(_,i)=>ymd(new Date(mon.getTime()+i*864e5)));
+ const sd=Object.fromEntries(allDays().filter(x=>all7.includes(x.d)).map(x=>[x.d,x])),days={};for(const d of all7)if(sd[d]?.g?.length)days[d]=new Set(sd[d].g.flat());
+ const ros=t=>active(P.filter(p=>TT(league.owner[p.id])===TT(t)));
+ const back=(p,d)=>!(hurt(p)&&!(injOf(p)?.ret&&d>=injOf(p).ret));
+ const side=t=>{const r=ros(t),per={};let filled=0,openT=0;
+  for(const d of Object.keys(days)){const pf=r.filter(p=>days[d].has(p.t)&&back(p,d));const nF=pf.filter(p=>p.pos==='F').length,nD=pf.filter(p=>p.pos==='D').length,nG=pf.filter(p=>p.pos==='G').length;
+   const o={F:Math.max(0,9-nF),D:Math.max(0,5-nD),U:Math.max(0,1-Math.max(0,nF-9)-Math.max(0,nD-5)),G:Math.max(0,2-nG)};per[d]={o,play:pf.length};filled+=17-sdN(o);openT+=sdN(o)}
+  const pp=r.map(p=>{const g=Object.keys(days).filter(d=>days[d].has(p.t)&&back(p,d)).length,per1=p.proj*(p.pos==='G'?(p.sp||.5):1);return {p,g,per:per1,wk:g*per1}});
+  return {t,r,per,filled,openT,pp,proj:lineupProj(t,days)}};
+ const me=side(mt),th=side(opp);
+ // their add habits this season (matchup weeks, Mon–Sun)
+ const w1=D.season?.w1,m0=ymd(mondayOf(new Date())),lastMon=ymd(new Date(mondayOf(new Date()).getTime()-7*864e5));
+ const adds=ledgerMoves().filter(m=>m.type==='add'&&TT(m.team)===TT(opp)),byW={};for(const m of adds){const k=ymd(mondayOf(pdate(m.d)));byW[k]=(byW[k]||0)+1}
+ const nW=w1?Math.max(1,Math.round((pdate(m0)-pdate(w1))/6048e5)):1,done=Object.entries(byW).filter(([k])=>k<m0);
+ const hab={avg:done.reduce((a,[,v])=>a+v,0)/nW,last:byW[lastMon]||0,now:byW[m0]||0,maxed:done.filter(([,v])=>v>=ADDS_WK).length,nW};
+ // our streamers for that week: value only in our open spots
+ const fits=(pos,d)=>me.r.length<8||sdFits(me.per[d].o,pos);
+ const cand=P.filter(p=>status(p)==='free'&&!hurt(p)&&p.gp>=(p.pos==='G'?5:6)).map(p=>{const per1=p.proj*(p.pos==='G'?(p.sp||.5):1);let v=0;const dl=[];for(const d of all7){if(!days[d]?.has(p.t))continue;const f=fits(p.pos,d);if(f)v+=per1;dl.push([d,f])}return {p,v,per:per1,dl,g:dl.filter(x=>x[1]).length}}).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||b.per-a.per);
+ const sk=cand.filter(x=>x.p.pos!=='G').slice(0,6),gl=cand.filter(x=>x.p.pos==='G').slice(0,2);
+ const tg={};for(const d in days)for(const t of days[d])tg[t]=(tg[t]||0)+1;
+ return {mt,opp,n,mon:M,all7,days,sd,me,th,hab,sk,gl,tg,dark:all7.filter(d=>!days[d])}}
+const nwShow=()=>{const g=new Date().getDay();return g===0||g>=3||ui.nwF};
+const nwDay=d=>pdate(d).toLocaleDateString(undefined,{weekday:'short'});
+const nwDate=d=>pdate(d).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+function nwPlan(x){const left=ADDS_WK,nights=Object.keys(x.days).map(d=>({d,o:sdN(x.me.per[d].o),g:x.days[d].size/2})).filter(n=>n.o>0).sort((a,b)=>b.o-a.o||a.g-b.g);
+ const top=nights.slice(0,left);return {nights,top}}
+function nwLines(x){const L=[],dg=Object.keys(x.days).length,diff=x.me.proj-x.th.proj,nm=firstName(x.opp);
+ L.push(diff>=0?`You project <b>${f1(diff)} pts ahead</b> with today’s rosters, before anyone streams.`:`You project <b>${f1(-diff)} pts behind</b> with today’s rosters, before anyone streams.`);
+ if(dg<6)L.push(`Only <b>${pl(dg,'game day')}</b> next week (${Object.keys(x.days).map(nwDay).join(', ')}). ${x.dark.length?`No NHL games ${x.dark.length>=3?nwDate(x.dark.find(d=>d>Object.keys(x.days)[0])||x.dark[0])+'–'+nwDate([...x.dark].reverse().find(d=>d<Object.keys(x.days).slice(-1)[0])||x.dark.slice(-1)[0]):x.dark.map(nwDay).join(', ')}.`:''} Every open spot on a game day counts more than usual.`);
+ L.push(`Filled lineup spots: <b>you ${x.me.filled}</b>, ${esc(nm||x.opp)} ${x.th.filled} (of ${dg*17}). ${x.me.filled<x.th.filled?`They start ${x.th.filled-x.me.filled} more player-games, so you need your adds.`:x.me.filled>x.th.filled?`You start ${x.me.filled-x.th.filled} more player-games than they do.`:'Even on volume.'}`);
+ const h=x.hab;L.push(`${esc(nm||x.opp)} averages <b>${f1(h.avg)} adds a week</b>${h.maxed?` and has used all ${ADDS_WK} in ${pl(h.maxed,'week')}`:''}. Last week: ${h.last}. This week so far: ${h.now}.`);
+ return L}
+function renderNW(){const el=$('nwS');if(!el)return;let x=null;if(nwShow())try{x=nwData()}catch(e){console.error(e)}el.hidden=!x;if(!x)return;
+ $('nwP').textContent=`Week ${x.n} · ${nwDate(x.all7[0])}–${nwDate(x.all7[6])} · vs ${x.opp}`;
+ const fav=x.me.proj>=x.th.proj,pn=nwPlan(x);
+ $('nw').innerHTML=`<div class="gs"><span>${tlogo(x.opp)} <b>${esc(x.opp)}</b> <span class="mute">projected ${Math.round(x.me.proj)}–${Math.round(x.th.proj)}</span></span><span class="act ${fav?'a-add':'a-sell'}">${fav?'Favored':'Underdog'}</span></div>
+ <ul class="myb" style="padding:6px 14px 4px">${nwLines(x).slice(0,3).map(l=>`<li>${l}</li>`).join('')}</ul>
+ ${pn.top.length?`<p class="sdw"><b>Stream plan:</b> your biggest gaps are ${pn.top.slice(0,3).map(n=>`${nwDay(n.d)} (${n.o} open)`).join(', ')}.${x.sk[0]?` Top target: <a data-id="${esc(x.sk[0].p.id)}">${esc(x.sk[0].p.n)}</a>, ${pl(x.sk[0].g,'game')} in open spots.`:''}</p>`:''}
+ <button class="link" data-nw style="display:block;margin:4px 14px 12px">Full scouting report ›</button>`}
+function openNW(){let x;try{x=nwData()}catch(e){console.error(e)}if(!x){openSheet('<div class="empty">Next week’s matchup isn’t set yet.</div>');return}
+ const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],nm=firstName(x.opp),ti=TI(x.opp),pn=nwPlan(x),lk=p=>`<a data-pid="${esc(p.id)}">${esc(p.n)}</a>`;
+ const grid=`<div class="nwg"><div class="h"><span></span>${x.all7.map((d,i)=>`<span>${DN[i]}<small>${nwDate(d).replace(/^\w+ /,'')}</small></span>`).join('')}</div>
+  <div><span>NHL games</span>${x.all7.map(d=>`<span class="${x.days[d]?'':'off'}">${x.days[d]?x.sd[d].g.length:'–'}</span>`).join('')}</div>
+  <div><span>Your guys</span>${x.all7.map(d=>`<span class="${x.days[d]?'':'off'}">${x.days[d]?x.me.per[d].play:'–'}</span>`).join('')}</div>
+  <div><span>${esc(ti?.abbrev||'Opp')}</span>${x.all7.map(d=>`<span class="${x.days[d]?'':'off'}">${x.days[d]?x.th.per[d].play:'–'}</span>`).join('')}</div>
+  <div class="o"><span>Your open</span>${x.all7.map(d=>{const o=x.days[d]?sdN(x.me.per[d].o):null;return `<span class="${o==null?'off':o>=4?'hi':''}">${o==null?'–':o}</span>`}).join('')}</div>
+  <div class="o"><span>Their open</span>${x.all7.map(d=>{const o=x.days[d]?sdN(x.th.per[d].o):null;return `<span class="${o==null?'off':''}">${o==null?'–':o}</span>`}).join('')}</div></div>`;
+ const thr=[...x.th.pp].filter(z=>z.g).sort((a,b)=>b.wk-a.wk).slice(0,6),lite=x.th.pp.filter(z=>!z.g||z.g<=1).filter(z=>z.p.proj>=1.8).sort((a,b)=>b.p.proj-a.p.proj).slice(0,4);
+ const gTh=x.th.pp.filter(z=>z.p.pos==='G').sort((a,b)=>b.wk-a.wk),hurtT=x.th.r.filter(p=>hurt(p)||injTag(p)==='Day-to-day').filter(p=>p.proj>=1.5).sort((a,b)=>b.proj-a.proj).slice(0,4);
+ const meLite=x.me.pp.filter(z=>z.g<=1&&z.p.pos!=='G').sort((a,b)=>a.g-b.g||b.p.proj-a.p.proj).slice(0,6);
+ const intel=(()=>{try{return oppIntel(x.opp).slice(1)}catch(e){return []}})();
+ const tgs=Object.entries(x.tg).sort((a,b)=>b[1]-a[1]),mx=tgs[0]?.[1]||0;
+ const row=(z,extra)=>`<button class="row" data-pid="${esc(z.p.id)}">${badge(z.p)}<span class="who"><span class="nm"><span class="t">${esc(z.p.n)}</span>${injTag(z.p)?` <span class="act a-sell">${esc(injTag(z.p))}</span>`:''}</span><span class="meta">${esc(z.p.t)} · ${extra}</span></span><span class="val"><b>${f1(z.wk??z.v)}</b><small class="mute">proj pts</small></span></button>`;
+ const strRow=z=>`<button class="row" data-pid="${esc(z.p.id)}">${badge(z.p)}<span class="who"><span class="nm"><span class="t">${esc(z.p.n)}</span>${actH(z.p)}</span><span class="meta">${esc(z.p.t)} · ${z.dl.map(([d,f])=>f?`<b>${nwDay(d)}</b>`:`<s>${nwDay(d)}</s>`).join(' ')}${z.p.pos!=='G'&&z.p.pp?.u==='PP1'?' · PP1':''}${z.p.pos==='G'?` · starts ~${Math.round((z.p.sp||.5)*100)}%`:''}</span></span><span class="val"><b>${f1(z.v)}</b><small class="mute">${pl(z.g,'game')}</small></span></button>`;
+ openSheet(`<div class="sht"><span>Scouting report · week ${x.n} · ${nwDate(x.all7[0])}–${nwDate(x.all7[6])}</span></div><p class="hint" style="margin:2px 14px 0">Built from live ESPN rosters. It updates every time you open it.</p>
+ <div class="gs" style="margin-top:6px"><span>${tlogo(x.opp)} <b>${esc(x.opp)}</b>${nm?` <span class="mute">(${esc(nm)})</span>`:''} <span class="mute">${ti?`${ti.w}–${ti.l}${ti.t?'–'+ti.t:''}${ti.seed?` · ${ordn(ti.seed)} seed`:''}${ti.streak?` · ${esc(ti.streak)}`:''}`:''}</span></span><span class="act ${x.me.proj>=x.th.proj?'a-add':'a-sell'}">${Math.round(x.me.proj)}–${Math.round(x.th.proj)}</span></div>
+ <ul class="myb" style="padding:6px 14px 4px">${nwLines(x).map(l=>`<li>${l}</li>`).join('')}${(()=>{try{const r=rivalryLine(x.mt,x.opp);return r?`<li>${r}</li>`:''}catch(e){return ''}})()}</ul>
+ <div class="lh sdl" style="display:block;text-align:left">The week at a glance</div>${grid}
+ <p class="hint" style="margin:4px 14px 8px">Players with a game that day (healthy, not on IR). Open = empty lineup spots (9 F, 5 D, 1 UTIL, 2 G). ${mx?`Most games: ${tgs.filter(t=>t[1]===mx).map(t=>t[0]).join(', ')} (${mx}).`:''}</p>
+ <div class="lh sdl" style="display:block;text-align:left">Your game plan</div>
+ <ul class="myb" style="padding:6px 14px 4px">
+ <li>You get <b>${ADDS_WK} adds</b>, reset Monday. ${pn.nights.length?`Nights with open spots: ${pn.nights.map(n=>`<b>${nwDay(n.d)}</b> ${n.o}`).join(' · ')}.`:'Your lineup is full every game day.'} ${pn.nights.length&&pn.nights.length<ADDS_WK?'You have more adds than open nights, so the best streamers are guys who fill more than one of them.':''}</li>
+ <li>Adds for a game day must be in before that day’s first puck drop.${x.days[x.all7[0]]&&x.sd[x.all7[0]].t0?` Monday’s first game is ${tm(new Date(x.sd[x.all7[0]].t0))}, so a Monday streamer can be added Sunday night.`:''}</li>
+ ${meLite.length?`<li><b>Light weeks on your roster</b> (1 game or none): ${meLite.map(z=>`${lk(z.p)} (${z.g})`).join(', ')}. They sit most of the week, which is part of why you have open spots.</li>`:''}
+ </ul>
+ ${x.sk.length?`<div class="lh"><span></span><span>Skaters to stream</span><span>In open spots</span></div>${x.sk.map(strRow).join('')}`:''}
+ ${x.gl.length?`<div class="lh"><span></span><span>Goalies to stream</span><span>In open spots</span></div>${x.gl.map(strRow).join('')}`:''}
+ <p class="hint" style="margin:4px 14px 8px">Bold days fit an open spot for you, crossed-out days don’t. Availability and spots change as rosters move, so check again Sunday.</p>
+ <div class="lh sdl" style="display:block;text-align:left">${esc(x.opp)}: who to worry about</div>
+ ${thr.map(z=>row(z,`${pl(z.g,'game')} · ${f1(z.per)} per game`)).join('')||'<div class="empty">No games for their roster.</div>'}
+ <ul class="myb" style="padding:6px 14px 4px">
+ ${gTh.length?`<li><b>Goalies:</b> ${gTh.map(z=>`${lk(z.p)} ${pl(z.g,'game')} (starts ~${Math.round((z.p.sp||.5)*100)}%)`).join(', ')}.</li>`:''}
+ ${lite.length?`<li><b>Quiet weeks for their good players:</b> ${lite.map(z=>`${lk(z.p)} (${z.g})`).join(', ')}.</li>`:''}
+ ${hurtT.length?`<li><b>Banged up:</b> ${hurtT.map(p=>`${lk(p)} (${esc(injTag(p))}${injOf(p)?.ret?`, back ~${nwDate(injOf(p).ret)}`:''})`).join(', ')}.</li>`:''}
+ ${intel.filter(l=>!/^<b>Banged up/.test(l)).map(l=>`<li>${l.replace(/data-id=/g,'data-pid=')}</li>`).join('')}
+ <li><b>Their open spots</b> next week: ${x.th.openT}. ${x.th.openT>=8&&x.hab.avg>=3?`Expect ${esc(nm||'them')} to stream.`:x.hab.avg<2?`${esc(nm||'They')} doesn’t stream much.`:''}</li>
+ </ul>
+ <p class="hint" style="margin:8px 14px 14px">Projections use the app’s blended per-game numbers and today’s rosters. It informs, you make the call.</p>`)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-nw]')){e.preventDefault();openNW()}});
+
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // ---------- Home layout for Frogs: one advice card (AGM + your edge), desk covers the cutoff and pickups ----------
 function homeFold(){const F=frogsOK()&&linked(),br=$('brief'),has=!$('briefS').hidden;
@@ -2524,7 +2608,7 @@ function renderPuck(){
  else el.innerHTML=`<div class="pt"><b>Live</b><span>${tm(t0)}</span></div><div class="px"><strong><i class="live"></i>Today’s games have started</strong>Pickups now mostly help tomorrow. ${nx}</div>`;
 }
 setInterval(()=>{if(D&&$('v-home').classList.contains('on')){renderPuck();try{renderSD()}catch(e){}}},60000);
-function renderHome(){if(!HIST&&!HISTp)loadHist().then(h=>{if(h?.seasons?.length)refresh()});try{renderHi()}catch(e){}renderPuck();renderBrief();renderMatchup();renderReport();try{renderSD()}catch(e){console.error(e)}try{homeFold()}catch(e){console.error(e)}try{renderCW()}catch(e){console.error(e)}
+function renderHome(){if(!HIST&&!HISTp)loadHist().then(h=>{if(h?.seasons?.length)refresh()});try{renderHi()}catch(e){}renderPuck();renderBrief();renderMatchup();renderReport();try{renderSD()}catch(e){console.error(e)}try{renderNW()}catch(e){console.error(e)}try{homeFold()}catch(e){console.error(e)}try{renderCW()}catch(e){console.error(e)}
  $('mineH').textContent=myTeam()||'Your team';
  const pri=p=>(action(p)?.[0]==='add'?2:0)+p.form,pick=(k,n)=>P.filter(p=>p.pos===k&&status(p)==='free'&&!hurt(p)&&p.gp>=6).sort((a,b)=>pri(b)-pri(a)).slice(0,n);
  $('hAdds').innerHTML=listH([...pick('F',2),...pick('D',1),...pick('G',1)],true)||'<div class="empty">No available players found.</div>';
@@ -3782,7 +3866,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797608072';
+const BUILD='1797692649';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -4206,6 +4290,7 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 </style>
 <style>
 .sdw{margin:0;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
+.nwg{margin:0 10px 4px;font-size:13px}.nwg>div{display:grid;grid-template-columns:76px repeat(7,1fr);align-items:center;border-bottom:1px solid var(--line)}.nwg>div>span{padding:7px 0;text-align:center;font-variant-numeric:tabular-nums}.nwg>div>span:first-child{text-align:left;color:var(--mute);font-size:12px}.nwg .h span{font-weight:600;font-size:12px}.nwg .h small{display:block;color:var(--mute);font-weight:400;font-size:11px}.nwg .off{color:var(--mute);opacity:.45}.nwg .o span:not(:first-child){font-weight:600}.nwg .hi{color:var(--good,#1a8f4c)}
 .sdq{padding:9px 14px;border-bottom:1px solid var(--line);font-size:14px}.sdq small{color:var(--mute);font-size:12.5px}
 .sdl{grid-template-columns:1fr;text-align:left}
 .sdr .meta{white-space:normal;overflow:visible;text-overflow:clip}
