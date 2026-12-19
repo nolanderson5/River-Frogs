@@ -77,7 +77,7 @@ button{cursor:pointer}
 .top select option{color:#000}
 @media(max-width:640px){.top .in{flex-wrap:wrap;row-gap:8px}.top .sp{display:none}.top .in>div:not(.logo){flex:1 1 0}.top select{order:9;flex:1 1 100%;max-width:none}}
 .top button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;min-height:40px;min-width:40px;padding:0 10px;display:grid;place-items:center;flex:none}
-@media(max-width:640px){.top .in>#gear{flex:none}}
+@media(max-width:640px){.top .in>#gear,.top .in>#srchB{flex:none}}
 main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .view{display:none}.view.on{display:block}
 .sec{margin:0 0 26px}
@@ -157,7 +157,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .lr button.fr{text-decoration:underline;text-decoration-color:var(--good);text-underline-offset:3px}
 .rm .src{font-size:12.5px;color:var(--mute)}.rm .src a{color:var(--blue);font-weight:600}
 </style>
-<header class="top"><div class="in"><div class="logo" id="hlogo" aria-hidden="true">OTP</div><div class="tt"><h1>Ode to Pain Scout</h1><p id="asof">Loading stats…</p><select id="teamSel" aria-label="Viewing as team" hidden></select></div><span class="sp"></span><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
+<header class="top"><div class="in"><div class="logo" id="hlogo" aria-hidden="true">OTP</div><div class="tt"><h1>Ode to Pain Scout</h1><p id="asof">Loading stats…</p><select id="teamSel" aria-label="Viewing as team" hidden></select></div><span class="sp"></span><button id="srchB" aria-label="Search players"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
 
 <style>
 .lh{display:grid;grid-template-columns:40px minmax(0,1fr) 74px;gap:12px;padding:8px 14px;font-size:11.5px;font-weight:600;color:var(--mute);text-transform:none;border-bottom:1px solid var(--line);background:var(--soft)}
@@ -3184,9 +3184,39 @@ function renderWaivers(){renderPlanner();
  setP('wPos',k);setP('wpPos',k);setP('wFil',ui.wfil);$('wFil').style.display=k==='G'?'none':'';
  ESPNRK={};espnOrder(k).l.forEach((x,i)=>{if(x.pid)ESPNRK[x.pid]=i+1});
 }
+// ---------- player search (Dec 19, Nolan: "need a better player search… it won't show up"): accents, dots and small typos don't matter, and it searches everyone ----------
+const sFold=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'’`]/g,'').replace(/[^a-z0-9#]+/g,' ').trim();
+function sLev(a,b,m){if(Math.abs(a.length-b.length)>m)return m+1;let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));lo=Math.min(lo,c[j])}if(lo>m)return m+1;p=c}return p[b.length]}
+function sScore(name,team,no,q){const n=sFold(name),w=n.split(' '),qs=q.split(' ').filter(Boolean);if(!qs.length)return 0;
+ if(n===q)return 100;
+ if(/^#\d{1,2}$/.test(q))return String(no)===q.slice(1)?55:0;
+ let s=0;if(qs.length===1&&team&&team.toLowerCase()===q)s=85;
+ if(qs.every(x=>w.some(y=>y.startsWith(x))))return Math.max(s,w[w.length-1].startsWith(qs[qs.length-1])?90:80);
+ if(q.length>=4&&n.replace(/ /g,'').includes(q.replace(/ /g,'')))return Math.max(s,70);
+ const ok=x=>{if(x.length<4)return w.some(y=>y.startsWith(x));const m=x.length>=7?2:1;return w.some(y=>sLev(x,y,m)<=m||(y.length>x.length&&sLev(x,y.slice(0,x.length),m)<=m))};
+ if(qs.every(ok))return Math.max(s,40);return s}
+function pSearch(raw){const q=sFold(raw);if(!q)return [];
+ return P.map(p=>({p,s:sScore(p.n,p.t,p.no,q)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||(status(b.p)==='mine')-(status(a.p)==='mine')||(b.p.proj||0)-(a.p.proj||0))}
+function srchRows(raw){const q=sFold(raw);
+ if(!q){const mine=linked()?P.filter(p=>status(p)==='mine').sort((a,b)=>(b.proj||0)-(a.proj||0)):[];return `<p class="shsrc" style="margin:4px 0 8px">Type a first name, last name or both. Accents and small typos are fine (stutzle, mcdavd). A team (EDM) or a number (#97) works too.</p>`+(mine.length?`<div class="crs-t">Your team</div>`+mine.map(srchRow).join(''):'')}
+ const r=pSearch(raw).slice(0,30);
+ // free agents ESPN lists that our stats don't have yet (rookie call-ups, guys with few games)
+ const have=new Set(P.map(p=>p.eid).filter(Boolean)),extra=(LIVEFA?.list||[]).filter(x=>!x.pid&&!have.has(x.eid)).map(x=>({x,s:sScore(x.n,'',null,q)})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s).slice(0,5);
+ if(!r.length&&!extra.length)return `<div class="empty">No player matches “${esc(raw.trim())}”. Check the spelling, or try just his last name.</div>`;
+ return r.map(o=>srchRow(o.p)).join('')+(extra.length?`<div class="crs-t">Available in ESPN, not in our stats yet</div>`+extra.map(o=>`<a class="shpl" href="${ESPN_ADD}" target="_blank" rel="noopener" data-eaddn="${esc(o.x.n)}"><span><b>${esc(o.x.n)}</b><small>${esc(o.x.sl)} · ${o.x.own}% rostered${o.x.wv?' · Waivers':''}${o.x.inj?' · '+esc(o.x.inj):''}</small></span><span class="go">›</span></a>`).join(''):'')}
+function srchRow(p){const st=status(p),o=linked()?league.owner[p.id]:null,inj=injTag(p);
+ const who=st==='mine'?'<b style="display:inline;color:var(--green,#1a7f37)">Yours</b>':o?esc(o):linked()?'<b style="display:inline;color:var(--blue)">Available</b>':'';
+ return `<button class="shpl" data-pid="${esc(p.id)}"><span><b>${esc(p.n)}${inj?` <small style="color:#c62828;font-weight:700">${esc(inj)}</small>`:''}</b><small>${esc(p.t)} · ${esc(p.sl||p.pos)}${p.no!=null?' · #'+esc(p.no):''} · ${f1(p.ppg||0)} pts/g${who?' · '+who:''}</small></span><span class="go">›</span></button>`}
+function openSearch(){if(!D)return;try{if(linked())pollFA()}catch(e){}
+ openSheet(`<div class="sht"><span>Find a player</span></div><input class="search" id="gsq" type="search" placeholder="Search any player (e.g. Stützle, Hughes, EDM)" aria-label="Search any player" autocomplete="off" autocorrect="off" spellcheck="false" style="margin-top:6px"><div id="gsr">${srchRows('')}</div>`);
+ const i=$('gsq');i.focus();i.addEventListener('input',()=>{$('gsr').innerHTML=srchRows(i.value)});
+ i.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('gsr').querySelector('[data-pid]');if(b){$('sheet').close();openCard(b.dataset.pid)}}})}
 function renderPlayers(){
  const q=$('q').value.trim().toLowerCase(),f=ui.pf,so=ui.ps;
- let l=P.filter(p=>(f==='all'||(f==='mine'||f==='free'?status(p)===f:p.pos===f))&&(!q||p.n.toLowerCase().includes(q)||p.t.toLowerCase()===q));
+ if(q){const r=pSearch(q),fit=r.filter(x=>f==='all'||(f==='mine'||f==='free'?status(x.p)===f:x.p.pos===f)),use=fit.length?fit:r;
+  $('pList').innerHTML=(fit.length||!r.length?'':`<p class="hint" style="margin:8px 12px">Nobody matches with that filter, so this shows every player.</p>`)+(listH(use.slice(0,ui.lim).map(x=>x.p),true,null)||`<div class="empty">No player matches “${esc($('q').value.trim())}”. Check the spelling, or try just his last name.</div>`)+(use.length>ui.lim?'<button class="more" id="more">Show more</button>':'');
+  setP('pF',f);setP('pS',so);return}
+ let l=P.filter(p=>f==='all'||(f==='mine'||f==='free'?status(p)===f:p.pos===f));
  if(so==='sell')l=l.filter(p=>p.pos!=='G'&&p.vor>0);
  if(so==='brk')l=l.filter(p=>p.pos!=='G');
  if(so==='edge')l=l.filter(p=>p.pos!=='G'&&p.edge&&p.gp>=8);
@@ -3726,6 +3756,7 @@ const ESPN_ADD='https://fantasy.espn.com/hockey/players/add?leagueId=1116025547'
 const espnAddH=p=>{if(!linked()||status(p)!=='free')return '';const r=ESPNRK[p.id];
  return `<div class="eadd"><a href="${ESPN_ADD}" target="_blank" rel="noopener" data-eadd="${esc(p.id)}"><b>Add in ESPN ›</b><small>Copies “${esc(p.n)}” and opens your league’s Add Players page. Paste his name in ESPN’s search box${r?` · #${r} in ESPN’s list`:''}</small></a></div>`};
 // a real link, not window.open: from the Home Screen app, window.open(…,'noopener') could load ESPN inside the app's own window and leave it stuck (Dec 19). The link hands ESPN to Safari / the ESPN app and the Scout stays where it was.
+document.addEventListener('click',e=>{const b=e.target.closest('[data-eaddn]');if(!b)return;const n=b.dataset.eaddn;try{navigator.clipboard?.writeText(n).then(()=>toast(`Copied “${esc(n)}”. Paste it in ESPN’s search.`)).catch(()=>{})}catch(x){}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-eadd]');if(!b)return;const p=byId[b.dataset.eadd];if(!p)return;
  try{navigator.clipboard?.writeText(p.n).then(()=>toast(`Copied “${esc(p.n)}”. Paste it in ESPN’s search.`)).catch(()=>{})}catch(x){}});
 const dfoH=p=>{if(!DFO_SLUG[p.t])return '';const u=`https://www.dailyfaceoff.com/teams/${DFO_SLUG[p.t]}/line-combinations`;
@@ -3863,6 +3894,7 @@ document.addEventListener('click',e=>{
  if(e.target.id==='chg'){ui.team=null;refresh();go('home')}
 });
 $('gear').addEventListener('click',()=>go('settings'));
+$('srchB').addEventListener('click',openSearch);
 const chip=(id,k,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui[k]=b.dataset.v;ui.lim=40;fn();save()});
 chip('wPos','wpos',renderWaivers);chip('wOrd','word',renderWaivers);
 document.addEventListener('click',e=>{if(e.target.id!=='wMore')return;ui.lim=(ui.lim||40)+40;renderWaivers()});
@@ -3923,7 +3955,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797695901';
+const BUILD='1797706726';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
