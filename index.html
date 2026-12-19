@@ -1408,7 +1408,7 @@ function renderSD(){
  <div class="gs"><span><b>${dn(D0)[0].toUpperCase()+dn(D0).slice(1)}:</b> ${tgt.g.length} NHL games · ${nO?`open: ${posTxt}`:'no open spots'}</span></div>
  ${qs.length?`<div class="lh sdl" style="display:block;text-align:left">Play or sit</div>`+qs.map(q=>`<div class="sdq">${icon[q.call]} <a data-id="${esc(q.p.id)}">${esc(q.p.n)}</a> <span class="mute">${word[q.call]}</span><br><small>${esc(q.why)}${q.url?` <a href="${esc(q.url)}" target="_blank" rel="noopener">Source ↗</a>`:''}</small></div>`).join(''):''}
  ${cand.length&&call!=='Hold'?`<div class="lh"><span></span><span>Scouts’ streamers for ${esc(dn(D0))}</span><span>Week</span></div>`+cand.map(x=>`<button class="row sdr" data-id="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span>${actH(x.p)}</span><span class="meta">${esc(x.p.t)} · ${esc(scoutNote(x))}</span></span><span class="val"><b>${f1(x.v)}</b><small class="mute">proj pts</small></span></button>`).join(''):''}
- <p class="hint" style="margin:8px 14px 10px">${ROSTER_TS?`Rosters checked with ESPN ${ago(ROSTER_TS)}. `:''}The desk only informs: it counts your open lineup spots, adds left and the play-or-sit check (updated every 10 minutes from ESPN news and line combos). Your call.${D.gtd?.date&&D.gtd.date!==D0?' The morning play-or-sit check hasn’t run for this day yet.':''}</p>`;
+ ${newWeek?'':`<button class="link" data-apnow style="display:block;margin:8px 14px 0">Plan all ${lf} of my adds for this week ›</button>`}<p class="hint" style="margin:8px 14px 10px">${ROSTER_TS?`Rosters checked with ESPN ${ago(ROSTER_TS)}. `:''}The desk only informs: it counts your open lineup spots, adds left and the play-or-sit check (updated every 10 minutes from ESPN news and line combos). Your call.${D.gtd?.date&&D.gtd.date!==D0?' The morning play-or-sit check hasn’t run for this day yet.':''}</p>`;
 }
 
 // ---------- Next week's scouting report (Wed–Sun, Today tab + full sheet). Built in the app from live rosters, no AI ----------
@@ -1476,10 +1476,12 @@ function openNW(){let x;try{x=nwData()}catch(e){console.error(e)}if(!x){openShee
  <div class="lh sdl" style="display:block;text-align:left">Your game plan</div>
  <ul class="myb" style="padding:6px 14px 4px">
  <li>You get <b>${ADDS_WK} adds</b>, reset Monday. ${pn.nights.length?`Nights with open spots: ${pn.nights.map(n=>`<b>${nwDay(n.d)}</b> ${n.o}`).join(' · ')}.`:'Your lineup is full every game day.'} ${pn.nights.length&&pn.nights.length<ADDS_WK?'You have more adds than open nights, so the best streamers are guys who fill more than one of them.':''}</li>
- <li>Adds for a game day must be in before that day’s first puck drop.${x.days[x.all7[0]]&&x.sd[x.all7[0]].t0?` Monday’s first game is ${tm(new Date(x.sd[x.all7[0]].t0))}, so a Monday streamer can be added Sunday night.`:''}</li>
+ <li>Adds for a game day must be in before that day’s first puck drop.${x.days[x.all7[0]]&&x.sd[x.all7[0]].t0?` Monday’s first game is ${tm(new Date(x.sd[x.all7[0]].t0))}.${ADDS_WK-addsUsed()>0?` ESPN usually counts an add toward the week you make it, so your ${pl(ADDS_WK-addsUsed(),'leftover add')} from this week can go on a Monday streamer Sunday night and save one of next week’s ${ADDS_WK}. Check your league’s acquisition settings first.`:''}`:''}</li>
  ${meLite.length?`<li><b>Light weeks on your roster</b> (1 game or none): ${meLite.map(z=>`${lk(z.p)} (${z.g})`).join(', ')}. They sit most of the week, which is part of why you have open spots.</li>`:''}
  </ul>
+ <div class="lh sdl" style="display:block;text-align:left">Add plan: your ${ADDS_WK} adds, day by day</div>${(()=>{try{return planH(addPlan(x.days,x.all7[0],ADDS_WK),nwDay,ADDS_WK)}catch(e){console.error(e);return ''}})()}
  ${x.sk.length?`<div class="lh"><span></span><span>Skaters to stream</span><span>In open spots</span></div>${x.sk.map(strRow).join('')}`:''}
+ <div class="lh sdl" style="display:block;text-align:left">Goalies</div>${(()=>{try{return goalieH(goalieAdvice(x.days,x.all7[0]),nwDay)}catch(e){console.error(e);return ''}})()}
  ${x.gl.length?`<div class="lh"><span></span><span>Goalies to stream</span><span>In open spots</span></div>${x.gl.map(strRow).join('')}`:''}
  <p class="hint" style="margin:4px 14px 8px">Bold days fit an open spot for you, crossed-out days don’t. Availability and spots change as rosters move, so check again Sunday.</p>
  <div class="lh sdl" style="display:block;text-align:left">${esc(x.opp)}: who to worry about</div>
@@ -1493,6 +1495,55 @@ function openNW(){let x;try{x=nwData()}catch(e){console.error(e)}if(!x){openShee
  </ul>
  <p class="hint" style="margin:8px 14px 14px">Projections use the app’s blended per-game numbers and today’s rosters. It informs, you make the call.</p>`)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-nw]')){e.preventDefault();openNW()}});
+// ---------- Week add planner + goalie advice (Dec 19, Nolan: "week add planner", "smarter goalie advice") ----------
+// Plans up to N add/drop swaps day by day by simulating your lineup for the rest of the week (9 F, 5 D, 1 UTIL, 2 G; goalies × start share).
+// Never drops protected players (protectedWhy); drops come from your 4 lowest-value unprotected players or streamers added earlier in the plan. Informs only.
+const apPer=p=>(p.proj||0)*(p.pos==='G'?(p.sp||.5):1);
+const apBack=(p,d)=>!(hurt(p)&&!(injOf(p)?.ret&&d>=injOf(p).ret));
+function apDay(ros,d,tms){const pl=ros.filter(p=>tms.has(p.t)&&apBack(p,d));const F=pl.filter(p=>p.pos==='F').map(apPer).sort((a,b)=>b-a),Dd=pl.filter(p=>p.pos==='D').map(apPer).sort((a,b)=>b-a),G=pl.filter(p=>p.pos==='G').map(apPer).sort((a,b)=>b-a);
+ const s=a=>a.reduce((x,y)=>x+y,0),u=[...F.slice(9),...Dd.slice(5)].sort((a,b)=>b-a).slice(0,1);return s(F.slice(0,9))+s(Dd.slice(0,5))+s(u)+s(G.slice(0,2))}
+function apSim(base,plan,dl,days){let t=0,ros=base.slice();for(const d of dl){for(const st of plan)if(st.d===d){ros=ros.filter(p=>p.id!==st.drop.id);ros.push(st.add)}t+=apDay(ros,d,days[d])}return t}
+function addPlan(days,from,adds){const dl=Object.keys(days).filter(d=>d>=from).sort();if(!dl.length||adds<=0)return {steps:[],base:0,tot:0,dl};
+ const base=myActive(),un=base.filter(p=>!protectedWhy(p)).sort((a,b)=>(a.proj||0)-(b.proj||0)),pool0=un.slice(0,4);
+ const wk=p=>dl.reduce((a,d)=>a+(days[d].has(p.t)&&apBack(p,d)?apPer(p):0),0);
+ const fa=P.filter(p=>status(p)==='free'&&!hurt(p)&&p.gp>=(p.pos==='G'?5:6)).map(p=>({p,v:wk(p)})).filter(x=>x.v>0);
+ const cand=[...fa.filter(x=>x.p.pos!=='G').sort((a,b)=>b.v-a.v).slice(0,24),...fa.filter(x=>x.p.pos==='G').sort((a,b)=>b.v-a.v).slice(0,6)].map(x=>x.p);
+ const plan=[],b0=apSim(base,[],dl,days);let cur=b0;
+ for(let k=0;k<adds;k++){let best=null;const used=new Set(plan.map(s=>s.add.id)),gone=new Set(plan.map(s=>s.drop.id));
+  for(const d of dl){const onR=new Set(base.map(p=>p.id));for(const s of plan)if(s.d<=d){onR.delete(s.drop.id);onR.add(s.add.id)}
+   const drops=[...pool0.filter(p=>onR.has(p.id)),...plan.filter(s=>s.d<=d&&onR.has(s.add.id)).map(s=>s.add)];
+   for(const f of cand){if(used.has(f.id)||gone.has(f.id)||!days[d].has(f.t))continue;
+    for(const x of drops){if(x.id===f.id||gone.has(x.id)||plan.some(s=>s.add.id===x.id&&s.d>=d))continue;const own=plan.some(s=>s.add.id===x.id);if(!own&&(x.proj||0)>(f.proj||0)+.4)continue;const t=apSim(base,[...plan,{d,add:f,drop:x}],dl,days),g=t-cur;if(g>0.9&&(!best||g>best.g+1e-6||(Math.abs(g-best.g)<1e-6&&d<best.d)))best={d,add:f,drop:x,g}}}}
+  if(!best)break;plan.push(best);plan.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);cur=apSim(base,plan,dl,days)}
+ // goalie tandems: two goalies from one NHL team only help when the starter is unknown
+ return {steps:plan,base:b0,tot:cur,dl}}
+function goalieAdvice(days,from){const dl=Object.keys(days).filter(d=>d>=from).sort(),mine=myActive().filter(p=>p.pos==='G');
+ const open=dl.map(d=>({d,n:Math.max(0,2-mine.filter(p=>days[d].has(p.t)&&apBack(p,d)).length)})).filter(x=>x.n>0);
+ const byT={};for(const p of mine)(byT[p.t]??=[]).push(p);const tand=Object.entries(byT).filter(([,a])=>a.length>1);
+ const fa=P.filter(p=>p.pos==='G'&&status(p)==='free'&&!hurt(p)&&p.gp>=5).map(p=>{const fit=open.filter(o=>days[o.d].has(p.t));return {p,fit,v:fit.length*apPer(p)}}).filter(x=>x.fit.length).sort((a,b)=>b.v-a.v);
+ const best=fa[0],mate=best?fa.find(x=>x.p.t===best.p.t&&x.p.id!==best.p.id):null;
+ return {open,tand,best,mate,fa:fa.slice(0,3)}}
+function goalieH(g,dn){const L=[];
+ L.push(g.open.length?`Open goalie spots: ${g.open.map(o=>`<b>${dn(o.d)}</b>${o.n>1?` (${o.n})`:''}`).join(', ')}. Other nights your 2 goalie spots are already full, so a streamed goalie only scores on these.`:'Your 2 goalie spots are full every game day. No reason to stream a goalie.');
+ if(g.best){const p=g.best.p,sw=Math.round((p.sp||.5)*100);L.push(`Best fit: <a data-pid="${esc(p.id)}">${esc(p.n)}</a> (${esc(p.t)}) plays ${g.best.fit.map(o=>dn(o.d)).join(' + ')} and starts about ${sw}% of games, so expect ${f1(g.best.fit.length*(p.sp||.5))} starts.`);
+  if(g.mate){const m=g.mate.p;L.push(`Don’t add both ${esc(p.n)} and <a data-pid="${esc(m.id)}">${esc(m.n)}</a>: they split ${esc(p.t)}’s net, so only one can start each night. Two adds for one start. ${g.best.fit.some((o,i)=>{const nx=g.best.fit[i+1];return nx&&(pdate(nx.d)-pdate(o.d))===864e5})?`${esc(p.t)} has a back-to-back, which usually means one each.`:''}`)}}
+ for(const [t,a] of g.tand)L.push(`You already roster two ${esc(t)} goalies (${a.map(p=>esc(p.n)).join(', ')}). On nights both are in your lineup, only one can start.`);
+ return `<ul class="myb" style="padding:6px 14px 4px">${L.map(l=>`<li>${l}</li>`).join('')}</ul>`}
+function planH(pn,dn,adds){if(!pn.steps.length)return `<p class="sdw">No swap adds at least a point for you${adds?'':' (no adds left)'}. Holding is the call.</p>`;
+ const used=pn.steps.length,gain=pn.tot-pn.base;
+ return `<p class="sdw"><b>${pl(used,'add')}</b> for about <b>+${f1(gain)} pts</b> over the rest of the week${used<adds?`, and ${pl(adds-used,'add')} to spare for injuries or late scratches`:''}.</p>
+ ${pn.steps.map((s,i)=>`<div class="ap"><span class="apd">${dn(s.d)}</span><span class="apb">Add <a data-pid="${esc(s.add.id)}">${esc(s.add.n)}</a> <span class="mute">${esc(s.add.t)} ${esc(s.add.pos)}</span><br><small>Drop <a data-pid="${esc(s.drop.id)}">${esc(s.drop.n)}</a>${pn.steps.some((t,j)=>j<i&&t.add.id===s.drop.id)?' (the streamer you added earlier)':''}</small></span><span class="apg">+${f1(s.g)}</span></div>`).join('')}
+ <p class="hint" style="margin:6px 14px 8px">Make each add before that day’s first puck drop. Drops only come from your lowest-value players who aren’t protected (keepers, stars, untouchables and young risers are never suggested) or from streamers added earlier in this plan. Points assume the player is in your lineup on nights he fits.</p>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-apnow]')){e.preventDefault();openPlanNow()}});
+function openPlanNow(){const days=allDays(),now=Date.now(),T=ymd(new Date()),mon=ymd(mondayOf(new Date())),sun=ymd(new Date(mondayOf(new Date()).getTime()+6*864e5));
+ const today=days.find(x=>x.d===T),started=today?.t0&&now>=new Date(today.t0).getTime(),from=days.find(x=>x.d>=T&&x.d<=sun&&x.g?.length&&!(x.d===T&&started))?.d;
+ const dm={};for(const x of days)if(x.d>=mon&&x.d<=sun&&x.g?.length)dm[x.d]=new Set(x.g.flat());const left=Math.max(0,ADDS_WK-addsUsed()),dn=d=>pdate(d).toLocaleDateString(undefined,{weekday:'short'});
+ if(!from){openSheet('<div class="empty">No games left this week. Next week’s plan is in the scouting report from Wednesday.</div>');return}
+ const pn=addPlan(dm,from,left),g=goalieAdvice(dm,from);
+ openSheet(`<div class="sht"><span>Add plan · rest of this week</span></div><p class="hint" style="margin:2px 14px 0">${pl(left,'add')} left · starts ${dn(from)}. Rebuilt from live rosters every time you open it.</p>
+ <div class="lh sdl" style="display:block;text-align:left">Day by day</div>${planH(pn,dn,left)}
+ <div class="lh sdl" style="display:block;text-align:left">Goalies</div>${goalieH(g,dn)}`)}
+
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // ---------- Home layout for Frogs: one advice card (AGM + your edge), desk covers the cutoff and pickups ----------
@@ -1687,7 +1738,7 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
   <filter id="rbDof" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation=".5"/></filter><filter id="rbDof2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter><clipPath id="rbRC"><path d="${RB_RIVER}"/></clipPath><clipPath id="rbOC"><circle cx="9" cy="9" r="7"/></clipPath>
   <linearGradient id="rbHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night?'#3a4f7a':'#ffffff'}" stop-opacity="0"/><stop offset="1" stop-color="${night?'#3a4f7a':'#ffffff'}" stop-opacity="${night?.35:.42}"/></linearGradient><radialGradient id="rbFrogG" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#86d873"/><stop offset=".55" stop-color="#5bb54c"/><stop offset="1" stop-color="#3f8f3a"/></radialGradient><radialGradient id="rbGlow"><stop offset="0" stop-color="#ffe27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
  <rect x="-80" y="-700" width="560" height="700" fill="${sky1}"/><rect x="-80" width="560" height="140" fill="url(#rbSky)"/><rect x="-80" width="560" height="140" fill="url(#rbSkyGlow)"/><g id="rbPar1">${stars}${sun}
- <g class="rbclouds">${clouds}</g>${birds}</g><g id="rbPar2" opacity=".92">${lfar}
+ <g class="rbclouds">${clouds}</g></g><g id="rbPar2" opacity=".92">${lfar}
  <path d="M120 128 L160 92 L178 104 L200 80 L224 106 L246 90 L290 128Z" fill="url(#rbMtn)"/><path d="M160 92 L178 104 L170 118Z M200 80 L224 106 L211 120Z M246 90 L290 128 L266 128 L252 108Z" fill="${S(C.m1,-.16)}"/>
  <path d="M193 89 L200 80 L208 90 L204 88 L200 91 L196 88Z M154 98 L160 92 L166 96 L162 96 L160 98 L157 97Z M241 95 L246 90 L251 94 L248 94 L246 96 L243 95Z" fill="#fff" opacity="${wk==='snow'?.95:.8}"/>
  <path d="M100 130 L150 106 L190 124 L230 108 L270 122 L310 104 L350 130Z" fill="${C.m2}"/><path d="M150 106 L190 124 L168 124Z M230 108 L270 122 L248 124Z M310 104 L350 130 L326 130Z" fill="${S(C.m2,-.14)}"/></g><rect x="-40" y="88" width="480" height="48" fill="url(#rbHaze)" pointer-events="none"/><!--rbcut-->
@@ -1702,11 +1753,11 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
  ${[[244,140],[268,151],[288,165],[296,182],[310,203]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.4" ry="1.2" fill="${S(C.rock,-.18)}"/>`).join('')}
  ${ice?rbIceH(night,ice,reflect):`<path d="${RB_RIVER}" fill="url(#rbWat)"/><path d="M201 130 Q206 160 214 177 T228 225" stroke="${S(C.w2,-.15)}" stroke-width="34" opacity=".25" fill="none" clip-path="url(#rbRC)"/>${reflect}
  ${ice?'':`<path class="rbfoam" d="M188 129 C176 150 168 160 156 178 C146 196 144 212 138 225" stroke="#fff" stroke-width="1.3" fill="none" opacity=".55" transform="translate(1.4,0)"/><path class="rbfoam" style="animation-delay:-3s" d="M214 129 C246 146 282 156 282 172 C282 188 300 206 322 225" stroke="#fff" stroke-width="1.3" fill="none" opacity=".5" transform="translate(-1.6,0)"/>`}
- <g stroke="#fff" stroke-linecap="round" stroke-width=".8">${shimmer}</g>${pads}${ducks}`}${reeds}${stones}${tufts}
+ <g stroke="#fff" stroke-linecap="round" stroke-width=".8">${shimmer}</g>${pads}${ducks}`}
  ${snowCap?`<path d="M0 140 Q80 132 170 140 L188 129 C176 150 168 160 156 178 C146 196 144 212 138 225 H0Z" fill="#fff" opacity="${snowCap}"/><path d="M216 129 C246 146 282 156 282 172 C282 188 300 206 322 225 H400 V134 Q300 128 216 129Z" fill="#fff" opacity="${snowCap}"/>`:''}
- ${pier}${bush(300,150,.8)}${bush(340,170,1)}${flowers}
- ${rbPath(C)}${bigL}${bigR}${lodgeF}${bush(104,160,.9)}${rbProps(C,ice,night||dusk)}${rbSign()}${flies}`
- +`${ice==='pre'?'<g id="rbDrill"></g>':''}${ice==='game'?'<g id="rbPuck"><ellipse rx="1.9" ry=".9" fill="#111"/><ellipse cy="-.3" rx="1.9" ry=".6" fill="#333"/></g>':''}<g id="rbOppL"></g><g id="rbFrogs"></g><g id="rbFx2"></g>${rbFg(C)}${fog}${flash}${C.k==='day'?'':`<rect x="-80" y="-700" width="560" height="1400" fill="${C.k==='dawn'?'#ff9a5c':dusk?'#8a4fc0':'#0b1440'}" opacity="${C.k==='dawn'?.08:dusk?.1:.16}" pointer-events="none"/>`}`;
+ ${pier}${bush(340,170,1)}
+ ${rbPath(C)}${bigL}${bigR}${lodgeF}${rbSign()}${flies}`
+ +`${ice==='pre'?'<g id="rbDrill"></g>':''}${ice==='game'?'<g id="rbPuck"><ellipse rx="1.9" ry=".9" fill="#111"/><ellipse cy="-.3" rx="1.9" ry=".6" fill="#333"/></g>':''}<g id="rbOppL"></g><g id="rbFrogs"></g><g id="rbFx2"></g>${fog}${flash}${C.k==='day'?'':`<rect x="-80" y="-700" width="560" height="1400" fill="${C.k==='dawn'?'#ff9a5c':dusk?'#8a4fc0':'#0b1440'}" opacity="${C.k==='dawn'?.08:dusk?.1:.16}" pointer-events="none"/>`}`;
  const cut=all.indexOf('<!--rbcut-->');RB.bgH=all.slice(0,cut);return all.slice(cut)}
 // ---------- frogs ----------
 // ---------- lived-in: path, woodpile, mailbox, practice net, canoe, fishing rod, fire pit; wildlife; blurry foreground for depth ----------
@@ -1839,8 +1890,9 @@ function rbAct(a){const p=a.pid?{id:a.pid,n:a.pid}:byEid()[a.eid];if(!p)return;c
 function rbDrill(field){RB.dr=RB.dr||{};const now=Date.now();
  for(const side of ['me','opp']){const sk=field.filter(S=>(S.o?'opp':'me')===side);if(!sk.length)continue;const D=RB.dr[side]||(RB.dr[side]={q:[],t:0,cur:null});
   const ids=sk.map(S=>S.F.id),by=Object.fromEntries(sk.map(S=>[S.F.id,S]));D.q=D.q.filter(id=>ids.includes(id)&&id!==D.cur).concat(ids.filter(id=>!D.q.includes(id)&&id!==D.cur));
-  const me=side==='me',[nx,ny]=me?RB_NET.near:RB_NET.far,ly=me?190:165,sy=me?205:152,s_=rbScale(ly),x0=rbL(ly)+16,step=13*s_*(me?1:1.25);
-  const st2=(me?27:31)*s_;D.q.forEach((id,k)=>{const S=by[id];if(!S)return;const r=Math.floor(k/3),x=x0+(k%3)*st2+(r%2?st2/2:0),y=ly+r*(me?11:-10)*s_;if(Math.abs(S.F.x-x)+Math.abs(S.F.y-y)>.5)rbSkMove(S,x,y,1800,'cubic-bezier(.4,0,.2,1)')});
+  const me=side==='me',[nx,ny]=me?RB_NET.near:RB_NET.far,ly=me?182:160,sy=me?205:152,s_=rbScale(ly);
+  // one tidy line across the ice (Dec 19), a second row only when the first is full
+  const st2=(me?24:31)*s_,lo=rbL(ly)+10*s_,hi=rbR(ly)-14*s_,per=Math.max(1,Math.floor((hi-lo)/st2)+1);D.q.forEach((id,k)=>{const S=by[id];if(!S)return;const r=Math.floor(k/per),x=lo+(k%per)*st2+(r%2?st2/2:0),y=ly+r*(me?-12:12)*s_;if(Math.abs(S.F.x-x)+Math.abs(S.F.y-y)>.5)rbSkMove(S,x,y,1800,'cubic-bezier(.4,0,.2,1)')});
   D.t++;if(side==='me')RB.drT=(RB.drT||0)+1;const both=field.some(S=>S.o)&&field.some(S=>!S.o),turn=both?(Math.floor((RB.drT||0)/4)%2?'opp':'me'):side;if(D.cur||((RB.drT||0)%4)!==0||turn!==side)continue;const id=D.q.shift();if(!id)continue;const S=by[id];D.cur=id;
   const tx=nx-14*rbScale(sy)+Math.random()*8*rbScale(sy);rbSkMove(S,tx,sy,1500,'cubic-bezier(.4,0,.2,1)');
   setTimeout(()=>{if(!S.F.el?.isConnected){D.cur=null;return}const sc=rbScale(sy),px=S.F.x+(S.o?-10:9)*sc,py=S.F.y+8*sc;rbShot(px,py,side==='me'?'near':'far');
@@ -1857,7 +1909,11 @@ function rbRinkSpot(self,near){const r=(a,b)=>a+Math.random()*(b-a),sk=rbSkaters
  for(let a=0;a<50;a++){let y=r(150,212);if(near)y=Math.max(150,Math.min(212,near[1]+r(-22,22)));const lo=rbL(y)+12,hi=rbR(y)-12;let x=near?Math.max(lo,Math.min(hi,near[0]+r(-38,38))):r(lo,hi);
   let m=9;for(const S of sk){const s_=(rbScale(y)+rbScale(S.F.y))/2,d=Math.hypot((x-S.F.x)/(22*s_),(y-S.F.y)/(14*s_));if(d<m)m=d}if(m>bs){bs=m;best=[x,y]}if(m>=1.2)break}return best||rbMid(.5)}
 function rbGoalieSpot(mine){const [x,y]=mine?RB_NET.near:RB_NET.far;return mine?[x+1,y-19]:[x,y+9]}
-function rbSkaters(){const a=[],pre=RB.ice==='pre';for(const F of Object.values(RB.frogs))if(F.el&&!F.busy&&(F.k==='swim'||(pre&&F.k==='wait')))a.push({F,o:0,g:byId[F.id]?.pos==='G'});for(const O of Object.values(RB.ofr||{}))if(O.el&&(O.it?.k==='in'||(pre&&O.it?.k==='pre')))a.push({F:O,o:1,g:O.it.p.pos==='G'});return a}
+// Dec 19 declutter (Nolan: "looks kinda like slop"): only players whose game is up next warm up on the pond; the rest wait in the Lodge
+function rbWarmSet(list){const now=Date.now(),w=[];for(const p of list){const s=rbState(p);if(s.k==='wait'){const t=s.t?Date.parse(s.t):NaN;w.push({p,t:isNaN(t)?Infinity:t})}}if(!w.length)return new Set();w.sort((a,b)=>a.t-b.t||(b.p.proj||0)-(a.p.proj||0));
+ const lim=Math.max(now+90*6e4,w[0].t+6e4),soon=w.filter(x=>x.t<=lim),G=soon.filter(x=>x.p.pos==='G').slice(0,2),S=soon.filter(x=>x.p.pos!=='G').slice(0,7);return new Set([...G,...S].map(x=>x.p.id))}
+const rbWarm=id=>!RB.warm||RB.warm.has(id);
+function rbSkaters(){const a=[],pre=RB.ice==='pre';for(const F of Object.values(RB.frogs))if(F.el&&!F.busy&&(F.k==='swim'||(pre&&F.k==='wait'&&rbWarm(F.id))))a.push({F,o:0,g:byId[F.id]?.pos==='G'});for(const O of Object.values(RB.ofr||{}))if(O.el&&(O.it?.k==='in'||(pre&&O.it?.k==='pre')))a.push({F:O,o:1,g:O.it.p.pos==='G'});return a}
 function rbSkMove(S,x,y,ms,ez){const F=S.F,sc=rbScale(y)*(S.o?1.32:1);if(!S.o){const b=F.el.querySelector('.rbbody');if(b)b.setAttribute('transform',x<F.x-2?'scale(-1,1)':x>F.x+2?'':b.getAttribute('transform')||'')}
  const dur=ms||1300,first=!F.el.style.transform||F.x==null;clearTimeout(F.animWalkT);F.el.classList.add('rbwalk');F.animWalkT=setTimeout(()=>F.el?.classList.remove('rbwalk'),dur+120);F.x=x;F.y=y;F.el.style.transition=first?'none':`transform ${dur}ms ${ez||'cubic-bezier(.45,.05,.3,1)'}`;F.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)})`;F.el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${sc.toFixed(3)})`)}
 function rbPuckTo(x,y,ms){const p=$('rbPuck');if(!p)return;RB.px=x;RB.py=y;p.style.transition=ms&&p.style.transform?`transform ${ms}ms cubic-bezier(.45,.05,.3,1)`:'none';p.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${rbScale(y).toFixed(3)})`}
@@ -1959,8 +2015,9 @@ function renderRB0(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked(
  const mine=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg),L=$('rbFrogs'),now=new Set(mine.map(p=>p.id)),cnt={},TD=ymd(new Date());RB.bed=rbBedtime();if(RB.Gd!==TD){RB.Gd=TD;RB.G={};RB.ht={};RB.OG={}}
  // roster changes since this phone last looked: new frogs hop in, dropped frogs wave and hop away
  const live=!!ROSTER_TS,prev=live?(ui.rbIds||null):null,names=ui.rbNames||{},added=prev?mine.filter(p=>!prev.includes(p.id)):[],gone=prev?prev.filter(id=>!now.has(id)):[];
+ RB.warm=rbWarmSet(mine);
  for(const p of mine){const st=rbState(p),i=cnt[st.k]=(cnt[st.k]||0)+1;let F=RB.frogs[p.id];
-  if(st.k==='rest'||st.k==='hurt'){if(F?.el)F.el.remove();const nw=added.some(a=>a.id===p.id)&&!F?.came;RB.frogs[p.id]={...(F||{}),id:p.id,k:st.k,st,el:null,home:0,busy:0,sk:'',came:F?.came||nw};if(nw)rbGMQ({t:'in',name:p.n});continue}const sk=JSON.stringify([st.k,st.pts!=null?f1(st.pts):null]);
+  if(st.k==='rest'||st.k==='hurt'||(st.k==='wait'&&!rbWarm(p.id))){if(F?.el)F.el.remove();const nw=added.some(a=>a.id===p.id)&&!F?.came;RB.frogs[p.id]={...(F||{}),id:p.id,k:st.k,st,el:null,home:0,busy:0,sk:'',came:F?.came||nw};if(nw)rbGMQ({t:'in',name:p.n});continue}const sk=JSON.stringify([st.k,st.pts!=null?f1(st.pts):null]);
   if(!F||!F.el||F.sk!==sk){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbf');g.dataset.rbf=p.id;g.innerHTML=`<title>${esc(p.n)}</title>`+rbFrogSVG(p,st);
    const keep=F&&F.el&&(F.k===st.k||(st.k==='done'&&!F.home));const [x,y]=keep?[F.x,F.y]:rbSpot(st.k,i-1,mine.length,p.id);const wasIn=!!F?.home&&!!F?.el?.classList.contains('inside');
    if(F?.el)F.el.remove();F={...(F||{}),id:p.id,k:st.k,st,sk,el:g};RB.frogs[p.id]=F;L.appendChild(g);
@@ -1974,8 +2031,8 @@ function renderRB0(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked(
  for(const id of gone)if(!bye.has(id)&&names[id]&&!document.querySelector(`[data-rbf="${CSS.escape(id)}"]`)){/* dropped while the app was closed: show a quick goodbye frog */
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbf');g.innerHTML=rbFrogSVG({n:names[id],t:'',pos:'F'},{k:'rest'});L.appendChild(g);const F={id,el:g,x:0,y:0};const [sx,sy]=rbSpot('rest',0,0,id);rbPlace(F,sx,sy,false);setTimeout(()=>rbLeave(F,names[id]),600)}
  if(live){ui.rbIds=[...now];ui.rbNames=Object.fromEntries(mine.map(p=>[p.id,p.n]));try{localStorage.setItem(KEY,JSON.stringify(ui))}catch(e){}}else for(const id in RB.frogs)if(!now.has(id)){RB.frogs[id].el?.remove();delete RB.frogs[id]}
- const n=k=>mine.filter(p=>RB.frogs[p.id]?.k===k).length,sw=n('swim'),wt=n('wait'),dn=n('done');
- $('rbC').textContent=(W?`${W.t}° ${RB_WXW[W.k]} · `:'')+(RB.ice==='pre'?`Rink’s set up: ${pl(wt,'Frog')} warming up${(()=>{const t=Object.values(RB.frogs).filter(F=>F.k==='wait'&&F.st?.t).map(F=>Date.parse(F.st.t)).filter(x=>x>Date.now()-6e4).sort((x,y)=>x-y)[0];return t?' · first puck drop '+new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''})()}`:RB.ice==='game'?`Pond hockey: ${sw?pl(sw,'Frog')+' on the ice':(rbAb(gnSides().opp)||'Opponent')+' skating'}${wt?` · ${wt} warming up`:''}${dn?` · ${dn} in the cabin`:''}`:sw?`${sw} in the water now`:wt?`${wt} warming up for tonight${dn?` · ${dn} in the cabin`:''}`:RB.bed?'Lights out. Everyone’s in the cabin':dn?`${dn} back in the cabin after tonight’s games`:`Everyone’s hanging out on the bank`);
+ const n=k=>mine.filter(p=>RB.frogs[p.id]?.k===k).length,sw=n('swim'),wt0=n('wait'),wt=mine.filter(p=>RB.frogs[p.id]?.k==='wait'&&rbWarm(p.id)).length,wl=wt0-wt,dn=n('done');
+ $('rbC').textContent=(W?`${W.t}° ${RB_WXW[W.k]} · `:'')+(RB.ice==='pre'?`Rink’s set up: ${pl(wt,'Frog')} warming up${wl?` · ${wl} more in the Lodge`:''}${(()=>{const t=Object.values(RB.frogs).filter(F=>F.k==='wait'&&F.st?.t).map(F=>Date.parse(F.st.t)).filter(x=>x>Date.now()-6e4).sort((x,y)=>x-y)[0];return t?' · first puck drop '+new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''})()}`:RB.ice==='game'?`Pond hockey: ${sw?pl(sw,'Frog')+' on the ice':(rbAb(gnSides().opp)||'Opponent')+' skating'}${wt?` · ${wt} warming up`:''}${dn?` · ${dn} in the Lodge`:''}`:sw?`${sw} in the water now`:wt?`${wt} warming up for tonight${dn?` · ${dn} in the cabin`:''}`:RB.bed?'Lights out. Everyone’s in the cabin':dn?`${dn} back in the cabin after tonight’s games`:`Everyone’s hanging out on the bank`);
  {const gt=mine.filter(p=>RB.frogs[p.id]?.k==='gtd').length;if(gt&&$('rbC'))$('rbC').textContent+=` · ${pl(gt,'game-time call')}`}
  RB.init=1;rbDyn();try{rbGMEnsure();}catch(x){console.error(x)}rbSort();rbStart();try{rbCrewCheck()}catch(x){console.error(x)}if(RB.ice==='game'&&$('rbPuck')&&RB.px==null){const [cx,cy]=rbMid(.5);rbPuckTo(cx,cy,0)}else if($('rbPuck')&&RB.px!=null)rbPuckTo(RB.px,RB.py,0)}
 // ---------- home time: a frog whose game is final walks the path to the cabin and goes inside; late at night (games over) everyone heads in; in the morning they come back out ----------
@@ -2155,8 +2212,8 @@ function rbLodge(C,W,ice){const dim=rbBedtime(),key='lodge|'+C.k+'|'+(rbXmas()?1
   RB.built=key;RB.init=0;RB.okey='';RB.ofr={};for(const id in RB.frogs){const F=RB.frogs[id];F.el=null;F.home=0;F.busy=0;F.act=0}if(RB.gm)RB.gm.el=null;setTimeout(rbCamApply,0)}
  RB.bed=dim;const mine=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg),L=$('rbFrogs'),now=new Set(mine.map(p=>p.id));
  const live=!!ROSTER_TS,prev=live?(ui.rbIds||null):null,names=ui.rbNames||{},added=prev?mine.filter(p=>!prev.includes(p.id)):[],gone=prev?prev.filter(id=>!now.has(id)):[];
- let nAw=0,nSl=0,nHu=0,nOut=0;const out=[];
- for(const p of mine){const st=rbState(p),cat=st.k==='swim'||(st.k==='wait'&&ice==='pre')?'out':st.k==='hurt'?'hurt':(dim&&(st.k==='rest'||st.k==='done'))?'bed':'awake';let F=RB.frogs[p.id]||(RB.frogs[p.id]={id:p.id});F.k=st.k;F.st=st;
+ let nAw=0,nSl=0,nHu=0,nOut=0;const out=[];RB.warm=rbWarmSet(mine);
+ for(const p of mine){const st=rbState(p),cat=st.k==='swim'||(st.k==='wait'&&rbWarm(p.id)&&(ice==='pre'||ice==='game'))?'out':st.k==='hurt'?'hurt':(dim&&(st.k==='rest'||st.k==='done'))?'bed':'awake';let F=RB.frogs[p.id]||(RB.frogs[p.id]={id:p.id});F.k=st.k;F.st=st;
   if(cat==='out'){F.out=1;if(F.el){F.el.remove();F.el=null}nOut++;out.push(p);continue}F.out=0;
   const slot=F.busy&&F.el?RB.lgSlot?.[p.id]:lgSlotFor(p.id,cat);if(!slot)continue;const lb=slot[0]==='b'||cat==='bed',sk=JSON.stringify([st.k,st.pts!=null?f1(st.pts):null,slot[0],lb?1:0,slot[0]==='b'&&+slot.slice(1)>=9?1:0]);
   if(!F.el||F.sk!==sk){const old=F.el,ox=F.x,oy=F.y,g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbf');g.dataset.rbf=p.id;
@@ -3866,7 +3923,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797693010';
+const BUILD='1797695901';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -4290,6 +4347,7 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 </style>
 <style>
 .sdw{margin:0;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
+.ap{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-size:14px}.apd{font-weight:700;font-size:13px;color:var(--mute)}.apb small{color:var(--mute);font-size:12.5px}.apg{font-weight:700;color:var(--good,#1a8f4c);font-variant-numeric:tabular-nums}
 .nwg{margin:0 10px 4px;font-size:13px}.nwg>div{display:grid;grid-template-columns:76px repeat(7,1fr);align-items:center;border-bottom:1px solid var(--line)}.nwg>div>span{padding:7px 0;text-align:center;font-variant-numeric:tabular-nums}.nwg>div>span:first-child{text-align:left;color:var(--mute);font-size:12px}.nwg .h span{font-weight:600;font-size:12px}.nwg .h small{display:block;color:var(--mute);font-weight:400;font-size:11px}.nwg .off{color:var(--mute);opacity:.45}.nwg .o span:not(:first-child){font-weight:600}.nwg .hi{color:var(--good,#1a8f4c)}
 .sdq{padding:9px 14px;border-bottom:1px solid var(--line);font-size:14px}.sdq small{color:var(--mute);font-size:12.5px}
 .sdl{grid-template-columns:1fr;text-align:left}
