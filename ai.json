@@ -1856,21 +1856,282 @@
  },
  "news": [
   {
+   "team": "DAL",
+   "player": "Mikko Rantanen",
+   "date": "Dec 20",
+   "text": "Left Saturday's loss in Winnipeg after 9:36 with an upper-body injury. Mike Heika says he's unlikely to play Sunday's rematch; Dallas is down to 11 healthy forwards.",
+   "source": "Mike Heika (Stars) via RotoWire",
+   "url": "https://www.espn.com/nhl/player/_/id/3899938",
+   "impact": "down"
+  },
+  {
+   "team": "EDM",
+   "player": "Connor McDavid",
+   "date": "Dec 20",
+   "text": "Scored the OT winner vs Utah for his 1,300th career point in game 832, third-fastest ever. Point streak is now 14 games (25 points).",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/3895074",
+   "impact": "up"
+  },
+  {
+   "team": "EDM",
+   "player": "Evan Bouchard",
+   "date": "Dec 20",
+   "text": "Power-play goal Saturday ended his December goal drought; five-game point streak, 55 points, third in the NHL.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4352722",
+   "impact": "up"
+  },
+  {
+   "team": "EDM",
+   "player": "Tristan Jarry",
+   "date": "Dec 20",
+   "text": "18 saves and an assist on the OT winner vs Utah. Still Edmonton's No. 2 behind Devon Levi; 8-2-4, .910 this season.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/3042020",
+   "impact": "watch"
+  },
+  {
+   "team": "TBL",
+   "player": "Nikita Kucherov",
+   "date": "Dec 20",
+   "text": "Two goals and an assist in a 5-1 win at Toronto; Victor Hedman also scored twice as the Leafs lost a fourth straight.",
+   "source": "ESPN recap",
+   "url": "http://www.espn.com/nhl/recap?gameId=401892964",
+   "impact": "up"
+  },
+  {
+   "team": "STL",
+   "player": "Dylan Holloway",
+   "date": "Dec 20",
+   "text": "A fluky deflection with 3:10 left stood as the winner in St. Louis' 5-2 win in Washington.",
+   "source": "ESPN recap",
+   "url": "http://www.espn.com/nhl/recap?gameId=401892965",
+   "impact": "up"
+  },
+  {
+   "team": "MTL",
+   "player": "Dylan Larkin",
+   "date": "Dec 20",
+   "text": "Scored 36 seconds into OT and Jacob Fowler stopped 42 shots as Montreal won in Minnesota for the first time in 15 years.",
+   "source": "ESPN recap",
+   "url": "http://www.espn.com/nhl/recap?gameId=401892967",
+   "impact": "up"
+  },
+  {
+   "team": "CBJ",
+   "player": "Kent Johnson",
+   "date": "Dec 20",
+   "text": "Columbus scored four in the third to erase a deficit, then Johnson won the shootout 6-5 over the Kings.",
+   "source": "ESPN recap",
+   "url": "http://www.espn.com/nhl/recap?gameId=401892966",
+   "impact": "up"
+  },
+  {
+   "team": "WPG",
+   "player": "Alex Iafallo",
+   "date": "Dec 20",
+   "text": "A goal and an assist led Winnipeg past Dallas 4-2 on Saturday night.",
+   "source": "ESPN recap",
+   "url": "http://www.espn.com/nhl/recap?gameId=401892968",
+   "impact": "watch"
+  },
+  {
+   "team": "NJD",
+   "player": "Luke Hughes",
+   "date": "Dec 19",
+   "text": "Goal plus a power-play assist in a 5-2 win over Boston; he set up Nico Hischier's go-ahead goal.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4874719",
+   "impact": "up"
+  },
+  {
+   "team": "NJD",
+   "player": "Arseny Gritsyuk",
+   "date": "Dec 19",
+   "text": "One goal and two assists (one on the power play) in the 5-2 win over the Bruins.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4915855",
+   "impact": "up"
+  },
+  {
+   "team": "NJD",
+   "player": "Timo Meier",
+   "date": "Dec 19",
+   "text": "Two assists Saturday; four multi-point games in his last six.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/3899978",
+   "impact": "up"
+  },
+  {
+   "team": "FLA",
+   "player": "Matthew Tkachuk",
+   "date": "Dec 19",
+   "text": "Back from an upper-body injury and scored with an assist against his old team as Florida beat Calgary 4-1.",
+   "source": "ESPN recap",
+   "url": "http://www.espn.com/nhl/recap?gameId=401892962",
+   "impact": "up"
+  },
+  {
+   "team": "MIN",
+   "player": "Kirill Kaprizov",
+   "date": "Dec 19",
+   "text": "Activated from injured reserve after missing three games (lower body); expected back on the top line and PP1.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/3942335",
+   "impact": "up"
+  },
+  {
+   "team": "NYR",
+   "player": "Pavel Dorofeyev",
+   "date": "Dec 19",
+   "text": "Taken off IR and practiced on the second line and PP2; a game-time call Sunday vs the Islanders per Vince Mercogliano.",
+   "source": "Vince Z. Mercogliano (The Athletic) via RotoWire",
+   "url": "https://www.espn.com/nhl/player/_/id/4587588",
+   "impact": "up"
+  },
+  {
+   "team": "UTA",
+   "player": "Logan Cooley",
+   "date": "Dec 19",
+   "text": "Missed Saturday in Edmonton with a lower-body injury; unclear if he plays Monday vs Vancouver.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/5080143",
+   "impact": "down"
+  },
+  {
+   "team": "TBL",
+   "player": "Andrei Vasilevskiy",
+   "date": "Dec 19",
+   "text": "Upper-body, day-to-day; not expected on the two-game road trip. Tampa will check him before Tuesday vs St. Louis.",
+   "source": "Gabby Shirley (Lightning) via RotoWire",
+   "url": "https://www.espn.com/nhl/player/_/id/2976847",
+   "impact": "down"
+  },
+  {
+   "team": "WSH",
+   "player": "Boone Jenner",
+   "date": "Dec 19",
+   "text": "Put on IR after finger surgery; the 3-4 week timeline stands. Ivan Miroshnichenko could get a regular spot.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/2563054",
+   "impact": "down"
+  },
+  {
+   "team": "VAN",
+   "player": "Jake DeBrusk",
+   "date": "Dec 19",
+   "text": "Now week-to-week with an upper-body injury per Sportsnet; still on IR.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/3900240",
+   "impact": "down"
+  },
+  {
+   "team": "CHI",
+   "player": "Patrick Kane",
+   "date": "Dec 19",
+   "text": "Doubtful for Sunday vs Ottawa (lower body); would be his 11th straight missed game.",
+   "source": "Ben Pope (Chicago Sun-Times) via RotoWire",
+   "url": "https://www.espn.com/nhl/player/_/id/3735",
+   "impact": "down"
+  },
+  {
+   "team": "CHI",
+   "player": "Bowen Byram",
+   "date": "Dec 19",
+   "text": "Still no timeline; misses a 29th straight game Sunday. Chicago doesn't believe he's had a setback.",
+   "source": "Ben Pope (Chicago Sun-Times) via RotoWire",
+   "url": "https://www.espn.com/nhl/player/_/id/4565225",
+   "impact": "down"
+  },
+  {
+   "team": "CHI",
+   "player": "Spencer Knight",
+   "date": "Dec 19",
+   "text": "Missed Saturday's practice with an illness; Drew Commesso may start again Sunday vs Ottawa.",
+   "source": "Ben Pope (Chicago Sun-Times) via RotoWire",
+   "url": "https://www.espn.com/nhl/player/_/id/4565234",
+   "impact": "down"
+  },
+  {
+   "team": "COL",
+   "player": "Mackenzie Blackwood",
+   "date": "Dec 18",
+   "text": "Had an ankle procedure and is expected to miss several weeks, likely into the new year.",
+   "source": "TSN",
+   "url": "https://www.tsn.ca/nhl/article/avs-goalie-blackwood-has-ankle-procedure-out-several-weeks/",
+   "impact": "down"
+  },
+  {
+   "team": "COL",
+   "player": "Ilya Nabokov",
+   "date": "Dec 19",
+   "text": "Gets the home start Sunday vs Seattle per Evan Rawal; 2-2-0 with Colorado so far.",
+   "source": "Evan Rawal (Denver Gazette) via RotoWire",
+   "url": "https://www.espn.com/nhl/player/_/id/5216913",
+   "impact": "watch"
+  },
+  {
    "team": "BUF",
    "player": "Zach Benson",
-   "date": "Dec 18",
-   "text": "Benson scored in overtime as Buffalo beat Montreal 4-3, the Sabres' fourth straight win.",
-   "source": "ESPN recap",
-   "url": "http://www.espn.com/nhl/recap?gameId=401892954",
+   "date": "Dec 19",
+   "text": "OT winner 13 seconds in plus an assist in a 4-3 win over Montreal; 35 points in 33 games.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/5149186",
+   "impact": "up"
+  },
+  {
+   "team": "BUF",
+   "player": "Rasmus Dahlin",
+   "date": "Dec 19",
+   "text": "Three assists Friday; nine points in a five-game streak and 16 in his last 12.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4294163",
+   "impact": "up"
+  },
+  {
+   "team": "PIT",
+   "player": "Erik Karlsson",
+   "date": "Dec 19",
+   "text": "Two goals, including the OT winner, and an assist in a 5-4 win over Seattle.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/5164",
+   "impact": "up"
+  },
+  {
+   "team": "COL",
+   "player": "Cale Makar",
+   "date": "Dec 19",
+   "text": "Power-play goal with 17 seconds left in regulation ended a seven-game goal drought in a 4-3 OT loss to Carolina.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4233563",
    "impact": "up"
   },
   {
    "team": "CAR",
    "player": "Pyotr Kochetkov",
-   "date": "Dec 18",
-   "text": "Kochetkov got the road start in Colorado; Shayne Gostisbehere won it late in overtime, 4-3 Carolina.",
-   "source": "ESPN recap",
-   "url": "http://www.espn.com/nhl/recap?gameId=401892959",
+   "date": "Dec 19",
+   "text": "Allowed three on 35 shots but won 4-3 in OT over Colorado; only the fifth time in 21 games he's given up three or more.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4565259",
+   "impact": "watch"
+  },
+  {
+   "team": "NYI",
+   "player": "Matthew Schaefer",
+   "date": "Dec 19",
+   "text": "Two power-play assists and five shots in an OT win over Vegas; five assists in his last three games.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/5291933",
+   "impact": "up"
+  },
+  {
+   "team": "SEA",
+   "player": "Matty Beniers",
+   "date": "Dec 19",
+   "text": "Goal and two assists Friday; three goals and eight points in his last three on the Eberle-Kakko top line.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4781552",
    "impact": "up"
   },
   {
@@ -1890,33 +2151,6 @@
    "source": "RotoWire via ESPN",
    "url": "https://www.espn.com/nhl/player/_/id/3988803",
    "impact": "watch"
-  },
-  {
-   "team": "COL",
-   "player": "Mackenzie Blackwood",
-   "date": "Dec 18",
-   "text": "Blackwood had an ankle procedure Friday and is expected to miss multiple more weeks, per Jesse Montano of Altitude Sports Radio.",
-   "source": "RotoWire via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/3904177",
-   "impact": "down"
-  },
-  {
-   "team": "WSH",
-   "player": "Boone Jenner",
-   "date": "Dec 18",
-   "text": "The Capitals say Jenner needs 3-4 weeks after surgery to repair a fractured finger.",
-   "source": "RotoWire via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/2563054",
-   "impact": "down"
-  },
-  {
-   "team": "TBL",
-   "player": "Andrei Vasilevskiy",
-   "date": "Dec 18",
-   "text": "Vasilevskiy (undisclosed) is expected back in net Saturday against Toronto, per NHL.com.",
-   "source": "RotoWire via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/2976847",
-   "impact": "up"
   },
   {
    "team": "LAK",
@@ -1964,15 +2198,6 @@
    "impact": "up"
   },
   {
-   "team": "CHI",
-   "player": "Bowen Byram",
-   "date": "Dec 18",
-   "text": "Byram (upper body) did not play Friday against Ottawa in Germany, per Scott Powers of The Athletic.",
-   "source": "RotoWire via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/4565225",
-   "impact": "down"
-  },
-  {
    "team": "MTL",
    "player": "Ivan Demidov",
    "date": "Dec 17",
@@ -2009,210 +2234,12 @@
    "impact": "watch"
   },
   {
-   "team": "PIT",
-   "player": "Erik Karlsson",
-   "date": "Dec 18",
-   "text": "Karlsson scored twice, including the overtime winner, in a 5-4 win over Seattle.",
-   "source": "ESPN recap",
-   "url": "http://www.espn.com/nhl/recap?gameId=401892957",
-   "impact": "up"
-  },
-  {
    "team": "NSH",
    "player": "Filip Forsberg",
    "date": "Dec 18",
    "text": "Forsberg broke a second-period tie in Nashville's 5-1 win over the Rangers.",
    "source": "ESPN recap",
    "url": "http://www.espn.com/nhl/recap?gameId=401892955",
-   "impact": "up"
-  },
-  {
-   "team": "UTA",
-   "player": "Mikhail Sergachev",
-   "date": "Dec 17",
-   "text": "Activated off injured reserve before Thursday's game vs. Carolina after skating in a regular jersey. Should slot back into a top-four role and the power play.",
-   "source": "Cole Bagley, KSL Sports via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/4024868",
-   "impact": "up"
-  },
-  {
-   "team": "STL",
-   "player": "Robert Thomas",
-   "date": "Dec 17",
-   "text": "Played through his lower-body issue Thursday in Boston after being a game-time call, and was moved onto the top power-play unit.",
-   "source": "Jeremy Rutherford, The Athletic",
-   "url": "https://www.espn.com/nhl/player/_/id/4233637",
-   "impact": "up"
-  },
-  {
-   "team": "BOS",
-   "player": "David Pastrnak",
-   "date": "Dec 17",
-   "text": "Came off injured reserve and returned Thursday against St. Louis after missing four games with a lower-body injury.",
-   "source": "NHL media site via RotoWire via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/3114778",
-   "impact": "up"
-  },
-  {
-   "team": "TBL",
-   "player": "Nikita Kucherov",
-   "date": "Dec 17",
-   "text": "Cleared to return Thursday against Calgary after missing seven games with an upper-body injury; fully took part in the morning skate.",
-   "source": "Benjamin Pierce, Lightning official site",
-   "url": "https://www.espn.com/nhl/player/_/id/2563060",
-   "impact": "up"
-  },
-  {
-   "team": "CGY",
-   "player": "Jonathan Huberdeau",
-   "date": "Dec 17",
-   "text": "Said after the morning skate he'd play Thursday vs. Tampa despite an upper-body injury suffered in his season debut.",
-   "source": "Eric Francis, Sportsnet",
-   "url": "https://www.espn.com/nhl/player/_/id/2562606",
-   "impact": "watch"
-  },
-  {
-   "team": "STL",
-   "player": "Dylan Holloway",
-   "date": "Dec 17",
-   "text": "Dropped from the top line to the third line in Thursday's lineup in Boston; also off the top power-play group.",
-   "source": "Jeremy Rutherford, The Athletic",
-   "url": "https://x.com/jprutherford/status/2133707791068237921",
-   "impact": "down"
-  },
-  {
-   "team": "TOR",
-   "player": "Kirill Marchenko",
-   "date": "Dec 17",
-   "text": "Bumped up to Toronto's top line, while William Nylander slid to the third line and Gavin McKenna moved up to the second.",
-   "source": "David Alter",
-   "url": "https://x.com/davidalter/status/2133715778150998499",
-   "impact": "up"
-  },
-  {
-   "team": "STL",
-   "player": "Mason McTavish",
-   "date": "Dec 17",
-   "text": "Scored twice as the Blues snapped a four-game skid with a 5-3 win over Boston.",
-   "source": "ESPN recap",
-   "url": "http://www.espn.com/nhl/recap?gameId=401892946",
-   "impact": "up"
-  },
-  {
-   "team": "DET",
-   "player": "Alex DeBrincat",
-   "date": "Dec 17",
-   "text": "Scored early in Detroit's 4-1 win that ended Washington's five-game win streak.",
-   "source": "ESPN recap",
-   "url": "http://www.espn.com/nhl/recap?gameId=401892950",
-   "impact": "up"
-  },
-  {
-   "team": "NJD",
-   "player": "Nico Hischier",
-   "date": "Dec 17",
-   "text": "Scored again in New Jersey's 2-1 win over Toronto, keeping his torrid run going.",
-   "source": "ESPN recap",
-   "url": "http://www.espn.com/nhl/recap?gameId=401892948",
-   "impact": "up"
-  },
-  {
-   "team": "EDM",
-   "player": "Connor McDavid",
-   "date": "Dec 17",
-   "text": "McDavid and Leon Draisaitl each scored twice in a 5-1 rout of Dallas.",
-   "source": "ESPN recap",
-   "url": "http://www.espn.com/nhl/recap?gameId=401892952",
-   "impact": "up"
-  },
-  {
-   "team": "UTA",
-   "player": "Karel Vejmelka",
-   "date": "Dec 17",
-   "text": "Made 28 saves for his fourth shutout of the season in a 1-0 win over Carolina.",
-   "source": "ESPN recap",
-   "url": "http://www.espn.com/nhl/recap?gameId=401892953",
-   "impact": "up"
-  },
-  {
-   "team": "PHI",
-   "player": "Matvei Michkov",
-   "date": "Dec 16",
-   "text": "Scored in Wednesday's win over the Rangers and has five goals and two assists in his last seven games.",
-   "source": "RotoWire via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/5149170",
-   "impact": "up"
-  },
-  {
-   "team": "SJS",
-   "player": "Ivar Stenberg",
-   "date": "Dec 16",
-   "text": "Two assists, one on the power play, pushed his point streak to 11 games with three straight multi-point nights.",
-   "source": "RotoWire via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/5361709",
-   "impact": "up"
-  },
-  {
-   "team": "ANA",
-   "player": "Cutter Gauthier",
-   "date": "Dec 16",
-   "text": "Scored on eight shots Wednesday vs. Vancouver, his fourth straight game with a goal.",
-   "source": "RotoWire via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/5080145",
-   "impact": "up"
-  },
-  {
-   "team": "PHI",
-   "player": "Porter Martone",
-   "date": "Dec 16",
-   "text": "Back from illness with an assist, 11 PIM and five hits vs. the Rangers, though he's on the fourth line.",
-   "source": "RotoWire via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/5291941",
-   "impact": "watch"
-  },
-  {
-   "team": "CBJ",
-   "player": "",
-   "date": "Dec 17",
-   "text": "Coach Rick Bowness watched Thursday's overtime win from the press box because of an ongoing health issue.",
-   "source": "ESPN",
-   "url": "https://www.espn.com/nhl/story/_/id/50815800/ongoing-health-issue-keeps-blue-jackets-rick-bowness-away",
-   "impact": "watch"
-  },
-  {
-   "team": "MIN",
-   "player": "Quinn Hughes",
-   "date": "Dec 17",
-   "text": "ESPN's Greg Wyshynski looks at whether Minnesota can keep Hughes amid trade and contract questions.",
-   "source": "ESPN Wysh List",
-   "url": "https://www.espn.com/nhl/story/_/id/50803676/nhl-2026-27-quinn-hughes-minnesota-wild-trade-rumors-contract-future",
-   "impact": "watch"
-  },
-  {
-   "team": "ANA",
-   "player": "Beckett Sennecke",
-   "date": "Dec 16",
-   "text": "A power-play goal and an assist on three shots against the Canucks; he's rolling on Anaheim's top power play.",
-   "source": "RotoWire",
-   "url": "https://www.rotowire.com/hockey/headlines/beckett-sennecke-news-one-of-each-in-win-603933",
-   "impact": "up"
-  },
-  {
-   "team": "COL",
-   "player": "Nicolas Roy",
-   "date": "Dec 16",
-   "text": "First career hat trick in a 5-3 win over the Islanders while skating on Colorado's third line. Cale Makar added three assists in his 500th game.",
-   "source": "ESPN / AP",
-   "url": "http://www.espn.com/nhl/recap?gameId=401892943",
-   "impact": "up"
-  },
-  {
-   "team": "SJS",
-   "player": "Tyler Toffoli",
-   "date": "Dec 16",
-   "text": "Back from an illness, he scored on the power play and blocked three shots after being bumped onto the top unit.",
-   "source": "RotoWire",
-   "url": "https://www.rotowire.com/hockey/headlines/tyler-toffoli-news-scores-in-return-from-illness-603944",
    "impact": "up"
   }
  ],
@@ -2348,53 +2375,130 @@
  },
  "rumors": [
   {
-   "date": "Dec 10",
+   "date": "Dec 17",
    "players": [
     "Evgeni Malkin"
    ],
    "teams": [
     "PIT",
-    "MIN",
-    "FLA"
+    "MIN"
    ],
-   "headline": "Malkin trade talk grows as Penguins slide",
-   "text": "Friedman reported Malkin has bonus money tied to playoff success, giving him reason to want a contender, and he must file a three-team list by Jan. 15. Pittsburgh Hockey Now says Minnesota GM Bill Guerin is interested.",
-   "source": "Elliotte Friedman, Sportsnet 32 Thoughts (via The Hockey News Rumor Roundup)",
-   "url": "https://thehockeynews.com/news/latest-news/nhl-rumor-roundup-speculation-grows-around-penguins-stars",
+   "headline": "Malkin's trade-list deadline is Jan. 15",
+   "text": "Friedman reports Malkin has to give Pittsburgh a three-team list by Jan. 15 or lose his no-move protection. Minnesota, Florida and Dallas have been linked, and Daily Faceoff calls the Wild the team to watch.",
+   "source": "Elliotte Friedman (Sportsnet), via Bleacher Report",
+   "url": "https://bleacherreport.com/articles/25546014-buy-or-sell-latest-nhl-trade-rumors-quinn-hughes-erik-karlsson-and-more",
    "heat": "warm",
-   "fantasy": "On a contender he would likely drop to a second-line, second-unit role, trimming his points but adding plus/minus."
+   "fantasy": "A contender's second-line role at 40 would likely mean less power-play time than he gets in Pittsburgh."
   },
   {
-   "date": "Dec 10",
+   "date": "Dec 17",
    "players": [
     "Erik Karlsson"
    ],
    "teams": [
     "PIT",
+    "CAR",
     "OTT"
    ],
-   "headline": "Karlsson open to an Ottawa homecoming",
-   "text": "ESPN's Greg Wyshynski said he has reliable word Karlsson would be open to returning to Ottawa; the Senators would have more cap room by the deadline.",
-   "source": "Greg Wyshynski, ESPN (via The Hockey News)",
-   "url": "https://thehockeynews.com/news/latest-news/nhl-rumor-roundup-speculation-grows-around-penguins-stars",
+   "headline": "Karlsson admits a waiver ask could come",
+   "text": "Josh Yohe reported Karlsson acknowledged he could be asked to waive his no-move clause. Carolina (LeBrun) and an Ottawa homecoming have both come up.",
+   "source": "Josh Yohe (The Athletic), via Bleacher Report",
+   "url": "https://bleacherreport.com/articles/25546014-buy-or-sell-latest-nhl-trade-rumors-quinn-hughes-erik-karlsson-and-more",
    "heat": "warm",
-   "fantasy": "Ottawa already has Jake Sanderson on PP1, so Karlsson could lose top-unit time and some of his assist pace."
+   "fantasy": "Moving off Pittsburgh's PP1 to a deeper team could cut into his power-play points."
   },
   {
-   "date": "Dec 8",
+   "date": "Dec 17",
+   "players": [
+    "Bryan Rust",
+    "Rickard Rakell"
+   ],
+   "teams": [
+    "PIT",
+    "OTT"
+   ],
+   "headline": "Ottawa circles Pittsburgh's veteran wingers",
+   "text": "LeBrun named Rust and Rakell as Ottawa options for a top-six forward, and GM Steve Staios scouted the Penguins. Bleacher Report sees Rust as the likelier one to go.",
+   "source": "Pierre LeBrun (TSN) and Elliotte Friedman, via Bleacher Report",
+   "url": "https://bleacherreport.com/articles/25546014-buy-or-sell-latest-nhl-trade-rumors-quinn-hughes-erik-karlsson-and-more",
+   "heat": "warm",
+   "fantasy": "Rust would likely slide into a middle-six role in Ottawa with less power-play time than he has now."
+  },
+  {
+   "date": "Dec 17",
    "players": [
     "Sidney Crosby"
    ],
    "teams": [
-    "PIT",
+    "PIT"
+   ],
+   "headline": "Contenders ask about Crosby; nothing's happened",
+   "text": "LeBrun reported several contenders want to know if Crosby could be available by March 1, but no Dubas-Crosby conversation has taken place.",
+   "source": "Pierre LeBrun (TSN), via Bleacher Report",
+   "url": "https://bleacherreport.com/articles/25546014-buy-or-sell-latest-nhl-trade-rumors-quinn-hughes-erik-karlsson-and-more",
+   "heat": "cold",
+   "fantasy": "Very unlikely to move; no change to his value."
+  },
+  {
+   "date": "Dec 17",
+   "players": [
+    "Quinn Hughes",
+    "Pavel Zacha",
+    "Ryan O'Reilly",
+    "Mats Zuccarello"
+   ],
+   "teams": [
     "MIN"
    ],
-   "headline": "Contenders checking on Crosby availability",
-   "text": "LeBrun said several contenders want to know if Crosby will be available by March 1, but no talks have happened and his agent says he is in no rush. Chris Johnston sees a move as a very small chance, more likely in summer.",
-   "source": "Pierre LeBrun and Chris Johnston, TSN Insider Trading",
-   "url": "https://www.tsn.ca/nhl/article/insider-trading-nhls-position-on-expansion-has-changed-since-the-summer/",
-   "heat": "cold",
-   "fantasy": "A deal to a deep contender would surround him with better finishers, though he could lose some power-play touches."
+   "headline": "Wild hunt for secondary scoring",
+   "text": "The Athletic says Bill Guerin is laying groundwork to add scoring before March 1 and would be interested in Malkin or Crosby. Zacha, O'Reilly and Zuccarello are other names, but Minnesota needs to clear over $7M.",
+   "source": "Michael Russo and Joe Smith (The Athletic), via Bleacher Report",
+   "url": "https://bleacherreport.com/articles/25546014-buy-or-sell-latest-nhl-trade-rumors-quinn-hughes-erik-karlsson-and-more",
+   "heat": "warm",
+   "fantasy": "Whoever lands in Minnesota could get a top-six spot next to Kaprizov, which would be a real boost."
+  },
+  {
+   "date": "Dec 17",
+   "players": [],
+   "teams": [
+    "SEA"
+   ],
+   "headline": "Kraken willing to spend picks on scoring",
+   "text": "Dreger says Seattle GM Jason Botterill wants more offense and could offer his 1st, 2nd and 3rd-round picks plus prospects and players.",
+   "source": "Darren Dreger (TSN), via Bleacher Report",
+   "url": "https://bleacherreport.com/articles/25546014-buy-or-sell-latest-nhl-trade-rumors-quinn-hughes-erik-karlsson-and-more",
+   "heat": "warm",
+   "fantasy": "A scorer moving to Seattle would likely land on the top line and PP1."
+  },
+  {
+   "date": "Dec 3",
+   "players": [
+    "Alexander Nikishin"
+   ],
+   "teams": [
+    "CAR"
+   ],
+   "headline": "Nikishin tops Daily Faceoff's trade board",
+   "text": "Larkin's board ranks the River Frogs defenseman second, saying he's still likely done in Carolina and wants a bigger role. Carolina is under no pressure to rush a deal.",
+   "source": "Matt Larkin, Daily Faceoff Trade Board",
+   "url": "https://www.dailyfaceoff.com/news/nhl-trade-board-rankings-candidates-list-rakell-rust-karlsson-malkin-kucherov-nikishin-zacha-michkov-frost",
+   "heat": "warm",
+   "fantasy": "Upside move: more minutes and PP1 time elsewhere would lift a guy now stuck on Carolina's PP2."
+  },
+  {
+   "date": "Dec 3",
+   "players": [
+    "Ryan Hartman"
+   ],
+   "teams": [
+    "MIN"
+   ],
+   "headline": "Hartman a possible cap casualty",
+   "text": "Daily Faceoff lists Hartman as a top trade candidate because he's losing scoring-line minutes and Minnesota may need to move money.",
+   "source": "Matt Larkin, Daily Faceoff Trade Board",
+   "url": "https://www.dailyfaceoff.com/news/nhl-trade-board-rankings-candidates-list-rakell-rust-karlsson-malkin-kucherov-nikishin-zacha-michkov-frost",
+   "heat": "warm",
+   "fantasy": "He just slid from PP1 to PP2. A trade could restore his minutes, but until then his value is fading."
   },
   {
    "date": "Dec 10",
@@ -2448,34 +2552,6 @@
    "fantasy": "Michkov is on PP1 in Philadelphia; a fresh start with a better center could lift his scoring."
   },
   {
-   "date": "Dec 8",
-   "players": [],
-   "teams": [
-    "SEA"
-   ],
-   "headline": "Kraken still hunting for scoring",
-   "text": "After Detroit matched the Edvinsson offer sheet, Dreger said Seattle still has picks and prospects to spend on young scoring help.",
-   "source": "Darren Dreger, TSN Insider Trading",
-   "url": "https://www.tsn.ca/nhl/article/insider-trading-nhls-position-on-expansion-has-changed-since-the-summer/",
-   "heat": "warm",
-   "fantasy": "Whoever Seattle lands would likely step straight onto its top six and first power play."
-  },
-  {
-   "date": "Dec 9",
-   "players": [
-    "Brock Boeser"
-   ],
-   "teams": [
-    "VAN"
-   ],
-   "headline": "Canucks veterans could be shopped",
-   "text": "The Hockey News says the rebuilding Canucks have several veteran forwards who could be moved by March 1, Boeser among them.",
-   "source": "Lyle Richardson, The Hockey News Rumor Roundup",
-   "url": "https://thehockeynews.com/news/latest-news/nhl-rumor-roundup-canucks-potential-trade-candidates-bruins-not-parting-with-young-talent",
-   "heat": "cold",
-   "fantasy": "On a contender he would probably slide to a second unit, but with better linemates."
-  },
-  {
    "date": "Dec 10",
    "players": [
     "Scott Wedgewood"
@@ -2493,16 +2569,17 @@
   }
  ],
  "briefing": {
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "title": "Around the league",
   "points": [
-   "Pittsburgh moved Tommy Novak up to PP1 and Ville Koivunen to the second line; Seattle bumped Kaapo Kakko to the top line.",
-   "Breakout watch: Zach Benson has 10 goals on 14.5 expected and a 6.1 scoring-chance rate per 60 — the OT winner Friday may be the start of the catch-up.",
-   "Injuries: Mackenzie Blackwood (ankle procedure) is out multiple weeks, Boone Jenner needs 3-4 weeks after finger surgery, and Darcy Kuemper and Rickard Rakell went on IR.",
-   "Next week (Dec 21–27) is a Christmas short week: Columbus plays 4; Seattle, Chicago, Edmonton, Ottawa and Colorado only 1."
+   "Lines: Tampa moved Jake Guentzel and Anthony Cirelli onto the top line and dropped Brayden Point to the second. Kirill Kaprizov is back on Minnesota's PP1, which bumps Ryan Hartman to PP2.",
+   "Breakout watch: Josh Doan (BUF) has 5 goals on 10.5 expected and creates about 6 scoring chances per 60 on the Thompson-Benson line. He's around 5% rostered.",
+   "Injuries: Mikko Rantanen (upper body) left Saturday and is unlikely Sunday. Mackenzie Blackwood had an ankle procedure and is likely out into the new year. Andrei Vasilevskiy misses Tampa's road trip, and Logan Cooley is day-to-day.",
+   "Rumors: Evgeni Malkin has to submit a three-team trade list by Jan. 15, and Minnesota is the team to watch. Erik Karlsson has acknowledged he could be asked to waive his no-move clause.",
+   "Christmas week (Dec 21–27): Columbus plays 4; Toronto, St. Louis, Vegas, Boston, the Islanders, New Jersey and Montreal play 3; Seattle, Chicago, Edmonton, Ottawa and Colorado play only 1. Sell-high: Devon Toews has 12 goals on 5.6 expected."
   ]
  },
- "ts": "2026-12-20T12:41:39Z",
+ "ts": "2026-12-20T12:46:00Z",
  "linechg": [
   {
    "team": "DET",
