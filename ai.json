@@ -2502,7 +2502,7 @@
    "Next week (Dec 21–27) is a Christmas short week: Columbus plays 4; Seattle, Chicago, Edmonton, Ottawa and Colorado only 1."
   ]
  },
- "ts": "2026-12-19T12:42:57Z",
+ "ts": "2026-12-20T12:41:39Z",
  "linechg": [
   {
    "team": "DET",
@@ -3374,12 +3374,17 @@
   }
  },
  "gtd": {
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "players": {
-   "ivan-demidov": {
+   "mikko-rantanen": {
     "play": "out",
-    "why": "Still listed Out (undisclosed) with an expected return around Dec 22 and missing from the last Montreal lines. He traveled with the team, but there is no word he plays at Minnesota. Not official.",
-    "url": "https://tsn.ca/nhl/article/st-louis-canadiens-dont-know-yet-if-demidov-has-suffered-a-setback/"
+    "why": "Left Saturday's game vs WPG with an upper-body injury after 9:36; Mike Heika says he isn't likely to play Sunday. Not officially ruled out.",
+    "url": "https://www.espn.com/nhl/player/_/id/3899938"
+   },
+   "bowen-byram": {
+    "play": "out",
+    "why": "Still on IR with no return timeline (vestibular/upper body); Ben Pope says he misses his 29th straight game Sunday vs Ottawa. Firm.",
+    "url": "https://www.espn.com/nhl/player/_/id/4565225"
    }
   }
  },
