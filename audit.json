@@ -1,24 +1,24 @@
 {
- "ts": "2026-12-17T04:55:13+00:00",
+ "ts": "2026-12-20T13:59:48+00:00",
  "score": 98,
- "prev_score": 68,
+ "prev_score": 98,
  "stats": {
-  "size_kb": 651,
-  "dead": 8,
-  "ready_ms": 862,
+  "size_kb": 682,
+  "dead": 1,
+  "ready_ms": 1480,
   "heap_mb": 10.1,
   "errors": 0
  },
  "items": [
   {
-   "id": "c64f0da827",
+   "id": "e2fc357923",
    "area": "Code",
    "sev": "low",
-   "title": "8 functions nothing calls any more",
-   "detail": "Unused: asgBtnH, gnSetBoard, lgOfficeTime, lrForm, lrRole, lrSpark, lrTags, lrTonight",
-   "fix": "Delete these unused functions from index.html (double-check each name has no other use, e.g. in HTML attributes or strings): asgBtnH, gnSetBoard, lgOfficeTime, lrForm, lrRole, lrSpark, lrTags, lrTonight. Then test every tab for errors.",
+   "title": "1 functions nothing calls any more",
+   "detail": "Unused: rbProps",
+   "fix": "Delete these unused functions from index.html (double-check each name has no other use, e.g. in HTML attributes or strings): rbProps. Then test every tab for errors.",
    "shot": null,
-   "new": false
+   "new": true
   }
  ],
  "ideas": [
@@ -70,6 +70,10 @@
   },
   {
    "d": "2026-12-17",
+   "score": 98
+  },
+  {
+   "d": "2026-12-20",
    "score": 98
   }
  ]
