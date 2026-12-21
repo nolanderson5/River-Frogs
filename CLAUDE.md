@@ -179,6 +179,8 @@
 
 - 🐸 River Frogs logo (Dec 21, Nolan sent his GM frog art: "add this in as my logo in the app"): rf-logo.jpg (256×256 crop of helmet + face) is built in via LOGO_OWN={RiverFrogs:'rf-logo.jpg'} in logoUrl(), so it shows everywhere the team logo does (header, Good-morning card, standings, matchup, tlogo circles) on every phone. A logo set on a phone in Settings (ui.mylogo) still wins on that phone. gm.jpg (GM office avatar) is a separate older file.
 
+- 🔢 Win % no longer flashes 0 (Dec 21, Nolan: "sometimes the win percentage goes to zero on the matchup thing"): renderMatchup wrote "0%" / "0" as placeholder text and relied on countUp to fill it in, but the live poll path (no score change) re-rendered the card without calling countUp, so it sat at 0% until the next change; and every score change restarted the count from 0. Now the card renders the real numbers, and countUp only counts up from 0 the first time a card shows; later updates glide from the previous value (root.__vals) over 0.6 s.
+
 ## Next up (agreed with Nolan, Dec 14)
 1. MOSTLY DONE Dec 21 (see Castle at dawn + cleanup). Was: trim dead code left from removed features (Scouting HQ / Radar UI, scoutJourney leftovers, rbChat remnants, old toad/lily-pad paths) so index.html is smaller and starts faster. Test every tab after.
 2. DONE Dec 18: the Riverbank is only built when the Team tab (or Explore) is open (renderTrade guard + route() renders it on entering #trade). Today ready ~0.73 s → ~0.5 s in the test browser.

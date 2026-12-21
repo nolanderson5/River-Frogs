@@ -3378,8 +3378,8 @@ function renderMatchup(){
  const lead=a-b,rem=Math.max(1,a+b-a0-b0),sd=8+.2*rem,wp=Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-1.7*lead/sd)))));
  const lv=liveNow(),upd=lv?new Date(LIVE.ts):D.league_ts?new Date(D.league_ts):null,T=ymd(new Date()),td=(D.season?.days||[]).find(x=>x.d===T),inGame=td?.t0&&Date.now()>new Date(td.t0)&&todayLeft()>0;
  const tag=inGame&&lv?'<span class="lvtag"><i class="live"></i>Live</span>':'<span class="lvtag off">Score</span>';
- const side=(pts,pj,nm,cls)=>`<div>${league?.teams?tlogo(nm,'mu'):''}<b class="cnt ${cls}" data-to="${Math.round(pts*100)/100}" data-dec="${fxd(pts)}">0</b><span>${esc(nm)}</span><em>Proj <b>${f1(pj)}</b></em></div>`;
- $('mu').innerHTML=`<i class="rink" aria-hidden="true"><b class="bl l"></b><b class="rl"></b><b class="bl r"></b><b class="fo"></b></i><div class="wp"><span>Week ${league.cur||''} matchup ${tag}</span><span class="wring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="bg"/><circle cx="18" cy="18" r="15.5" class="fg ${wp>=50?'lead':'trail'}" style="--p:${wp}"/></svg><span><b class="cnt ${wp>=50?'lead':'trail'}" data-to="${wp}" data-suf="%">0%</b><small>win chance</small></span></span></div>
+ const side=(pts,pj,nm,cls)=>`<div>${league?.teams?tlogo(nm,'mu'):''}<b class="cnt ${cls}" data-to="${Math.round(pts*100)/100}" data-dec="${fxd(pts)}">${fx(pts)}</b><span>${esc(nm)}</span><em>Proj <b>${f1(pj)}</b></em></div>`;
+ $('mu').innerHTML=`<i class="rink" aria-hidden="true"><b class="bl l"></b><b class="rl"></b><b class="bl r"></b><b class="fo"></b></i><div class="wp"><span>Week ${league.cur||''} matchup ${tag}</span><span class="wring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="bg"/><circle cx="18" cy="18" r="15.5" class="fg ${wp>=50?'lead':'trail'}" style="--p:${wp}"/></svg><span><b class="cnt ${wp>=50?'lead':'trail'}" data-to="${wp}" data-suf="%">${wp}%</b><small>win chance</small></span></span></div>
  <div class="sides">${side(a0,a,mt,a0>=b0?'ahead':'')}<span class="vs">VS</span>${side(b0,b,opp,b0>a0?'ahead':'')}</div>
  <div class="bar"><i style="width:${a/tot*100}%;background:#5fa8ff"></i><i style="width:${b/tot*100}%;background:#ff5c70"></i></div>
  ${(()=>{const wm=weekMap(),ch=wpChart(mt,opp,wm),md=mood(wp),gl=gamesLeft(mt),go=gamesLeft(opp),st=liveNow()&&LIVE.stars||{};
@@ -3681,11 +3681,14 @@ function renderKeepers(){
  $('keepH').textContent=has?'Value compares where he’d likely go in next year’s draft (points per game, adjusted for age) with the round he’d cost. Young players get a boost, players over 30 a small cut.':'Draft rounds load with the next refresh.';
 }
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function countUp(root){root=root||document;const els=[...root.querySelectorAll('.cnt[data-to]')],sig=els.map(e=>e.dataset.to).join('|');
- if(root.__sig===sig){els.forEach(el=>{el.__tok=(el.__tok||0)+1;const to=+el.dataset.to,dec=+(el.dataset.dec||0);el.textContent=(el.dataset.pre||'')+to.toFixed(dec)+(el.dataset.suf||'')});return}
- root.__sig=sig;
- els.forEach(el=>{const to=+el.dataset.to,suf=el.dataset.suf||'',pre=el.dataset.pre||'',dec=+(el.dataset.dec||0);if(RM||!isFinite(to)){el.textContent=pre+to.toFixed(dec)+suf;return}
- const tok=el.__tok=(el.__tok||0)+1,t0=performance.now(),dur=900;const step=t=>{if(el.__tok!==tok)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=pre+(to*e).toFixed(dec)+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+// Numbers count up only the first time a card shows. On later refreshes (every live poll) they glide from the value that was on screen to the new one, instead of dropping back to 0 and counting up again (Dec 21, Nolan: "sometimes the win percentage goes to zero on the matchup thing"). root.__vals keeps the last values shown, by position.
+function countUp(root){root=root||document;const els=[...root.querySelectorAll('.cnt[data-to]')],sig=els.map(e=>e.dataset.to).join('|'),prev=root.__vals||null;
+ const show=(el,v)=>{const dec=+(el.dataset.dec||0);el.textContent=(el.dataset.pre||'')+v.toFixed(dec)+(el.dataset.suf||'')};
+ root.__vals=els.map(e=>+e.dataset.to);
+ if(root.__sig===sig){els.forEach(el=>{el.__tok=(el.__tok||0)+1;show(el,+el.dataset.to)});return}
+ const first=root.__sig==null;root.__sig=sig;
+ els.forEach((el,i)=>{const to=+el.dataset.to;if(RM||!isFinite(to)){show(el,to);return}const from=first?0:(prev&&isFinite(prev[i])?prev[i]:to);if(from===to){show(el,to);return}
+  const tok=el.__tok=(el.__tok||0)+1,t0=performance.now(),dur=first?900:600;show(el,from);const step=t=>{if(el.__tok!==tok)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);show(el,from+(to-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
 // ---------- NHL EDGE tracking ----------
 const pctTxt=x=>x==null?'':x>=.5?`top ${Math.max(1,Math.round((1-x)*100))}%`:`bottom ${Math.max(1,Math.round(x*100))}%`;
 function edgeTags(p){const e=p.edge;if(!e||p.pos==='G')return [];const t=[];
@@ -4780,7 +4783,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797892686';
+const BUILD='1797892894';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
