@@ -1410,7 +1410,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#lgW button,#lgA
 // ---------- 🎯 Streamer desk (frogsOK): today's add-or-hold call from the scouts + AGM ----------
 const ADDS_WK=5;
 function addsUsed(){const mt=myTeam();if(!mt)return 0;const mon=ymd(mondayOf(new Date()));const ours=allMoves().filter(m=>m.type==='add'&&TT(m.team)===TT(mt)&&m.d>=mon).length;
- const e=ESPN_ADDS;if(e&&e.d===ymd(new Date())&&e.mp===weekNum(mon))return Math.max(ours,e.n);return ours}
+ const e=ESPN_ADDS;if(e&&e.d===ymd(new Date()))return Math.max(ours,e.n);return ours}// ESPN's own count for its current matchup period (read today) wins; its period number doesn't always match our week number
 const sdBack=(p,d)=>!(hurt(p)&&!(injOf(p)?.ret&&d>=injOf(p).ret));
 function sdOpen(d,tms,out){const pf=myActive().filter(p=>tms.has(p.t)&&!out.has(p.id)&&sdBack(p,d));const nF=pf.filter(p=>p.pos==='F').length,nD=pf.filter(p=>p.pos==='D').length,nG=pf.filter(p=>p.pos==='G').length;
  return {F:Math.max(0,9-nF),D:Math.max(0,5-nD),U:Math.max(0,1-Math.max(0,nF-9)-Math.max(0,nD-5)),G:Math.max(0,2-nG)}}
@@ -1451,7 +1451,7 @@ function renderSD(){
  const icon={in:'✅',unsure:'❓',out:'⛔'},word={in:'Expected in',unsure:'Unsure',out:'Expected out'};
  const scoutNote=x=>{const p=x.p,b=[];if(p.pos!=='G'&&p.pp?.u)b.push(p.pp.u==='PP1'?'on the top power play':`on ${p.pp.u}`);if(p.pos!=='G'&&p.recPpg!=null&&p.ppg){const r=p.recPpg/p.ppg;if(r>=1.25)b.push(`hot: ${f1(p.recPpg)} pts a game over two weeks`);else if(r<=.75)b.push(`cooled off lately (${f1(p.recPpg)} pts a game)`)}if(p.pos==='G')b.push(`starts about ${Math.round((p.sp||.5)*100)}% of games`);b.push(`${pl(x.g,'game')} in your open spots this week`);return b.join(' · ')};
  const mL=today?.t0?Math.round((new Date(today.t0)-now)/6e4):0,cdn=mL>90?`${Math.floor(mL/60)}h ${mL%60}m`:`${mL} min`;
- const clock=!today?.g?.length?`No NHL games today. This plan is for ${dn(D0)}.`:started?`<i class="live"></i> Today’s games have started. This plan is for ${dn(D0)}.`:today.t0?`⏰ <b>Adds lock in ${cdn}</b> · first puck drop ${tm(new Date(today.t0))}${today.f0?` (${today.f0.join(' @ ')})`:''}`:'';
+ const clock=!today?.g?.length?`No NHL games today. This plan is for ${dn(D0)}.`:started?`<i class="live"></i> Today’s games have started, so anyone you add now plays from ${dn(D0)}. The add still counts toward this week.`:today.t0?`⏰ <b>Add within ${cdn} to play him tonight</b> · first puck drop ${tm(new Date(today.t0))}${today.f0?` (${today.f0.join(' @ ')})`:''}`:'';
  $('sd').innerHTML=`${clock?`<p class="sdw sdc">${clock}</p>`:''}<div class="gs"><span><b>${newWeek?'Next week':'This week'}:</b> ${newWeek?`${ADDS_WK} adds`:`${used} of ${ADDS_WK} adds used`} <span class="mute">· ${pl(openNights.length,'night')} left with open spots</span></span><span class="act ${cls}">${call}</span></div>
  <p class="sdw"><b>📞 AGM:</b> ${esc(why)}${cut&&call!=='Hold'?` Make the add before the first puck drop, ${esc(cut)}.`:''}</p>
  <div class="gs"><span><b>${dn(D0)[0].toUpperCase()+dn(D0).slice(1)}:</b> ${tgt.g.length} NHL games · ${nO?`open: ${posTxt}`:'no open spots'}</span></div>
@@ -4891,7 +4891,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797896617';
+const BUILD='1797896848';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
