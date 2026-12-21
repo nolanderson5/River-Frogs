@@ -779,7 +779,9 @@ def main():
     # players[].car = [[season "2025-26", team, gp, g, a, pts, ppp, sog]] (goalies: [season, team, gp, w, sv%, gaa, so]), newest first, max 6
     prev_car = {p['id']: p['car'] for p in (prev.get('players') or []) if p.get('car')}
     car_ts = prev.get('car_ts')
-    if not (car_ts == T and len(prev_car) > 100):
+    # players[].bio = {c: birth country (3 letters), city, st: state/province, ht: inches, wt: lb, gp/g/a/pts: NHL career regular-season totals} — same landing call; the app uses it for real touches in each player's Keep room (flag, hometown, milestones)
+    prev_bio = {p['id']: p['bio'] for p in (prev.get('players') or []) if p.get('bio')}
+    if not (car_ts == T and len(prev_car) > 100 and len(prev_bio) > 100):
         from concurrent.futures import ThreadPoolExecutor
         own_ids = set(((league or {}).get('owner') or {}).keys())
         want = [p for p in players if p.get('nhl') and not p.get('stub')]
@@ -789,7 +791,11 @@ def main():
             try:
                 j = json.loads(get(f'https://api-web.nhle.com/v1/player/{p["nhl"]}/landing', tries=2))
             except Exception:
-                return p['id'], None
+                return p['id'], None, None
+            ct = ((j.get('careerTotals') or {}).get('regularSeason')) or {}
+            bio = {k: v for k, v in {'c': j.get('birthCountry'), 'city': (j.get('birthCity') or {}).get('default'), 'st': (j.get('birthStateProvince') or {}).get('default'),
+                   'ht': j.get('heightInInches'), 'wt': j.get('weightInPounds'), 'gp': ct.get('gamesPlayed'), 'g': ct.get('goals'), 'a': ct.get('assists'), 'pts': ct.get('points'),
+                   'w': ct.get('wins'), 'so': ct.get('shutouts')}.items() if v not in (None, '')}
             rows = {}
             for r in j.get('seasonTotals') or []:
                 if r.get('leagueAbbrev') != 'NHL' or r.get('gameTypeId') != 2:
@@ -814,21 +820,26 @@ def main():
                 else:
                     rows[key] = row
             car = sorted(rows.values(), key=lambda x: x[0], reverse=True)[:6]
-            return p['id'], (car or None)
-        got = {}
+            return p['id'], (car or None), (bio or None)
+        got = {}; gotb = {}
         try:
             with ThreadPoolExecutor(8) as ex:
-                for pid, c in ex.map(fetch_car, want):
+                for pid, c, b in ex.map(fetch_car, want):
                     if c:
                         got[pid] = c
+                    if b:
+                        gotb[pid] = b
         except Exception as e:
             log.append(f'Career lines failed: {str(e)[:80]}')
         if len(got) > 100:
             prev_car.update(got); car_ts = T
+        prev_bio.update(gotb)
         log.append(f'Career lines: {len(got)} players refreshed')
     for p in players:
         if prev_car.get(p['id']):
             p['car'] = prev_car[p['id']]
+        if prev_bio.get(p['id']):
+            p['bio'] = prev_bio[p['id']]
 
     # ---------- NHL EDGE tracking (once a day; carried over otherwise) ----------
     prev_edge = {p['id']: p['edge'] for p in (prev.get('players') or []) if p.get('edge')}
