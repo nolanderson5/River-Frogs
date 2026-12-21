@@ -1784,7 +1784,7 @@ function rbCozyNear(C,W,ice,lit,night){const g=W?.g||0,sp=[S_(C.tr2,-.1),S_(C.tr
   ${Array.from({length:9},(_,i)=>{const t=i/8,x=lx(323)+6+(rx(308)-lx(323)-12)*t,y=323-15*t+Math.sin(i*1.7)*1.2;return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="1.1" ry=".5" fill="#8fa6b8" opacity=".5"/>`}).join('')}`:'';
  const boat=!ice?`<g transform="translate(${lx(318)+22},318)"><path d="M-14 0 Q0 8 14 0 L12 -4 H-12Z" fill="#a0522d"/><path d="M-12 -4 H12" stroke="#d9a473" stroke-width="1.2"/><path d="M-4 -4 V-1 M4 -4 V-1" stroke="#6b3a1f" stroke-width="1"/><path d="M-14 -2 Q-24 -10 -30 -8" stroke="#c9b07a" stroke-width=".6" fill="none"/></g><g transform="translate(${lx(318)-8},310)"><rect x="-1.2" y="-10" width="2.4" height="14" fill="#5a3a24"/></g>`:'';
  const sheen=ice?(cov?'':`<path d="M190 240 Q230 300 214 420 T246 700" stroke="#fff" stroke-width="22" opacity=".18" fill="none"/>`):`<path d="M201 236 Q214 320 206 420 T232 700" stroke="${S_(C.w2,-.15)}" stroke-width="40" opacity=".22" fill="none"/>${[260,300,350,410,480,560].map((y,i)=>`<path d="M${mx(y)-20-i*4} ${y} q10 -2 20 0" stroke="#fff" stroke-width=".8" opacity=".4" fill="none"/>`).join('')}`;
- const boards=ice?`<path d="M${lx(236)+4} 236 H${rx(236)-4}" stroke="#b27b4c" stroke-width="3"/><path d="M${lx(236)+4} 234.6 H${rx(236)-4}" stroke="#d9a473" stroke-width=".9"/>${Array.from({length:9},(_,i)=>{const x=lx(236)+8+i*((rx(236)-lx(236)-16)/8);return `<path d="M${x.toFixed(1)} 234 V238.4" stroke="#8a5a36" stroke-width=".6"/>`}).join('')}`:'';
+ const boards=ice&&ice!=='game'&&ice!=='pre'?`<path d="M${lx(236)+4} 236 H${rx(236)-4}" stroke="#b27b4c" stroke-width="3"/><path d="M${lx(236)+4} 234.6 H${rx(236)-4}" stroke="#d9a473" stroke-width=".9"/>${Array.from({length:9},(_,i)=>{const x=lx(236)+8+i*((rx(236)-lx(236)-16)/8);return `<path d="M${x.toFixed(1)} 234 V238.4" stroke="#8a5a36" stroke-width=".6"/>`}).join('')}`:'';
  const fence=(x0,y0,x1,y1)=>{const n=Math.max(2,Math.round(Math.hypot(x1-x0,y1-y0)/16));let h='';for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;h+=`<rect x="${(x-1.4).toFixed(1)}" y="${(y-12).toFixed(1)}" width="2.8" height="13" fill="#6b4630"/>${snow?`<ellipse cx="${x.toFixed(1)}" cy="${(y-12).toFixed(1)}" rx="1.8" ry=".8" fill="#fff"/>`:''}`}
   return `<path d="M${x0} ${y0-9} L${x1} ${y1-9} M${x0} ${y0-4} L${x1} ${y1-4}" stroke="#7d5536" stroke-width="1.8"/>${snow?`<path d="M${x0} ${y0-10} L${x1} ${y1-10}" stroke="#fff" stroke-width=".9"/>`:''}${h}`};
  const drifts=snow?[[-30,262,46,7],[60,252,40,5],[360,258,50,6],[440,270,50,8],[20,330,70,9],[400,340,70,10],[-40,430,90,12],[450,440,90,12]].map(([x,y,rx_,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx_}" ry="${ry}" fill="#fff" opacity=".7"/>`).join(''):'';
@@ -1885,7 +1885,7 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
  ${ice?'':`<path class="rbfoam" d="M188 129 C176 150 168 160 156 178 C146 196 144 212 138 225" stroke="#fff" stroke-width="1.3" fill="none" opacity=".55" transform="translate(1.4,0)"/><path class="rbfoam" style="animation-delay:-3s" d="M214 129 C246 146 282 156 282 172 C282 188 300 206 322 225" stroke="#fff" stroke-width="1.3" fill="none" opacity=".5" transform="translate(-1.6,0)"/>`}
  <g stroke="#fff" stroke-linecap="round" stroke-width=".8">${shimmer}</g>${pads}${ducks}`}
  ${snowCap?`<path d="M0 140 Q80 132 170 140 L188 129 C176 150 168 160 156 178 C146 196 144 212 138 225 H0Z" fill="#fff" opacity="${snowCap}"/><path d="M216 129 C246 146 282 156 282 172 C282 188 300 206 322 225 H400 V134 Q300 128 216 129Z" fill="#fff" opacity="${snowCap}"/>`:''}
- ${pier}${bush(340,170,1)}${rbCozyBank(C,W,ice,lit,night,xm)}
+ ${ice==='game'||ice==='pre'?rbBoardsH(night):pier}${bush(340,170,1)}${rbCozyBank(C,W,ice,lit,night,xm)}
  ${rbPath(C)}<g id="rbTL"></g>${rbPondKeep(C,lit,night,W?.g||0)}${bigR}${rbCozyCanopy(C)}${lodgeF}${rbSign()}${flies}`
  +`${ice==='pre'?'<g id="rbDrill"></g>':''}${ice==='game'?'<g id="rbPuck"><ellipse rx="1.9" ry=".9" fill="#111"/><ellipse cy="-.3" rx="1.9" ry=".6" fill="#333"/></g>':''}<g id="rbOppL"></g><g id="rbFrogs"></g><g id="rbFx2"></g>${fog}${flash}${C.k==='day'?'':`<rect x="-80" y="-700" width="560" height="1400" fill="${C.k==='dawn'?'#ff9a5c':dusk?'#8a4fc0':'#0b1440'}" opacity="${C.k==='dawn'?.08:dusk?.1:.16}" pointer-events="none"/>`}`;
  const cut=all.indexOf('<!--rbcut-->');RB.bgH=all.slice(0,cut);return all.slice(cut)}
@@ -1938,7 +1938,7 @@ function rbRinkLines(){const mx=y=>(rbL(y)+rbR(y))/2,ln=(y,c,w,dash)=>{const k=r
  const crease=(k)=>{const [x,y,sc]=RB_NET[k],far=k==='far';return `<path d="M${x-9*sc} ${y} A${9*sc} ${3*sc} 0 0 ${far?0:1} ${x+9*sc} ${y}Z" fill="#7fb6ef" fill-opacity=".45" stroke="#d6282e" stroke-width="${(.5*sc).toFixed(2)}" opacity=".9"/>`};
  const boards=(y,w,h,sc)=>{const x=mx(y);return `<g opacity=".95"><rect x="${(x-w/2).toFixed(1)}" y="${(y-h).toFixed(1)}" width="${w}" height="${h}" fill="#a8774d"/><path d="M${x-w/2} ${y-h*.5} H${x+w/2}" stroke="#7d5535" stroke-width="${.4*sc}"/>${Array.from({length:6},(_,i)=>`<path d="M${(x-w/2+w*(i+.5)/6).toFixed(1)} ${y-h} V${y}" stroke="#7d5535" stroke-width="${.3*sc}"/>`).join('')}<rect x="${(x-w/2).toFixed(1)}" y="${(y-h).toFixed(1)}" width="${w}" height="${(h*.2).toFixed(1)}" fill="#f4f8fb" opacity=".9"/></g>`};
  const cy=171,ex=(y,f)=>mx(y)+(rbR(y)-rbL(y))*f;
- return `<g class="rbrinkl" id="rbRinkL">${boards(133,34,4.2,.6)}${ln(140,'#d6282e',.6)}${ln(155,'#2f6fd6',1.5)}${ln(cy,'#d6282e',1.4,1)}${circ(cy,13,'#2f6fd6')}${dot(mx(cy),cy,'#2f6fd6')}${ln(192,'#2f6fd6',1.5)}${ln(218,'#d6282e',.6)}
+ return `<g class="rbrinkl" id="rbRinkL">${ln(140,'#d6282e',.6)}${ln(155,'#2f6fd6',1.5)}${ln(cy,'#d6282e',1.4,1)}${circ(cy,13,'#2f6fd6')}${dot(mx(cy),cy,'#2f6fd6')}${ln(192,'#2f6fd6',1.5)}${ln(218,'#d6282e',.6)}
   ${circ(147,9,'#d6282e')}${dot(ex(160,-.22),160,'#d6282e')}${dot(ex(160,.22),160,'#d6282e')}${dot(ex(184,-.22),184,'#d6282e')}${dot(ex(184,.22),184,'#d6282e')}${circ(207,11,'#d6282e')}${crease('far')}${crease('near')}</g>`}
 // parked ice resurfacer by the rink (pregame + games)
 // ---------- rink crew: the first time this phone sees the rink go up (or come down), a crew does it: the Zamboni floods a fresh sheet and the lines appear as it passes, two crew frogs in hi-vis vests carry the nets out; after the games they carry the nets off and the Zamboni scrapes the lines away. Tap the parked Zamboni to watch the setup again. ----------
@@ -1964,27 +1964,61 @@ function rbCrewCheck(){if(RB.crewOn||document.hidden||RB.off||$('rb')?.hidden||!
  if(rink&&!cr.up)rbCrewSetup();else if(!rink&&cr.up)rbCrewTear()}
 function rbCrewSave(up){ui.rbCrew={up,d:ymd(new Date())};try{localStorage.setItem(KEY,JSON.stringify(ui))}catch(e){}}
 function rbSfx(k){try{if(!ui.rbMute&&rbIsFull())RB_SFX[k]?.()}catch(x){}}
-function rbCrewSetup(){if(RB.crewOn||!$('rbRinkL'))return;RB.crewOn=1;rbCrewSave(1);const lines=rbLinesY($('rbRinkL')),nets=['far','near'].map(k=>$('rbNet'+k)),zp=$('rbZamP');
+// ---------- NHL-style dasher boards + glass around the rink (Dec 21, Nolan: "the dock looks bad when the ice is up… real boards that make it look like an NHL rink… watch them slowly get assembled and taken down each day"). Panels follow the river edges (rbL/rbR) from the far end (y 133, behind the far net) to the near end wall (y 229, in front of the benches). Each panel = white board + yellow kick plate + dark cap + glass above with a stanchion. Order (data-o) goes up the left side, across the far end, down the right side, then the near end right→left, so the crew can build them in sequence. rbBoardSeq() = [{side:'l'|'f'|'r'|'n', x, y}] midpoint of each panel for the crew to walk to.
+const RB_BY0=133,RB_BY1=229,RB_BN=13;
+function rbBoardSeq(){const out=[],sideY=i=>RB_BY1-(RB_BY1-RB_BY0)*i/RB_BN;
+ for(let i=0;i<RB_BN;i++){const a=sideY(i),b=sideY(i+1);out.push({s:'l',a:[rbL(a)+.4,a],b:[rbL(b)+.4,b]})}
+ const fl=rbL(RB_BY0)+.4,fr=rbR(RB_BY0)-.4;for(let i=0;i<3;i++)out.push({s:'f',a:[fl+(fr-fl)*i/3,RB_BY0],b:[fl+(fr-fl)*(i+1)/3,RB_BY0]});
+ for(let i=RB_BN;i>0;i--){const a=sideY(i),b=sideY(i-1);out.push({s:'r',a:[rbR(a)-.4,a],b:[rbR(b)-.4,b]})}
+ const nl=rbL(RB_BY1)+.4,nr=rbR(RB_BY1)-.4;for(let i=0;i<7;i++)out.push({s:'n',a:[nr-(nr-nl)*i/7,RB_BY1],b:[nr-(nr-nl)*(i+1)/7,RB_BY1]});
+ return out.map((q,i)=>({...q,i,m:[(q.a[0]+q.b[0])/2,(q.a[1]+q.b[1])/2]}))}
+function rbBoardsH(night){const seq=rbBoardSeq(),f=v=>v.toFixed(2),wh=night?'#cfd8e0':'#f6f8fa',wr=night?'#b9c3cc':'#e4e9ee',wn=night?'#c4ced6':'#eef1f4',kick='#e2b322',cap='#3b4249';
+ const pan=q=>{const [x0,y0]=q.a,[x1,y1]=q.b,k0=rbScale(y0),k1=rbScale(y1),end=q.s==='f'||q.s==='n',hb0=7*k0,hb1=7*k1,hg0=(end?8:5)*k0,hg1=(end?8:5)*k1,fill=q.s==='r'?wr:q.s==='n'?wn:wh;
+  const P=(a,b,c,d)=>`M${f(a[0])} ${f(a[1])} L${f(b[0])} ${f(b[1])} L${f(c[0])} ${f(c[1])} L${f(d[0])} ${f(d[1])}Z`,lift=(p,h)=>[p[0],p[1]-h];
+  const A=[x0,y0],B=[x1,y1],At=lift(A,hb0),Bt=lift(B,hb1),Ak=lift(A,hb0*.2),Bk=lift(B,hb1*.2),Ag=lift(At,hg0),Bg=lift(Bt,hg1);
+  return `<g class="rbbp" data-o="${q.i}"><g class="rbbd"><path d="${P(A,B,Bt,At)}" fill="${fill}" stroke="#c3ccd4" stroke-width="${f(.18*k0)}"/><path d="${P(A,B,Bk,Ak)}" fill="${kick}"/><path d="M${f(At[0])} ${f(At[1])} L${f(Bt[0])} ${f(Bt[1])}" stroke="${cap}" stroke-width="${f(.55*k0)}" stroke-linecap="round"/></g><g class="rbgs"><path d="${P(At,Bt,Bg,Ag)}" fill="#dff1fb" fill-opacity="${night?.16:.26}"/><path d="M${f(Ag[0])} ${f(Ag[1])} L${f(Bg[0])} ${f(Bg[1])}" stroke="#ffffff" stroke-width="${f(.3*k0)}" opacity=".75"/><path d="M${f(Bt[0])} ${f(Bt[1])} L${f(Bg[0])} ${f(Bg[1])}" stroke="#9aa7b1" stroke-width="${f(.28*k1)}"/></g></g>`};
+ // draw back to front: far end + far parts of the sides first, near end last
+ const ord=[...seq].sort((a,b)=>(a.s==='n')-(b.s==='n')||a.m[1]-b.m[1]);
+ return `<g id="rbBoards" pointer-events="none">${ord.map(pan).join('')}</g>`}
+// crew carries a board panel
+const RB_PANEL=`<g transform="translate(0,-13)"><rect x="-5" y="-3.6" width="10" height="4.4" rx=".3" fill="#f6f8fa" stroke="#9aa7b1" stroke-width=".3"/><rect x="-5" y="-.5" width="10" height="1.3" fill="#e2b322"/><rect x="-5" y="-3.8" width="10" height=".6" fill="#3b4249"/></g>`;
+// build: two crews walk the outside of the rink and set panels one by one (left crew: left side + far end; right crew: right side + near end), then the glass goes on in a sweep
+function rbBoardsBuild(root,done){const seq=rbBoardSeq(),el=i=>root.querySelector(`.rbbp[data-o="${i}"]`);
+ for(const q of seq){const g=el(q.i);if(!g)continue;g.style.transition='none';g.style.opacity='0';const gs=g.querySelector('.rbgs');if(gs){gs.style.transition='none';gs.style.opacity='0'}}
+ const out=q=>q.s==='l'?[q.m[0]-6,q.m[1]+2]:q.s==='r'?[q.m[0]+7,q.m[1]+2]:q.s==='f'?[q.m[0],q.m[1]-3]:[q.m[0],q.m[1]+5];
+ const crewL=rbCrewMk(0,118,193),crewR=rbCrewMk(0,350,206),jobs=[[crewL,seq.filter(q=>q.s==='l'||q.s==='f')],[crewR,seq.filter(q=>q.s==='r'||q.s==='n')]];let left=2;
+ const finish=()=>{if(--left>0)return;seq.forEach((q,k)=>{const gs=el(q.i)?.querySelector('.rbgs');if(gs)setTimeout(()=>{gs.style.transition='opacity .5s';gs.style.opacity=''},k*45)});setTimeout(()=>done&&done(),seq.length*45+500)};
+ for(const [g,list] of jobs){const c=g.querySelector('.rbcarry');let i=0;const nx=()=>{if(!g.isConnected){finish();return}if(i>=list.length){if(c)c.innerHTML='';rbCrewPath(g,[g===crewL?[118,193]:[350,206]],26,()=>{g.style.transition='opacity .5s';g.style.opacity='0';setTimeout(()=>g.remove(),550)});finish();return}
+   const q=list[i++];if(c)c.innerHTML=RB_PANEL;rbCrewPath(g,[out(q)],34,()=>{const p=el(q.i);if(p){p.classList.remove('rbbpin');void p.getBoundingClientRect();p.style.transition='';p.style.opacity='';p.classList.add('rbbpin')}if(c)c.innerHTML='';rbSfx('clack');g.classList.add('hop');setTimeout(()=>{g.classList.remove('hop');nx()},380)})};setTimeout(nx,g===crewL?0:500)}}
+// tear down: glass comes off in a sweep, then the crews take the panels away in reverse order
+function rbBoardsTear(root,done){const seq=rbBoardSeq(),el=i=>root.querySelector(`.rbbp[data-o="${i}"]`);seq.forEach((q,k)=>{const gs=el(q.i)?.querySelector('.rbgs');if(gs)setTimeout(()=>{gs.style.transition='opacity .4s';gs.style.opacity='0'},k*35)});
+ const out=q=>q.s==='l'?[q.m[0]-6,q.m[1]+2]:q.s==='r'?[q.m[0]+7,q.m[1]+2]:q.s==='f'?[q.m[0],q.m[1]-3]:[q.m[0],q.m[1]+5];
+ const crewL=rbCrewMk(0,118,193),crewR=rbCrewMk(0,350,206),jobs=[[crewL,seq.filter(q=>q.s==='l'||q.s==='f').reverse()],[crewR,seq.filter(q=>q.s==='r'||q.s==='n').reverse()]];let left=2;const fin=()=>{if(--left<=0)done&&done()};
+ setTimeout(()=>{for(const [g,list] of jobs){const c=g.querySelector('.rbcarry');let i=0;const nx=()=>{if(!g.isConnected){fin();return}if(i>=list.length){if(c)c.innerHTML='';rbCrewPath(g,[g===crewL?[118,193]:[350,206]],26,()=>{g.style.transition='opacity .5s';g.style.opacity='0';setTimeout(()=>g.remove(),550)});fin();return}
+   const q=list[i++];rbCrewPath(g,[out(q)],30,()=>{const p=el(q.i);if(p){p.style.transition='opacity .3s, transform .3s';p.style.opacity='0';p.style.transform='translateY(-3px)'}if(c)c.innerHTML=RB_PANEL;rbSfx('clack');g.classList.add('hop');setTimeout(()=>{g.classList.remove('hop');nx()},330)})};nx()}},seq.length*35+300)}
+function rbCrewSetup(){if(RB.crewOn||!$('rbRinkL'))return;RB.crewOn=1;rbCrewSave(1);const lines=rbLinesY($('rbRinkL')),nets=['far','near'].map(k=>$('rbNet'+k)),zp=$('rbZamP'),bd=$('rbBoards');
  for(const [n] of lines){n.style.transition='none';n.style.opacity='0'}for(const n of nets)if(n){n.style.transition='none';n.style.opacity='0'}if(zp)zp.style.opacity='0';
- rbBubble({id:'crew',x:300,y:212},'Rink crew','Setting up for tonight',false,true);
+ rbBubble({id:'crew',x:300,y:212},'Rink crew','Putting up the boards for tonight',false,true);
+ const zam=()=>{rbBubble({id:'crew',x:300,y:212},'Rink crew','Fresh ice and lines',false,true);rbCrewZam(lines,nets,zp)};if(bd)rbBoardsBuild(bd,zam);else zam();
+ setTimeout(()=>{RB.crewOn=0},90000)}
+function rbCrewZam(lines,nets,zp){
  const shown=new Set();rbZamDrive(300,214,[[214,138,.2],[138,214,-.2]],7600,y=>{for(const [n,cy] of lines)if(!shown.has(n)&&(cy>=y-2||cy<136)){shown.add(n);n.style.transition='opacity .6s';n.style.opacity=''}},z=>{
   for(const [n] of lines){n.style.transition='opacity .6s';n.style.opacity=''}z.remove();if(zp){zp.style.transition='opacity .4s';zp.style.opacity=''}
   const a=rbCrewMk(1,118,193),b=rbCrewMk(1,108,199);
   const place=(g,k)=>{const n=$('rbNet'+k);g.querySelector('.rbcarry').innerHTML='';if(n){n.style.transition='opacity .35s';n.style.opacity=''}rbSfx('clack');g.classList.add('hop');setTimeout(()=>g.classList.remove('hop'),400)};
   const out=(g,last)=>{g.style.transition='opacity .5s';g.style.opacity='0';setTimeout(()=>{g.remove();if(last)RB.crewOn=0},550)};
   rbCrewPath(a,[[rbL(168)+8,168],[rbL(146)+10,146],[RB_NET.far[0]+6,RB_NET.far[1]+5]],32,()=>{place(a,'far');setTimeout(()=>rbCrewPath(a,[[rbL(150)-6,150],[118,193]],30,()=>out(a)),500)});
-  setTimeout(()=>rbCrewPath(b,[[rbL(212)+12,212],[RB_NET.near[0]-14,RB_NET.near[1]-1]],32,()=>{place(b,'near');setTimeout(()=>rbCrewPath(b,[[rbL(206)-8,206],[108,199]],30,()=>out(b,1)),500)}),400)});
- setTimeout(()=>{RB.crewOn=0},40000)}
-function rbCrewTear(){const L=$('rbFrogs');if(RB.crewOn||!L)return;RB.crewOn=1;rbCrewSave(0);const tmp=rbNS('g');tmp.setAttribute('class','rbtear');tmp.innerHTML=rbRinkLines()+rbNetH('far')+rbNetH('near',1);L.insertBefore(tmp,L.firstChild);
+  setTimeout(()=>rbCrewPath(b,[[rbL(212)+12,212],[RB_NET.near[0]-14,RB_NET.near[1]-1]],32,()=>{place(b,'near');setTimeout(()=>rbCrewPath(b,[[rbL(206)-8,206],[108,199]],30,()=>out(b,1)),500)}),400)})}
+function rbCrewTear(){const L=$('rbFrogs');if(RB.crewOn||!L)return;RB.crewOn=1;rbCrewSave(0);const tmp=rbNS('g');tmp.setAttribute('class','rbtear');tmp.innerHTML=rbRinkLines()+rbNetH('far')+rbNetH('near',1)+rbBoardsH(rbSky().k==='night');L.insertBefore(tmp,L.firstChild);
  const lines=rbLinesY(tmp.querySelector('.rbrinkl')),frozen=!!RB.ice;rbBubble({id:'crew',x:120,y:192},'Rink crew','Taking the rink down',false,true);
- const a=rbCrewMk(0,118,193),b=rbCrewMk(0,108,199);let left=2;const fin=()=>{if(--left>0)return;tmp.remove();RB.crewOn=0};
+ const a=rbCrewMk(0,118,193),b=rbCrewMk(0,108,199);let left=2,bt=0;const fin=()=>{if(--left>0||bt)return;bt=1;const bd=tmp.querySelector('#rbBoards');rbBubble({id:'crew',x:120,y:192},'Rink crew','Taking the boards down',false,true);if(bd)rbBoardsTear(bd,()=>{tmp.remove();RB.crewOn=0});else{tmp.remove();RB.crewOn=0}};
  const grab=(g,k)=>{const n=tmp.querySelector('#rbNet'+k);if(n)n.remove();g.querySelector('.rbcarry').innerHTML=`<g transform="translate(0,-19) scale(.78)">${rbNetIn(k)}</g>`;rbSfx('clack')};
  const back=(g,pts)=>rbCrewPath(g,pts,30,()=>{g.style.transition='opacity .5s';g.style.opacity='0';setTimeout(()=>g.remove(),550)});
  rbCrewPath(a,[[rbL(168)+8,168],[rbL(146)+10,146],[RB_NET.far[0]+6,RB_NET.far[1]+5]],32,()=>{grab(a,'far');setTimeout(()=>back(a,[[rbL(150)-6,150],[118,193]]),400)});
  setTimeout(()=>rbCrewPath(b,[[rbL(212)+12,212],[RB_NET.near[0]-14,RB_NET.near[1]-1]],32,()=>{grab(b,'near');setTimeout(()=>back(b,[[rbL(206)-8,206],[108,199]]),400)}),400);
  const erase=()=>{if(!frozen){lines.forEach(([n],i)=>{n.style.transition=`opacity 1s ${i*.12}s`;n.style.opacity='0'});setTimeout(fin,2600);return}
   const gone=new Set();rbZamDrive(300,214,[[214,138,.2],[138,214,-.2]],7600,y=>{for(const [n,cy] of lines)if(!gone.has(n)&&cy>=y-2){gone.add(n);n.style.transition='opacity .6s';n.style.opacity='0'}},z=>{z.style.transition='opacity .8s';z.style.opacity='0';setTimeout(()=>z.remove(),850);fin()})};
- setTimeout(erase,5200);setTimeout(fin,26000);setTimeout(()=>{if(RB.crewOn){tmp.remove();RB.crewOn=0}},40000)}
+ setTimeout(erase,5200);setTimeout(()=>{if(!bt){left=1;fin()}},26000);setTimeout(()=>{if(RB.crewOn){tmp.remove();RB.crewOn=0}},90000)}
 
 // ---------- real plays on the pond: shots, hits, blocks, penalties, assists and saves from the live ESPN feed, acted out by that player ----------
 function rbPlayActs(){const q=RB.aq||[];RB.aq=[];if(RB.view==='lodge'||RB.ice!=='game'||!q.length)return;const keep={SOG:1,HIT:1,BLK:1,PIM:1,A:1,SV:1};
@@ -4689,7 +4723,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797889712';
+const BUILD='1797890450';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -5298,7 +5332,10 @@ dialog.dlgout::backdrop{transition:opacity .22s;opacity:0}
 
 .lgz{font:700 4.2px -apple-system,BlinkMacSystemFont,sans-serif;fill:#e9eef3;opacity:.85}
 
-.lgsw{position:absolute;left:8px;top:8px;z-index:3;font:600 12px -apple-system,BlinkMacSystemFont,sans-serif;padding:5px 10px;border-radius:14px;background:rgba(14,24,30,.62);color:#fff;border:0;cursor:pointer}#rb.rbfull .lgsw{display:none}.lgact .ka,.lgact .rbbody{transform-box:fill-box;transform-origin:center}.lgact.go .kascr{animation:kaScr 1.6s ease-in-out}
+.lgsw{position:absolute;left:8px;top:8px;z-index:3;font:600 12px -apple-system,BlinkMacSystemFont,sans-serif;padding:5px 10px;border-radius:14px;background:rgba(14,24,30,.62);color:#fff;border:0;cursor:pointer}#rb.rbfull .lgsw{display:none}.lgact .ka,.lgact .rbbody{transform-box:fill-box;transform-origin:center}.rbbpin{animation:rbBpIn .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes rbBpIn{0%{transform:translateY(-6px);opacity:0}100%{transform:none;opacity:1}}
+#rb .rbbp{transform-box:fill-box}
+.lgact.go .kascr{animation:kaScr 1.6s ease-in-out}
 @keyframes kaScr{0%,100%{transform:translateX(0)}25%{transform:translateX(-2.4px)}50%{transform:translateX(1.6px)}75%{transform:translateX(-1.8px)}}
 #rb .rbtired .rbin{transform:translateY(1.4px) scaleY(.9);transition:transform .5s}
 #rb .rbbag .rbin{transition:transform .5s}
