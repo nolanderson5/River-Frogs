@@ -2424,103 +2424,6 @@
 "url": "https://bleacherreport.com/articles/25546014-buy-or-sell-latest-nhl-trade-rumors-quinn-hughes-erik-karlsson-and-more",
 "heat": "warm",
 "fantasy": "A scorer moving to Seattle would likely land on the top line and PP1."
-},
-{
-"date": "Dec 3",
-"players": [
-"Alexander Nikishin"
-],
-"teams": [
-"CAR"
-],
-"headline": "Nikishin tops Daily Faceoff's trade board",
-"text": "Larkin's board ranks the River Frogs defenseman second, saying he's still likely done in Carolina and wants a bigger role. Carolina is under no pressure to rush a deal.",
-"source": "Matt Larkin, Daily Faceoff Trade Board",
-"url": "https://www.dailyfaceoff.com/news/nhl-trade-board-rankings-candidates-list-rakell-rust-karlsson-malkin-kucherov-nikishin-zacha-michkov-frost",
-"heat": "warm",
-"fantasy": "Upside move: more minutes and PP1 time elsewhere would lift a guy now stuck on Carolina's PP2."
-},
-{
-"date": "Dec 3",
-"players": [
-"Ryan Hartman"
-],
-"teams": [
-"MIN"
-],
-"headline": "Hartman a possible cap casualty",
-"text": "Daily Faceoff lists Hartman as a top trade candidate because he's losing scoring-line minutes and Minnesota may need to move money.",
-"source": "Matt Larkin, Daily Faceoff Trade Board",
-"url": "https://www.dailyfaceoff.com/news/nhl-trade-board-rankings-candidates-list-rakell-rust-karlsson-malkin-kucherov-nikishin-zacha-michkov-frost",
-"heat": "warm",
-"fantasy": "He just slid from PP1 to PP2. A trade could restore his minutes, but until then his value is fading."
-},
-{
-"date": "Dec 10",
-"players": [
-"Nikita Kucherov"
-],
-"teams": [
-"TBL",
-"VGK"
-],
-"headline": "Kucherov saga: summer exit looks likelier",
-"text": "His agent told Daily Faceoff his time in Tampa ends after the season, but a trade is not expected soon. LeBrun wonders whether Vegas pursues him as a free agent next summer.",
-"source": "Pierre LeBrun, The Athletic; Daily Faceoff (via Spector's Hockey)",
-"url": "https://www.spectorshockey.net/2026/12/nhl-rumor-mill-december-10-2026/",
-"heat": "warm",
-"fantasy": "Any in-season move would likely keep him on a top power play, so his value is mostly safe either way."
-},
-{
-"date": "Dec 10",
-"players": [
-"Rasmus Ristolainen"
-],
-"teams": [
-"PHI",
-"OTT",
-"EDM",
-"TBL"
-],
-"headline": "Ristolainen the Flyer most likely to go",
-"text": "The Athletic's Kevin Kurz rates him Philadelphia's likeliest trade before March 1; Daily Faceoff's Anthony Di Marco lists Ottawa, Edmonton and Tampa Bay as fits.",
-"source": "Kevin Kurz, The Athletic; Anthony Di Marco, Daily Faceoff",
-"url": "https://www.spectorshockey.net/2026/12/nhl-rumor-mill-december-10-2026/",
-"heat": "warm",
-"fantasy": "A hits-and-blocks defenseman; a deal to a contender would likely mean fewer minutes and less of that peripheral value."
-},
-{
-"date": "Dec 10",
-"players": [
-"Matvei Michkov",
-"Nick Seeler",
-"Joseph Woll"
-],
-"teams": [
-"PHI"
-],
-"headline": "Flyers sell-off list includes Michkov wildcard",
-"text": "Kurz says Seeler, Woll and Michael Bunting could be shopped if Philadelphia sells, and calls Michkov a wildcard because of his next contract.",
-"source": "Kevin Kurz, The Athletic (via Spector's Hockey)",
-"url": "https://www.spectorshockey.net/2026/12/nhl-rumor-mill-december-10-2026/",
-"heat": "warm",
-"fantasy": "Michkov is on PP1 in Philadelphia; a fresh start with a better center could lift his scoring."
-},
-{
-"date": "Dec 10",
-"players": [
-"Scott Wedgewood"
-],
-"teams": [
-"COL",
-"UTA"
-],
-"headline": "Wedgewood floated as a Utah target",
-"text": "The Hockey News suggested Utah could pursue the Avalanche goalie given its inconsistent tandem.",
-"source": "Ryan O'Hara, The Hockey News (via Spector's Hockey)",
-"url": "https://www.spectorshockey.net/2026/12/nhl-rumor-mill-december-10-2026/",
-"heat": "cold",
-"fantasy": "Would compete for starts in Utah behind a weaker defense, so fewer wins."
 }
 ],
 "briefing": {
@@ -2534,7 +2437,7 @@
 "Christmas week is short. Columbus plays 4 games; Seattle, Chicago, Edmonton, Ottawa and Colorado play only 1. Most teams play 2, so stream from CBJ, TOR, STL, VGK, BOS, NYI, NJD and MTL (3 each)."
 ]
 },
-"ts": "2026-12-21T12:43:03Z",
+"ts": "2026-12-21T12:43:14Z",
 "linechg": [
 {
 "team": "DET",
