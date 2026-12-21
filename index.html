@@ -2439,7 +2439,7 @@ function kpSig(){return lgRoster().map(p=>kpStage(p)).join('')}
 // called from both Riverbank views when live rosters show a change
 function kpRosterDiff(added,gone,names){if(!added.length&&!gone.length)return;ui.rbJoin=ui.rbJoin||{};ui.rbEvict=ui.rbEvict||[];
  for(const p of added){ui.rbJoin[p.id]=kpAddTs(p.id)||Date.now();if(ui.rbSet)delete ui.rbSet[p.id];if(ui.rbGuest)delete ui.rbGuest[p.id]}
- for(const id of gone){const q=byId[id],n=names[id]||q?.n;if(n&&!ui.rbEvict.some(e=>e.id===id&&!e.done))ui.rbEvict.push({id,n,no:q?.no??null,t:q?.t||'',pos:q?.pos||'F',ts:Date.now()});for(const k of ['rbJoin','rbSet','rbGuest','rbStg'])if(ui[k])delete ui[k][id]}
+ for(const id of gone){const q=byId[id],n=names[id]||q?.n;if(n&&!ui.rbEvict.some(e=>e.id===id&&!e.done))ui.rbEvict.push({id,n,no:q?.no??null,t:q?.t||'',pos:q?.pos||'F',ts:Date.now(),guest:!!ui.rbGuest?.[id]});for(const k of ['rbJoin','rbSet','rbGuest','rbStg'])if(ui[k])delete ui[k][id]}
  ui.rbEvict=ui.rbEvict.filter(e=>Date.now()-e.ts<3*KP_DAY).slice(-6);kpSave()}
 // room furniture that depends on the move-in stage (used by lgRoomCell)
 function kpBoxes(x,y,n){return Array.from({length:n},(_,k)=>{const bx=x+(k%3)*7.4-(k>2?3.6:0),by=y-(k>2?5.6:0);return `<g transform="translate(${bx.toFixed(1)},${by.toFixed(1)})"><rect x="0" y="-5.4" width="7" height="5.4" rx=".4" fill="#c49a64" stroke="#8a6a40" stroke-width=".3"/><path d="M3.5 -5.4 V0" stroke="#e8d3a8" stroke-width="1"/><path d="M1 -3.6 h1.8" stroke="#6b4a2a" stroke-width=".35"/></g>`}).join('')}
@@ -2466,7 +2466,7 @@ function kpArc(g,x,y,h,ms,spin){// thrown: up and over, then falling with a spin
  const x0=g._x,y0=g._y,t0=performance.now(),s=g._s;g.style.transition='none';return new Promise(res=>{const st=n=>{const t=Math.min(1,(n-t0)/ms),xx=x0+(x-x0)*t,yy=y0+(y-y0)*t*t-h*4*t*(1-t)*(1-t*.6);g.setAttribute('transform',`translate(${xx.toFixed(1)},${yy.toFixed(1)}) rotate(${(spin*t).toFixed(0)}) scale(${s})`);if(t<1)requestAnimationFrame(st);else{g._x=x;g._y=y;res()}};requestAnimationFrame(st)})}
 const kpWait=ms=>new Promise(r=>setTimeout(r,ms));
 function kpEvictCheck(){if(RB.kpBusy||RB.view!=='lodge'||document.hidden||RB.off)return;const e=(ui.rbEvict||[]).find(e=>!e.done&&Date.now()-e.ts<3*KP_DAY);if(e)kpEvict(e)}
-async function kpEvict(e){RB.kpBusy=1;e.done=1;kpSave();try{await kpEvict0(e)}catch(x){console.error(x)}finally{RB.kpBusy=0;RB.lgVBF=null;try{lgRoomApply(false)}catch(x){}setTimeout(kpEvictCheck,4000)}}
+async function kpEvict(e){RB.kpBusy=1;e.done=1;kpSave();const sen=[...document.querySelectorAll('#rb .kpsen')];if(!e.guest)sen.forEach(g=>g.style.opacity='0');try{if(e.guest){RB.kpBusy=0;await kpWalkOut(e)}else await kpEvict0(e)}catch(x){console.error(x)}finally{RB.kpBusy=0;sen.forEach(g=>g.style.opacity='');RB.lgVBF=null;try{lgRoomApply(false)}catch(x){}setTimeout(kpEvictCheck,4000)}}
 async function kpEvict0(e){const L=$('rbFrogs');if(!L)return;const top=lgLayout().top,x1=LG_TX+LG_TW,gy=top-28,gx=x1-16,lx=418,ly=229,p=byId[e.id]||{id:e.id,n:e.n,no:e.no,t:e.t,pos:e.pos},tc=TC[p.t]||['#2b3a47','#8a98a5'],c1=tc[0],c2=tc[1],no=p.no!=null?String(p.no):'',last=(p.n.split(' ').slice(-1)[0]||p.n);
  const full=rbIsFull(),S=v=>[25+.88*v];// lodge → scene y
  if(!full){RB.lgVBF=[24+.88*(gx-80),25+.88*(gy-70),190,142.5];lgRoomApply(false)}
@@ -2490,15 +2490,20 @@ async function kpEvict0(e){const L=$('rbFrogs');if(!L)return;const top=lgLayout(
  for(const n of [...L.children])if(n._s===1&&n.getAttribute('pointer-events')==='none'){n.style.transition='opacity 1.2s';n.style.opacity='0';setTimeout(()=>n.remove(),1300)}}
 // ---------- castle guards on patrol (Dec 21, Nolan: "there should be guards on the castle patrolling") ----------
 // Keep view: two guards walk the battlements (one each side of the spire), pause, look out, walk back. Pond: two small guards on the Keep's crown. One-shot transitions every few seconds; nothing animates constantly; paused when hidden / off-screen / reduced motion; hidden while the send-off guards are busy.
-function rbPondGuards(x0,x1,top){return [[x0+8,x0+36],[x1-36,x1-8]].map(([a,b],k)=>`<g id="rbPG${k}" class="kpgpat" data-a="${a}" data-b="${b}" data-y="${(top-3.6).toFixed(1)}" data-s=".42" transform="translate(${k?b:a},${(top-3.6).toFixed(1)}) scale(.42)" pointer-events="none"><g>${kpGuardSVG()}</g></g>`).join('')}
-function lgGuards(){if(RB.view!=='lodge')return;const L=$('rbFrogs');if(!L||L.querySelector('.kpgpat'))return;const top=lgLayout().top,x0=LG_TX,x1=LG_TX+LG_TW,y=top-16;
- [[x0+8,x0+84],[x1-84,x1-8]].forEach(([a,b],k)=>{const g=kpNode(L,kpGuardSVG(),k?b:a,y);g.classList.add('kpgpat');g.dataset.a=a;g.dataset.b=b;g.dataset.y=y;g.dataset.s=LG_S;g._next=Date.now()+1500+k*2200})}
-function kpPatrol(){if(document.hidden||RB.off||RM)return;for(const g of document.querySelectorAll('#rb .kpgpat')){if(RB.kpBusy){g.style.opacity='0';continue}g.style.opacity='';
-  const now=Date.now();if((g._next||0)>now)continue;const a=+g.dataset.a,b=+g.dataset.b,y=+g.dataset.y,sc=+g.dataset.s,cur=g._gx??(+(g.getAttribute('transform')||'').match(/translate\(([-\d.]+)/)?.[1]||a);
-  let t=a+Math.random()*(b-a);if(Math.abs(t-cur)<(b-a)*.3)t=cur<(a+b)/2?b-Math.random()*(b-a)*.2:a+Math.random()*(b-a)*.2;
-  const ms=Math.round(Math.abs(t-cur)*(sc<.5?160:95)),inner=g.firstElementChild;if(inner)inner.setAttribute('transform',t<cur?'scale(-1,1)':'');
-  g.style.transition=`transform ${ms}ms linear`;g.setAttribute('transform',`translate(${t.toFixed(1)},${y}) scale(${sc})`);g._gx=t;g._x=t;g.classList.add('kpw');setTimeout(()=>g.classList.remove('kpw'),ms);g._next=now+ms+2500+Math.random()*4500}}
-setInterval(()=>{try{kpPatrol()}catch(x){}},1000);
+function rbPondGuards(x0,x1,top){return [[30,199],[54,199]].map(([x,y],k)=>`<g id="rbPG${k}" class="kpsen" transform="translate(${x},${y}) scale(.6)" pointer-events="none"><g${k?' transform="scale(-1,1)"':''}>${kpGuardSVG()}</g></g>`).join('')}
+const LG_SEN=[[146,215],[178,215]];
+function lgGuards(){if(RB.view!=='lodge')return;const L=$('rbFrogs');if(!L||L.querySelector('.kpsen'))return;LG_SEN.forEach(([x,y],k)=>{const g=kpNode(L,kpGuardSVG(),x,y);g.classList.add('kpsen');g.dataset.k=k;g.dataset.y=y;if(k)g.firstElementChild.setAttribute('transform','scale(-1,1)')})}
+// Guards have a job (Dec 21, Nolan: "shouldn't they be the ones that bring in and get rid of my streamers and adds?"): a pickup is met at the front door by a sentry who walks him to his spot
+// (carrying a suitcase for a streamer), then walks back to his post. Drops: the same two guards clear the room and send him off (kpEvict); a streamer just gets walked out the front door (kpWalkOut).
+function kpEscort(F,p,x,y,guest){const L=$('rbFrogs');if(!L||RM||RB.kpBusy)return;const sen=L.querySelector('.kpsen[data-k="0"]');if(!sen)return;const [sx,sy]=LG_SEN[0];sen.style.opacity='0';
+ const G={el:kpNode(L,kpGuardSVG()+(guest?'<g transform="translate(-9,4)"><rect x="-4" y="-3.4" width="8" height="6" rx="1" fill="#7a5230" stroke="#4a3020" stroke-width=".5"/><path d="M-1.6 -3.4 V-5 H1.6 V-3.4" stroke="#4a3020" stroke-width=".7" fill="none"/></g>':''),sx,sy),x:sx,y:sy};G.el.dataset.y=sy;
+ kpSay(L,sx,sy-16,guest?'Guest room’s this way':'Welcome to the Keep',p.n);
+ setTimeout(()=>lgNav(G,x-9,y,()=>{kpSay(L,x,y-16,guest?'Here for a few days':'This one’s yours','');setTimeout(()=>lgNav(G,sx,sy,()=>{G.el.remove();sen.style.opacity=''}),1500)}),700)}
+function kpWalkOut(e){const L=$('rbFrogs');if(!L)return Promise.resolve();RB.kpBusy=1;const p=byId[e.id]||{id:e.id,n:e.n,no:e.no,t:e.t,pos:e.pos},sens=[...L.querySelectorAll('.kpsen')];sens.forEach(g=>g.style.opacity='0');
+ const [ax,ay]=LG_SEN[0],[bx,by]=LG_SEN[1],fr={el:kpNode(L,`<title>${esc(p.n)}</title>`+rbFrogSVG(p,{k:'rest'})+'<g transform="translate(9,4)"><rect x="-4" y="-3.4" width="8" height="6" rx="1" fill="#7a5230" stroke="#4a3020" stroke-width=".5"/></g>',200,172),x:200,y:172};
+ const g1={el:kpNode(L,kpGuardSVG(),ax,ay),x:ax,y:ay},g2={el:kpNode(L,kpGuardSVG(),bx,by),x:bx,y:by};
+ return new Promise(res=>{lgNav(g1,186,180);lgNav(g2,214,180);setTimeout(()=>{kpSay(L,200,158,'Thanks for the start',`#${p.no??''} ${p.n}`);lgNav(fr,LG_IN[0],LG_IN[1]+6);lgNav(g1,ax,ay);lgNav(g2,bx,by,()=>{[g1,g2,fr].forEach(o=>o.el.remove());sens.forEach(g=>g.style.opacity='');RB.kpBusy=0;res()})},1800)})}
+
 function kpPuff(L,x,y,r){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('pointer-events','none');g.innerHTML=Array.from({length:6},(_,k)=>`<circle class="kppf" cx="${x+(k-2.5)*r*.32}" cy="${y-(k%2)*r*.2}" r="${r*.35}" fill="#f4f8fa" opacity=".9"/>`).join('');L.appendChild(g);setTimeout(()=>g.remove(),900)}
 // ---------- Room life (Dec 21, Nolan: "when they are in their rooms actually be doing different things… working out or reading or training to get better if they were playing poorly") ----------
 // lgAct(p) picks what a Frog awake in his room is doing, from his real form: cold lately (p.trend ≤ −0.5) → he trains (stickhandling drill, game film, shooting at a mini net); hot (trend ≥ +0.5) → he relaxes (guitar, a book, video games); goalies juggle tennis balls, do yoga or watch film; everyone else reads, lifts, stretches, games, writes letters home or shoots pucks. Late at night only quiet things (reading by candle, writing, film). Stable for a 3-hour block. lgActSVG draws the frog with that activity's props; lgActTick plays one short motion on two of them every ~2.3 s (no constant animation).
@@ -2830,7 +2835,7 @@ function rbLodge(C,W,ice){RB.navS=0;const dim=rbBedtime(),key='lodge|'+(RB.ice||
    const [x,y]=lgPos(slot),isNew=added.some(a=>a.id===p.id)&&!F.came;
    const wasRoom=/^[rz]/.test(F.slotWas||''),isRoom=/^[rz]/.test(slot);F.slotWas=slot;
    const walkH=`<title>${esc(p.n)}</title>`+rbFrogSVG(p,{k:'rest'}),needW=lb||slot[0]==='r'||slot[0]==='q';
-   if(isNew){F.came=1;lgPlace(F,LG_IN[0],LG_IN[1]);rbGMQ({t:'in',name:p.n});setTimeout(()=>lgNav(F,x,y,null,needW?walkH:null),400)}
+   if(isNew){F.came=1;lgPlace(F,LG_IN[0],LG_IN[1]);rbGMQ({t:'in',name:p.n});setTimeout(()=>lgNav(F,x,y,null,needW?walkH:null),400);try{kpEscort(F,p,x,y,kpSetup(p).k==='guest')}catch(x){}}
    else if(wasOut&&!RM){lgPlace(F,LG_IN[0],LG_IN[1]);if(st.k==='done')setTimeout(()=>rbBubble(F,'Back from the rink',st.pts!=null?`${f1(st.pts)} pts tonight`:'',false,true),200);setTimeout(()=>lgNav(F,x,y,null,needW?walkH:null),700)}
    else if(old&&ox!=null&&!RM&&Math.hypot(ox-x,oy-y)>2){lgPlace(F,ox,oy);const lv=lgLevel(oy).k!==lgLevel(y).k,dl=lv?((RB.navS=(RB.navS||0)+1)-1)%12*1400:0;F.nav=1;setTimeout(()=>lgNav(F,x,y,null,needW?walkH:null),60+dl)}else lgPlace(F,x,y);F.lbWas=lb}
   if(lb)nSl++;else if(slot[0]==='h'||slot[0]==='q')nHu++;else nAw++}
@@ -4885,7 +4890,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797896296';
+const BUILD='1797896485';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
