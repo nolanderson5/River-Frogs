@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ode to Pain Scout</title>
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" href="icon-192.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OTP Scout">
@@ -63,6 +64,8 @@ button{cursor:pointer}
 .pnote .pnold span{font-weight:700;margin-right:4px}
 .mus{display:flex;align-items:center;gap:10px;margin:10px 0 0;position:relative}.mus .me{font-size:20px}.mus .mut{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.mus .mut b{font-size:15px}.mus .mut small{font-size:12.5px;color:rgba(255,255,255,.7)}.mus em{font-style:normal;font-weight:700;font-size:13px;color:#8cc4ff;white-space:nowrap}#mu>.upd{display:block;margin:8px 0 0;font-size:11.5px;color:rgba(255,255,255,.5)}.mudet{margin:0 0 12px;padding:14px}.mudet .mood{margin-top:0}
 .sec.fold{max-height:var(--fh);overflow:hidden;position:relative;margin-bottom:0}.sec.fold::after{content:'';position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,var(--bg));pointer-events:none}.foldb{display:block;margin:4px auto 18px;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card,transparent);color:var(--blue);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.lgact.go .kawh{animation:kaWh 1.6s linear}.lgact.go .kapd{animation:kaWh 1.6s linear;transform-origin:center}.lgact.go .kabd{animation:kaBd 1.6s ease-in-out;transform-origin:left center}.lgact.go .kabo{animation:kaBo 1.7s ease-in-out}.lgact.go[data-act=rh-slide] .rbbody{animation:kaSl 1.8s ease-in-out}.lgact.go[data-act=rh-board] .rbbody{animation:kaBo 1.7s ease-in-out;transform-origin:center bottom}.lgact.go[data-act=rh-band] .rbbody{animation:kaBdy 1.6s ease-in-out}
+@keyframes kaWh{to{transform:rotate(720deg)}}@keyframes kaBd{50%{transform:scaleX(1.25)}}@keyframes kaBo{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}@keyframes kaSl{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}@keyframes kaBdy{50%{transform:translateX(-1.5px) rotate(-4deg)}}
 </style>
 </head>
 <body>
@@ -2175,6 +2178,8 @@ function renderRB0(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked(
  const live=!!ROSTER_TS,prev=live?(ui.rbIds||null):null,names=ui.rbNames||{},added=prev?mine.filter(p=>!prev.includes(p.id)):[],gone=prev?prev.filter(id=>!now.has(id)):[];
  RB.warm=rbWarmSet(mine);
  for(const p of mine){const st=rbState(p),i=cnt[st.k]=(cnt[st.k]||0)+1;let F=RB.frogs[p.id];
+  if(st.k==='hurt'&&rbRehab(p)==='skate'&&rbRehabOut()){if(!F||!F.el||!F.rhOut){if(F?.el)F.el.remove();const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbf');g.dataset.rbf=p.id;g.innerHTML=`<title>${esc(p.n)}</title>`+rbFrogSVG(p,{k:'swim'});L.appendChild(g);F={...(F||{}),id:p.id,k:'hurt',st,el:g,rhOut:1,home:0,busy:0,sk:'rh'};RB.frogs[p.id]=F;const C=rbConePts()[(cnt.hurt-1)%4];rbPlace(F,C[0],C[1],false)}else F.st=st;continue}
+  if(F)F.rhOut=0;
   if(st.k==='rest'||st.k==='hurt'||(st.k==='wait'&&!rbWarm(p.id))){if(F?.el)F.el.remove();const nw=added.some(a=>a.id===p.id)&&!F?.came;RB.frogs[p.id]={...(F||{}),id:p.id,k:st.k,st,el:null,home:0,busy:0,sk:'',came:F?.came||nw};if(nw)rbGMQ({t:'in',name:p.n});continue}const sk=JSON.stringify([st.k,st.pts!=null?f1(st.pts):null,st.k==='bag'?RB.bag:0]);
   if(!F||!F.el||F.sk!==sk){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbf');g.dataset.rbf=p.id;g.innerHTML=`<title>${esc(p.n)}</title>`+rbFrogSVG(p,st.k==='bag'?{...st,k:RB.bag?'swim':'rest'}:st);if(st.k==='bag'&&RB.bag)g.classList.add('rbbag');
    const keep=F&&F.el&&(F.k===st.k||(st.k==='done'&&!F.home));const [x,y]=keep?[F.x,F.y]:rbSpot(st.k,i-1,mine.length,p.id);const wasIn=!!F?.home&&!!F?.el?.classList.contains('inside');
@@ -2185,12 +2190,14 @@ function renderRB0(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked(
   if(added.some(a=>a.id===p.id)&&!F.busy&&!F.came){F.came=1;rbArrive(F,F.x,F.y,p.n)}
   const pv=RB.RBP[p.id];if(st.pts!=null&&pv!=null&&st.pts-pv>=.25)rbSplash(F,st.pts-pv);RB.RBP[p.id]=st.pts;
   const sn=GN?.d===TD&&GN.snap?.[String(p.eid)];if(sn&&!sn.seed&&sn.who==='me'){const gl=+(sn.raw?.[13]||0),gp=RB.G[p.id];if(gp!=null&&gl>gp&&!F.busy)rbGoal(F,p,gl);RB.G[p.id]=gl}}
+ {const nr=Object.values(RB.frogs).filter(F=>F.rhOut&&F.el).length;let cg=$('rbCones');if(nr&&!cg){cg=rbNS('g');cg.id='rbCones';cg.setAttribute('pointer-events','none');cg.innerHTML=rbConesH();L.prepend(cg)}else if(!nr&&cg)cg.remove()}
  const bye=new Set();for(const id in RB.frogs)if(!now.has(id)&&live){bye.add(id);const F=RB.frogs[id];if(F.el)rbLeave(F,names[id]||'');else if(names[id])rbGMQ({t:'out',name:names[id]});delete RB.frogs[id]}
  for(const id of gone)if(!bye.has(id)&&names[id]&&!document.querySelector(`[data-rbf="${CSS.escape(id)}"]`)){/* dropped while the app was closed: show a quick goodbye frog */
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbf');g.innerHTML=rbFrogSVG({n:names[id],t:'',pos:'F'},{k:'rest'});L.appendChild(g);const F={id,el:g,x:0,y:0};const [sx,sy]=rbSpot('rest',0,0,id);rbPlace(F,sx,sy,false);setTimeout(()=>rbLeave(F,names[id]),600)}
  if(live){try{kpRosterDiff(added,gone,names)}catch(x){console.error(x)}ui.rbIds=[...now];ui.rbNames=Object.fromEntries(mine.map(p=>[p.id,p.n]));try{localStorage.setItem(KEY,JSON.stringify(ui))}catch(e){}}else for(const id in RB.frogs)if(!now.has(id)){RB.frogs[id].el?.remove();delete RB.frogs[id]}
  const n=k=>mine.filter(p=>RB.frogs[p.id]?.k===k).length,sw=n('swim'),wt0=n('wait'),wt=mine.filter(p=>RB.frogs[p.id]?.k==='wait'&&rbWarm(p.id)).length,wl=wt0-wt,dn=n('done');
  $('rbC').textContent=(W?`${W.t}° ${RB_WXW[W.k]} · `:'')+(RB.bag?`Bag skate: ${pl(Object.values(RB.frogs).filter(F=>F.k==='bag').length,'Frog')} skating lines after a bad night${RB.bg?.set?` · set ${RB.bg.set+1}`:''}`:RB.ice==='pre'?`Rink’s set up: ${pl(wt,'Frog')} warming up${wl?` · ${wl} more in the Keep`:''}${(()=>{const t=Object.values(RB.frogs).filter(F=>F.k==='wait'&&F.st?.t).map(F=>Date.parse(F.st.t)).filter(x=>x>Date.now()-6e4).sort((x,y)=>x-y)[0];return t?' · first puck drop '+new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''})()}`:RB.ice==='game'?`Pond hockey: ${sw?pl(sw,'Frog')+' on the ice':(rbAb(gnSides().opp)||'Opponent')+' skating'}${wt?` · ${wt} warming up`:''}${dn?` · ${dn} in the Keep`:''}`:sw?`${sw} in the water now`:wt?`${wt} warming up for tonight${dn?` · ${dn} in the cabin`:''}`:RB.bed?'Lights out. Everyone’s in the cabin':dn?`${dn} back in the cabin after tonight’s games`:`Everyone’s hanging out on the bank`);
+ {const nr=mine.filter(p=>RB.frogs[p.id]?.rhOut).length;if(nr&&$('rbC'))$('rbC').textContent+=` · ${nr} on a rehab skate`}
  {const gt=mine.filter(p=>RB.frogs[p.id]?.k==='gtd').length;if(gt&&$('rbC'))$('rbC').textContent+=` · ${pl(gt,'game-time call')}`;const dh=mine.filter(p=>RB.frogs[p.id]?.k==='bag').length;if(dh&&!RB.bag&&$('rbC'))$('rbC').textContent+=` · ${dh} in the doghouse`}
  try{if(RB.bag)rbBagGM();else{$('rbBagGM')?.remove();RB.bg=null}}catch(x){console.error(x)}
  RB.init=1;rbDyn();try{rbGMEnsure();}catch(x){console.error(x)}rbSort();rbStart();try{rbCrewCheck()}catch(x){console.error(x)}if(RB.ice==='game'&&$('rbPuck')&&RB.px==null){const [cx,cy]=rbMid(.5);rbPuckTo(cx,cy,0)}else if($('rbPuck')&&RB.px!=null)rbPuckTo(RB.px,RB.py,0)}
@@ -2281,7 +2288,7 @@ function rbOneShot(el,cls,ms){if(!el)return;el.classList.remove(cls);void el.get
 function rbNear(F,r){let best=null,bd=r;for(const G of [...Object.values(RB.frogs),...Object.values(RB.ofr||{}),RB.gm].filter(Boolean)){if(G===F||!G.el||G.home)continue;const d=Math.hypot(G.x-F.x,(G.y-F.y)*1.6);if(d<bd){bd=d;best=G}}return best}
 function rbLife(){try{if(document.hidden||RB.off||$('rb')?.hidden||!(rbTabOn()||rbIsFull())||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const idle=F=>F.el&&!F.busy&&!F.home&&!F.act&&!F.el.classList.contains('rbwalk')&&!F.el.classList.contains('hop');
- const mine=Object.values(RB.frogs).filter(F=>idle(F)&&!F.out&&['rest','wait','hurt','gtd','done'].includes(F.k)),opp=Object.values(RB.ofr||{}).filter(F=>idle(F)&&F.it?.k!=='in'),all=[...mine,...opp];if(!all.length)return;
+ const mine=Object.values(RB.frogs).filter(F=>idle(F)&&!F.out&&!F.rhOut&&['rest','wait','hurt','gtd','done'].includes(F.k)),opp=Object.values(RB.ofr||{}).filter(F=>idle(F)&&F.it?.k!=='in'),all=[...mine,...opp];if(!all.length)return;
  const F=all[Math.floor(Math.random()*all.length)],r=Math.random();if(F.lb){rbOneShot(F.el,'rbbr',2400);return}
  if(r<.34){rbOneShot(F.el,'rbbr',1900);return}
  if(r<.62){const s=Math.random()<.5?-1:1;rbPupils(F,s,-.2,900);setTimeout(()=>rbPupils(F,-s,-.1,900),950);return}
@@ -2297,7 +2304,7 @@ const LG_AWAKE=[[172,176],[189,176],[206,176],[223,176],[151,185],[111,197],[141
 const LG_HURT=[[28,190],[24,209],[60,210],[72,196]];
 const LG_BED=[[285,71],[325,71],[365,71],[285,111],[325,111],[365,111],[285,151],[325,151],[365,151],[292,206],[332,206],[372,206]];
 const LG_GM=[[150,204],[247,207],[198,216],[124,210]];
-function lgPos(k){if(k[0]==='r'||k[0]==='z')return lgRoomXY(+k.slice(1),k[0]==='z');const L=k[0]==='h'?LG_HURT:k[0]==='b'?LG_BED:k[0]==='l'?LG_LOCK:LG_AWAKE;return L[+k.slice(1)]}
+function lgPos(k){if(k[0]==='r'||k[0]==='z')return lgRoomXY(+k.slice(1),k[0]==='z');const L=k[0]==='h'?LG_HURT:k[0]==='q'?LG_RHB:k[0]==='b'?LG_BED:k[0]==='l'?LG_LOCK:LG_AWAKE;return L[+k.slice(1)]}
 function lgHash(s){return [...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)}
 function lgSlotFor(id,cat){const S=RB.lgSlot=RB.lgSlot||{},cur=S[id],ri=lgRoomIdx(id);
  // asleep: always in his own room's bed
@@ -2305,6 +2312,7 @@ function lgSlotFor(id,cat){const S=RB.lgSlot=RB.lgSlot||{},cur=S[id],ri=lgRoomId
  if(cat==='bed'){const k=ri!=null?'z'+ri:null;if(k)S[id]=k;return k}
  if(cat==='awake'&&ri!=null&&RB.frogs[id]?.k==='rest'&&byId[id]&&lgPun(byId[id])){const k='r'+ri;S[id]=k;return k}
  if(cat==='awake'&&ri!=null&&RB.frogs[id]?.k==='rest'&&lgHash(id+ymd(new Date())+(new Date().getHours()>>2))%3===0){const k='r'+ri;S[id]=k;return k}
+ if(cat==='rehab'){const used=new Set(Object.entries(S).filter(([k])=>k!==id&&RB.frogs[k]?.el&&!RB.frogs[k].out).map(([,v])=>v));if(cur&&cur[0]==='q'&&!used.has(cur))return cur;const fr=LG_RHB.map((_,i)=>'q'+i).filter(k=>!used.has(k));if(fr.length){S[id]=fr[0];return fr[0]}cat='hurt'}
  const pre=cat==='hurt'?'h':cat==='ready'?'l':'a',list=pre==='h'?LG_HURT:pre==='l'?LG_LOCK:LG_AWAKE;
  const used=new Set(Object.entries(S).filter(([k])=>k!==id&&RB.frogs[k]?.el&&!RB.frogs[k].out).map(([,v])=>v));
  if(cur&&cur[0]===pre&&!used.has(cur))return cur;
@@ -2510,6 +2518,29 @@ function lgActSVG(p,act){const fr=rbFrogSVG(p,{k:'rest'}),lit=['night','dusk'].i
  else if(act==='scrub'){back=`<g transform="translate(-14,4) scale(1.25)"><path d="M-3.4 -4.6 L3.4 -4.6 L2.6 3 L-2.6 3Z" fill="#8a9299" stroke="#5c646b" stroke-width=".35"/><path d="M-3.4 -4.6 Q0 -7.6 3.4 -4.6" stroke="#5c646b" stroke-width=".35" fill="none"/><ellipse cx="0" cy="-4.6" rx="3.4" ry=".9" fill="#d6ecf6"/><circle cx="-1.4" cy="-5.4" r=".8" fill="#fff"/><circle cx=".6" cy="-5.8" r="1" fill="#fff"/><circle cx="2" cy="-5.2" r=".6" fill="#fff"/></g>`;front=`<g class="ka kascr" transform="translate(8,7) scale(1.35)"><rect x="-3.4" y="-1.4" width="6.8" height="1.7" rx=".5" fill="#a5672f"/><path d="M-3 .3 V1.3 M-1.5 .3 V1.3 M0 .3 V1.3 M1.5 .3 V1.3 M3 .3 V1.3" stroke="#e9d9a8" stroke-width=".5"/><ellipse cx="-5.5" cy="1.6" rx="2.6" ry=".6" fill="#d6ecf6" opacity=".8"/><circle cx="4.6" cy="-.6" r=".55" fill="#fff"/></g>`}
  else if(act==='polish'){back=`<g transform="translate(-17,6) scale(1.3)">${[0,1,2,3].map(k=>`<g transform="translate(${k*3.1},${k%2?.5:0})"><path d="M-1.2 -4 h2.2 v2.6 l1.6 .9 v.9 h-3.8Z" fill="${['#1d2b3a','#2a2a2a','#1d2b3a','#3a2a2a'][k]}"/><path d="M-1.4 .7 h4.2" stroke="#d8dee3" stroke-width=".5"/></g>`).join('')}</g>`;front=`<g class="ka kascr" transform="translate(9,4) scale(1.3)"><path d="M-1.2 -4 h2.2 v2.6 l1.6 .9 v.9 h-3.8Z" fill="#1d2b3a"/><path d="M-1.4 .7 h4.2" stroke="#f3f6f8" stroke-width=".6"/><path d="M2.4 -2.4 q1.6 .6 1 2" stroke="#e8e2d2" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="-2.4" cy="-3" r=".45" fill="#fff" opacity=".9"/></g>`}
  return `<g class="lgact" data-act="${act}">${back}${fr}${front}</g>`}
+
+// ---------- Rehab that progresses (Dec 21, Nolan picked it): hurt players follow their real return date (injOf().ret) ----------
+// More than 14 days out (or no date) = resting on a cot in Recovery; 4–14 days = rehab in Recovery (bike, band, balance board); 3 days or less (or day-to-day) =
+// skating on his own on the frozen pond around cones in the daytime (8 AM–6 PM, river frozen, no rink up); otherwise slide-board work in Recovery. RB.rhF = {pid: stage} forces it.
+function rbRehabDays(p){const r=injOf(p)?.ret;if(r&&/^\d{4}-\d\d-\d\d$/.test(r))return Math.round((pdate(r)-pdate(ymd(new Date())))/864e5);return null}
+function rbRehab(p){if(RB.rhF?.[p.id])return RB.rhF[p.id];const n=rbRehabDays(p);if(n!=null)return n>14?'bed':n>3?'rehab':'skate';const t=String(injTag(p)||'');return !isIR(p)&&/day|dtd|question|^q$/i.test(t)?'skate':'bed'}
+function rbRehabOut(){const h=new Date().getHours();return (RB.rhOutF||(h>=8&&h<18))&&!RB.bed&&(RB.ice==='cold'||RB.rhOutF)}
+function rbRehabKind(p,stage){return stage==='skate'?'slide':['bike','band','board'][lgHash(p.id+ymd(new Date()))%3]}
+const RB_RHN={bike:'On the exercise bike',band:'Resistance-band work',board:'Balance-board work',slide:'Slide-board strides in his skates',skate:'Skating on his own around cones',bed:'Resting'};
+function rbRehabText(p){const st=rbRehab(p),n=rbRehabDays(p),w=n==null?'':n<=0?' · due back now':n===1?' · back tomorrow':` · ${n} days to go`;if(st==='bed')return 'Resting'+w;if(st==='skate'&&(RB.frogs[p.id]?.rhOut||RB.frogs[p.id]?.out))return RB_RHN.skate+w;return RB_RHN[rbRehabKind(p,st)]+w}
+const LG_RHB=[[22,171],[46,172],[70,171]];
+function lgRehabSVG(p,kind){const fr=rbFrogSVG(p,{k:'rest'});let back='',front='';
+ if(kind==='bike'){back=`<path d="M-7 -1.5 H-2" stroke="#2b333b" stroke-width="1.6" stroke-linecap="round"/>`;front=`<g><path d="M-9 10.5 H16 M-4.5 10.5 L-4 1 M13 4.5 L11.5 -5" stroke="#5a6672" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="13" cy="4.5" r="5.2" fill="#3b4652" stroke="#262e36" stroke-width=".5"/><circle class="ka kawh" cx="13" cy="4.5" r="3" fill="none" stroke="#a9b6c2" stroke-width=".8" stroke-dasharray="1.6 1.1"/><path d="M8.5 -5.8 H14" stroke="#2b333b" stroke-width="1.4" stroke-linecap="round"/><rect x="9.6" y="-8.4" width="3.6" height="2.4" rx=".5" fill="#1d2833"/><rect x="10.1" y="-7.9" width="2.6" height="1.4" fill="#5fd38a" opacity=".85"/></g>`}
+ else if(kind==='band'){back=`<rect x="16" y="-15" width="2" height="26" rx=".6" fill="#7d8b96"/><rect x="15" y="10" width="4" height="1.4" fill="#5a6672"/><circle cx="17" cy="-6" r="1" fill="#3b4652"/>`;front=`<path class="ka kabd" d="M5 -1 Q11 -3.4 16.4 -6" stroke="#d64545" stroke-width="1.6" fill="none" stroke-linecap="round"/>`}
+ else if(kind==='board'){back=`<g class="ka kabo"><path d="M-9 9.5 H9" stroke="#8a5a36" stroke-width="2.2" stroke-linecap="round"/><path d="M-2 11.5 Q0 9 2 11.5Z" fill="#4a3020"/></g>`}
+ else if(kind==='slide'){back=`<rect x="-15" y="8.6" width="30" height="3" rx="1" fill="#eef3f6" stroke="#b8c4cc" stroke-width=".4"/><rect x="-15.5" y="7.6" width="1.6" height="4" fill="#7d8b96"/><rect x="13.9" y="7.6" width="1.6" height="4" fill="#7d8b96"/>`}
+ return `<g class="lgact" data-act="rh-${kind}">${back}${fr}${front}</g>`}
+// pond side: cones on the frozen river and a slow loop around them
+function rbConePts(){const y0=182,cx=(rbL(y0)+rbR(y0))/2,s=rbScale(y0);return [[cx-24*s,y0],[cx,y0-9*s],[cx+24*s,y0],[cx,y0+9*s]]}
+function rbConesH(){return rbConePts().map(([x,y])=>{const k=rbScale(y);return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${k.toFixed(2)})"><path d="M-2.2 1 L0 -5 L2.2 1Z" fill="#f07a24"/><path d="M-1.3 -1.6 H1.3" stroke="#fff" stroke-width=".8"/><rect x="-3" y=".8" width="6" height="1.2" rx=".4" fill="#d9601a"/></g>`}).join('')}
+function rbRehabTick(){if(RB.view==='lodge'||document.hidden||RB.off||$('rb')?.hidden)return;const sk=Object.values(RB.frogs).filter(F=>F.rhOut&&F.el&&!F.busy);if(!sk.length)return;const C=rbConePts();
+ sk.forEach((F,i)=>{F.ci=((F.ci??i*2)+1)%C.length;const [x,y]=C[F.ci],o=(i%2?-1:1)*5*rbScale(y);rbSkMove({F},x+o,y+(F.ci===1?-5:F.ci===3?5:0)*rbScale(y),1900,'linear')})}
+setInterval(()=>{try{rbRehabTick()}catch(x){}},2000);
 // ---------- Castle at dawn (Dec 21, Nolan picked it): the first time the Keep is on screen between 6 and 11 AM (once a day per phone, ui.dawn) the view pans to the player rooms, they start dark, lights come on room by room from the bottom floor up with a warm flash, and each player stretches as his light comes on; then everyone downstairs stretches and the view goes back to the room you had open. RB.dawnF=1 forces it for testing. Off with reduced motion.
 function lgDawnOK(){const d=new Date(),h=d.getHours();return !!RB.dawnF||(h>=6&&h<11&&ui.dawn!==ymd(d))}
 async function lgDawnCheck(){if(RB.view!=='lodge'||RB.dawnOn||RB.kpBusy||RB.off||document.hidden||RM||rbIsFull()||!rbTabOn()||!$('rbFrogs'))return;if(!lgDawnOK())return;
@@ -2769,18 +2800,18 @@ function rbLodge(C,W,ice){RB.navS=0;const dim=rbBedtime(),key='lodge|'+(RB.ice||
  RB.bed=dim;const mine=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg),L=$('rbFrogs'),now=new Set(mine.map(p=>p.id));
  const live=!!ROSTER_TS,prev=live?(ui.rbIds||null):null,names=ui.rbNames||{},added=prev?mine.filter(p=>!prev.includes(p.id)):[],gone=prev?prev.filter(id=>!now.has(id)):[];
  let nAw=0,nSl=0,nHu=0,nOut=0;const out=[];RB.warm=rbWarmSet(mine);
- for(const p of mine){const st=rbState(p),cat=st.k==='swim'||st.k==='bag'||(st.k==='wait'&&rbWarm(p.id)&&(ice==='pre'||ice==='game'))?'out':st.k==='hurt'?'hurt':(dim&&(st.k==='rest'||st.k==='done'))?'bed':lgReady(st)?'ready':'awake';let F=RB.frogs[p.id]||(RB.frogs[p.id]={id:p.id});F.k=st.k;F.st=st;F.cat=cat;
-  if(cat==='out'){if(F.el&&!F.out&&RB.init&&!F.leaving&&!RM){F.leaving=1;F.busy=1;const el=F.el;rbBubble(F,'Off to the rink',st.vs||'',false,true);setTimeout(()=>lgNav(F,LG_IN[0],LG_IN[1],()=>{el.remove();if(F.el===el)F.el=null;F.leaving=0},`<title>${esc(p.n)}</title>`+rbFrogSVG(p,{k:'rest'})),900)}else if(F.el&&!F.leaving){F.el.remove();F.el=null}F.out=1;nOut++;out.push(p);continue}const wasOut=F.out&&RB.init;F.out=0;if(F.leaving){F.leaving=0}
-  const slot=F.busy&&F.el?RB.lgSlot?.[p.id]:lgSlotFor(p.id,cat);if(!slot)continue;const lb=slot[0]==='b'||cat==='bed',sk=JSON.stringify([slot[0]==='r'?lgAct(p):'',st.k,st.pts!=null?f1(st.pts):null,slot[0],lb?1:0,slot[0]==='b'&&+slot.slice(1)>=9?1:0]);
+ for(const p of mine){const st=rbState(p),rh=st.k==='hurt'&&!dim?rbRehab(p):'bed',cat=st.k==='swim'||st.k==='bag'||(st.k==='wait'&&rbWarm(p.id)&&(ice==='pre'||ice==='game'))||(rh==='skate'&&rbRehabOut())?'out':st.k==='hurt'?(rh==='bed'?'hurt':'rehab'):(dim&&(st.k==='rest'||st.k==='done'))?'bed':lgReady(st)?'ready':'awake';let F=RB.frogs[p.id]||(RB.frogs[p.id]={id:p.id});F.k=st.k;F.st=st;F.cat=cat;
+  if(cat==='out'){if(F.el&&!F.out&&RB.init&&!F.leaving&&!RM){F.leaving=1;F.busy=1;const el=F.el;rbBubble(F,st.k==='hurt'?'Off for a rehab skate':'Off to the rink',st.k==='hurt'?'':st.vs||'',false,true);setTimeout(()=>lgNav(F,LG_IN[0],LG_IN[1],()=>{el.remove();if(F.el===el)F.el=null;F.leaving=0},`<title>${esc(p.n)}</title>`+rbFrogSVG(p,{k:'rest'})),900)}else if(F.el&&!F.leaving){F.el.remove();F.el=null}F.out=1;nOut++;out.push(p);continue}const wasOut=F.out&&RB.init;F.out=0;if(F.leaving){F.leaving=0}
+  const slot=F.busy&&F.el?RB.lgSlot?.[p.id]:lgSlotFor(p.id,cat);if(!slot)continue;const lb=slot[0]==='b'||cat==='bed',rk=slot[0]==='q'?rbRehabKind(p,rh):'',sk=JSON.stringify([slot[0]==='r'?lgAct(p):rk,st.k,st.pts!=null?f1(st.pts):null,slot[0],lb?1:0,slot[0]==='b'&&+slot.slice(1)>=9?1:0]);
   if((!F.el||F.sk!==sk)&&!(F.nav&&F.el)){const old=F.el,ox=F.x,oy=F.y,g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbf');g.dataset.rbf=p.id;
-   g.innerHTML=`<title>${esc(p.n)}</title>`+(lb?lgSleepSVG(p,slot[0]!=='b'||+slot.slice(1)>=9):slot[0]==='r'?lgActSVG(p,lgAct(p)):rbFrogSVG(p,slot[0]==='h'?{k:'hurt'}:st));old?.remove();F.el=g;F.sk=sk;F.lb=lb;L.appendChild(g);
+   g.innerHTML=`<title>${esc(p.n)}</title>`+(lb?lgSleepSVG(p,slot[0]!=='b'||+slot.slice(1)>=9):slot[0]==='r'?lgActSVG(p,lgAct(p)):slot[0]==='q'?lgRehabSVG(p,rk):rbFrogSVG(p,slot[0]==='h'?{k:'hurt'}:st));old?.remove();F.el=g;F.sk=sk;F.lb=lb;L.appendChild(g);
    const [x,y]=lgPos(slot),isNew=added.some(a=>a.id===p.id)&&!F.came;
    const wasRoom=/^[rz]/.test(F.slotWas||''),isRoom=/^[rz]/.test(slot);F.slotWas=slot;
-   const walkH=`<title>${esc(p.n)}</title>`+rbFrogSVG(p,{k:'rest'}),needW=lb||slot[0]==='r';
+   const walkH=`<title>${esc(p.n)}</title>`+rbFrogSVG(p,{k:'rest'}),needW=lb||slot[0]==='r'||slot[0]==='q';
    if(isNew){F.came=1;lgPlace(F,LG_IN[0],LG_IN[1]);rbGMQ({t:'in',name:p.n});setTimeout(()=>lgNav(F,x,y,null,needW?walkH:null),400)}
    else if(wasOut&&!RM){lgPlace(F,LG_IN[0],LG_IN[1]);if(st.k==='done')setTimeout(()=>rbBubble(F,'Back from the rink',st.pts!=null?`${f1(st.pts)} pts tonight`:'',false,true),200);setTimeout(()=>lgNav(F,x,y,null,needW?walkH:null),700)}
    else if(old&&ox!=null&&!RM&&Math.hypot(ox-x,oy-y)>2){lgPlace(F,ox,oy);const lv=lgLevel(oy).k!==lgLevel(y).k,dl=lv?((RB.navS=(RB.navS||0)+1)-1)%12*1400:0;F.nav=1;setTimeout(()=>lgNav(F,x,y,null,needW?walkH:null),60+dl)}else lgPlace(F,x,y);F.lbWas=lb}
-  if(lb)nSl++;else if(slot[0]==='h')nHu++;else nAw++}
+  if(lb)nSl++;else if(slot[0]==='h'||slot[0]==='q')nHu++;else nAw++}
  for(const id of [...Object.keys(RB.frogs)])if(!now.has(id)){const F=RB.frogs[id];if(live&&F.el){const el=F.el;if(names[id])rbGMQ({t:'out',name:names[id]});rbBubble(F,'Dropped',names[id]||'',false,true);F.busy=1;setTimeout(()=>{lgNav(F,LG_IN[0],LG_IN[1]+8,()=>el.remove(),byId[id]?`<title>${esc(names[id]||'')}</title>`+rbFrogSVG(byId[id],{k:'rest'}):null)},1400)}else F.el?.remove();delete RB.frogs[id];if(RB.lgSlot)delete RB.lgSlot[id]}
  if(live){try{kpRosterDiff(added,gone,names)}catch(x){console.error(x)}ui.rbIds=[...now];ui.rbNames=Object.fromEntries(mine.map(p=>[p.id,p.n]));try{localStorage.setItem(KEY,JSON.stringify(ui))}catch(e){}}
  const rk=$('lgRink');if(rk)rk.innerHTML=out.slice(0,10).map((p,i)=>{const c=(TC[p.t]||['#2b3a47'])[0],a=i/Math.max(1,out.length)*Math.PI*2;return `<circle cx="${(232+Math.cos(a)*44).toFixed(1)}" cy="${(178+Math.sin(a)*16).toFixed(1)}" r="3.6" fill="${c}" stroke="#fff" stroke-width="1"/>`}).join('');
@@ -3023,7 +3054,7 @@ function rbOppHut(){const X=rbOppItems();if(!X){openGN();return}const {o,items}=
   <button class="tvwatch" data-gn="1" style="border:0;width:100%;background:#1f5c3a;margin-top:10px">Open the matchup ›</button>`)}
 // ---------- Recovery countdown (Dec 21): a little chart on each injured player's bed in the Keep's Recovery room with days until his real expected return (injOf ret) ----------
 function lgCountdown(){const L=$('lgCD');if(!L)return;const T=pdate(ymd(new Date())),rows=[];
- for(const p of lgRoster()){const sl=RB.lgSlot?.[p.id]||'';if(sl[0]!=='h')continue;const r=injOf(p)?.ret;let t='no date yet',col='#8a98a5',n=999;
+ for(const p of lgRoster()){const sl=RB.lgSlot?.[p.id]||'';if(sl[0]!=='h'&&sl[0]!=='q'&&RB.frogs[p.id]?.k!=='hurt')continue;const r=injOf(p)?.ret;let t='no date yet',col='#8a98a5',n=999;
   if(r&&/^\d{4}-\d\d-\d\d$/.test(r)){n=Math.round((pdate(r)-T)/864e5);t=n<=0?'due back':n===1?'tomorrow':`${n} days`;col=n<=1?'#2f9e5a':n<=7?'#b8860b':'#c0392b'}else if(isIR(p))t='on IR';
   rows.push({p,t,col,n})}
  rows.sort((a,b)=>a.n-b.n);if(!rows.length){L.innerHTML='';return}const sh=rows.slice(0,5),h=10+sh.length*7.2;
@@ -3270,7 +3301,7 @@ function lgRecap(){const go=()=>{const lv=lgLiveMe(),ln=lgLastNight(),T=ymd(new 
   ${ln?`<div class="panel" style="padding:4px 0"><h3 style="margin:8px 14px 2px">${esc(day)} · ${tot>=0?'+':''}${f1(tot)} pts</h3><p class="mute" style="margin:0 14px 4px;font-size:12.5px">Every Frog who played, best night first (bench included).</p>${ln.l.map(row).join('')}</div>`:`<p class="mute">${GL?'No Frogs games in the last few days.':'Game logs aren’t available right now.'}</p>`}
   <p class="hint" style="margin:8px 14px">From the NHL game logs (updated early morning and after lunch). Tap a player for his card.</p>`)};if(GL)go();else loadGL().then(go)}
 function rbHut(){const T=ymd(new Date()),l=P.filter(p=>status(p)==='mine'&&rbState(p).k==='hurt').map(p=>{const i=injOf(p)||{},ret=i.ret&&i.ret>=T?i.ret:null,miss=ret?tGames(p.t,T,dayBefore(ret)):null;return {p,ret,miss,ir:isIR(p),elig:!isIR(p)&&(!!i.ir||/reserve/i.test(String(i.st||'')))}}).sort((a,b)=>String(a.ret||'9').localeCompare(String(b.ret||'9')));
- openSheet(`<div class="sht"><span>The hut · who’s hurt</span></div><div class="panel">${l.length?l.map(x=>`<button class="row sdr" data-pid="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span></span><span class="meta">${esc(injTag(x.p))} · ${x.ir?'in an IR slot':x.elig?'<b class="down">IR-eligible but using a roster spot</b>':'using a roster spot'} · ${x.ret?'back about '+nice(x.ret):'no return date yet'}</span></span><span class="val"><b>${x.miss!=null?x.miss:'?'}</b><small class="mute">games out</small></span></button>`).join(''):'<p class="mute" style="margin:0">Nobody’s hurt. The hut is empty.</p>'}</div>${l.length?'<p class="hint" style="margin:8px 14px">Tap a player for the Team Doctor’s full read and the hold-or-drop call.</p>':''}`)}
+ openSheet(`<div class="sht"><span>The hut · who’s hurt</span></div><div class="panel">${l.length?l.map(x=>`<button class="row sdr" data-pid="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span></span><span class="meta">${esc(injTag(x.p))} · ${esc(rbRehabText(x.p))} · ${x.ir?'in an IR slot':x.elig?'<b class="down">IR-eligible but using a roster spot</b>':'using a roster spot'} · ${x.ret?'back about '+nice(x.ret):'no return date yet'}</span></span><span class="val"><b>${x.miss!=null?x.miss:'?'}</b><small class="mute">games out</small></span></button>`).join(''):'<p class="mute" style="margin:0">Nobody’s hurt. The hut is empty.</p>'}</div>${l.length?'<p class="hint" style="margin:8px 14px">Tap a player for the Team Doctor’s full read and the hold-or-drop call.</p>':''}`)}
 document.addEventListener('click',e=>{const box=e.target.closest('#rb,#rbS');if(!box)return;
  if(e.target.closest('#rbX')){rbFull(false);return}
  if(e.target.closest('#rbInfo')){rbInfo();return}
@@ -4807,7 +4838,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797893401';
+const BUILD='1797894010';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
