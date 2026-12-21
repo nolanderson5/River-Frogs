@@ -216,10 +216,10 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div id="rbHomeSlot"></div>
  <div class="sec" id="lcS" hidden><div class="sh"><div><h2>Lineup check</h2><p id="lcP"></p></div><a class="link" href="https://fantasy.espn.com/hockey/team?leagueId=1116025547" target="_blank" rel="noopener">Fix in ESPN ›</a></div><div class="box" id="lc"></div></div>
  <div class="sec" id="puckS" hidden><div class="puck" id="puck"></div></div>
- <div class="sec" id="sdS" hidden><div class="sh"><div><h2>Streamer desk</h2><p>Your scouts and AGM on today’s adds</p></div><button class="link" data-go="players">All pickups ›</button></div><div class="box" id="sd"></div></div>
+ <div class="sec" id="sdS" hidden><div class="sh"><div><h2>Streamer desk</h2></div><button class="link" data-go="players">All pickups ›</button></div><div class="box" id="sd"></div></div>
  <div class="sec" id="nwS" hidden><div class="sh"><div><h2>Next week’s scouting report</h2><p id="nwP"></p></div><button class="link" data-nw>Open ›</button></div><div class="box" id="nw"></div></div>
- <div class="sec" id="gsTS" hidden><div class="sh"><div><h2>Goalie starts</h2><p>Who’s confirmed in net today</p></div></div><div class="box" id="gsT"></div></div>
- <div class="sec" id="agmS" hidden><div class="sh"><div><h2>📞 Your Assistant GM</h2><p id="agmP">Working the phones for the Frogs</p></div><button class="link" id="agmGo">GM office ›</button></div><div class="box" id="agm"></div></div>
+ <div class="sec" id="gsTS" hidden><div class="sh"><div><h2>Goalie starts</h2></div></div><div class="box" id="gsT"></div></div>
+ <div class="sec" id="agmS" hidden><div class="sh"><div><h2>📞 Your Assistant GM</h2><p id="agmP" hidden></p></div><button class="link" id="agmGo">GM office ›</button></div><div class="box" id="agm"></div></div>
  <div class="sec" id="briefS" hidden><div class="brief" id="brief"><h2><span id="bT">Your edge today</span><span id="bD"></span></h2><ul id="myB" class="myb"></ul><div id="lgB"><button class="bm" id="bMore" hidden>Around the league</button><ul id="bL" class="lgl" hidden></ul></div></div></div>
  <div class="sec" id="tsS" hidden><div class="sh"><div><h2>Top stories</h2><p>Swipe for more. Tap one for the full story.</p></div><button class="link" data-go="news">See all</button></div><div class="ts" id="ts"></div></div>
  <div class="sec" id="bpS"><div class="sh"><div><h2>Best pickups</h2><p>Top available player at each position</p></div><button class="link" data-go="players" data-wt="wire">See all</button></div><div class="box" id="hAdds"></div><p class="hint" id="hAvail"></p></div>
@@ -852,14 +852,14 @@ function buyLows(){if(!linked())return [];const mt=myTeam(),mine=P.filter(p=>sta
  const cand=P.filter(p=>status(p)==='taken'&&!hurt(p)&&p.gp>=15&&p.pos!=='G'&&p.rank<=200&&p.recPpg!=null&&(p.trend<=-.5||p.gap>=1.5)&&p.proj>=(repl[p.pos]||2)+.4).map(p=>({p,sc:(p.proj-p.recPpg)+Math.max(0,p.gap||0)*.35})).sort((a,b)=>b.sc-a.sc).slice(0,12);
  const out=[];for(const {p} of cand){const owner=league.owner[p.id],need=teamNeed(owner),weak=Object.keys(need).filter(k=>need[k]<avg[k]-.15).sort((a,b)=>(need[a]-avg[a])-(need[b]-avg[b]));
   const give=mine.filter(x=>x.pos!=='G'&&droppable(x)&&!L.has(x.id)&&x.proj>=p.proj-.7&&x.proj<=p.proj+.15&&x.id!==p.id&&!(x.age&&x.age<=23)).sort((a,b)=>(weak.includes(grp(b))-weak.includes(grp(a)))||(b.trend??0)-(a.trend??0))[0];
-  if(!give)continue;const why=[];if(p.trend<=-.5)why.push(`slumping (${f1(Math.max(0,p.recPpg))} pts a game over 2 weeks vs ${f1(p.ppg)} on the season)`);if(p.gap>=1.5)why.push(`his chances say he’s owed about ${Math.round(p.gap)} goals`);
+  if(!give)continue;const why=[];if(p.trend<=-.5)why.push(`slumping (${f1(Math.max(0,p.recPpg))} pts/g lately vs ${f1(p.ppg)})`);if(p.gap>=1.5)why.push(`owed about ${Math.round(p.gap)} goals`);
   out.push({p,give,owner,weak,why});if(out.length>=5)break}
  return out}
 function agmMemo(){const out=[],mt=myTeam(),T=ymd(new Date());
- const bl=buyLows();if(bl[0]){const x=bl[0];out.push({emo:'🛒',sc:9,h:`Buy low on <a data-id="${esc(x.p.id)}">${esc(x.p.n)}</a>`,t:`He’s ${x.why.join(' and ')}. ${x.weak.length?`${esc(x.owner)} is thin at ${x.weak.map(k=>({F:'forward',D:'defense',G:'goalie'}[k])).join(' and ')}, so offer`:`Offer ${esc(x.owner)}`} <a data-id="${esc(x.give.id)}">${esc(x.give.n)}</a> (${f1(x.give.proj)} proj vs his ${f1(x.p.proj)}).`})}
+ const bl=buyLows();if(bl[0]){const x=bl[0];out.push({emo:'🛒',sc:9,h:`Buy low on <a data-id="${esc(x.p.id)}">${esc(x.p.n)}</a>`,t:`${x.why.join(', ')[0].toUpperCase()+x.why.join(', ').slice(1)}. Offer ${esc(x.owner)} <a data-id="${esc(x.give.id)}">${esc(x.give.n)}</a>${x.weak.length?` (they're thin at ${x.weak.map(k=>({F:'F',D:'D',G:'G'}[k])).join('/')})`:''}.`})}
  const wk=myActive().filter(p=>droppable(p)&&p.pos!=='G').sort((a,b)=>a.proj-b.proj)[0],fa=P.filter(p=>status(p)==='free'&&!hurt(p)&&p.pos!=='G'&&p.gp>=6).sort((a,b)=>b.form-a.form)[0];
- if(wk&&fa&&fa.form-wk.form>=.45)out.push({emo:'🔁',sc:8,h:`Waiver move: <a data-id="${esc(fa.id)}">${esc(fa.n)}</a> for ${esc(wk.n)}`,t:`${esc(fa.n.split(' ').slice(-1)[0])} is producing ${f1(fa.form)} a game right now vs ${f1(wk.form)} for ${esc(wk.n.split(' ').slice(-1)[0])}.`});
- const sh=P.filter(p=>status(p)==='mine'&&sellable(p)).sort((a,b)=>(b.ppg-b.proj)-(a.ppg-a.proj))[0];if(sh)out.push({emo:'💰',sc:7,h:`Sell high on <a data-id="${esc(sh.id)}">${esc(sh.n)}</a>`,t:`${f1(sh.ppg)} pts a game, but the Scout projects ${f1(sh.proj)} from here. His value may never be higher.`});
+ if(wk&&fa&&fa.form-wk.form>=.45)out.push({emo:'🔁',sc:8,h:`Waiver move: <a data-id="${esc(fa.id)}">${esc(fa.n)}</a> for ${esc(wk.n)}`,t:`${f1(fa.form)} vs ${f1(wk.form)} pts/g lately.`});
+ const sh=P.filter(p=>status(p)==='mine'&&sellable(p)).sort((a,b)=>(b.ppg-b.proj)-(a.ppg-a.proj))[0];if(sh)out.push({emo:'💰',sc:7,h:`Sell high on <a data-id="${esc(sh.id)}">${esc(sh.n)}</a>`,t:`${f1(sh.ppg)} pts/g now, projects ${f1(sh.proj)} from here.`});
  const tc=P.filter(p=>status(p)==='mine').map(p=>({p,k:keepCut(p)})).find(x=>x.k&&/cut/i.test(x.k.lean));if(tc)out.push({emo:'✂️',sc:6,h:`Tough call: ${esc(tc.p.n)}`,t:`The math leans cut. <a data-id="${esc(tc.p.id)}">See the breakdown</a>.`});
  const sent=Object.entries(ui.asg||{}).filter(([,a])=>a.by==='agm'&&!a.report&&a.start===T).map(([id])=>byId[id]).filter(Boolean);if(false)out.push({emo:'📋',sc:5,h:`Scouts sent: ${sent.map(p=>esc(p.n)).join(', ')}`,t:'Field notes will be in Scouting HQ.'});
  const rep=Object.entries(ui.asg||{}).filter(([,a])=>a.report&&Date.now()-Date.parse(a.report.done)<2*864e5).map(([id,a])=>({p:byId[id],a})).filter(x=>x.p);if(false)out.push({emo:'📨',sc:8.5,h:`Scout report: <a data-asgo="${esc(rep[0].p.id)}">${esc(rep[0].p.n)}</a>: ${esc(rep[0].a.report.call)}`,t:rep[0].a.report.pts[0]||''});
@@ -1440,24 +1440,24 @@ function renderSD(){
  // the call
  const rank=[...openNights].sort((a,b)=>sdN(b.o)-sdN(a.o)||(a.s.size-b.s.size)),top=rank.slice(0,lf).map(x=>x.d);
  let call,cls,why;
- if(!lf){call='Hold';cls='a-sell';why=`All ${ADDS_WK} adds are used this week. They reset Monday.`}
- else if(!nO){call='Hold';cls='a-sell';why=`Your lineup is full ${dn(D0)}${qs.some(q=>q.call==='unsure')?', as long as the question marks below play':''}. ${openNights.length?`Save adds for ${openNights.slice(0,3).map(x=>dn(x.d)).join(', ')}, when you have open spots.`:'No open spots the rest of the week either.'}`}
- else if(!cand.length||cand[0].per<(cand[0].p.pos==='G'?1.5:1.2)){call='Hold';cls='a-sell';why=`You have ${pl(nO,'open spot')} ${dn(D0)}, but nobody available is worth an add.`}
- else if(lf>=openNights.length){call='Use it';cls='a-add';why=`You have ${pl(lf,'add')} left and only ${pl(openNights.length,'night')} with open spots, so there’s no reason to save them.`}
- else if(top.includes(D0)){call='Use it';cls='a-add';why=`${dn(D0)[0].toUpperCase()+dn(D0).slice(1)} is one of your best nights to stream (${pl(nO,'open spot')}). You have ${pl(lf,'add')} left for ${pl(openNights.length,'night')} with gaps.`}
- else{call='Lean hold';cls='a-sell';why=`Only ${pl(nO,'open spot')} ${dn(D0)}. Your bigger gaps come ${rank.slice(0,lf).map(x=>dn(x.d)).join(', ')}, and you have ${pl(lf,'add')} left.`}
+ if(!lf){call='Hold';cls='a-sell';why=`All ${ADDS_WK} adds used. They reset Monday.`}
+ else if(!nO){call='Hold';cls='a-sell';why=`Lineup's full ${dn(D0)}. ${openNights.length?`Save adds for ${openNights.slice(0,3).map(x=>dn(x.d)).join(', ')}.`:'No open spots the rest of the week.'}`}
+ else if(!cand.length||cand[0].per<(cand[0].p.pos==='G'?1.5:1.2)){call='Hold';cls='a-sell';why=`${pl(nO,'open spot')} ${dn(D0)}, but nobody available is worth it.`}
+ else if(lf>=openNights.length){call='Use it';cls='a-add';why=`${pl(lf,'add')} left for ${pl(openNights.length,'open night')}. No reason to save them.`}
+ else if(top.includes(D0)){call='Use it';cls='a-add';why=`${dn(D0)[0].toUpperCase()+dn(D0).slice(1)} is one of your best nights to stream (${pl(nO,'open spot')}).`}
+ else{call='Lean hold';cls='a-sell';why=`Only ${pl(nO,'open spot')} ${dn(D0)}. Bigger gaps ${rank.slice(0,lf).map(x=>dn(x.d)).join(', ')}.`}
  const t0=tgt.t0?new Date(tgt.t0):null,cut=t0?`${D0===T?'':pdate(D0).toLocaleDateString(undefined,{weekday:'short'})+' '}${tm(t0)}${tgt.f0?` (${tgt.f0.join(' @ ')})`:''}`:'';
  const posTxt=[['F','F'],['D','D'],['U','UTIL'],['G','G']].filter(([k])=>o[k]>0).map(([k,l])=>`${o[k]} ${l}`).join(' · ');
  const icon={in:'✅',unsure:'❓',out:'⛔'},word={in:'Expected in',unsure:'Unsure',out:'Expected out'};
- const scoutNote=x=>{const p=x.p,b=[];if(p.pos!=='G'&&p.pp?.u)b.push(p.pp.u==='PP1'?'on the top power play':`on ${p.pp.u}`);if(p.pos!=='G'&&p.recPpg!=null&&p.ppg){const r=p.recPpg/p.ppg;if(r>=1.25)b.push(`hot: ${f1(p.recPpg)} pts a game over two weeks`);else if(r<=.75)b.push(`cooled off lately (${f1(p.recPpg)} pts a game)`)}if(p.pos==='G')b.push(`starts about ${Math.round((p.sp||.5)*100)}% of games`);b.push(`${pl(x.g,'game')} in your open spots this week`);return b.join(' · ')};
+ const scoutNote=x=>{const p=x.p,b=[];if(p.pos!=='G'&&p.pp?.u)b.push(p.pp.u);if(p.pos!=='G'&&p.recPpg!=null&&p.ppg){const r=p.recPpg/p.ppg;if(r>=1.25)b.push('🔥 hot');else if(r<=.75)b.push('cooling')}if(p.pos==='G')b.push(`starts ${Math.round((p.sp||.5)*100)}%`);b.push(pl(x.g,'game'));return b.join(' · ')};
  const mL=today?.t0?Math.round((new Date(today.t0)-now)/6e4):0,cdn=mL>90?`${Math.floor(mL/60)}h ${mL%60}m`:`${mL} min`;
- const clock=!today?.g?.length?`No NHL games today. This plan is for ${dn(D0)}.`:started?`<i class="live"></i> Today’s games have started, so anyone you add now plays from ${dn(D0)}. The add still counts toward this week.`:today.t0?`⏰ <b>Add within ${cdn} to play him tonight</b> · first puck drop ${tm(new Date(today.t0))}${today.f0?` (${today.f0.join(' @ ')})`:''}`:'';
- $('sd').innerHTML=`${clock?`<p class="sdw sdc">${clock}</p>`:''}<div class="gs"><span><b>${newWeek?'Next week':'This week'}:</b> ${newWeek?`${ADDS_WK} adds`:`${used} of ${ADDS_WK} adds used`} <span class="mute">· ${pl(openNights.length,'night')} left with open spots</span></span><span class="act ${cls}">${call}</span></div>
- <p class="sdw"><b>📞 AGM:</b> ${esc(why)}${cut&&call!=='Hold'?` Make the add before the first puck drop, ${esc(cut)}.`:''}</p>
- <div class="gs"><span><b>${dn(D0)[0].toUpperCase()+dn(D0).slice(1)}:</b> ${tgt.g.length} NHL games · ${nO?`open: ${posTxt}`:'no open spots'}</span></div>
- ${qs.length?`<div class="lh sdl" style="display:block;text-align:left">Play or sit</div>`+qs.map(q=>`<div class="sdq">${icon[q.call]} <a data-id="${esc(q.p.id)}">${esc(q.p.n)}</a> <span class="mute">${word[q.call]}</span><br><small>${esc(q.why)}${q.url?` <a href="${esc(q.url)}" target="_blank" rel="noopener">Source ↗</a>`:''}</small></div>`).join(''):''}
- ${cand.length&&call!=='Hold'?`<div class="lh"><span></span><span>Scouts’ streamers for ${esc(dn(D0))}</span><span>Week</span></div>`+cand.map(x=>`<button class="row sdr" data-id="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span>${actH(x.p)}</span><span class="meta">${esc(x.p.t)} · ${esc(scoutNote(x))}</span></span><span class="val"><b>${f1(x.v)}</b><small class="mute">proj pts</small></span></button>`).join(''):''}
- ${newWeek?'':`<button class="link" data-apnow style="display:block;margin:8px 14px 0">Plan all ${lf} of my adds for this week ›</button>`}<p class="hint" style="margin:8px 14px 10px">${ROSTER_TS?`Rosters checked with ESPN ${ago(ROSTER_TS)}. `:''}The desk only informs: it counts your open lineup spots, adds left and the play-or-sit check (updated every 10 minutes from ESPN news and line combos). Your call.${D.gtd?.date&&D.gtd.date!==D0?' The morning play-or-sit check hasn’t run for this day yet.':''}</p>`;
+ const clock=!today?.g?.length?`No games today · plan is for ${dn(D0)}`:started?`<i class="live"></i> Games started · adds now play from ${dn(D0)}`:today.t0?`⏰ <b>${cdn} to first puck drop</b> (${tm(new Date(today.t0))}) · add before then to play tonight`:'';
+ $('sd').innerHTML=`${clock?`<p class="sdw sdc">${clock}</p>`:''}<div class="gs"><span><b>${newWeek?`${ADDS_WK} adds next week`:`${used} of ${ADDS_WK} adds used`}</b> <span class="mute">· ${pl(openNights.length,'open night')} left</span></span><span class="act ${cls}">${call}</span></div>
+ <p class="sdw">${esc(why)}${cut&&call!=='Hold'&&started?` Add before ${esc(cut.replace(/ \(.*\)$/,''))}.`:''}</p>
+ <div class="gs"><span><b>${dn(D0)[0].toUpperCase()+dn(D0).slice(1)}:</b> ${tgt.g.length} games · ${nO?`open ${posTxt}`:'lineup full'}</span></div>
+ ${qs.length?`<div class="lh sdl" style="display:block;text-align:left">Play or sit</div>`+qs.map(q=>`<div class="sdq">${icon[q.call]} <a data-id="${esc(q.p.id)}">${esc(q.p.n)}</a> <span class="mute">${word[q.call]}${(()=>{const r=injOf(q.p)?.ret;return q.call==='out'&&r?` · back ~${mdShort(r)}`:''})()}</span>${q.res&&!/^Listed |^On injured reserve/.test(q.why)?`<br><small>${esc(q.why.length>110?q.why.slice(0,108)+'…':q.why)}${q.url?` <a href="${esc(q.url)}" target="_blank" rel="noopener">Source ↗</a>`:''}</small>`:''}</div>`).join(''):''}
+ ${cand.length&&call!=='Hold'?`<div class="lh"><span></span><span>Best fits for ${esc(dn(D0))}</span><span>Week</span></div>`+cand.map(x=>`<button class="row sdr" data-id="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span>${actH(x.p)}</span><span class="meta">${esc(x.p.t)} · ${esc(scoutNote(x))}</span></span><span class="val"><b>${f1(x.v)}</b><small class="mute">proj pts</small></span></button>`).join(''):''}
+ ${newWeek?'':`<button class="link" data-apnow style="display:block;margin:8px 14px 0">Plan all ${lf} of my adds for this week ›</button>`}<p class="hint" style="margin:8px 14px 10px">${ROSTER_TS?`Rosters checked ${ago(ROSTER_TS)}.`:''}</p>`;
  SDC={call,why,D0,dnD:dn(D0),top:cand[0]||null,cut,nO,posTxt,lf,started:!!started,qs,T};try{renderDC()}catch(e){console.error(e)}
 }
 
@@ -1615,7 +1615,7 @@ function openPlanNow(){const days=allDays(),now=Date.now(),T=ymd(new Date()),mon
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // ---------- Home layout for Frogs: one advice card (AGM + your edge), desk covers the cutoff and pickups ----------
 function homeFold(){const F=frogsOK()&&linked(),br=$('brief'),has=!$('briefS').hidden;
- if(F){if(br.parentNode!==$('agmS'))$('agmS').appendChild(br);br.hidden=!has;br.classList.add('inagm');$('briefS').hidden=true}
+ if(F){if(br.parentNode!==$('agmS'))$('agmS').appendChild(br);br.hidden=true;br.classList.add('inagm');$('briefS').hidden=true}
  else{if(br.parentNode!==$('briefS'))$('briefS').appendChild(br);br.hidden=false;br.classList.remove('inagm')}
  $('bpS').hidden=F;const w=document.querySelector('#plTab [data-v="wl"]');if(w)w.textContent='Watch list';$('tfGM').hidden=!frogsOK()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-keepall]')){ui.keepAll=!ui.keepAll;save();try{renderKeepers()}catch(x){}return}if(e.target.closest('[data-wireall]')){ui.wireAll=!ui.wireAll;save();try{renderNews()}catch(x){}return}const a=e.target.closest('[data-lgt]');if(a){ui.lgt=a.dataset.lgt;save();location.hash='#league';try{renderLeague()}catch(x){}return}
@@ -4033,7 +4033,7 @@ function renderCW(){const el=$('gsTS');if(!el)return;const d=gsDay();if(!d||!d.d
  const T=ymd(new Date());if(d.day.date&&d.day.date!==T){el.hidden=true;return}el.hidden=false;
  const mt=myTeam(),mine=mt&&linked()?P.filter(p=>p.pos==='G'&&status(p)==='mine'&&!isIR(p)).sort((a,b)=>b.proj-a.proj):[];
  const myRows=mine.map(p=>{const z=d.all.find(q=>q.team===p.t);if(!z)return `<div class="gsr" data-id="${esc(p.id)}"><span class="gst">${esc(p.t)}</span><span class="gsn"><b>${esc(p.n)}</b></span><span class="gsp"><span class="mute">No game</span></span></div>`;
-  if(z.id===p.id)return gsRow(z);return `<div class="gsr" data-id="${esc(p.id)}"><span class="gst">${esc(p.t)}</span><span class="gsn"><b>${esc(p.n)}</b><small>${esc(z.n)} ${z.st==='confirmed'?'is confirmed':'is expected'} to start</small></span><span class="gsp"><span class="act a-sell">Backup</span><b>${100-gsOdds(z,byId[z.id])}%</b></span></div>`}).join('');
+  if(z.id===p.id)return gsRow(z);return `<div class="gsr" data-id="${esc(p.id)}"><span class="gst">${esc(p.t)}</span><span class="gsn"><b>${esc(p.n)}</b><small>${esc(String(z.n).split(' ').slice(-1)[0])} starts${z.st==='confirmed'?'':' (expected)'}</small></span><span class="gsp"><span class="act a-sell">Backup</span><b>${100-gsOdds(z,byId[z.id])}%</b></span></div>`}).join('');
  $('gsT').innerHTML=`<div class="gsh">${gsBar(d)}</div>${myRows?`<div class="crs-t">Your goalies today</div>${myRows}`:''}<button class="more" data-go="news" data-tab="gs">All ${d.all.length} starters and odds ›</button>`}
 function creaseH(){
  const gl=D.gl,today=ymd(new Date());if(!gl?.games)return '';
@@ -4891,7 +4891,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797896848';
+const BUILD='1797897143';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
