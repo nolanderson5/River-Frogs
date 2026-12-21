@@ -1222,7 +1222,9 @@ function tAb(n){const nm=String(n||'').trim(),ab=String(TI(nm)?.abbrev||'').repl
  const subseq=(a,t)=>{let i=0;for(const ch of t)if(ch===a[i])i++;return i===a.length},ok=ab&&(w.map(x=>x[0]).join('').toUpperCase()===ab||w.some(x=>{const u=x.toUpperCase();return u[0]===ab[0]&&subseq(ab,u)})||(flat[0]===ab[0]&&subseq(ab,flat)&&ab.length<=3));
  if(ok)return ab.slice(0,4);if(!w.length)return ab.slice(0,4)||'?';if(w.length===1)return w[0].replace(/[^A-Za-z0-9]/g,'').slice(0,4).toUpperCase();return w.map(x=>x[0]).join('').replace(/[^A-Za-z0-9]/g,'').slice(0,4).toUpperCase()}
 const firstName=n=>(TI(n)?.mgr||[])[0]||'';
-const logoUrl=n=>{const m=(ui.mylogo||{})[n];if(m)return m;const u=TI(n)?.logo||'';return /mystique-api\.fantasy\.espn\.com/.test(u)?'':u};
+// River Frogs: Nolan's own logo (the GM frog, Dec 21) is built in for everyone; a logo set on a phone in Settings still wins on that phone
+const LOGO_OWN={RiverFrogs:'rf-logo.jpg'};
+const logoUrl=n=>{const m=(ui.mylogo||{})[n];if(m)return m;if(LOGO_OWN[n])return LOGO_OWN[n];const u=TI(n)?.logo||'';return /mystique-api\.fantasy\.espn\.com/.test(u)?'':u};
 const tHue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return h};
 function tlogo(n,cls){const t=TI(n),ab=tAb(n)||'?',u=logoUrl(n),hue=tHue(n);
  if(!u)return `<span class="tlg ph ${cls||''}" style="--h:${hue}">${esc(ab)}</span>`;
@@ -4778,7 +4780,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797892494';
+const BUILD='1797892686';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{

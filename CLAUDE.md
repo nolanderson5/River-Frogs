@@ -177,6 +177,8 @@
 
 - 👆 Calmer taps (Dec 21, Nolan: "when I click on a player it sometimes jumps above them or zooms in really jarringly"): rbFocus no longer zooms in (keeps the current zoom; goal celebrations may zoom ≤1.35×) and only glides, over 1.1 s, when the tapped player is near the edge of the screen; in the Keep it converts lodge coords to scene coords first (24+.88x, 25+.88y) — before, it flew the camera to the wrong spot. rbBubble in the Keep sits right above the player (it used to be clamped to y ≥ 26, so upstairs bubbles showed far below them). Frog taps go through rbTapFrog(id); a tap that just misses a player (rbNearFrog, 12 units in the small view) counts as tapping him instead of opening Explore.
 
+- 🐸 River Frogs logo (Dec 21, Nolan sent his GM frog art: "add this in as my logo in the app"): rf-logo.jpg (256×256 crop of helmet + face) is built in via LOGO_OWN={RiverFrogs:'rf-logo.jpg'} in logoUrl(), so it shows everywhere the team logo does (header, Good-morning card, standings, matchup, tlogo circles) on every phone. A logo set on a phone in Settings (ui.mylogo) still wins on that phone. gm.jpg (GM office avatar) is a separate older file.
+
 ## Next up (agreed with Nolan, Dec 14)
 1. MOSTLY DONE Dec 21 (see Castle at dawn + cleanup). Was: trim dead code left from removed features (Scouting HQ / Radar UI, scoutJourney leftovers, rbChat remnants, old toad/lily-pad paths) so index.html is smaller and starts faster. Test every tab after.
 2. DONE Dec 18: the Riverbank is only built when the Team tab (or Explore) is open (renderTrade guard + route() renders it on entering #trade). Today ready ~0.73 s → ~0.5 s in the test browser.
