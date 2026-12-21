@@ -103,6 +103,12 @@
 
 - ➕ Adds-used fix (Dec 21, Nolan: "app thinks I haven't made any adds this week, I have"): addsUsed() now takes ESPN's own count when the phone's live roster read has it (mTeam transactionCounter.matchupAcquisitionTotals[status.currentMatchupPeriod] for RiverFrogs → ESPN_ADDS {mp,n,d}; used only if mp matches this week's weekNum and it's from today; never lower than our own count). pollMoves also keeps adds/drops of players our stats don't have yet (id 'espn-<ESPN id>', m.n = name from rosters) instead of skipping them, so they still count; lists that need byId skip them as before.
 
+- 🏆 Can I still win? + Frog of the Week + Frogs TV (Dec 21, Nolan picked these three; said no mini-games):
+  - Matchup card: ciwH(mt,opp,lead,wp) under the "need" line — one chip per remaining day (ciwDays: lineupProj with a single-day weight for each side, today × todayLeft when live) showing projected net and skater games (you–them), the 2 biggest swing nights outlined, verdict wording aligned with mood(wp) thresholds, skater games left each side, adds left (Frogs), and "their night / your night" tips.
+  - Ownership history: frogMv() (ledger moves by player, cached), frogOwned(id,d) (draft team, then every move up to that day; drop day counts as gone), frogEver() (anyone who was ever a Frog), frogDay(d) (every Frog who played that day with glPts + glLine stat line).
+  - Frog of the Week: fotwList() = top Frog by fantasy points in each finished Mon–Sun week (bench counts), cached per gamelog ts. Lodge: gold trophy on the mantel + plaque above the fireplace (#lgFotwN/#lgFotwP, lgFotwFill), both data-rbx="fotw" → fotwSheet() (last week's winner + full trophy wall with ×N repeat winners).
+  - Lodge TV (bar TV, data-rbx="tv"): #lgTv0/1/2 rotate every 4.2 s (lgTvStart/lgTvShow/lgTvPages): live Frogs points tonight from GN.snap (active slots), last game night's total + top 3 stars, Frog of the Week. Tap → lgRecap() sheet: tonight so far + every Frog from the last game night with stat line and points. All from gamelog.json, no AI.
+
 ## Next up (agreed with Nolan, Dec 14)
 1. Trim dead code left from removed features (Scouting HQ / Radar UI, scoutJourney leftovers, rbChat remnants, old toad/lily-pad paths) so index.html is smaller and starts faster. Test every tab after.
 2. DONE Dec 18: the Riverbank is only built when the Team tab (or Explore) is open (renderTrade guard + route() renders it on entering #trade). Today ready ~0.73 s → ~0.5 s in the test browser.

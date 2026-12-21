@@ -2174,11 +2174,11 @@ function lgScene(C,dim){const night=C.k==='night',dusk=C.k==='dusk',xm=rbXmas(),
   ${RB.wx?.k==='snow'?Array.from({length:18},(_,i)=>`<circle cx="${153+((i*29)%96)}" cy="${29+((i*17)%70)}" r=".7" fill="#fff" opacity=".85"/>`).join(''):''}</g>
   <path d="M201 27 V103 M151 64 H251" stroke="#3a2618" stroke-width="2.4"/><rect x="146" y="104" width="110" height="4" rx="1" fill="#4a3020"/></g>`;
  const fire=`<g><rect x="98" y="58" width="44" height="104" fill="#7d7468"/>${[0,1,2,3,4,5,6,7].map(r=>[0,1,2].map(c=>`<rect x="${100+c*14+(r%2?7:0)}" y="${60+r*12}" width="${r%2&&c===2?6:12}" height="10" rx="1.6" fill="${S('#7d7468',((r*3+c)%4)*.05-.08)}"/>`).join('')).join('')}
-  <rect x="94" y="98" width="52" height="5" rx="1" fill="#5a3d2a"/><rect x="108" y="122" width="24" height="38" rx="3" fill="#20160f"/><ellipse cx="120" cy="158" rx="11" ry="2" fill="#3a2a1e"/>
+  <rect x="94" y="98" width="52" height="5" rx="1" fill="#5a3d2a"/><g class="rbx" data-rbx="fotw"><title>Frog of the Week</title><rect x="99" y="30" width="42" height="21" rx="1.6" fill="#4a3020"/><rect x="101" y="32" width="38" height="17" rx=".8" fill="#2f2117" stroke="#c99a32" stroke-width=".5"/><text x="120" y="37" text-anchor="middle" style="font:800 2.9px -apple-system,sans-serif;letter-spacing:.35px" fill="#e2b84a">FROG OF THE WEEK</text><text id="lgFotwN" x="120" y="42.6" text-anchor="middle" style="font:800 4.3px -apple-system,sans-serif" fill="#fff6dc">—</text><text id="lgFotwP" x="120" y="46.8" text-anchor="middle" style="font:600 2.8px -apple-system,sans-serif" fill="#d9c49a"></text></g><rect x="108" y="122" width="24" height="38" rx="3" fill="#20160f"/><ellipse cx="120" cy="158" rx="11" ry="2" fill="#3a2a1e"/>
   <path d="M111 158 Q113 142 118 149 Q120 134 124 151 Q128 141 129 158Z" fill="#ff8a2a"/><path d="M114 158 Q117 147 120 152 Q123 144 125 158Z" fill="#ffd36b"/>
-  ${xm?`${[104,120,136].map((x,i)=>`<path d="M${x} 103 v7 q0 3 3 3 h3 v-3 h-3 v-7Z" fill="${['#c0392b','#2f7d3d','#c0392b'][i]}"/>`).join('')}`:''}<rect x="108" y="86" width="9" height="12" rx="1" fill="#d4a943"/><rect x="123" y="90" width="12" height="8" rx="1" fill="#e9dfc5" stroke="#6b4a33" stroke-width=".5"/></g>`;
+  ${xm?`${[104,120,136].map((x,i)=>`<path d="M${x} 103 v7 q0 3 3 3 h3 v-3 h-3 v-7Z" fill="${['#c0392b','#2f7d3d','#c0392b'][i]}"/>`).join('')}`:''}<g class="rbx" data-rbx="fotw"><title>Frog of the Week</title><path d="M107.6 84.6 h9.8 q0 6 -4.9 7.2 q-4.9 -1.2 -4.9 -7.2Z" fill="#e2b84a" stroke="#9c7420" stroke-width=".4"/><path d="M107.8 86 q-2.6 0 -2.2 2.4 q.4 1.6 2.8 1.6 M117.2 86 q2.6 0 2.2 2.4 q-.4 1.6 -2.8 1.6" fill="none" stroke="#c99a32" stroke-width=".7"/><rect x="111.6" y="91.6" width="1.8" height="2.6" fill="#c99a32"/><rect x="109" y="94.2" width="7" height="3.8" rx=".6" fill="#5a3d2a"/><path d="M110.4 87.2 q1 -1.6 2.2 -.4" stroke="#fff3c4" stroke-width=".5" fill="none"/></g><rect x="123" y="90" width="12" height="8" rx="1" fill="#e9dfc5" stroke="#6b4a33" stroke-width=".5"/></g>`;
  const bar=`<g><rect x="226" y="114" width="40" height="3" fill="#4a3020"/><rect x="226" y="132" width="40" height="3" fill="#4a3020"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="${229+i*5.2}" y="${105+(i%2)}" width="3" height="9" rx="1" fill="${['#2f7d3d','#8a2f2f','#d4a943','#3f6fb0'][i%4]}"/><rect x="${229+i*5.2}" y="${123+(i%3)}" width="3" height="9" rx="1" fill="${['#8a2f2f','#d4a943','#2f7d3d'][i%3]}"/>`).join('')}
-  <rect x="229" y="84" width="34" height="19" rx="2" fill="#111"/><rect x="231" y="86" width="30" height="15" fill="${night||dusk?'#1d3a6b':'#24477f'}"/><text x="246" y="92.5" text-anchor="middle" style="font:800 4px -apple-system,sans-serif" fill="#fff">NHL</text><path d="M234 96 h24 M234 98.6 h16" stroke="#9fc3dc" stroke-width=".7"/>
+  <g class="rbx" data-rbx="tv"><title>Lodge TV · Frogs recap</title><rect x="229" y="84" width="34" height="19" rx="2" fill="#111"/><rect x="231" y="86" width="30" height="15" fill="${night||dusk?'#1d3a6b':'#24477f'}"/><rect x="231" y="86" width="30" height="3.6" fill="#0f6b3a"/><text id="lgTv0" x="246" y="88.7" text-anchor="middle" style="font:800 2.5px -apple-system,sans-serif;letter-spacing:.3px" fill="#fff">FROGS TV</text><text id="lgTv1" x="246" y="94.2" text-anchor="middle" style="font:800 3.5px -apple-system,sans-serif" fill="#fff">NHL</text><text id="lgTv2" x="246" y="98.8" text-anchor="middle" style="font:600 2.8px -apple-system,sans-serif" fill="#cfe2f2"></text></g>
   <rect x="224" y="160" width="44" height="22" fill="#6b4630"/><rect x="222" y="157" width="48" height="4" rx="1" fill="#8a5e3c"/><path d="M226 166 H266 M226 173 H266" stroke="#5a3a24" stroke-width=".6"/><rect x="243" y="149" width="3" height="8" fill="#c9c9c9"/><rect x="241" y="147" width="7" height="3" rx="1" fill="#9a9a9a"/></g>`;
  const couch=`<g><rect x="162" y="162" width="70" height="16" rx="5" fill="#5a6e8c"/><rect x="160" y="170" width="74" height="12" rx="4" fill="#4c5f7c"/><rect x="157" y="166" width="8" height="18" rx="3.5" fill="#4c5f7c"/><rect x="229" y="166" width="8" height="18" rx="3.5" fill="#4c5f7c"/><path d="M181 163 V176 M197 163 V176 M213 163 V176" stroke="#465872" stroke-width=".6"/></g>`;
  const chair=`<g><rect x="143" y="170" width="20" height="14" rx="4" fill="#8a3b2e"/><rect x="141" y="176" width="24" height="10" rx="3" fill="#7a3328"/></g>`;
@@ -2227,7 +2227,7 @@ function rbLodge(C,W,ice){const dim=rbBedtime(),key='lodge|'+C.k+'|'+(rbXmas()?1
  if(live){ui.rbIds=[...now];ui.rbNames=Object.fromEntries(mine.map(p=>[p.id,p.n]));try{localStorage.setItem(KEY,JSON.stringify(ui))}catch(e){}}
  const rk=$('lgRink');if(rk)rk.innerHTML=out.slice(0,10).map((p,i)=>{const c=(TC[p.t]||['#2b3a47'])[0],a=i/Math.max(1,out.length)*Math.PI*2;return `<circle cx="${(201+Math.cos(a)*28).toFixed(1)}" cy="${(92+Math.sin(a)*5).toFixed(1)}" r="1.5" fill="${c}" stroke="#fff" stroke-width=".4"/>`}).join('');
  $('rbC').textContent=`The Lodge${nAw?` · ${pl(nAw,'Frog')} hanging out`:''}${nSl?` · ${nSl} asleep`:''}${nHu?` · ${nHu} in recovery`:''}${nOut?` · ${nOut} on the pond`:''}`;
- RB.init=1;try{rbGMEnsure();lgBoardFill()}catch(x){console.error(x)}rbSort();rbStart();if(!RB.lgW)RB.lgW=setInterval(lgWander,9000)}
+ RB.init=1;try{rbGMEnsure();lgBoardFill()}catch(x){console.error(x)}try{lgFotwFill();lgTvStart()}catch(x){console.error(x)}rbSort();rbStart();if(!RB.lgW)RB.lgW=setInterval(lgWander,9000)}
 // now and then one awake frog gets up and moves to another free spot in the main room
 function lgWander(){try{if(RB.view!=='lodge'||document.hidden||RB.off||$('rb')?.hidden||!($('v-trade')?.classList.contains('on')||rbIsFull()))return;if(Math.random()<.35)return;
  const S=RB.lgSlot||{},used=new Set(Object.entries(S).filter(([k])=>RB.frogs[k]?.el&&!RB.frogs[k].out).map(([,v])=>v)),free=LG_AWAKE.map((_,i)=>'a'+i).filter(k=>!used.has(k));if(!free.length)return;
@@ -2513,6 +2513,48 @@ function rbPier(){const T=ymd(new Date()),mine=P.filter(p=>status(p)==='mine'),s
  <div class="panel"><h3>Lineup check</h3>${checks.length?`<ul class="myb">${checks.map(c=>`<li>${c}</li>`).join('')}</ul>`:`<p class="mute" style="margin:0">${slotsOk?'Looks set: everyone with a game is in your lineup and nobody without one is starting.':'Your lineup slots haven’t loaded from ESPN yet, so this can’t check the bench.'}</p>`}</div>
  <div class="panel"><h3>Today</h3>${sec('In the water now',sw,o=>row(o,`${esc(o.st.vs)} · ${esc(o.st.det||'live')}`,o.st.pts!=null?fx(o.st.pts):'–','pts'))}${sec('On the pier',wt,o=>row(o,`${esc(o.st.vs)}${o.st.t?' · '+tm_(o.st.t):''}`,f1(o.p.proj*(o.p.pos==='G'?(o.p.sp||.5):1)),'proj'))}${sec('Back on the bank',dn,o=>row(o,`${esc(o.st.vs)} · final ${esc(o.st.sc||'')}`,o.st.pts!=null?fx(o.st.pts):'–','pts'))}${!sw.length&&!wt.length&&!dn.length?'<p class="mute" style="margin:0">None of your players have a game today.</p>':''}</div>
  ${$('sd')?.innerHTML?`<div class="panel"><h3>Streamer desk</h3>${$('sd').innerHTML.replace(/data-id=/g,'data-pid=')}</div>`:''}`)}
+// ---------- Frogs history from the game logs (Dec 21): who was a Frog on a given day (draft + season ledger), each Frog's points per day ----------
+function frogMv(){const L=ledgerMoves(),k=L.length+'|'+(D.ledger?.length||0);if(frogMv.k===k)return frogMv.v;const v={};for(const m of L)(v[m.id]=v[m.id]||[]).push(m);frogMv.k=k;frogMv.v=v;return v}
+function frogOwned(id,d){const mt=TT(myTeam()||'');if(!mt)return false;let own=TT(D.draft?.[id]?.team||'')===mt;
+ for(const m of frogMv()[id]||[]){if(m.d>d)break;const t=TT(m.team);if(m.type==='add')own=t===mt;else if(m.type==='drop'){if(t===mt)own=false}else if(/trade/i.test(m.type)){if(m.to)own=TT(m.to)===mt;else if(t===mt)own=false}}return own}
+function frogEver(){const mt=TT(myTeam()||''),ids=new Set();for(const id in D.draft||{})if(TT(D.draft[id].team)===mt)ids.add(id);for(const id in frogMv())if(frogMv()[id].some(m=>TT(m.team)===mt||(m.to&&TT(m.to)===mt)))ids.add(id);for(const p of P)if(status(p)==='mine')ids.add(p.id);return [...ids].map(id=>byId[id]).filter(Boolean)}
+const glLine=(p,r)=>{if(p.pos==='G'){const [,,,dec,,sv,ga,so]=r;return `${dec==='W'?'W':dec==='L'?'L':dec==='O'?'OTL':'ND'} · ${sv} SV, ${ga} GA${so?' · shutout':''}`}const [,,,g,a,,,sog,,hit,blk]=r;return [g?g+'G':'',a?a+'A':'',`${sog} SOG`,hit?hit+' HIT':'',blk?blk+' BLK':''].filter(Boolean).join(' · ')};
+// every Frog who played on day d: [{p,r,pts}]
+function frogDay(d){const out=[];for(const p of frogEver()){const r=(glRows(p)||[]).find(x=>x[0]===d);if(r&&frogOwned(p.id,d))out.push({p,r,pts:glPts(p,r)})}return out.sort((a,b)=>b.pts-a.pts)}
+// Frog of the Week: most fantasy points while on the Frogs in each finished Mon–Sun week (bench counts, like the move report card)
+function fotwList(){if(!GL||!D.season?.w1)return [];const k=(GL.ts||'')+'|'+myTeam()+'|'+(frogMv.k||'');if(fotwList.k===k)return fotwList.v;
+ const mon0=ymd(mondayOf(new Date())),fr=frogEver(),out=[];let mon=ymd(mondayOf(pdate(D.season.w1)));
+ const add=(d,n)=>{const x=pdate(d);x.setDate(x.getDate()+n);return ymd(x)};
+ while(mon<mon0){const sun=add(mon,6);let best=null;
+  for(const p of fr){let s=0,g=0;for(const r of glRows(p)||[])if(r[0]>=mon&&r[0]<=sun&&frogOwned(p.id,r[0])){s+=glPts(p,r);g++}if(g&&(!best||s>best.s))best={p,s,g}}
+  if(best)out.push({mon,sun,...best,wk:weekNum(mon)});mon=add(mon,7)}
+ fotwList.k=k;fotwList.v=out;return out}
+function lgFotwFill(){if(!GL){loadGL().then(()=>{if(GL)try{lgFotwFill();lgTvPages(1)}catch(e){}});return}const L=fotwList(),w=L[L.length-1],n=$('lgFotwN'),p=$('lgFotwP');if(!n)return;
+ if(!w){n.textContent='Coming soon';if(p)p.textContent='';return}n.textContent=`#${w.p.no||''} ${w.p.n.split(' ').slice(-1)[0]}`.trim();if(p)p.textContent=`${f1(w.s)} pts · week of ${gld(w.mon)}`}
+function fotwSheet(){const go=()=>{const L=fotwList().slice().reverse(),w=L[0],cnt={};for(const x of L)cnt[x.p.id]=(cnt[x.p.id]||0)+1;
+  openSheet(`<div class="sht"><span>The Lodge · trophy wall</span></div><h2 class="shh2">🏆 Frog of the Week</h2><p class="mute" style="margin:-4px 0 8px;font-size:13px">The Frog with the most fantasy points each Monday–Sunday week while on your roster (bench games count). A new name goes on the plaque every Monday.</p>
+  ${w?`<div class="panel fotwh"><div class="fotwc">🏆</div><div><small class="mute">Last week · ${gld(w.mon)}–${gld(w.sun)}</small><h3 style="margin:2px 0"><a data-pid="${esc(w.p.id)}">${esc(w.p.n)}</a></h3><p class="mute" style="margin:0">${esc(w.p.t)} · ${esc(w.p.pos)} · <b>${f1(w.s)} pts</b> in ${pl(w.g,'game')}${cnt[w.p.id]>1?` · ${cnt[w.p.id]}× winner`:''}</p></div></div>`:''}
+  <div class="panel" style="padding:4px 0">${L.length?L.map(x=>`<button class="row sdr" data-pid="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span>${cnt[x.p.id]>1?` <span class="mute">×${cnt[x.p.id]}</span>`:''}</span><span class="meta">Week ${x.wk||''} · ${gld(x.mon)}–${gld(x.sun)} · ${pl(x.g,'game')}</span></span><span class="val"><b>${f1(x.s)}</b><small class="mute">pts</small></span></button>`).join(''):'<p class="mute" style="margin:10px 14px">No finished weeks in the game logs yet.</p>'}</div>`)};
+ if(GL)go();else loadGL().then(go)}
+// Lodge TV: live Frogs points during games, otherwise last game night's recap, then the Frog of the Week; tap for the full recap
+function lgLastNight(){const T=ymd(new Date());for(let i=1;i<=4;i++){const x=new Date();x.setDate(x.getDate()-i);const d=ymd(x);if(d>=T)continue;const l=frogDay(d);if(l.length)return {d,l}}return null}
+function lgLiveMe(){if(!GN?.snap||GN.d!==ymd(new Date()))return null;const l=Object.values(GN.snap).filter(x=>x.who==='me'&&!x.seed&&x.slot!==7&&x.slot!==8);if(!l.some(x=>x.tot))return null;const tot=l.reduce((a,x)=>a+x.tot,0),top=[...l].sort((a,b)=>b.tot-a.tot)[0];return {tot,top}}
+function lgTvPages(force){const k=ymd(new Date())+'|'+(GL?.ts||'')+'|'+(GN?.snap?Object.keys(GN.snap).length:0);if(!force&&RB.tvK===k&&RB.tvP)return RB.tvP;const P_=[];
+ const lv=lgLiveMe();if(lv)P_.push(['FROGS TONIGHT',`${lv.tot>=0?'+':''}${f1(lv.tot)} pts`,lv.top?.n?`${lv.top.n.split(' ').slice(-1)[0]} ${f1(lv.top.tot)}`:'']);
+ const ln=GL?lgLastNight():null;if(ln){const tot=ln.l.reduce((a,x)=>a+x.pts,0),day=pdate(ln.d).toLocaleDateString(undefined,{weekday:'short'}).toUpperCase();
+  P_.push([`FROGS · ${day}`,`${tot>=0?'+':''}${f1(tot)} pts`,`${pl(ln.l.length,'Frog')} played`]);for(const x of ln.l.slice(0,3))P_.push([`${day} STAR`,`#${x.p.no||''} ${x.p.n.split(' ').slice(-1)[0]}`.trim(),`${f1(x.pts)} · ${glLine(x.p,x.r).split(' · ').slice(0,2).join(' ')}`])}
+ const w=GL?fotwList().slice(-1)[0]:null;if(w)P_.push(['FROG OF THE WEEK',w.p.n.split(' ').slice(-1)[0],`${f1(w.s)} pts`]);
+ if(!P_.length)P_.push(['FROGS TV','NHL','']);RB.tvK=k;RB.tvP=P_;return P_}
+function lgTvShow(){const a=$('lgTv1');if(!a)return;const L=lgTvPages(),pg=L[(RB.tvI=((RB.tvI||0)+1))%L.length];$('lgTv0').textContent=pg[0];a.textContent=pg[1];$('lgTv2').textContent=pg[2]||''}
+function lgTvStart(){if(!GL)loadGL().then(()=>{RB.tvK='';try{lgTvShow()}catch(e){}});lgTvShow();if(!RB.tvT)RB.tvT=setInterval(()=>{try{if(RB.view!=='lodge'||document.hidden||RB.off||!$('lgTv1'))return;lgTvShow()}catch(e){}},4200)}
+function lgRecap(){const go=()=>{const lv=lgLiveMe(),ln=lgLastNight(),T=ymd(new Date());
+  const live=lv?Object.values(GN.snap).filter(x=>x.who==='me'&&!x.seed&&x.slot!==7&&x.slot!==8&&x.tot).sort((a,b)=>b.tot-a.tot):[];
+  const row=x=>`<button class="row sdr" data-pid="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span></span><span class="meta">${esc(x.r[1]?(x.r[2]?'vs ':'@ ')+x.r[1]:'')} · ${esc(glLine(x.p,x.r))}</span></span><span class="val"><b>${f1(x.pts)}</b><small class="mute">pts</small></span></button>`;
+  const tot=ln?ln.l.reduce((a,x)=>a+x.pts,0):0,day=ln?pdate(ln.d).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}):'';
+  openSheet(`<div class="sht"><span>The Lodge · Frogs TV</span></div><h2 class="shh2">📺 Frogs recap</h2>
+  ${lv?`<div class="panel"><h3 style="margin:0 0 6px">Tonight so far · ${lv.tot>=0?'+':''}${f1(lv.tot)} pts</h3>${live.slice(0,8).map(x=>`<div class="gs"><span><b>${esc(x.n)}</b></span><b>${f1(x.tot)}</b></div>`).join('')}</div>`:''}
+  ${ln?`<div class="panel" style="padding:4px 0"><h3 style="margin:8px 14px 2px">${esc(day)} · ${tot>=0?'+':''}${f1(tot)} pts</h3><p class="mute" style="margin:0 14px 4px;font-size:12.5px">Every Frog who played, best night first (bench included).</p>${ln.l.map(row).join('')}</div>`:`<p class="mute">${GL?'No Frogs games in the last few days.':'Game logs aren’t available right now.'}</p>`}
+  <p class="hint" style="margin:8px 14px">From the NHL game logs (updated early morning and after lunch). Tap a player for his card.</p>`)};if(GL)go();else loadGL().then(go)}
 function rbHut(){const T=ymd(new Date()),l=P.filter(p=>status(p)==='mine'&&rbState(p).k==='hurt').map(p=>{const i=injOf(p)||{},ret=i.ret&&i.ret>=T?i.ret:null,miss=ret?tGames(p.t,T,dayBefore(ret)):null;return {p,ret,miss,ir:isIR(p),elig:!isIR(p)&&(!!i.ir||/reserve/i.test(String(i.st||'')))}}).sort((a,b)=>String(a.ret||'9').localeCompare(String(b.ret||'9')));
  openSheet(`<div class="sht"><span>The hut · who’s hurt</span></div><div class="panel">${l.length?l.map(x=>`<button class="row sdr" data-pid="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span></span><span class="meta">${esc(injTag(x.p))} · ${x.ir?'in an IR slot':x.elig?'<b class="down">IR-eligible but using a roster spot</b>':'using a roster spot'} · ${x.ret?'back about '+nice(x.ret):'no return date yet'}</span></span><span class="val"><b>${x.miss!=null?x.miss:'?'}</b><small class="mute">games out</small></span></button>`).join(''):'<p class="mute" style="margin:0">Nobody’s hurt. The hut is empty.</p>'}</div>${l.length?'<p class="hint" style="margin:8px 14px">Tap a player for the Team Doctor’s full read and the hold-or-drop call.</p>':''}`)}
 document.addEventListener('click',e=>{const box=e.target.closest('#rb,#rbS');if(!box)return;
@@ -2521,7 +2563,7 @@ document.addEventListener('click',e=>{const box=e.target.closest('#rb,#rbS');if(
  const tb_=e.target.closest('#rbTilt');if(tb_){rbTiltToggle(tb_);return}
  const sn_=e.target.closest('#rbSnd');if(sn_){ui.rbMute=!ui.rbMute;save();sn_.textContent=ui.rbMute?'🔇':'🔊';if(!ui.rbMute)rbSfx('ribbit');return}
  const cm=e.target.closest('[data-cam]');if(cm){const k=cm.dataset.cam;if(k==='all')rbCamTo(200,112.5,rbCamLim().zf,800);else rbCamTo(...RB_CAM[k],800);return}
- const x=e.target.closest('[data-rbx]');if(x){const k=x.dataset.rbx;if(k==='full')rbFull(true);else if(k==='pier')rbPier();else if(k==='hut')rbHut();else if(k==='cabin')rbCabin();else if(k==='zam')rbCrewSetup(true);else if(k==='gm')openGMOffice();else openGN();return}
+ const x=e.target.closest('[data-rbx]');if(x){const k=x.dataset.rbx;if(k==='full')rbFull(true);else if(k==='pier')rbPier();else if(k==='hut')rbHut();else if(k==='cabin')rbCabin();else if(k==='zam')rbCrewSetup(true);else if(k==='gm')openGMOffice();else if(k==='fotw')fotwSheet();else if(k==='tv')lgRecap();else openGN();return}
  const o=e.target.closest('[data-rbo]');if(o){const F=RB.ofr?.[o.dataset.rbo];if(!F)return;const p=F.it.p,{g,vs}=rbVs(p),{opp}=gnSides();F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop');
   const sub=F.it.k==='rest'?'No game today':F.it.k==='pre'?`${vs}${g?.t?' · '+new Date(g.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}`:F.it.k==='in'?`${vs} · ${g?.det||'live'}${F.it.pts!=null?' · '+f1(F.it.pts)+' pts':''}`:`${vs} · final${F.it.pts!=null?' · '+f1(F.it.pts)+' pts':''}`;
   rbBubble(F,`${p.n} (${rbAb(opp)})`,sub+' ›',true);rbFocus(F.x,F.y-8);return}
@@ -2634,11 +2676,29 @@ function renderMatchup(){
   const hasSt=(st[mt]?.length||st[opp]?.length)&&liveNow()&&new Date(LIVE.ts).toDateString()===new Date().toDateString();
   return `<div class="mood"><span class="me">${md[1]}</span><b>${md[0]}</b>${ch.sw&&Math.abs(ch.sw.d)>=8?`<span class="swg ${ch.sw.d>0?'up':'down'}">Biggest swing ${ch.sw.d>0?'+':''}${ch.sw.d}% · ${ch.sw.t.toLocaleDateString(undefined,{weekday:'short'})}</span>`:''}</div>
   <div class="wpw"><div class="wpl"><span>100%</span><span>50%</span><span>0%</span></div>${ch.svg}</div>
-  ${need?`<p class="need">${need}</p>`:''}
+  ${need?`<p class="need">${need}</p>`:''}${(()=>{try{return ciwH(mt,opp,lead,wp)}catch(e){console.error(e);return ''}})()}
   ${hasSt?`<div class="stars"><div><h4>Tonight · ${esc(mt)}</h4><ul>${tn(st[mt])}</ul></div><div><h4>Tonight · ${esc(opp)}</h4><ul>${tn(st[opp])}</ul></div></div>`:''}`})()}
  ${(()=>{const r=rivalryLine(mt,opp);return r?`<p class="riv">⚔️ ${r}</p>`:''})()}
  <div class="hint" style="margin:0"><b class="mdopen">See the day-by-day breakdown ›</b> ${lead>=0?`Projected to win by ${Math.round(lead)}.`:`Projected to lose by ${Math.round(-lead)} — open Players, then Streaming.`}${upd?` <span class="upd">Score updated ${upd.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}${ESPN_OK&&lv?' · live from ESPN':''}${lv?'':(upd.toDateString()===new Date().toDateString()?'':' '+upd.toLocaleDateString(undefined,{month:'short',day:'numeric'}))}.</span>`:''}</div>`;
 }
+// ---------- Can I still win? (Dec 21, Nolan picked it): night-by-night projected net for the rest of the week, games left each side, and which nights decide it ----------
+function ciwDays(mt,opp){const T=ymd(new Date()),out=[];const ro=t=>active(P.filter(p=>linked()&&league.owner[p.id]===t)).filter(p=>p.pos!=='G');
+ const rm=ro(mt),rt=ro(opp);
+ for(const d of Object.keys(WK.days||{}).filter(d=>d>=T).sort()){const w={[d]:d===T&&liveNow()?todayLeft():1};if(!w[d])continue;
+  const ok=p=>WK.days[d].has(p.t)&&!(hurt(p)&&!(injOf(p)?.ret&&d>=injOf(p).ret));
+  const me=lineupProj(mt,null,w),th=lineupProj(opp,null,w);out.push({d,me,th,net:me-th,gm:Math.min(15,rm.filter(ok).length),gt:Math.min(15,rt.filter(ok).length)})}
+ return out}
+function ciwH(mt,opp,lead,wp){const L=ciwDays(mt,opp);if(!L.length)return '';
+ const dn=d=>pdate(d).toLocaleDateString(undefined,{weekday:'short'}),gm=L.reduce((a,x)=>a+x.gm,0),gt=L.reduce((a,x)=>a+x.gt,0);
+ const verdict=wp>=75?'Yes. You’re in control':wp>=55?'Likely. Keep your lineup full':wp>=45?'It’s a coin flip':wp>=25?'Yes, with a push':wp>=8?'Long shot, not over yet':'Very unlikely';
+ const big=[...L].sort((a,b)=>Math.abs(b.net)-Math.abs(a.net)).filter(x=>Math.abs(x.net)>=3).slice(0,2);
+ const tips=[];const worst=[...L].sort((a,b)=>a.net-b.net)[0],best=[...L].sort((a,b)=>b.net-a.net)[0];
+ if(worst&&worst.net<=-3)tips.push(`<b>${dn(worst.d)}</b> is their night: ${worst.gt} of their skaters play vs ${worst.gm} of yours (about ${f1(-worst.net)} pts their way).${lead<0||wp<60?' A streamer there helps most.':''}`);
+ if(best&&best.net>=3)tips.push(`<b>${dn(best.d)}</b> is yours: ${best.gm} skaters play vs their ${best.gt} (about +${f1(best.net)}).`);
+ let left='';try{left=frogsOK()&&TT(mt)===TT('RiverFrogs')?` You have ${pl(Math.max(0,ADDS_WK-addsUsed()),'add')} left.`:''}catch(e){}
+ return `<div class="ciw"><div class="ciwh"><b>Can I still win?</b><span>${verdict}</span></div>
+ <div class="ciwd">${L.map(x=>`<div class="${x.net>=1?'up':x.net<=-1?'down':''}${big.includes(x)?' key':''}"><small>${dn(x.d)}</small><b>${x.net>=0?'+':'−'}${f1(Math.abs(x.net))}</b><em>${x.gm}–${x.gt}</em></div>`).join('')}</div>
+ <p class="ciwt">Skater games left: <b>you ${gm}</b>, them ${gt}.${left} ${tips.join(' ')}</p></div>`}
 function wpEffects(){const el=$('mu');if(!el||$('muS').hidden)return;const ring=el.querySelector('.wring b[data-to]');if(!ring)return;const wp=+ring.dataset.to,prev=wpMemory(wp);
  if(prev&&prev.wp!=null){const d=wp-prev.wp;
   if(Math.abs(d)>=5){const t=document.createElement('div');t.className='swtoast '+(d>0?'up':'down');t.innerHTML=`${d>0?'📈':'📉'} Win chance ${d>0?'up':'down'} ${Math.abs(d)} since ${new Date(prev.t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`;el.appendChild(t);setTimeout(()=>t.remove(),5200)}
@@ -3957,7 +4017,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797863412';
+const BUILD='1797867331';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
@@ -4207,6 +4267,11 @@ small.up{animation:bob 2.4s ease-in-out infinite}
 .wpc text{fill:rgba(255,255,255,.5);font:600 9px Inter,sans-serif}
 .wpc .now{fill:#fff;animation:livep 1.6s infinite;filter:drop-shadow(0 0 4px #fff)}
 .need{margin:8px 0 0;font-size:13px;color:rgba(255,255,255,.8)}.need b{color:#ffd166}
+.fotwh{display:flex;gap:12px;align-items:center}.fotwc{font-size:34px;line-height:1}
+.ciw{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07)}.ciwh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}.ciwh span{color:#ffd166;font-weight:700;text-align:right}
+.ciwd{display:flex;gap:6px;margin:8px 0 6px;overflow-x:auto}.ciwd>div{flex:1 0 42px;text-align:center;padding:5px 2px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid transparent}.ciwd small{display:block;font-size:11px;opacity:.75}.ciwd b{display:block;font-size:14px}.ciwd em{display:block;font-style:normal;font-size:10.5px;opacity:.7}
+.ciwd>div small,.ciwd>div em{color:inherit}.ciwd>div.up,.ciwd>div.down{color:inherit}.ciwd .up b{color:#5fe39a}.ciwd .down b{color:#ff7a8a}.ciwd .key{border-color:rgba(255,209,102,.7)}.ciwt{margin:0;font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.8)}.ciwt b{color:#fff}
+[data-skin=hud] .ciw{background:var(--card2,rgba(127,127,127,.08))}[data-skin=hud] .ciwt{color:var(--ink2)}[data-skin=hud] .ciwt b{color:var(--ink)}[data-skin=hud] .ciwh span{color:var(--amber)}
 .stars{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
 .stars h4{margin:0 0 4px;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stars ul{list-style:none;margin:0;padding:0}.stars li{display:flex;justify-content:space-between;font-size:13.5px;padding:2px 0;color:rgba(255,255,255,.9)}
