@@ -210,19 +210,19 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 <section class="view" id="v-home">
  <div class="stale" id="staleB" role="status" hidden></div>
  <div class="sec" id="hiS" hidden><div class="hi" id="hi"></div></div>
- <div class="sec" id="dcS" hidden><div id="dc"></div></div>
- <div class="sec" id="rcS" hidden><div class="sh"><div><h2>Last week</h2><p id="rcP"></p></div></div><div class="box" id="rc"></div></div>
  <div class="sec" id="muS" hidden><div class="box mu" id="mu"></div></div>
- <div id="rbHomeSlot"></div>
- <div class="sec" id="lcS" hidden><div class="sh"><div><h2>Lineup check</h2><p id="lcP"></p></div><a class="link" href="https://fantasy.espn.com/hockey/team?leagueId=1116025547" target="_blank" rel="noopener">Fix in ESPN ›</a></div><div class="box" id="lc"></div></div>
  <div class="sec" id="puckS" hidden><div class="puck" id="puck"></div></div>
  <div class="sec" id="sdS" hidden><div class="sh"><div><h2>Streamer desk</h2></div><button class="link" data-go="players">All pickups ›</button></div><div class="box" id="sd"></div></div>
- <div class="sec" id="nwS" hidden><div class="sh"><div><h2>Next week’s scouting report</h2><p id="nwP"></p></div><button class="link" data-nw>Open ›</button></div><div class="box" id="nw"></div></div>
  <div class="sec" id="gsTS" hidden><div class="sh"><div><h2>Goalie starts</h2></div></div><div class="box" id="gsT"></div></div>
  <div class="sec" id="agmS" hidden><div class="sh"><div><h2>📞 Your Assistant GM</h2><p id="agmP" hidden></p></div><button class="link" id="agmGo">GM office ›</button></div><div class="box" id="agm"></div></div>
  <div class="sec" id="briefS" hidden><div class="brief" id="brief"><h2><span id="bT">Your edge today</span><span id="bD"></span></h2><ul id="myB" class="myb"></ul><div id="lgB"><button class="bm" id="bMore" hidden>Around the league</button><ul id="bL" class="lgl" hidden></ul></div></div></div>
- <div class="sec" id="tsS" hidden><div class="sh"><div><h2>Top stories</h2><p>Swipe for more. Tap one for the full story.</p></div><button class="link" data-go="news">See all</button></div><div class="ts" id="ts"></div></div>
+ <div class="sec" id="nwS" hidden><div class="sh"><div><h2>Next week’s scouting report</h2><p id="nwP"></p></div><button class="link" data-nw>Open ›</button></div><div class="box" id="nw"></div></div>
+ <div class="sec" id="tsS" hidden><div class="sh"><div><h2>Top stories</h2></div><button class="link" data-go="news">See all</button></div><div class="ts" id="ts"></div></div>
  <div class="sec" id="bpS"><div class="sh"><div><h2>Best pickups</h2><p>Top available player at each position</p></div><button class="link" data-go="players" data-wt="wire">See all</button></div><div class="box" id="hAdds"></div><p class="hint" id="hAvail"></p></div>
+ <div id="rbHomeSlot"></div>
+ <div class="sec" id="rcS" hidden><div class="sh"><div><h2>Last week</h2><p id="rcP"></p></div></div><div class="box" id="rc"></div></div>
+ <div class="sec" id="dcS" hidden><div id="dc"></div></div>
+ <div class="sec" id="lcS" hidden><div class="sh"><div><h2>Lineup check</h2><p id="lcP"></p></div><a class="link" href="https://fantasy.espn.com/hockey/team?leagueId=1116025547" target="_blank" rel="noopener">Fix in ESPN ›</a></div><div class="box" id="lc"></div></div>
  <div id="rmS" hidden><div id="hRm"></div></div><div id="hNews" hidden></div>
 </section>
 
@@ -4891,7 +4891,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797897143';
+const BUILD='1797897433';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
