@@ -66,6 +66,8 @@ button{cursor:pointer}
 .sec.fold{max-height:var(--fh);overflow:hidden;position:relative;margin-bottom:0}.sec.fold::after{content:'';position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,var(--bg));pointer-events:none}.foldb{display:block;margin:4px auto 18px;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card,transparent);color:var(--blue);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .lgact.go .kawh{animation:kaWh 1.6s linear}.lgact.go .kapd{animation:kaWh 1.6s linear;transform-origin:center}.lgact.go .kabd{animation:kaBd 1.6s ease-in-out;transform-origin:left center}.lgact.go .kabo{animation:kaBo 1.7s ease-in-out}.lgact.go[data-act=rh-slide] .rbbody{animation:kaSl 1.8s ease-in-out}.lgact.go[data-act=rh-board] .rbbody{animation:kaBo 1.7s ease-in-out;transform-origin:center bottom}.lgact.go[data-act=rh-band] .rbbody{animation:kaBdy 1.6s ease-in-out}
 @keyframes kaWh{to{transform:rotate(720deg)}}@keyframes kaBd{50%{transform:scaleX(1.25)}}@keyframes kaBo{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}@keyframes kaSl{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}@keyframes kaBdy{50%{transform:translateX(-1.5px) rotate(-4deg)}}
+.dcb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:16px;padding:12px 14px;background:var(--card);box-shadow:var(--sh);color:var(--ink);font:inherit;cursor:pointer;border-left:4px solid #3a8dde}.dcb.dc-fix{border-left-color:#e0483e}.dcb.dc-add{border-left-color:#2f9e5a}.dcb.dc-hold{border-left-color:#c99a2e}.dcb.dc-none{border-left-color:#8a98a5}.dci{font-size:20px}.dct{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.dct small{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);font-weight:700}.dct b{font-size:16.5px}.dct em{font-style:normal;font-size:13px;color:var(--ink2)}.dcc{color:var(--ink2)}.dcw{background:var(--card);box-shadow:var(--sh);border-radius:0 0 16px 16px;margin-top:-10px;padding:16px 16px 10px}.dcw ul{margin:0 0 8px;padding-left:18px;font-size:14px;line-height:1.45}.dcw li{margin:0 0 4px}#dcS{margin-bottom:18px}
+.lvr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.lvr>div{flex:1;min-width:0;display:flex;flex-direction:column}.lvr b{font-size:14.5px}.lvr small{font-size:12px;color:var(--ink2);line-height:1.35}.lvr>span{flex:none;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -208,6 +210,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 <section class="view" id="v-home">
  <div class="stale" id="staleB" role="status" hidden></div>
  <div class="sec" id="hiS" hidden><div class="hi" id="hi"></div></div>
+ <div class="sec" id="dcS" hidden><div id="dc"></div></div>
  <div class="sec" id="rcS" hidden><div class="sh"><div><h2>Last week</h2><p id="rcP"></p></div></div><div class="box" id="rc"></div></div>
  <div class="sec" id="muS" hidden><div class="box mu" id="mu"></div></div>
  <div id="rbHomeSlot"></div>
@@ -575,6 +578,7 @@ let ui={sc:structuredClone(LEAGUE),status:{},give:[],get:[],wpos:'F',wfil:'all',
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){ui={...ui,...s,sc:{sk:{...LEAGUE.sk,...(s.sc?.sk||{})},go:{...LEAGUE.go,...(s.sc?.go||{})}},lim:40};if(!['ppg','wk','hot','brk','sell','ros'].includes(ui.ps))ui.ps='ppg';if(!ui.pf)ui.pf='all'}}catch(e){}
 const save=()=>{try{memoReset();const {lim,...r}=ui;localStorage.setItem(KEY,JSON.stringify(r))}catch(e){}};
 const $=id=>document.getElementById(id);
+var LSTAT={};const lst=(k,ok,n)=>{LSTAT[k]={ok:!!ok,ts:Date.now(),n:n||''}};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=n=>(Math.round(n*10)/10).toFixed(1);
 const fx=n=>{n=Math.round((+n||0)*100)/100;return String(n)};const fxd=n=>{n=Math.round((+n||0)*100)/100;return n%1===0?0:Math.round(n*10)===n*10?1:2};
@@ -837,7 +841,7 @@ const frogsOK=()=>myTeam()==='RiverFrogs'&&ui.fk===FKH;
 async function fkTry(pw){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('otp-frogs:'+pw.trim().toLowerCase()));const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');if(h===FKH){ui.fk=h;save();toast('🐸 Frogs HQ unlocked on this phone');refresh();renderFK()}else toast('That’s not it')}catch(e){toast('This browser can’t check the passphrase')}}
 function renderFK(){const on=myTeam()==='RiverFrogs';$('fkS').hidden=!on;if(!on)return;const ok=frogsOK();
  $('fkP').textContent=ok?'Unlocked on this phone: scouting, the Assistant GM and the Game Night edge.':'Enter the Frogs passphrase to turn on the Frogs-only tools on this phone.';
- $('fkB').innerHTML=ok?`<span style="flex:1">🐸 Unlocked</span><button class="btn2" data-wr="1">🛰️ War Room</button><button class="btn2" id="fkLock">Lock</button>`:`<input id="fkIn" type="password" autocomplete="off" placeholder="Passphrase" style="flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 12px;font-size:16px"><button class="btn2" id="fkGo">Unlock</button>`}
+ $('fkB').innerHTML=ok?`<span style="flex:1">🐸 Unlocked</span><button class="btn2" data-wr="1">🛰️ War Room</button><button class="btn2" id="fkLive">Live check</button><button class="btn2" id="fkLock">Lock</button>`:`<input id="fkIn" type="password" autocomplete="off" placeholder="Passphrase" style="flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 12px;font-size:16px"><button class="btn2" id="fkGo">Unlock</button>`}
 document.addEventListener('click',e=>{if(e.target.id==='fkGo')fkTry($('fkIn').value);if(e.target.id==='fkLock'){delete ui.fk;save();refresh();renderFK()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='fkIn'&&e.key==='Enter')fkTry(e.target.value)});
 // buy-low finder: good players on other teams in a slump that the numbers say won't last, plus a fair offer from your depth
@@ -1043,7 +1047,7 @@ function applyLive(nw){const old=LIVE?JSON.stringify([LIVE.scores,LIVE.stars]):'
  if(D&&JSON.stringify([LIVE.scores,LIVE.stars])!==old){renderMatchup();renderTodo();countUp($('mu'));wpEffects()}else if(D)renderMatchup()}
 function pollLive(){
  if(Date.now()-lastJ>4*6e4||!LIVEJ){lastJ=Date.now();fetch('live.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.scores){LIVEJ=j;if(!ESPN_OK){applyLive(j);gnSeed(j)}}}).catch(()=>{})}
- fetch(ESPN_LIVE,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(js=>{const nw=js&&parseESPN(js);if(nw){ESPN_OK=true;applyLive(nw);try{gnIngest(js)}catch(e){}}}).catch(()=>{ESPN_OK=false});
+ fetch(ESPN_LIVE,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(js=>{const nw=js&&parseESPN(js);if(nw){ESPN_OK=true;lst('mu',1);applyLive(nw);try{gnIngest(js)}catch(e){}}}).catch(()=>{lst('mu',0);ESPN_OK=false});
  if(inGameWindow()||gnOpen()||(frogsOK()&&ui.asg&&Object.keys(ui.asg).length))gnScoreboard();
  setTimeout(()=>{try{scoutLive()}catch(e){}},2500);
 }
@@ -1130,7 +1134,7 @@ function gnSeed(j){try{if(!j?.ln||!league||j.cur!==league.cur||ymd(new Date(j.ts
   for(const [id,slot,pts] of rows){if(id==null)continue;ns[String(id)]={tot:+pts||0,raw:{},slot,who,n:E[id]?.n||'',seed:1}}}
  if(Object.keys(ns).length){GN.snap=ns;gnSave();if(gnOpen())openGN(true)}}catch(e){}}
 function gnScoreboard(){const T=ymd(new Date()).replace(/-/g,'');fetch(`https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=${T}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;
- GNSB={ts:Date.now(),d:ymd(new Date()),games:(j.events||[]).map(ev=>{const c=ev.competitions?.[0]||{},st=ev.status||c.status||{},tm=x=>{const ab=x?.team?.abbreviation||'';return {ab:ESPN_AB[ab]||ab,sc:+x?.score||0}};const h=tm((c.competitors||[]).find(x=>x.homeAway==='home')),a=tm((c.competitors||[]).find(x=>x.homeAway==='away'));
+ lst('sb',1);GNSB={ts:Date.now(),d:ymd(new Date()),games:(j.events||[]).map(ev=>{const c=ev.competitions?.[0]||{},st=ev.status||c.status||{},tm=x=>{const ab=x?.team?.abbreviation||'';return {ab:ESPN_AB[ab]||ab,sc:+x?.score||0}};const h=tm((c.competitors||[]).find(x=>x.homeAway==='home')),a=tm((c.competitors||[]).find(x=>x.homeAway==='away'));
   return {id:ev.id,state:st.type?.state||'pre',det:st.type?.shortDetail||'',t:ev.date,h,a}})};if(gnOpen())openGN(true)}).catch(()=>{})}
 
 function gnGameOf(team){const g=GNSB?.games?.find(g=>g.h.ab===team||g.a.ab===team);if(g)return g;
@@ -1412,6 +1416,7 @@ function sdOpen(d,tms,out){const pf=myActive().filter(p=>tms.has(p.t)&&!out.has(
  return {F:Math.max(0,9-nF),D:Math.max(0,5-nD),U:Math.max(0,1-Math.max(0,nF-9)-Math.max(0,nD-5)),G:Math.max(0,2-nG)}}
 const sdFits=(o,pos)=>pos==='G'?o.G>0:(o[pos]>0||o.U>0);
 const sdN=o=>o.F+o.D+o.U+o.G;
+var SDC=null;
 function renderSD(){
  const on=frogsOK()&&linked();$('sdS').hidden=!on;if(!on)return;
  const days=allDays(),now=Date.now(),T=ymd(new Date()),sun=ymd(new Date(mondayOf(new Date()).getTime()+6*864e5));
@@ -1453,8 +1458,25 @@ function renderSD(){
  ${qs.length?`<div class="lh sdl" style="display:block;text-align:left">Play or sit</div>`+qs.map(q=>`<div class="sdq">${icon[q.call]} <a data-id="${esc(q.p.id)}">${esc(q.p.n)}</a> <span class="mute">${word[q.call]}</span><br><small>${esc(q.why)}${q.url?` <a href="${esc(q.url)}" target="_blank" rel="noopener">Source ↗</a>`:''}</small></div>`).join(''):''}
  ${cand.length&&call!=='Hold'?`<div class="lh"><span></span><span>Scouts’ streamers for ${esc(dn(D0))}</span><span>Week</span></div>`+cand.map(x=>`<button class="row sdr" data-id="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span>${actH(x.p)}</span><span class="meta">${esc(x.p.t)} · ${esc(scoutNote(x))}</span></span><span class="val"><b>${f1(x.v)}</b><small class="mute">proj pts</small></span></button>`).join(''):''}
  ${newWeek?'':`<button class="link" data-apnow style="display:block;margin:8px 14px 0">Plan all ${lf} of my adds for this week ›</button>`}<p class="hint" style="margin:8px 14px 10px">${ROSTER_TS?`Rosters checked with ESPN ${ago(ROSTER_TS)}. `:''}The desk only informs: it counts your open lineup spots, adds left and the play-or-sit check (updated every 10 minutes from ESPN news and line combos). Your call.${D.gtd?.date&&D.gtd.date!==D0?' The morning play-or-sit check hasn’t run for this day yet.':''}</p>`;
+ SDC={call,why,D0,dnD:dn(D0),top:cand[0]||null,cut,nO,posTxt,lf,started:!!started,qs,T};try{renderDC()}catch(e){console.error(e)}
 }
 
+
+// ---------- Today's call (Dec 21, Nolan picked it): one line at the top of Today with the single thing that matters most today, reasons on tap. Informs only. ----------
+// Order: a hurt player sitting in an active ESPN slot today (real slots only) → the Streamer desk's call for the target day (Use it / Lean hold / Hold) → nothing to do.
+let DCOPEN=false;
+function dcData(){if(!frogsOK()||!linked()||!SDC)return null;const T=ymd(new Date()),day=allDays().find(x=>x.d===T),tms=new Set((day?.g||[]).flat()),why=[];
+ const hs=P.filter(p=>status(p)==='mine'&&hurt(p)&&tms.has(p.t)).filter(p=>{let sl=null;try{sl=lrSlot(p)}catch(e){}return sl!=null&&sl!==7&&sl!==8});
+ const gtd=(SDC.qs||[]).filter(q=>q.call==='unsure');
+ if(hs.length){const n=hs.map(p=>ln(p.n)).join(' and ');why.push(`${n} ${hs.length>1?'are':'is'} hurt (${hs.map(p=>injTag(p)).join(', ')}) but ${hs.length>1?'are':'is'} in your starting lineup today.`,'Swap in a bench player who plays today before puck drop.');return {k:'fix',h:`Move ${n} out of your lineup`,why}}
+ const t=SDC.top,cap=SDC.dnD[0].toUpperCase()+SDC.dnD.slice(1);
+ if(SDC.call==='Use it'&&t){why.push(SDC.why);why.push(`Best fit: ${t.p.n} (${t.p.t}, ${t.p.pos}), about ${f1(t.v)} pts in your open spots this week.`);if(SDC.posTxt)why.push(`${cap} you have open: ${SDC.posTxt}.`);if(gtd.length)why.push(`Game-time calls: ${gtd.map(q=>ln(q.p.n)).join(', ')}.`);return {k:'add',h:`Add a ${t.p.pos==='G'?'goalie':t.p.pos==='D'?'D':'forward'} ${SDC.cut?'before '+SDC.cut.replace(/ \(.*\)$/,''):SDC.dnD}`,sub:`${t.p.n} is the best fit`,why}}
+ if(SDC.call==='Lean hold'){why.push(SDC.why);return {k:'hold',h:`Probably hold your adds ${SDC.dnD}`,why}}
+ why.push(SDC.why);if(gtd.length)why.push(`Keep an eye on ${gtd.map(q=>ln(q.p.n)).join(', ')} (game-time calls).`);return {k:'none',h:gtd.length?`No adds needed · watch ${gtd.length} game-time call${gtd.length>1?'s':''}`:`No moves needed ${SDC.dnD}`,why}}
+function renderDC(){const S=$('dcS');if(!S)return;const d=dcData();if(!d){S.hidden=true;return}S.hidden=false;
+ const ic={fix:'⚠️',add:'➕',hold:'⏸️',none:'✅'}[d.k];
+ $('dc').innerHTML=`<button class="dcb dc-${d.k}" id="dcT" aria-expanded="${DCOPEN}"><span class="dci">${ic}</span><span class="dct"><small>Today’s call</small><b>${esc(d.h)}</b>${d.sub?`<em>${esc(d.sub)}</em>`:''}</span><span class="dcc">${DCOPEN?'▴':'▾'}</span></button>${DCOPEN?`<div class="dcw"><ul>${d.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="link" id="dcGo">Open the Streamer desk ›</button></div>`:''}`}
+document.addEventListener('click',e=>{if(e.target.closest('#dcT')){DCOPEN=!DCOPEN;renderDC();return}if(e.target.closest('#dcGo')){FOLDOPEN.add('sdS');try{foldCheck()}catch(x){}$('sdS')?.scrollIntoView({behavior:'smooth',block:'start'})}});
 // ---------- Next week's scouting report (Wed–Sun, Today tab + full sheet). Built in the app from live rosters, no AI ----------
 function nwData(){const mt=myTeam();if(!mt||!linked()||!league.weeks)return null;
  const mon=new Date(mondayOf(new Date()).getTime()+7*864e5);mon.setHours(0,0,0,0);const M=ymd(mon),n=weekNum(M);const pr=(league.weeks[String(n)]||[]).find(x=>x.map(TT).includes(TT(mt)));if(!pr)return null;
@@ -3243,7 +3265,7 @@ function tvParse(j,g){const comp=j?.header?.competitions?.[0]||{},tm={};for(cons
   return {txt:p.text||p.type?.text||'',per:p.period?.number||0,clk:p.clock?.displayValue||'',ab:t.ab||'',c:t.c||'#888',goal,shot,ok:isFinite(x)&&isFinite(y)&&Math.abs(x)<=100&&Math.abs(y)<=45&&(x||y),x,y}}).filter(p=>p.txt);
  const st=comp.status||{},det=st.type?.shortDetail||g?.det||'';return {plays,tm:Object.values(tm),det,ts:Date.now()}}
 function tvFetch(g,cb){const c=TVC[g.id];if(c&&Date.now()-c.ts<25e3){cb&&cb(c.sum);return}
- fetch(`https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=${g.id}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const sum=tvParse(j,g);TVC[g.id]={ts:Date.now(),sum};cb&&cb(sum)}).catch(()=>{})}
+ fetch(`https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=${g.id}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const sum=tvParse(j,g);TVC[g.id]={ts:Date.now(),sum};{const sh=sum.plays.filter(p=>p.shot).length,ok=sum.plays.filter(p=>p.shot&&p.ok).length;lst('tv',sh?ok>0:1,`${sum.plays.length} plays · ${ok} of ${sh} shots with rink spots`)}cb&&cb(sum)}).catch(()=>lst('tv',0))}
 // rink in a box (x0,y0,w,h): NHL coords x −100..100, y −42.5..42.5
 function tvRinkH(x0,y0,w,h,sum,big){const X=x=>x0+(x+100)/200*w,Y=y=>y0+(42.5-y)/85*h,r=h*.28,sw=big?1:.18,shots=(sum?.plays||[]).filter(p=>p.shot&&p.ok).slice(big?-40:-12);
  return `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="${r}" fill="#eef5fa" stroke="#9fb3c4" stroke-width="${sw*1.4}"/><path d="M${X(0)} ${y0} V${y0+h}" stroke="#d33" stroke-width="${sw*1.6}"/><path d="M${X(-25)} ${y0} V${y0+h} M${X(25)} ${y0} V${y0+h}" stroke="#2f5fb3" stroke-width="${sw*1.6}"/><path d="M${X(-89)} ${y0+h*.08} V${y0+h*.92} M${X(89)} ${y0+h*.08} V${y0+h*.92}" stroke="#d33" stroke-width="${sw}"/><circle cx="${X(0)}" cy="${Y(0)}" r="${h*.16}" fill="none" stroke="#2f5fb3" stroke-width="${sw}"/><path d="M${X(-89)} ${Y(4)} a${w*.03} ${h*.09} 0 0 1 0 ${h*.094}Z M${X(89)} ${Y(4)} a${w*.03} ${h*.09} 0 0 0 0 ${h*.094}Z" fill="#9cc7ec" opacity=".7"/>
@@ -3547,6 +3569,19 @@ function foldCheck(){if(!$('v-home')?.classList.contains('on'))return;for(const 
  if(S.hidden){b.hidden=true;S.classList.remove('fold');continue}const open=FOLDOPEN.has(id);S.style.setProperty('--fh',h+'px');S.classList.toggle('fold',!open);
  const tall=S.scrollHeight>h+60;if(!tall){S.classList.remove('fold');b.hidden=true;continue}b.hidden=false;b.textContent=open?'Show less ▴':'Show more ▾'}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fold]');if(!b)return;const id=b.dataset.fold;if(FOLDOPEN.has(id)){FOLDOPEN.delete(id);foldCheck();const S=$(id);if(S&&S.getBoundingClientRect().top<0)S.scrollIntoView({block:'start'})}else{FOLDOPEN.add(id);foldCheck()}});
+
+// ---------- Live check (Dec 21): the parts that read ESPN straight from the phone can't be tested from Claude's sandbox, so this shows whether each one worked on THIS phone and when ----------
+const LIVE_ROWS=[['mu','Matchup scores from ESPN','Live points on the matchup card, every 30 s during games'],['sb','NHL scoreboard','Periods and clocks for tonight’s games'],['ros','Rosters from ESPN','Who owns who, every 2 minutes'],['fa','ESPN pickup order','Players → Pickups → ESPN order'],['news','ESPN player news','Latest news on a player card (open one to test)'],['tv','Keep TV shot map','The bar TV during live games: shots need rink spots from ESPN']];
+function lvT(t){if(!t)return '?';const d=new Date(t);return isNaN(d)?esc(String(t)):d.toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'})+' ('+liveAgo(d.getTime())+')'}
+function liveAgo(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'}
+function liveText(){const out=[];for(const [k,n] of LIVE_ROWS){const x=LSTAT[k];out.push(`${n}: ${x?(x.ok?'working':'FAILED')+' · '+liveAgo(x.ts)+(x.n?' · '+x.n:''):'not tried yet'}`)}
+ out.push(`Stats: ${D?.updated||D?.asof||'?'} · Pulse: ${PULSE?.ts||'not loaded'} · Lines: ${linesTs||'?'} · Started from saved data: ${BOOTSIG&&LSTAT.boot?'yes':'no'} · App ${BUILD}`);return out.join('\n')}
+function openLive(){const rows=LIVE_ROWS.map(([k,n,w])=>{const x=LSTAT[k],st=x?(x.ok?'<b class="up">✓ Working</b>':'<b class="down">✗ Failed</b>'):'<span class="mute">Not tried yet</span>';
+  return `<div class="lvr"><div><b>${esc(n)}</b><small>${esc(w)}${x?` · ${liveAgo(x.ts)}${x.n?' · '+esc(x.n):''}`:''}</small></div><span>${st}</span></div>`}).join('');
+ openSheet(`<div class="sht"><span>Live check</span></div><div class="panel"><p class="mute" style="margin:0 0 8px;font-size:13px">These read ESPN straight from your phone. “Not tried yet” is normal until that part is used (games live, a card opened, Pickups opened).</p>${rows}</div>
+  <div class="panel"><h3>Data</h3><p style="margin:0;font-size:13.5px;line-height:1.5">Stats updated ${lvT(D?.updated||D?.asof)}<br>News pulse ${PULSE?.ts?lvT(PULSE.ts):'not loaded yet'}<br>Line combos ${lvT(linesTs)}<br>App build ${BUILD}${LSTAT.boot?' · opened from saved data':''}</p></div>
+  <div class="acts2"><button id="liveCopy">Copy this report</button></div><p class="hint" style="margin:6px 14px">Paste it to Claude if something says Failed.</p>`)}
+document.addEventListener('click',e=>{if(e.target.id==='fkLive'){openLive();return}if(e.target.id==='liveCopy'){const t=liveText();(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>{e.target.textContent='Copied'}).catch(()=>{e.target.textContent='Couldn’t copy'})}});
 // ---------- league moves: who got dropped, and should I grab him? ----------
 function dropVerdict(p){
  const st=status(p);if(st==='mine')return ['a-add','You got him'];
@@ -3792,7 +3827,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 // ---------- rosters straight from ESPN (GitHub's scheduler only runs the pulse every 1–2 hours, so pickups went stale) ----------
 const ESPN_ROS=ESPN_LIVE.split('?')[0]+'?view=mRoster&view=mTeam&view=mStatus';let ROS_T=0;var LIVEMV=[],MYSLOT={},MYSLOT_D='',ESPN_ADDS=null;
 function pollRosters(force){if(!D||!league?.owner)return;const n=Date.now();if(!force&&n-ROS_T<90e3)return;ROS_T=n;
- fetch(ESPN_ROS,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(js=>{if(!js?.teams?.length)return;
+ fetch(ESPN_ROS,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(js=>{if(!js?.teams?.length){lst('ros',0);return}lst('ros',1,js.teams.length+' teams');
   const tn={};for(const t of js.teams)tn[t.id]=t.name||`${t.location||''} ${t.nickname||''}`.trim();
   const e2p={};for(const p of P)if(p.eid)e2p[p.eid]=p.id;const own={},ir=new Set();
   const ms={},mt0=TT(myTeam()||''),enm={};for(const t of js.teams)for(const e of t.roster?.entries||[]){const ep=e.playerPoolEntry?.player;if(ep?.id&&ep.fullName)enm[ep.id]=ep.fullName;const pid=e2p[ep?.id];if(!pid)continue;own[pid]=tn[t.id];if(e.lineupSlotId===8)ir.add(pid);if(mt0&&TT(tn[t.id])===mt0)ms[pid]=e.lineupSlotId}MYSLOT=ms;MYSLOT_D=ymd(new Date());
@@ -3802,7 +3837,7 @@ function pollRosters(force){if(!D||!league?.owner)return;const n=Date.now();if(!
   for(const id in own)if(league.owner[id]!==own[id]){league.owner[id]=own[id];ch++}
   league.inj=league.inj||{};for(const id in own){const x=league.inj[id];if(ir.has(id)){if(!x?.ir){league.inj[id]={...(x||{}),ir:1};ch++}}else if(x?.ir){delete x.ir;if(!Object.keys(x).length)delete league.inj[id];ch++}}
   ROSTER_TS=new Date().toISOString();memoReset();if(ch)refresh();else try{renderSD()}catch(e){}
-  pollMoves(+js.scoringPeriodId||0,tn,e2p,enm)}).catch(()=>{})}
+  pollMoves(+js.scoringPeriodId||0,tn,e2p,enm)}).catch(()=>lst('ros',0))}
 // league transactions straight from ESPN too (the GitHub pulse that used to supply them runs only every 1–2 hours)
 function pollMoves(sp,tn,e2p,enm){if(!sp)return;const base=ESPN_LIVE.split('?')[0];
  Promise.all([sp-1,sp].filter(x=>x>0).map(per=>fetch(`${base}?view=mTransactions2&scoringPeriodId=${per}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null))).then(arr=>{
@@ -3875,7 +3910,7 @@ function pnParse(js,e){const out=[],st=x=>String(x||'').replace(/<[^>]+>/g,' ').
 function espnNews(p){if(!p?.eid)return [];const e=String(p.eid),a=[...(LIVEPN[e]?.items||[]),...((PULSE?.pnews||{})[e]||[])],seen=new Set();
  const wk=Date.now()-7*864e5;return a.filter(x=>{const k=x.t+'|'+x.h;if(seen.has(k))return false;seen.add(k);return !x.t||new Date(x.t).getTime()>=wk}).sort((x,y)=>String(y.t).localeCompare(String(x.t))).slice(0,3)}
 async function pnFetch(p){if(!p?.eid)return;const e=String(p.eid),c=LIVEPN[e];if(c&&Date.now()-c.at<5*6e4)return;
- try{const r=await fetch(PN_URL(e),{cache:'no-store'});if(!r.ok)throw 0;LIVEPN[e]={at:Date.now(),items:pnParse(await r.json(),e)}}catch(x){LIVEPN[e]={at:Date.now(),items:c?.items||[]};return}
+ try{const r=await fetch(PN_URL(e),{cache:'no-store'});if(!r.ok)throw 0;LIVEPN[e]={at:Date.now(),items:pnParse(await r.json(),e)};lst('news',1,`${p.n}: ${LIVEPN[e].items.length} item${LIVEPN[e].items.length===1?'':'s'}`)}catch(x){lst('news',0,p.n);LIVEPN[e]={at:Date.now(),items:c?.items||[]};return}
  const box=$('cNews');if($('card').open&&$('card').dataset.id===p.id&&box)box.outerHTML=pnewsH(p)||'<div id="cNews"></div>'}
 function pnoteTime(pn){if(!pn?.date||pn.auto)return 0;const y=new Date().getFullYear();let t=new Date(`${pn.date} ${y} 07:00`).getTime();if(t>Date.now()+864e5)t=new Date(`${pn.date} ${y-1} 07:00`).getTime();return isNaN(t)?0:t}
 function pnewsH(p){let {pn,items}=newsFor(p);const en=espnNews(p);if(!pn||ageDays(pn.date)>=2)pn=autoNote(p)||pn;if(!pn&&!items.length&&!en.length)return '<div id="cNews"></div>';
@@ -4019,10 +4054,10 @@ const ESPN_POSID={1:'F',2:'F',3:'F',4:'D',5:'G'},ESPN_SLOTW={1:'C',2:'LW',3:'RW'
 // asks ESPN directly (same league API the phone already reads for rosters); any failure just falls back to the bots' ownership numbers
 function pollFA(force){if(!D)return;const n=Date.now();if(!force&&n-FA_T<110e3)return;FA_T=n;
  const flt={players:{filterStatus:{value:['FREEAGENT','WAIVERS']},limit:200,sortPercOwned:{sortPriority:1,sortAsc:false},sortDraftRanks:{sortPriority:100,sortAsc:true,value:'STANDARD'}}};
- fetch(ESPN_LIVE.split('?')[0]+'?view=kona_player_info',{cache:'no-store',headers:{'X-Fantasy-Filter':JSON.stringify(flt)}}).then(r=>r.ok?r.json():null).then(j=>{const a=j?.players;if(!a?.length)return;
+ fetch(ESPN_LIVE.split('?')[0]+'?view=kona_player_info',{cache:'no-store',headers:{'X-Fantasy-Filter':JSON.stringify(flt)}}).then(r=>r.ok?r.json():null).then(j=>{const a=j?.players;if(!a?.length){lst('fa',0,'empty answer');return}lst('fa',1,a.length+' players');
   const e2p={};for(const p of P)if(p.eid)e2p[p.eid]=p.id;
   LIVEFA={ts:new Date().toISOString(),list:a.map(e=>{const pl=e.player||{},o=pl.ownership||{};return {eid:pl.id,pid:e2p[pl.id]||null,n:pl.fullName||'',pos:ESPN_POSID[pl.defaultPositionId]||'F',sl:ESPN_SLOTW[pl.defaultPositionId]||'F',own:Math.round((o.percentOwned||0)*10)/10,chg:Math.round((o.percentChange||0)*10)/10,wv:e.status==='WAIVERS',inj:pl.injured?(pl.injuryStatus||'').replace('_',' '):''}}).filter(x=>x.n)};
-  if(ui.pl==='fa'&&$('v-players').classList.contains('on'))renderWaivers()}).catch(()=>{})}
+  if(ui.pl==='fa'&&$('v-players').classList.contains('on'))renderWaivers()}).catch(()=>{lst('fa',0);})}
 function espnOrder(k){const tk=x=>x.pid&&linked()&&league.owner[x.pid];
  if(LIVEFA&&Date.now()-Date.parse(LIVEFA.ts)<15*60e3)return {live:1,ts:LIVEFA.ts,l:LIVEFA.list.filter(x=>(k==='A'||(x.pid?byId[x.pid]?.pos:x.pos)===k)&&!tk(x))};
  const l=P.filter(p=>(k==='A'||p.pos===k)&&status(p)==='free'&&p.espn?.own!=null).sort((a,b)=>b.espn.own-a.espn.own||(b.espn.chg||0)-(a.espn.chg||0)).map(p=>({pid:p.id,n:p.n,pos:p.pos,own:p.espn.own,chg:p.espn.chg||0}));
@@ -4745,12 +4780,24 @@ function openCard(id){
 function rbTabOn(){return !!$('rbS')?.closest('.view')?.classList.contains('on')}
 function rbPlace(v){const S=$('rbS'),h=$('rbHomeSlot'),t=$('rbTeamSlot');if(!S||!h||!t)return;
  if(v==='home'&&frogsOK()&&linked()){if(S.parentNode!==h)h.appendChild(S)}else if(v==='trade'&&S.previousElementSibling!==t)t.after(S)}
+
+// Render only what's on screen (Dec 21, speed): refresh() runs every few minutes (pulse, lines, rosters, live), and used to rebuild all five tabs each time.
+// Now the visible tab renders right away; the others are queued and built one per ~40 ms a moment later (same functions, same side effects), and a tab
+// you open with a pending render is built before it shows.
+const RVIEW={home:['renderHome'],players:['renderWaivers','renderPlayers','renderWatch'],trade:['renderTrade','renderSeason','renderTough'],news:['renderNews'],settings:['renderFK']};
+const RQ=new Set();let RQT=0;
+function rCall(n){try{({renderHome,renderWaivers,renderPlayers,renderWatch,renderTrade,renderSeason,renderTough,renderNews,renderFK})[n]()}catch(e){console.error(n,e)}}
+function rNowView(){return Object.keys(RVIEW).find(v=>$('v-'+v)?.classList.contains('on'))||'home'}
+function rFlush(v){for(const n of RVIEW[v]||[])if(RQ.has(n)){RQ.delete(n);rCall(n)}}
+function rQueue(){const v=rNowView();for(const k in RVIEW)for(const n of RVIEW[k])RQ.add(n);rFlush(v);if(!RQT)RQT=setTimeout(rDrain,700)}
+function rDrain(){const n=RQ.values().next().value;if(!n){RQT=0;return}RQ.delete(n);rCall(n);RQT=setTimeout(rDrain,40)}
 const VIEWS=['home','players','trade','league','news','settings'];
 function route(){
  if(location.hash==='#waivers'){pltab(ui.pl==='st'?'st':'fa');history.replaceState(null,'','#players')}
  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
  try{rbPlace(v)}catch(e){}
+ try{if(D)rFlush(v)}catch(e){}
  document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  window.scrollTo(0,0);
  if(v==='home'&&D){countUp($('mu'));wpEffects();requestAnimationFrame(()=>{try{foldCheck()}catch(e){}})}
@@ -4764,7 +4811,7 @@ function staleCheck(){const el=$('staleB');if(!el||!D?.asof)return;const t=new D
  const bad=a<y||(a===y&&t.getHours()>=10);el.hidden=!bad;if(!bad)return;
  const [Y,M,Dd]=a.split('-').map(Number),nm=new Date(Y,M-1,Dd).toLocaleDateString('en-US',{month:'short',day:'numeric'}),days=Math.round((new Date(td)-new Date(a))/864e5);
  el.innerHTML=`<b>Stats are ${days} day${days===1?'':'s'} old (last updated ${nm}).</b> The stats bot may be stuck, so projections, form and pickup rankings could be out of date. Live scores, rosters and news are still current.`}
-function refresh(){memoReset();compute();if(!D)return;try{staleCheck()}catch(e){}try{watchDiff()}catch(e){}$('asof').innerHTML=myTeam()?`<span class="vw">Viewing as <b>${esc(myTeam())}</b> ▾</span> · updated ${ASOF}`:`updated ${ASOF}`;{const ts=$('teamSel'),tt=teams();ts.hidden=!tt.length;ts.classList.toggle('ov',!!myTeam());if(tt.length)ts.innerHTML=`<option value="">Pick your team</option>`+tt.map(t=>`<option value="${esc(t)}"${t===myTeam()?' selected':''}>${t===myTeam()?'Viewing as ':''}${esc(t)}</option>`).join('')}$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';renderHome();renderWaivers();renderPlayers();renderTrade();renderNews();renderWatch();try{renderSeason()}catch(e){}try{renderTough()}catch(e){}try{renderFK()}catch(e){}if($('v-league').classList.contains('on'))try{renderLeague()}catch(e){}save()}
+function refresh(){memoReset();compute();if(!D)return;try{staleCheck()}catch(e){}try{watchDiff()}catch(e){}$('asof').innerHTML=myTeam()?`<span class="vw">Viewing as <b>${esc(myTeam())}</b> ▾</span> · updated ${ASOF}`:`updated ${ASOF}`;{const ts=$('teamSel'),tt=teams();ts.hidden=!tt.length;ts.classList.toggle('ov',!!myTeam());if(tt.length)ts.innerHTML=`<option value="">Pick your team</option>`+tt.map(t=>`<option value="${esc(t)}"${t===myTeam()?' selected':''}>${t===myTeam()?'Viewing as ':''}${esc(t)}</option>`).join('')}$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';rQueue();if($('v-league').classList.contains('on'))try{renderLeague()}catch(e){}save()}
 
 document.addEventListener('click',e=>{
  if(e.target.closest('a[href]'))return;
@@ -4838,10 +4885,21 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797895253';
+const BUILD='1797896296';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
-pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
+pollLive();setTimeout(pollPulse,1500);
+// Fast start (Dec 21): the last data this phone saw is kept in Cache Storage ('otp-data'), so Today draws right away from it while the fresh
+// data.json / ai.json / lines.json download; when they arrive and differ, the app re-boots from them and re-applies the latest pulse + ESPN rosters.
+const BOOTC='otp-data',BOOTK=['data','ai','lines'];let BOOTED=0,BOOTSIG='';
+const bootSig=v=>JSON.stringify([v[0]?.updated||v[0]?.asof,v[0]?.league_ts,v[1]?.ts,v[2]?.ts]);
+async function bootCacheGet(){try{if(!('caches' in window))return null;const c=await caches.open(BOOTC),r=await Promise.all(BOOTK.map(k=>c.match('/boot/'+k)));if(!r[0])return null;return await Promise.all(r.map(x=>x?x.json().catch(()=>null):null))}catch(e){return null}}
+async function bootCachePut(v){try{if(!('caches' in window))return;const c=await caches.open(BOOTC);await Promise.all(BOOTK.map((k,i)=>v[i]?c.put('/boot/'+k,new Response(JSON.stringify(v[i]),{headers:{'Content-Type':'application/json'}})):null))}catch(e){}}
+const bootNet=Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]);
+let bootNetDone=0;
+bootCacheGet().then(v=>{if(v&&v[0]&&!bootNetDone&&!BOOTED){try{BOOTSIG=bootSig(v);bootData(v,1);lst('boot',1)}catch(e){console.error('cache boot',e);BOOTED=0}}});
+bootNet.then(v=>{bootNetDone=1;bootCachePut(v);const sg=bootSig(v);if(BOOTED&&sg===BOOTSIG)return;const re=BOOTED;BOOTSIG=sg;bootData(v,0);if(re){try{if(PULSE)applyPulse(PULSE)}catch(e){}try{pollRosters(true)}catch(e){}refresh()}}).catch(()=>{if(BOOTED)return;$('asof').textContent='Couldn’t load stats — reopen to retry';$('hAdds').innerHTML='<div class="empty">Could not load player data.</div>'});
+function bootData([d,ai,lb],fromCache){BOOTED=1;
  // AI-written keys (news, lines, goalies, rumors, briefing, experts, write-ups) live in ai.json so they never collide with the stats bot
  AI_TS=ai?.ts||'';if(ai)for(const k of ['lines','linechg','news','goalies','rumors','briefing','experts','pnotes','injx','gtd'])if(ai[k]!=null)d[k]=ai[k];
  // line combos come from the free lines bot (Daily Faceoff, several times a day)
@@ -4852,7 +4910,7 @@ pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-
  $('names').innerHTML=P.map(p=>`<option value="${esc(p.n)}">`).join('');
  $('src').textContent=`Data: ${d.note||'NHL stats.'} Hat tricks aren't counted. Ranks use fantasy points per game; players with very few games are ranked lower.`;
  refresh();
-}).catch(()=>{$('asof').textContent='Couldn’t load stats — reopen to retry';$('hAdds').innerHTML='<div class="empty">Could not load player data.</div>'});
+}
 }
 </script>
 <style>
