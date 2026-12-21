@@ -1219,10 +1219,14 @@ function openMatchup(){$('shb').dataset.gn='';const mt=myTeam();if(!mt||!linked(
  ${tonight&&tonight.a.players.length?`<div class="panel"><h3>Your players ${gameOn?'tonight (live)':'tonight'}</h3>${tonight.a.players.slice(0,12).map(p=>{const live=gameOn?(LIVE?.stars?.[mt]||[]).find(x=>x[0]===p.n):null;return `<button class="shpl" data-pid="${esc(p.id)}">${badge(p)}<span><b>${esc(p.n)}</b><small>${esc(p.t)} · proj ${f1(p.proj)}${injTag(p)?' · '+esc(injTag(p)):''}</small></span><span class="go">${live?`<b class="mdlive">${f1(live[1])}</b>`:'›'}</span></button>`}).join('')}</div>`:''}`)}
 // ---------- personalization: logos, greeting, season story, rivalry, opponent intel ----------
 const TI=n=>league?.teams?.[n]||null;
+// short team tag (Dec 21, Nolan: "it says Fick… so confusing"): keep ESPN's abbreviation only when it actually spells the team name (IMP, WHOP, HOU, GS, RF, LDJ, BL, Yeti); otherwise build one from the name (Miracle On Ice → MOI, The Puckheads → PUCK, Point chompers → PC, SlapShot Stars → SS)
+function tAb(n){const nm=String(n||'').trim(),ab=String(TI(nm)?.abbrev||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase(),w=nm.replace(/^the\s+/i,'').split(/\s+/).filter(Boolean),flat=w.join('').toUpperCase();
+ const subseq=(a,t)=>{let i=0;for(const ch of t)if(ch===a[i])i++;return i===a.length},ok=ab&&(w.map(x=>x[0]).join('').toUpperCase()===ab||w.some(x=>{const u=x.toUpperCase();return u[0]===ab[0]&&subseq(ab,u)})||(flat[0]===ab[0]&&subseq(ab,flat)&&ab.length<=3));
+ if(ok)return ab.slice(0,4);if(!w.length)return ab.slice(0,4)||'?';if(w.length===1)return w[0].replace(/[^A-Za-z0-9]/g,'').slice(0,4).toUpperCase();return w.map(x=>x[0]).join('').replace(/[^A-Za-z0-9]/g,'').slice(0,4).toUpperCase()}
 const firstName=n=>(TI(n)?.mgr||[])[0]||'';
 const logoUrl=n=>{const m=(ui.mylogo||{})[n];if(m)return m;const u=TI(n)?.logo||'';return /mystique-api\.fantasy\.espn\.com/.test(u)?'':u};
 const tHue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return h};
-function tlogo(n,cls){const t=TI(n),ab=String(t?.abbrev||n||'').replace(/[^A-Za-z0-9]/g,'').slice(0,4).toUpperCase()||'?',u=logoUrl(n),hue=tHue(n);
+function tlogo(n,cls){const t=TI(n),ab=tAb(n)||'?',u=logoUrl(n),hue=tHue(n);
  if(!u)return `<span class="tlg ph ${cls||''}" style="--h:${hue}">${esc(ab)}</span>`;
  return u?`<img class="tlg ${cls||''}" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;tlg ph ${cls||''}&quot; style=&quot;--h:${hue}&quot;>${ab}</span>'">`:`<span class="tlg ph ${cls||''}">${esc(ab)}</span>`}
 function standings(){const T=league?.teams||{};return Object.keys(T).sort((a,b)=>(T[b].w+T[b].t/2)-(T[a].w+T[a].t/2)||T[b].pf-T[a].pf)}
@@ -1490,7 +1494,7 @@ function openNW(){let x;try{x=nwData()}catch(e){console.error(e)}if(!x){openShee
  const grid=`<div class="nwg"><div class="h"><span></span>${x.all7.map((d,i)=>`<span>${DN[i]}<small>${nwDate(d).replace(/^\w+ /,'')}</small></span>`).join('')}</div>
   <div><span>NHL games</span>${x.all7.map(d=>`<span class="${x.days[d]?'':'off'}">${x.days[d]?x.sd[d].g.length:'–'}</span>`).join('')}</div>
   <div><span>Your guys</span>${x.all7.map(d=>`<span class="${x.days[d]?'':'off'}">${x.days[d]?x.me.per[d].play:'–'}</span>`).join('')}</div>
-  <div><span>${esc(ti?.abbrev||'Opp')}</span>${x.all7.map(d=>`<span class="${x.days[d]?'':'off'}">${x.days[d]?x.th.per[d].play:'–'}</span>`).join('')}</div>
+  <div><span>${esc(x.opp?tAb(x.opp):(ti?.abbrev||'Opp'))}</span>${x.all7.map(d=>`<span class="${x.days[d]?'':'off'}">${x.days[d]?x.th.per[d].play:'–'}</span>`).join('')}</div>
   <div class="o"><span>Your open</span>${x.all7.map(d=>{const o=x.days[d]?sdN(x.me.per[d].o):null;return `<span class="${o==null?'off':o>=4?'hi':''}">${o==null?'–':o}</span>`}).join('')}</div>
   <div class="o"><span>Their open</span>${x.all7.map(d=>{const o=x.days[d]?sdN(x.th.per[d].o):null;return `<span class="${o==null?'off':''}">${o==null?'–':o}</span>`}).join('')}</div></div>`;
  const thr=[...x.th.pp].filter(z=>z.g).sort((a,b)=>b.wk-a.wk).slice(0,6),lite=x.th.pp.filter(z=>!z.g||z.g<=1).filter(z=>z.p.proj>=1.8).sort((a,b)=>b.p.proj-a.p.proj).slice(0,4);
@@ -2828,7 +2832,7 @@ function lgPlaceOut(G,x,y){G.x=x;G.y=y;G.el.dataset.y=y;const s=rbScale(y);G.el.
 // ---------- Riverbank, interactive: score sign, the pier (tonight's lineup), the hut (who's hurt), this week's opponent across the bridge, full-screen explore ----------
 function rbSign(){return `<g class="rbx" data-rbx="score" transform="translate(128,141)"><title>This week’s matchup</title><rect x="-1.3" y="0" width="2.6" height="15" fill="#6b4a2e"/><rect x="-38" y="-22" width="76" height="24" rx="3" fill="#a8774a"/><rect x="-36" y="-20" width="72" height="20" rx="2" fill="#ecd09b"/>
  <text id="rbScW" x="0" y="-13" text-anchor="middle" class="rbsw"></text><text id="rbScV" x="0" y="-4.2" text-anchor="middle" class="rbsv"></text></g>`}
-const rbAb=n=>String(TI(n)?.abbrev||n||'').replace(/[^A-Za-z0-9]/g,'').slice(0,4).toUpperCase();
+const rbAb=n=>n?tAb(n):'';
 function rbOppList(){const {opp}=gnSides();if(!opp||!league?.owner)return null;const T=ymd(new Date()),E=byEid(),tdy=new Set(allDays().find(x=>x.d===T)?.g?.flat()||[]);
  let l=GN?.d===T?Object.entries(GN.snap||{}).filter(([k,x])=>x.who==='opp'&&x.slot!==7&&x.slot!==8).map(([k,x])=>({p:E[k],pts:+x.tot||0})).filter(o=>o.p):[];
  if(!l.length)l=active(P.filter(p=>league.owner[p.id]===opp)).map(p=>({p,pts:null}));
@@ -3770,7 +3774,7 @@ function gsDay(){const gl=D.gl,T=ymd(new Date());if(!gl?.games)return null;const
  return {hasN,useN,day,all,wd:useN?'tomorrow':'today',nC:all.filter(z=>z.st==='confirmed').length,nL:all.filter(z=>z.st==='likely'||z.st==='expected').length}}
 const gsBar=d=>{const n=d.all.length||1,c=d.nC/n*100,l=d.nL/n*100;return `<div class="gsb"><i style="width:${c}%" class="c"></i><i style="width:${l}%" class="l"></i></div><div class="gsk"><span><i class="c"></i>${d.nC} confirmed</span><span><i class="l"></i>${d.nL} likely</span><span><i></i>${d.all.length-d.nC-d.nL} projected</span></div>`};
 const gsTm=x=>new Date(x.t+'Z').toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
-const gsWho=z=>{const p=byId[z.id],s=p?status(p):'';return s==='mine'?'<span class="gso me">Yours</span>':s==='free'?'<span class="gso fa">Available</span>':p&&linked()&&league.owner[p.id]?`<span class="gso">${esc(TI(league.owner[p.id])?.abbrev||league.owner[p.id])}</span>`:''};
+const gsWho=z=>{const p=byId[z.id],s=p?status(p):'';return s==='mine'?'<span class="gso me">Yours</span>':s==='free'?'<span class="gso fa">Available</span>':p&&linked()&&league.owner[p.id]?`<span class="gso">${esc(tAb(league.owner[p.id]))}</span>`:''};
 const gsRow=z=>{const p=byId[z.id],o=gsOdds(z,p);return `<div class="gsr" ${p?`data-id="${esc(p.id)}"`:''}><span class="gst">${esc(z.team)}</span><span class="gsn"><b>${esc(z.n)}</b> ${gsWho(z)}${z.note?`<small>${z.src?esc(z.src.trim())+': ':''}${esc(z.note)}</small>`:''}</span><span class="gsp"><span class="act ${gsCls(z.st)}">${gsWord(z.st)}</span><b>${o}%</b></span></div>`};
 function renderCW(){const el=$('gsTS');if(!el)return;const d=gsDay();if(!d||!d.day||d.useN&&!d.day){el.hidden=true;return}
  const T=ymd(new Date());if(d.day.date&&d.day.date!==T){el.hidden=true;return}el.hidden=false;
@@ -4616,7 +4620,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797884860';
+const BUILD='1797885084';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
