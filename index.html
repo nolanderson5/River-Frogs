@@ -61,6 +61,8 @@ button{cursor:pointer}
 .pnote.older{opacity:.8}
 .pnote .pnold{font-size:13px;margin:6px 0 0;color:var(--mute)}
 .pnote .pnold span{font-weight:700;margin-right:4px}
+.mus{display:flex;align-items:center;gap:10px;margin:10px 0 0;position:relative}.mus .me{font-size:20px}.mus .mut{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.mus .mut b{font-size:15px}.mus .mut small{font-size:12.5px;color:rgba(255,255,255,.7)}.mus em{font-style:normal;font-weight:700;font-size:13px;color:#8cc4ff;white-space:nowrap}#mu>.upd{display:block;margin:8px 0 0;font-size:11.5px;color:rgba(255,255,255,.5)}.mudet{margin:0 0 12px;padding:14px}.mudet .mood{margin-top:0}
+.sec.fold{max-height:var(--fh);overflow:hidden;position:relative;margin-bottom:0}.sec.fold::after{content:'';position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,var(--bg));pointer-events:none}.foldb{display:block;margin:4px auto 18px;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card,transparent);color:var(--blue);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -205,6 +207,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div class="sec" id="hiS" hidden><div class="hi" id="hi"></div></div>
  <div class="sec" id="rcS" hidden><div class="sh"><div><h2>Last week</h2><p id="rcP"></p></div></div><div class="box" id="rc"></div></div>
  <div class="sec" id="muS" hidden><div class="box mu" id="mu"></div></div>
+ <div id="rbHomeSlot"></div>
  <div class="sec" id="lcS" hidden><div class="sh"><div><h2>Lineup check</h2><p id="lcP"></p></div><a class="link" href="https://fantasy.espn.com/hockey/team?leagueId=1116025547" target="_blank" rel="noopener">Fix in ESPN ›</a></div><div class="box" id="lc"></div></div>
  <div class="sec" id="puckS" hidden><div class="puck" id="puck"></div></div>
  <div class="sec" id="sdS" hidden><div class="sh"><div><h2>Streamer desk</h2><p>Your scouts and AGM on today’s adds</p></div><button class="link" data-go="players">All pickups ›</button></div><div class="box" id="sd"></div></div>
@@ -370,6 +373,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 <section class="view" id="v-trade">
  <div class="seg2" id="tTab" role="group" aria-label="Team sections"><button data-v="roster" aria-pressed="true">Roster</button><button data-v="report">Report</button><button data-v="trades">Trades</button><button data-v="moves">Moves</button><button data-v="po" id="tPoB" hidden>Playoffs</button></div>
  <div id="tRoster">
+  <i id="rbTeamSlot" hidden></i>
   <div class="sec" id="rbS" hidden><div class="sh"><div><h2>The Riverbank</h2><p id="rbC"></p></div><span style="display:flex;gap:14px"><button class="link" data-rbx="full" id="rbE">Explore</button><button class="link" id="rbH">Hide</button></span></div><div id="rb" class="rbw"></div></div>
   <div class="sec"><div class="sh"><div><h2 id="mineH">Your team</h2><p>Best first at each position. Tap anyone for the full take.</p></div><span id="rvT" hidden></span></div><div id="lr" hidden></div><div class="box" id="hMine"></div></div>
   <div class="sec" id="tcS" hidden><div class="sh"><div><h2>Tough calls</h2><p>Hurt or slumping players: hold or cut?</p></div></div><div class="box" id="tc"></div></div>
@@ -798,7 +802,7 @@ function myBriefing(){const mt=myTeam();if(!mt||!linked())return [];const out=[]
   else add(lead<15?7:3,`<b>You lead ${esc(opp)} by about ${Math.round(lead)} projected.</b> ${gl>=go?`You also have more games left (${gl} vs ${go}).`:`They have more games left (${go} vs ${gl}), so keep your lineup full.`}`)}
  // your injured or idle players
  const hurtMine=mineAll.filter(p=>['IR','IR-eligible','Out','Not playing'].includes(injTag(p)));
- if(hurtMine.length)add(8,`<b>Lineup check:</b> ${hurtMine.slice(0,3).map(p=>{const i=injOf(p);return `<a data-id="${esc(p.id)}">${esc(ln(p.n))}</a> (${injTag(p)==='Not playing'?'not playing lately':esc(INJ[i?.st]||injTag(p))}${i?.ret?`, back ~${mdShort(i.ret)}`:''})`}).join(', ')}. Make sure none of them is taking an active spot.`);
+ {const hs=hurtMine.filter(p=>{let sl=null;try{sl=lrSlot(p)}catch(e){}return sl!=null&&sl!==7&&sl!==8});if(hs.length)add(8,`<b>Hurt and starting:</b> ${hs.slice(0,3).map(p=>{const i=injOf(p);return `<a data-id="${esc(p.id)}">${esc(ln(p.n))}</a> (${injTag(p)==='Not playing'?'not playing lately':esc(INJ[i?.st]||injTag(p))}${i?.ret?`, back ~${mdShort(i.ret)}`:''})`}).join(', ')}. ${hs.length>1?'They are':'He is'} in an active ESPN lineup spot today.`)}
  // a player another team just dropped that would help you
  {const hd=hotDrops(3).filter(x=>x.v[1]==='Priority add').sort((a,b)=>b.v[3]-a.v[3])[0];if(hd)add(7.5+hd.v[3],`<b>Just dropped:</b> <a data-id="${esc(hd.p.id)}">${esc(hd.p.n)}</a> (by ${esc(hd.m.team)}) would beat ${esc(hd.v[2]?.n||'your weakest player')} by about ${f1(hd.v[3]*3.5)} pts a week.`)}
  // a real waiver upgrade
@@ -1115,7 +1119,7 @@ function gnIngest(js){const {mt,opp}=gnSides();if(!mt||!opp)return;gnLoad();cons
  const sc=curScores(),a0=+sc[mt]||0,b0=+sc[opp]||0,a=a0+lineupProj(mt),b=b0+lineupProj(opp),lead=a-b,rem=Math.max(1,a+b-a0-b0),sd=8+.2*rem,wp=Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-1.7*lead/sd)))));
  const lastWp=GN.wp[GN.wp.length-1];if(!lastWp||lastWp[1]!==wp||Date.now()-Date.parse(lastWp[0])>10*6e4)GN.wp.push([now,wp,Math.round(a0),Math.round(b0)]);
  gnSave();if(big&&document.visibilityState==='visible'&&navigator.vibrate)try{navigator.vibrate([90,60,90])}catch(e){}
- try{if($('rbS')&&!$('rbS').hidden&&!ui.rbOff&&($('v-trade')?.classList.contains('on')||rbIsFull()))renderRB()}catch(x){}try{rbPlayActs()}catch(x){}
+ try{if($('rbS')&&!$('rbS').hidden&&!ui.rbOff&&(rbTabOn()||rbIsFull()))renderRB()}catch(x){}try{rbPlayActs()}catch(x){}
  if(gnOpen())openGN(true)}
 function gnSeed(j){try{if(!j?.ln||!league||j.cur!==league.cur||ymd(new Date(j.ts))!==ymd(new Date()))return;const {mt,opp}=gnSides();if(!mt||!opp)return;gnLoad();
  if(Object.keys(GN.snap).length&&!Object.values(GN.snap).some(x=>x.seed))return; // real ESPN snapshot wins
@@ -1177,6 +1181,7 @@ function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatc
  <div class="gnleft"><div class="me">${cnt(L1)}<span>${esc(mt)} today</span></div><div class="opp">${cnt(L2)}<span>${esc(opp)} today</span></div></div>
  ${!ESPN_OK&&LIVE?.ts?`<p class="mute" style="margin:0 2px 8px;font-size:12px">⚠️ Couldn’t reach ESPN directly, so this is the backup feed from ${new Date(LIVE.ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. It catches up every few minutes.</p>`:''}<div class="gnmo"><span>Last 30 min</span><b class="me">+${f1(m30('me'))}</b><b class="opp">+${f1(m30('opp'))}</b></div>
  ${need}
+ ${MU_DET||''}
  ${lineupsH()}
  ${feed||gnTonight()?`<div class="panel"><h3>Live feed</h3>${feed?`<ol class="gnfeed">${feed}</ol>`:`<p class="mute" style="margin:0">${tonight.length?'Waiting for the first scoring play. Leave this open: it updates every 30 seconds.':'None of your players or theirs play today.'}</p>`}</div>`:''}
  ${board?`<div class="panel"><h3>Games tonight</h3>${board}</div>`:''}
@@ -2146,7 +2151,7 @@ function rbPlace(F,x,y,anim){F.x=x;F.y=y;const s=rbScale(y);F.el.style.transitio
  F.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`;if(!anim)void F.el.getBBox?.()}
 function rbHop(F,x,y){const fl=x<F.x;F.el.querySelector('.rbbody')?.setAttribute('transform',fl?'scale(-1,1)':'');F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop');rbPlace(F,x,y,true)}
 function rbWalkTo(F,x,y,ms=1600){if(!F?.el)return;const b=F.el.querySelector('.rbbody');if(b)b.setAttribute('transform',x<F.x-1?'scale(-1,1)':x>F.x+1?'':'');const s=(RB.view==='lodge'?LG_S:rbScale(y))*(F.o?1.32:1);clearTimeout(F.animWalkT);F.el.classList.add('rbwalk');F.x=x;F.y=y;F.el.style.transition=`transform ${ms}ms cubic-bezier(.35,.05,.25,1)`;F.el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${s.toFixed(3)})`);F.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`;F.animWalkT=setTimeout(()=>{F.el?.classList.remove('rbwalk');if(F.el)F.el.style.transition=''},ms+120)}
-function rbBankWalk(){if(RB.view==='lodge'||RB.ice==='game'||RB.ice==='pre'||document.hidden||RB.off||$('rb')?.hidden||!$('v-trade')?.classList.contains('on'))return;const canWalk=F=>F.o?F.y>=136&&F.y<=159&&F.x>rbR(F.y)+12:F.k==='rest'&&(rbOkL(F.x,F.y)||rbOkR(F.x,F.y)),a=[...Object.values(RB.frogs).filter(F=>F.el&&!F.busy&&!F.home&&F.k==='rest'&&!(RB.staOf?.[F.id]!=null&&rbStations()[RB.staOf[F.id]])),...Object.values(RB.ofr||{}).filter(F=>F.el&&!F.busy&&F.it?.k==='rest')].filter(canWalk);if(!a.length)return;const F=a[Math.floor(Math.random()*a.length)],opp=!!F.o,right=opp||rbOkR(F.x,F.y),left=rbOkL(F.x,F.y),r=(lo,hi)=>lo+Math.random()*(hi-lo);if(!right&&!left)return;let best=null,score=-1;
+function rbBankWalk(){if(RB.view==='lodge'||RB.ice==='game'||RB.ice==='pre'||document.hidden||RB.off||$('rb')?.hidden||!rbTabOn())return;const canWalk=F=>F.o?F.y>=136&&F.y<=159&&F.x>rbR(F.y)+12:F.k==='rest'&&(rbOkL(F.x,F.y)||rbOkR(F.x,F.y)),a=[...Object.values(RB.frogs).filter(F=>F.el&&!F.busy&&!F.home&&F.k==='rest'&&!(RB.staOf?.[F.id]!=null&&rbStations()[RB.staOf[F.id]])),...Object.values(RB.ofr||{}).filter(F=>F.el&&!F.busy&&F.it?.k==='rest')].filter(canWalk);if(!a.length)return;const F=a[Math.floor(Math.random()*a.length)],opp=!!F.o,right=opp||rbOkR(F.x,F.y),left=rbOkL(F.x,F.y),r=(lo,hi)=>lo+Math.random()*(hi-lo);if(!right&&!left)return;let best=null,score=-1;
  for(let i=0;i<32;i++){const y=Math.max(opp?136:160,Math.min(opp?159:205,F.y+r(-8,8))),lo=right?rbR(y)+(opp?15:21):48,hi=right?365:rbL(y)-24,x=Math.max(lo,Math.min(hi,F.x+r(-15,15))),d=Math.hypot(x-F.x,y-F.y),valid=right?(opp?x>rbR(y)+12&&x<365:rbOkR(x,y)):rbOkL(x,y);if(d<4||d>(opp?34:20)||!valid)continue;const room=rbGap(x,y,F.id);if(room>score){best=[x,y];score=room}if(room>1.25)break}
  if(best&&score>.7)rbWalkTo(F,best[0],best[1])}
 function rbBubble(F,txt,sub,open,keep){const L=$('rbFrogs');if(!L)return;if(!keep)RB.bub?.remove();const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbbub');if(open)g.dataset.lr=F.id;
@@ -2252,7 +2257,7 @@ function rbSplash(F,v,c){const L=$('rbFrogs');if(!L)return;const g=document.crea
 // the life: resting frogs wander, waiting frogs fidget, swimmers drift downstream (to the game) and loop back upstream
 function rbStart(){if(RB.tick)return;RB.blink=setInterval(()=>{if(document.hidden||RB.off)return;const fs=Object.values(RB.frogs).filter(F=>F.el&&!F.home);for(let i=0;i<2&&fs.length;i++){const F=fs[Math.floor(Math.random()*fs.length)];F.el.classList.add('blink');setTimeout(()=>F.el?.classList.remove('blink'),150)}},1800);
  if(!RB.io&&'IntersectionObserver' in window&&$('rbS')){RB.io=new IntersectionObserver(es=>{for(const e of es){RB.off=!e.isIntersecting&&!rbIsFull();$('rbS')?.classList.toggle('rbpause',RB.off)}});RB.io.observe($('rbS'))}RB.skate=setInterval(rbSkTick,1200);RB.walk=setInterval(rbBankWalk,8200);RB.gmI=setInterval(rbGMTick,6500);RB.life=setInterval(rbLife,2600);setTimeout(rbSettle,250);
- RB.tick=setInterval(()=>{if(document.hidden||RB.off||$('rb')?.hidden||!$('v-trade')?.classList.contains('on'))return;rbSort()},2600);
+ RB.tick=setInterval(()=>{if(document.hidden||RB.off||$('rb')?.hidden||!rbTabOn())return;rbSort()},2600);
  RB.swim=setInterval(()=>{if(document.hidden||$('rb')?.hidden||RB.ice||RB.view==='lodge')return;for(const F of Object.values(RB.frogs)){if(!F.el||F.busy||F.k!=='swim')continue;F.t=((F.t??Math.random()*.85)+0.005)%0.88;const [x,y]=rbMid(F.t);
   const side=(F.side??=((Math.random()*2-1)*0.5));const w=rbR(y)-rbL(y);rbPlace(F,x+side*w*0.6,y,F.t>0.01)}},700)}
 function rbStop(){clearInterval(RB.blink);clearInterval(RB.tick);clearInterval(RB.swim);clearInterval(RB.skate);clearInterval(RB.walk);clearInterval(RB.gmI);RB.gmI=null;clearInterval(RB.life);RB.life=null;clearInterval(RB.lgW);RB.lgW=null;clearInterval(RB.chat);RB.tick=RB.swim=RB.skate=RB.walk=RB.chat=null}
@@ -2274,7 +2279,7 @@ function rbLeave(F,name){const el=F.el;F.busy=1;if(name)rbGMQ({t:'out',name});rb
 function rbPupils(F,dx,dy,ms){const pu=F?.el?.querySelectorAll('.rbpup');if(!pu?.length)return;const fl=/-1/.test(F.el.querySelector('.rbbody')?.getAttribute('transform')||'');pu.forEach(p=>p.style.transform=`translate(${((fl?-dx:dx)*.75).toFixed(2)}px,${(dy*.55).toFixed(2)}px)`);clearTimeout(F.pupT);F.pupT=setTimeout(()=>pu.forEach(p=>p.style.transform=''),ms||1600)}
 function rbOneShot(el,cls,ms){if(!el)return;el.classList.remove(cls);void el.getBoundingClientRect();el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms)}
 function rbNear(F,r){let best=null,bd=r;for(const G of [...Object.values(RB.frogs),...Object.values(RB.ofr||{}),RB.gm].filter(Boolean)){if(G===F||!G.el||G.home)continue;const d=Math.hypot(G.x-F.x,(G.y-F.y)*1.6);if(d<bd){bd=d;best=G}}return best}
-function rbLife(){try{if(document.hidden||RB.off||$('rb')?.hidden||!($('v-trade')?.classList.contains('on')||rbIsFull())||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+function rbLife(){try{if(document.hidden||RB.off||$('rb')?.hidden||!(rbTabOn()||rbIsFull())||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const idle=F=>F.el&&!F.busy&&!F.home&&!F.act&&!F.el.classList.contains('rbwalk')&&!F.el.classList.contains('hop');
  const mine=Object.values(RB.frogs).filter(F=>idle(F)&&!F.out&&['rest','wait','hurt','gtd','done'].includes(F.k)),opp=Object.values(RB.ofr||{}).filter(F=>idle(F)&&F.it?.k!=='in'),all=[...mine,...opp];if(!all.length)return;
  const F=all[Math.floor(Math.random()*all.length)],r=Math.random();if(F.lb){rbOneShot(F.el,'rbbr',2400);return}
@@ -2507,7 +2512,7 @@ function lgActSVG(p,act){const fr=rbFrogSVG(p,{k:'rest'}),lit=['night','dusk'].i
  return `<g class="lgact" data-act="${act}">${back}${fr}${front}</g>`}
 // ---------- Castle at dawn (Dec 21, Nolan picked it): the first time the Keep is on screen between 6 and 11 AM (once a day per phone, ui.dawn) the view pans to the player rooms, they start dark, lights come on room by room from the bottom floor up with a warm flash, and each player stretches as his light comes on; then everyone downstairs stretches and the view goes back to the room you had open. RB.dawnF=1 forces it for testing. Off with reduced motion.
 function lgDawnOK(){const d=new Date(),h=d.getHours();return !!RB.dawnF||(h>=6&&h<11&&ui.dawn!==ymd(d))}
-async function lgDawnCheck(){if(RB.view!=='lodge'||RB.dawnOn||RB.kpBusy||RB.off||document.hidden||RM||rbIsFull()||!$('v-trade')?.classList.contains('on')||!$('rbFrogs'))return;if(!lgDawnOK())return;
+async function lgDawnCheck(){if(RB.view!=='lodge'||RB.dawnOn||RB.kpBusy||RB.off||document.hidden||RM||rbIsFull()||!rbTabOn()||!$('rbFrogs'))return;if(!lgDawnOK())return;
  RB.dawnF=0;ui.dawn=ymd(new Date());try{localStorage.setItem(KEY,JSON.stringify(ui))}catch(e){}RB.dawnOn=1;try{await lgDawn0()}catch(x){console.error(x)}finally{RB.dawnOn=0;document.querySelectorAll('[id^="lgRL"],[id^="lgRG"]').forEach(e=>{e.style.transition='';e.style.opacity=''});$('lgDawnT')?.remove();RB.lgVBF=null;try{lgRoomApply(false);lgRoomsDyn()}catch(x){}}}
 async function lgDawn0(){const R=lgRoomsSync(),W=ms=>new Promise(r=>setTimeout(r,ms)),rooms=Object.entries(R).map(([id,i])=>({id,i,b:lgRoomBox(i)})).filter(r=>$('lgRL'+r.i)).sort((a,b)=>b.b.yb-a.b.yb||a.b.x-b.b.x);if(!rooms.length)return;
  RB.lgVBF=lgRoomsFrame();lgRoomApply(false);
@@ -2783,7 +2788,7 @@ function rbLodge(C,W,ice){RB.navS=0;const dim=rbBedtime(),key='lodge|'+(RB.ice||
  $('rbC').textContent=`The Keep${nAw-nRd-nRm>0?` · ${pl(nAw-nRd-nRm,'Frog')} in the great room`:''}${nRd?` · ${nRd} getting ready`:''}${nRm?` · ${nRm} in their rooms`:''}${nSl?` · ${nSl} asleep`:''}${nHu?` · ${nHu} in recovery`:''}${nOut?` · ${nOut} on the pond`:''}`;try{lgRoomsDyn()}catch(x){console.error(x)}try{lgCountdown()}catch(x){console.error(x)}setTimeout(()=>{try{lgGuards();kpSparkles();kpEvictCheck()}catch(x){console.error(x)}},900);
  RB.init=1;try{rbGMEnsure()}catch(x){console.error(x)}try{lgTvStart()}catch(x){console.error(x)}rbSort();rbStart();if(!RB.lgW)RB.lgW=setInterval(lgWander,9000);setTimeout(()=>{try{lgDawnCheck()}catch(x){}},1300)}
 // now and then one awake frog gets up and moves to another free spot in the main room
-function lgWander(){try{if(RB.view!=='lodge'||document.hidden||RB.off||$('rb')?.hidden||!($('v-trade')?.classList.contains('on')||rbIsFull()))return;if(Math.random()<.35)return;
+function lgWander(){try{if(RB.view!=='lodge'||document.hidden||RB.off||$('rb')?.hidden||!(rbTabOn()||rbIsFull()))return;if(Math.random()<.35)return;
  const S=RB.lgSlot||{},used=new Set(Object.entries(S).filter(([k])=>RB.frogs[k]?.el&&!RB.frogs[k].out).map(([,v])=>v)),free=LG_AWAKE.map((_,i)=>'a'+i).filter(k=>!used.has(k));if(!free.length)return;
  const c=Object.values(RB.frogs).filter(F=>F.el&&!F.busy&&!F.out&&S[F.id]?.[0]==='a'&&['rest','done','wait','gtd'].includes(F.k));if(!c.length)return;
  const F=c[Math.floor(Math.random()*c.length)],to=free[Math.floor(Math.random()*free.length)],[x,y]=lgPos(to);S[F.id]=to;lgWalk(F,x,y)}catch(e){console.error(e)}}
@@ -2898,7 +2903,7 @@ function rbGMEnsure(){const L=$('rbFrogs');if(!L)return;let G=RB.gm;if(G?.el?.is
 function rbGMTick(){try{rbGMTick0()}catch(e){console.error(e)}}
 function lgGMUp(G){G.busy=1;lgNav(G,...LG_DESK,()=>{const b=G.el?.querySelector('.rbbody');if(b)b.setAttribute('transform','scale(-1,1)');G.off=1;G.busy=0})}
 function lgGMDown(G){G.busy=1;lgNav(G,...LG_STAIR,()=>{G.off=0;G.busy=0})}
-function rbGMTick0(){if(document.hidden||RB.off||$('rb')?.hidden||!($('v-trade')?.classList.contains('on')||rbIsFull()))return;rbGMEnsure();const G=RB.gm;if(!G?.el||G.busy)return;
+function rbGMTick0(){if(document.hidden||RB.off||$('rb')?.hidden||!(rbTabOn()||rbIsFull()))return;rbGMEnsure();const G=RB.gm;if(!G?.el||G.busy)return;
  const Q=RB.gmQ||(RB.gmQ=[]);
  if(RB.view!=='lodge'){const job=Q.shift();if(!job){G.el.classList.add('inside');return}
   G.busy=1;lgPlaceOut(G,...RB_DOOR);G.el.classList.remove('inside');rbGMGo(rbGMRoute([RB_PIER[0]-16,RB_PIER[1]+8]),()=>{G.busy=1;rbGMSay(job.t==='in'?'Welcome to the Frogs':'Thanks for your work',job.name);setTimeout(()=>rbGMGo(rbGMRoute([...RB_DOOR]),()=>{G.el.classList.add('inside');G.busy=0}),4200)});return}
@@ -3057,7 +3062,7 @@ function rbInfo(){const {opp}=gnSides(),mine=P.filter(p=>status(p)==='mine'),n=k
  <p class="hint" style="margin:8px 14px">Drag to look around, pinch or double-tap to zoom. Zoom in for names and what everyone’s doing. Tap a player for his card. In Explore you can pick a frog up and drop him somewhere else.</p>`)}
 document.addEventListener('click',e=>{const x=e.target.closest('[data-rbxs]');if(!x)return;const k=x.dataset.rbxs;$('sheet').close();setTimeout(()=>{if(k==='pier')rbPier();else if(k==='hut')rbHut();else if(k==='cabin')rbCabin();else openGN()},80)});
 // Game Night → watch it on the pond: opens Explore framed on the rink
-document.addEventListener('click',e=>{if(!e.target.closest('[data-rbwatch]'))return;$('sheet').close();if(location.hash!=='#trade')location.hash='#trade';setTimeout(()=>{try{RB.built='';renderRB();rbFull(true,{x:214,y:178})}catch(x){}},150)});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-rbwatch]'))return;$('sheet').close();if(!rbTabOn()&&location.hash!=='#trade')location.hash='#trade';setTimeout(()=>{try{RB.built='';renderRB();rbFull(true,{x:214,y:178})}catch(x){}},150)});
 // ---------- Explore camera: the scene is a camera view (SVG viewBox) — drag with momentum, pinch / double-tap / wheel to zoom, tap a frog to glide to him, shortcut chips and a mini-map ----------
 var RBC={cx:200,cy:112.5,z:1,anim:0,iner:0,ptr:new Map(),vx:0,vy:0,moved:false,drag:false,lastTap:0};
 const rbIsFull=()=>!!$('rb')?.classList.contains('rbfull');
@@ -3225,7 +3230,7 @@ function tvMini(g,sum){const L=$('lgTvL');if(!L)return;const last=[...(sum?.play
  L.style.display='';['lgTv0','lgTv1','lgTv2'].forEach(id=>{const e=$(id);if(e)e.style.display='none'})}
 function tvOff(){const L=$('lgTvL');if(L&&L.style.display!=='none'){L.style.display='none';L.innerHTML='';['lgTv0','lgTv1','lgTv2'].forEach(id=>{const e=$(id);if(e)e.style.display=''})}}
 // called by the TV's 4.2 s tick; returns true when it showed a live game
-function tvLiveTick(){sbFresh();const L=tvLive();if(!L.length){tvOff();return false}
+function tvLiveTick(){sbFresh();const L=tvLive().filter(x=>x&&x.g&&x.g.id!=null);if(!L.length){tvOff();return false}
  const n=Date.now();if(!RB.tvCh||!L.some(x=>x.g.id===RB.tvCh)||n-(RB.tvChT||0)>20e3){const i=RB.tvCh?(L.findIndex(x=>x.g.id===RB.tvCh)+1)%L.length:0;RB.tvCh=L[i].g.id;RB.tvChT=n}
  const g=L.find(x=>x.g.id===RB.tvCh).g,c=TVC[g.id];tvMini(g,c?.sum);tvFetch(g,sum=>{if(RB.tvCh===g.id)tvMini(g,sum)});
  // the puck drifts between the last few plays so the screen is never still
@@ -3285,7 +3290,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#rbV,[data-rbv]')){RB
 function rbTapFrog(id){const F=RB.frogs[id],p=byId[id];if(!F?.el||!p)return;F.el.classList.remove('hop','squish');void F.el.getBoundingClientRect();F.el.classList.add('squish');rbSfx('ribbit');rbBuzz(8);rbLook(F.x,F.y);rbBubble(F,p.n,`${p.no!=null?'#'+p.no+' ':''}${p.t} · ${rbNote(p,F.st||rbState(p))} ›`,true);rbFocus(F.x,F.y-8)}
 // a tap that just misses a player (they're small, especially up in the Keep) counts as tapping him, instead of opening Explore or doing nothing
 function rbNearFrog(p,r){const lg=RB.view==='lodge';let best=null,bd=r;for(const F of Object.values(RB.frogs)){if(!F.el?.isConnected||F.out||F.el.classList.contains('inside'))continue;const x=lg?24+.88*F.x:F.x,y=lg?25+.88*(F.y-4):F.y-6,d=Math.hypot(x-p.x,y-p.y);if(d<bd){bd=d;best=F}}return best}
-setInterval(()=>{try{if(document.visibilityState==='visible'&&!$('rbS')?.hidden&&$('v-trade')?.classList.contains('on'))renderRB()}catch(e){}},30000);
+setInterval(()=>{try{if(document.visibilityState==='visible'&&!$('rbS')?.hidden&&rbTabOn())renderRB()}catch(e){}},30000);
 // ---------- 🏆 Playoff planner (frogsOK): schedules in the fantasy playoff weeks ----------
 function poWeeks(){
  const po=league?.po,W=league?.weeks||{},w1=D.season?.w1,reg=po?.reg||Math.max(0,...Object.keys(W).map(Number));if(!w1||!reg)return null;
@@ -3370,6 +3375,7 @@ function renderArchive(){const box=$('lgArc');box.innerHTML='<div class="empty">
   ${seasonDetail(S,mine,key)}
   ${h2h?`<div class="sec"><div class="sh"><div><h2>Your head-to-head</h2><p>All-time record against each manager</p></div></div><div class="box">${h2h}</div></div>`:''}`});
 }
+var MU_DET='';
 function renderMatchup(){
  const mt=myTeam(),ms=linked()&&league.matchups;let opp=null;
  if(mt&&ms)for(const [a,b] of ms){if(a===mt)opp=b;if(b===mt)opp=a}
@@ -3382,7 +3388,8 @@ function renderMatchup(){
  $('mu').innerHTML=`<i class="rink" aria-hidden="true"><b class="bl l"></b><b class="rl"></b><b class="bl r"></b><b class="fo"></b></i><div class="wp"><span>Week ${league.cur||''} matchup ${tag}</span><span class="wring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="bg"/><circle cx="18" cy="18" r="15.5" class="fg ${wp>=50?'lead':'trail'}" style="--p:${wp}"/></svg><span><b class="cnt ${wp>=50?'lead':'trail'}" data-to="${wp}" data-suf="%">${wp}%</b><small>win chance</small></span></span></div>
  <div class="sides">${side(a0,a,mt,a0>=b0?'ahead':'')}<span class="vs">VS</span>${side(b0,b,opp,b0>a0?'ahead':'')}</div>
  <div class="bar"><i style="width:${a/tot*100}%;background:#5fa8ff"></i><i style="width:${b/tot*100}%;background:#ff5c70"></i></div>
- ${(()=>{const wm=weekMap(),ch=wpChart(mt,opp,wm),md=mood(wp),gl=gamesLeft(mt),go=gamesLeft(opp),st=liveNow()&&LIVE.stars||{};
+`;
+ MU_DET=`<div class="mu mudet">${(()=>{const wm=weekMap(),ch=wpChart(mt,opp,wm),md=mood(wp),gl=gamesLeft(mt),go=gamesLeft(opp),st=liveNow()&&LIVE.stars||{};
   const need=lead<0&&gl?`To win you need about <b>${Math.round(-lead)}</b> more points than projected: <b>+${f1(-lead/gl)}</b> a game across your ${gl} skater games left.`:lead>=0&&go?`${esc(opp)} needs about <b>${Math.round(lead)}</b> more than projected (<b>+${f1(lead/go)}</b> a game over their ${go} skater games left) to catch you.`:'';
   const tn=(arr)=>(arr||[]).slice(0,3).map(([n,p])=>`<li><span>${esc(n.split(' ').slice(-1)[0])}</span><b>${f1(p)}</b></li>`).join('')||'<li class="mute">—</li>';
   const hasSt=(st[mt]?.length||st[opp]?.length)&&liveNow()&&new Date(LIVE.ts).toDateString()===new Date().toDateString();
@@ -3390,8 +3397,8 @@ function renderMatchup(){
   <div class="wpw"><div class="wpl"><span>100%</span><span>50%</span><span>0%</span></div>${ch.svg}</div>
   ${(()=>{let h='';try{h=ciwH(mt,opp,lead,wp,need)}catch(e){console.error(e)}return h||(need?`<p class="need">${need}</p>`:'')})()}
   ${hasSt?`<div class="stars"><div><h4>Tonight · ${esc(mt)}</h4><ul>${tn(st[mt])}</ul></div><div><h4>Tonight · ${esc(opp)}</h4><ul>${tn(st[opp])}</ul></div></div>`:''}`})()}
- ${(()=>{const r=rivalryLine(mt,opp);return r?`<p class="riv">⚔️ ${r}</p>`:''})()}
- <div class="hint" style="margin:0"><b class="mdopen">See the day-by-day breakdown ›</b> ${lead>=0?`Projected to win by ${Math.round(lead)}.`:`Projected to lose by ${Math.round(-lead)} — open Players, then Streaming.`}${upd?` <span class="upd">Score updated ${upd.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}${ESPN_OK&&lv?' · live from ESPN':''}${lv?'':(upd.toDateString()===new Date().toDateString()?'':' '+upd.toLocaleDateString(undefined,{month:'short',day:'numeric'}))}.</span>`:''}</div>`;
+ ${(()=>{const r=rivalryLine(mt,opp);return r?`<p class="riv">⚔️ ${r}</p>`:''})()}</div>`;
+ {const md=mood(wp);$('mu').insertAdjacentHTML('beforeend',`<div class="mus"><span class="me">${md[1]}</span><span class="mut"><b>${md[0]}</b><small>${lead>=0?`Projected to win by ${Math.round(lead)}`:`Projected to lose by ${Math.round(-lead)}`}</small></span><em>Details ›</em></div>${upd?` <span class="upd">Score updated ${upd.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}${ESPN_OK&&lv?' · live from ESPN':''}${lv?'':(upd.toDateString()===new Date().toDateString()?'':' '+upd.toLocaleDateString(undefined,{month:'short',day:'numeric'}))}.</span>`:''}`)}
 }
 // ---------- Can I still win? (Dec 21, Nolan picked it): night-by-night projected net for the rest of the week, games left each side, and which nights decide it ----------
 function ciwDays(mt,opp){const T=ymd(new Date()),out=[];const ro=t=>active(P.filter(p=>linked()&&league.owner[p.id]===t)).filter(p=>p.pos!=='G');
@@ -3454,7 +3461,8 @@ function lcIssues(){const mine=P.filter(p=>status(p)==='mine');if(!mine.length)r
  const fits=(o,sl)=>o.p.pos==='G'?sl===5:o.p.pos==='D'?(sl===4||sl===6):(sl===3||sl===6),used=new Set(),pairs=[];
  for(const b of ben){const d=dead.find(x=>!used.has(x.p.id)&&fits(b,x.sl));if(d){used.add(d.p.id);pairs.push([b,d])}}
  return {ben,dead,pairs}}
-function renderLC(){const S=$('lcS');if(!S)return;const I=linked()&&myTeam()?lcIssues():null;if(!I||!I.ben.length||!I.dead.length){S.hidden=true;return}
+function renderLC(){const S=$('lcS');if(!S)return;S.hidden=true;return; // Dec 21: Nolan found it not useful; kept off
+const I=linked()&&myTeam()?lcIssues():null;if(!I||!I.ben.length||!I.dead.length){S.hidden=true;return}
  const tm=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'',paired=new Set(I.pairs.flatMap(([a,b])=>[a.p.id,b.p.id]));
  const row=(o,meta)=>`<button class="row" data-id="${esc(o.p.id)}">${badge(o.p)}<span class="who"><span class="nm"><span class="t">${esc(o.p.n)}</span></span><span class="meta">${meta}</span></span></button>`;
  const swap=I.pairs.map(([b,d])=>`<div class="tp"><span><b>Start ${esc(b.p.n)}</b> instead of <b>${esc(d.p.n)}</b><br><span class="mute" style="font-size:12.5px">${esc(b.p.n.split(' ').slice(-1)[0])} plays ${esc(b.st.vs||'today')}${b.st.t?' at '+tm(b.st.t):''}; ${esc(d.p.n.split(' ').slice(-1)[0])} ${d.st.k==='hurt'?'is hurt':'has no game today'}.</span></span></div>`).join('');
@@ -3496,10 +3504,18 @@ function renderHome(){if(!HIST&&!HISTp)loadHist().then(h=>{if(h?.seasons?.length
  $('hAvail').textContent=availNote();
  const mineAll=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg),mine=active(mineAll),irs=mineAll.filter(isIR);
  $('hMine').innerHTML=linked()&&!myTeam()?teamPick():mineAll.length?[['F','Forwards'],['D','Defense'],['G','Goalies']].map(([k,h])=>{const g=mine.filter(p=>p.pos===k);return g.length?`<div class="lh"${k!=='F'?' style="border-top:1px solid var(--line)"':''}><span></span><span>${h} · ${g.length}</span><span>Pts/game</span></div>`+g.map(p=>row(p,false)).join(''):''}).join('')+(irs.length?`<div class="lh" style="border-top:1px solid var(--line)"><span></span><span>Injured reserve · ${irs.length}</span><span>Pts/G</span></div>`+irs.map(p=>row(p,false)).join(''):''):`<div class="empty">${linked()?'No players found for your team yet.':'Open the Players tab, find each of your players and tap <b>Mine</b>. Once the league is public, you\u2019ll just pick your team.'}</div>`;
- renderTodo();renderStories();requestAnimationFrame(()=>countUp($('mu')));
+ renderTodo();renderStories();requestAnimationFrame(()=>{countUp($('mu'));try{foldCheck()}catch(e){}});
+ if($('v-home')?.classList.contains('on')){try{rbPlace('home')}catch(e){}if(rbTabOn()&&!RB.homeT)RB.homeT=setTimeout(()=>{RB.homeT=0;try{if(rbTabOn())renderRB()}catch(e){}},300)}
  const n=(D.news||[]).slice(0,3);
  $('hNews').innerHTML=n.length?n.map(newsH).join(''):'<div class="empty">Beat writer news for all 32 teams posts with the morning refresh.</div>';
 }
+
+// ---------- Today folds (Dec 21, Nolan: "the home page is kinda messy"): long sections show a short preview with Show more ----------
+const FOLD={rcS:210,sdS:340,gsTS:290,agmS:400},FOLDOPEN=new Set();
+function foldCheck(){if(!$('v-home')?.classList.contains('on'))return;for(const [id,h] of Object.entries(FOLD)){const S=$(id);if(!S)continue;let b=S.nextElementSibling;if(!b||!b.classList.contains('foldb')){b=document.createElement('button');b.className='foldb';b.dataset.fold=id;S.after(b)}
+ if(S.hidden){b.hidden=true;S.classList.remove('fold');continue}const open=FOLDOPEN.has(id);S.style.setProperty('--fh',h+'px');S.classList.toggle('fold',!open);
+ const tall=S.scrollHeight>h+60;if(!tall){S.classList.remove('fold');b.hidden=true;continue}b.hidden=false;b.textContent=open?'Show less ▴':'Show more ▾'}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fold]');if(!b)return;const id=b.dataset.fold;if(FOLDOPEN.has(id)){FOLDOPEN.delete(id);foldCheck();const S=$(id);if(S&&S.getBoundingClientRect().top<0)S.scrollIntoView({block:'start'})}else{FOLDOPEN.add(id);foldCheck()}});
 // ---------- league moves: who got dropped, and should I grab him? ----------
 function dropVerdict(p){
  const st=status(p);if(st==='mine')return ['a-add','You got him'];
@@ -3792,6 +3808,8 @@ var GTD_ALL={};
 function gtdFor(d){const g=GTD_ALL[d];return g||(D.gtd&&D.gtd.date===d?D.gtd.players||{}:{})}
 function pulseBots(j){
  GTD_ALL={};const g=j.gtd;if(g?.date)GTD_ALL[g.date]={...(D.gtd?.date===g.date?D.gtd.players:{}),...(g.players||{})};if(g?.next?.date)GTD_ALL[g.next.date]={...(D.gtd?.date===g.next.date?D.gtd.players:{}),...(g.next.players||{})};
+ // healthy players flagged only for missing from a lines read are not real flags (old pulse files still have them)
+ for(const k in GTD_ALL){const o=GTD_ALL[k];for(const id in o){const x=o[id];if(x&&x.by==='bot'&&/^Not in /.test(x.why||'')){const pp=byId[id];if(!pp||!hurt(pp))delete o[id]}}}
  const T=ymd(new Date());if(GTD_ALL[T])D.gtd={date:T,players:GTD_ALL[T]};
  // ESPN Fantasy blurbs -> the app's news list (News tab, Top stories), newest first, last 3 days
  const pn=j.pnews||{},byE={};for(const p of P)if(p.eid)byE[String(p.eid)]=p;
@@ -4143,7 +4161,7 @@ function teamEval(){
   ${ups.length?`<div class="sh" style="margin-top:16px"><div><h2>Upgrades on waivers</h2><p>Clear upgrades over your weakest droppable player. Keepers and young risers are never suggested as drops.</p></div></div><div class="box">${ups.slice(0,4).map(u=>`<div class="tp" data-id="${esc(u.fa.id)}" style="cursor:pointer"><span><b>Add ${esc(u.fa.n)}</b> <span class="mute">${esc(u.fa.t)}</span><br><span class="mute" style="font-size:12.5px">${u.worst?`Drop ${esc(u.worst.n)} · +${f1(u.g)} pts/game`:`Fills an open ${POSW[u.fa.pos].replace(/s$|men$/,m=>m==='men'?'man':'')} spot · ${f1(u.fa.ppg)} pts/game`}${u.fa.gw?` · ${u.fa.gw} gm this wk`:''}</span></span><span class="act a-add">Add</span></div>`).join('')}</div>`:''}
   ${flags.length?`<div class="sh" style="margin-top:16px"><div><h2>Roster alerts</h2></div></div><div class="box">${flags.slice(0,6).map(([c,l,p,t])=>`<div class="fl" data-id="${esc(p.id)}" style="cursor:pointer"><span class="act ${c}">${l}</span><span><b>${esc(p.n)}</b> — ${esc(t)}</span></div>`).join('')}</div>`:''}`;
 }
-function renderTrade(){try{renderLR()}catch(e){console.error(e)}try{if($('v-trade')?.classList.contains('on')||rbIsFull())renderRB()}catch(e){console.error(e)}teamEval();renderFinder();renderMoves();try{renderMC()}catch(e){console.error(e)}try{renderPO()}catch(e){console.error(e)}
+function renderTrade(){try{renderLR()}catch(e){console.error(e)}try{if(rbTabOn()||rbIsFull())renderRB()}catch(e){console.error(e)}teamEval();renderFinder();renderMoves();try{renderMC()}catch(e){console.error(e)}try{renderPO()}catch(e){console.error(e)}
  const li=(id,side)=>{const p=byId[id];return p?`<div class="tp"><span><b>${esc(p.n)}</b><br><span class="mute" style="font-size:12.5px">${esc(p.t)} · ${f1(p.ppg)} pts/g · ~${Math.round(p.ros)} pts left</span></span><button data-rm="${esc(id)}" data-s="${side}" aria-label="Remove ${esc(p.n)}">Remove</button></div>`:''};
  $('tg').innerHTML=ui.give.map(i=>li(i,'give')).join('');$('tt').innerHTML=ui.get.map(i=>li(i,'get')).join('');
  const sum=(a,k)=>a.map(i=>byId[i]).filter(Boolean).reduce((s,p)=>s+p[k],0),g=sum(ui.give,'rosv'),t=sum(ui.get,'rosv'),net=t-g;
@@ -4692,16 +4710,22 @@ function openCard(id){
  $('card').dataset.id=id;try{const nv=cardNavH(id);const old=$('cb').querySelector('.cnav');if(old)old.remove();if(nv)$('cb').insertAdjacentHTML('afterbegin',nv)}catch(e){}if(!$('card').open)$('card').showModal();countUp($('css'));$('cb').scrollTop=0;loadGL().then(()=>fillGL(p));
 }
 
+// Riverbank on Today too (Dec 21, Nolan: "a cool view of the river bank on the home tab"): one #rbS section moves between the two tabs
+function rbTabOn(){return !!$('rbS')?.closest('.view')?.classList.contains('on')}
+function rbPlace(v){const S=$('rbS'),h=$('rbHomeSlot'),t=$('rbTeamSlot');if(!S||!h||!t)return;
+ if(v==='home'&&frogsOK()&&linked()){if(S.parentNode!==h)h.appendChild(S)}else if(v==='trade'&&S.previousElementSibling!==t)t.after(S)}
 const VIEWS=['home','players','trade','league','news','settings'];
 function route(){
  if(location.hash==='#waivers'){pltab(ui.pl==='st'?'st':'fa');history.replaceState(null,'','#players')}
  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+ try{rbPlace(v)}catch(e){}
  document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  window.scrollTo(0,0);
- if(v==='home'&&D){countUp($('mu'));wpEffects()}
+ if(v==='home'&&D){countUp($('mu'));wpEffects();requestAnimationFrame(()=>{try{foldCheck()}catch(e){}})}
  if(v==='league'&&D)renderLeague();
- if(v==='trade'&&D)try{renderRB()}catch(e){} // the Riverbank is built only when the Team tab is open (speed)
+ if(v==='trade'&&D)try{renderRB()}catch(e){}
+ if(v==='home'&&D)setTimeout(()=>{try{if(rbTabOn())renderRB()}catch(e){}},250) // the Riverbank is built only when the Team tab is open (speed)
 }
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 // stale-data banner (Dec 18: the stats bot silently froze for 2 days): stats are rebuilt ~4:17 AM CT, so yesterday's date is only normal before 10 AM
@@ -4783,7 +4807,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797892894';
+const BUILD='1797893401';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{

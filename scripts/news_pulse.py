@@ -366,8 +366,10 @@ def main():
                       call, why = 'out', f"{'On injured reserve' if 'reserve' in st else 'Listed ' + str(inj.get('st') or 'injured')} and missing from {p['t']}'s latest lines. Not official."
                   elif inj:
                       call, why = 'unsure', f"Listed {inj.get('st') or 'day-to-day'} but still in {p['t']}'s latest lines. Waiting on morning skate news."
-                  else:
-                      call, why = 'unsure', f"Not in {p['t']}'s latest lines (could be a scratch or lineup change). Not official."
+                  # healthy and only missing from the lines read: not a real flag (Dec 21: Wyatt Johnston was flagged
+                  # while he was on DAL's top line — the lines read was stale/incomplete)
+              if not call:
+                  continue
               res[p['id']] = {'play': call, 'why': why, 'url': url, 'by': 'bot'}
           return res
         res = check(today)
