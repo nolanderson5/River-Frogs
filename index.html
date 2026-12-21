@@ -2148,7 +2148,7 @@ function rbBankWalk(){if(RB.view==='lodge'||RB.ice==='game'||RB.ice==='pre'||doc
  for(let i=0;i<32;i++){const y=Math.max(opp?136:160,Math.min(opp?159:205,F.y+r(-8,8))),lo=right?rbR(y)+(opp?15:21):48,hi=right?365:rbL(y)-24,x=Math.max(lo,Math.min(hi,F.x+r(-15,15))),d=Math.hypot(x-F.x,y-F.y),valid=right?(opp?x>rbR(y)+12&&x<365:rbOkR(x,y)):rbOkL(x,y);if(d<4||d>(opp?34:20)||!valid)continue;const room=rbGap(x,y,F.id);if(room>score){best=[x,y];score=room}if(room>1.25)break}
  if(best&&score>.7)rbWalkTo(F,best[0],best[1])}
 function rbBubble(F,txt,sub,open,keep){const L=$('rbFrogs');if(!L)return;if(!keep)RB.bub?.remove();const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbbub');if(open)g.dataset.lr=F.id;
- const w=Math.max(txt.length,sub?.length||0)*3.1+14,x=Math.min(Math.max(F.x,w/2+4),396-w/2),y=Math.max(F.y-22*rbScale(F.y),sub?26:18);
+ const lg=RB.view==='lodge',w=Math.max(txt.length,sub?.length||0)*3.1+14,x=lg?Math.min(Math.max(F.x,w/2-20),420-w/2):Math.min(Math.max(F.x,w/2+4),396-w/2),y=lg?F.y-17:Math.max(F.y-22*rbScale(F.y),sub?26:18);
  g.innerHTML=`<rect x="${x-w/2}" y="${y-(sub?20:13)}" width="${w}" height="${sub?20:13}" rx="6" fill="#fff" opacity=".96"/><path d="M${F.x-3} ${y} L${F.x} ${y+4} L${F.x+3} ${y}Z" fill="#fff" opacity=".96"/><text x="${x}" y="${y-(sub?11:4.5)}" text-anchor="middle" class="rbbt">${esc(txt)}</text>${sub?`<text x="${x}" y="${y-3.5}" text-anchor="middle" class="rbbs">${esc(sub)}</text>`:''}`;
  L.appendChild(g);if(keep){setTimeout(()=>g.remove(),5000);return}RB.bub=g;clearTimeout(RB.bubT);RB.bubT=setTimeout(()=>{g.remove()},4500)}
 function rbNote(p,st){if(st.k==='bag')return RB.bag?`Bag skate · ${f1(st.pts)} pts ${st.vs} · skating lines all night`:`In the doghouse · ${f1(st.pts)} pts ${st.vs} · bag skate after the games`;if(st.k==='gtd')return st.live?`Game-time call · ${st.vs} · no shift yet`:`Game-time decision · ${st.vs}${st.t?' '+new Date(st.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}${st.lean==='out'?' · leaning out':' · waiting on word'}`;if(st.scr)return 'Didn’t play tonight';if(st.k==='hurt')return st.why==='IR'?'On IR, resting up':`${st.why}, resting up`;if(st.k==='rest')return 'No game today, chilling';
@@ -3092,7 +3092,9 @@ function rbCamApply(){const svg=$('rb')?.querySelector('.rbsvg'),bg=$('rb')?.que
 function rbCamTo(cx,cy,z,ms){cancelAnimationFrame(RBC.anim);cancelAnimationFrame(RBC.iner);if(!rbIsFull())return;const st={cx:RBC.cx,cy:RBC.cy,z:RBC.z},t0=performance.now(),d=ms??700,ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
  const {zf,zx}=rbCamLim();z=Math.max(zf,Math.min(zx,z));if(RM){RBC.cx=cx;RBC.cy=cy;RBC.z=z;rbCamApply();return}
  RBC.busy=1;const step=n=>{const t=Math.min(1,(n-t0)/d),k=ez(t);RBC.z=st.z*Math.pow(z/st.z,k);RBC.cx=st.cx+(cx-st.cx)*k;RBC.cy=st.cy+(cy-st.cy)*k;rbCamApply();if(t<1)RBC.anim=requestAnimationFrame(step);else{RBC.busy=0;RBC.zb=RBC.z;rbCamApply()}};RBC.anim=requestAnimationFrame(step)}
-function rbFocus(x,y,z){if(rbIsFull())rbCamTo(x,y,Math.max(RBC.z,z||2.3),650)}
+// tap a player in Explore: keep the zoom as it is and only glide (slowly) if he's near the edge of the screen. Frogs in the Keep live in lodge coordinates (the scene draws the Keep at translate(24,25) scale(.88)), so convert first — the old version zoomed to the wrong spot there. z is only used for goal celebrations.
+function rbFocus(x,y,z){if(!rbIsFull())return;if(RB.view==='lodge'){x=24+.88*x;y=25+.88*y}const v=rbVp(),ppu=v.h*RBC.z/225,sx=(x-RBC.cx)*ppu,sy=(y-RBC.cy)*ppu,mx=v.w*.32,my=v.h*.3,zz=z&&z>RBC.z?Math.min(z,RBC.z*1.35):RBC.z;
+ if(Math.abs(sx)<mx&&Math.abs(sy)<my&&zz===RBC.z)return;const tx=Math.abs(sx)<mx?RBC.cx:x-Math.sign(sx)*mx*.5/ppu,ty=Math.abs(sy)<my?RBC.cy:y-Math.sign(sy)*my*.5/ppu;rbCamTo(tx,ty,zz,1100)}
 function rbPt(X,Y){if(rbIsFull()){const sc=$('rb').querySelector('.rbsc').getBoundingClientRect(),v=rbVp(),ppu=v.h*RBC.z/225;return {x:RBC.cx+(X-sc.left-v.w/2)/ppu,y:RBC.cy+(Y-sc.top-v.h/2)/ppu}}const svg=$('rb')?.querySelector('.rbsvg'),m=svg?.getScreenCTM();if(!m)return {x:200,y:150};const p=new DOMPoint(X,Y).matrixTransform(m.inverse());return {x:p.x,y:p.y}}
 const RB_CAM={lrec:[66,185,2.6],lmain:[182,176,1.9],lbunk:[314,141,2.1],loff:[200,28,3.2],pier:[146,180,2.4],hut:[38,170,2.7],opp:[296,142,2.3],rink:[214,182,1.7],tent:[358,196,2.7]};
 function rbFull(on,pt){const w=$('rb');if(!w)return;if(on===rbIsFull())return;const svg=w.querySelector('.rbsvg');
@@ -3273,11 +3275,14 @@ document.addEventListener('click',e=>{const box=e.target.closest('#rb,#rbS');if(
   const sub=F.it.k==='rest'?'No game today':F.it.k==='pre'?`${vs}${g?.t?' · '+new Date(g.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}`:F.it.k==='in'?`${vs} · ${g?.det||'live'}${F.it.pts!=null?' · '+f1(F.it.pts)+' pts':''}`:`${vs} · final${F.it.pts!=null?' · '+f1(F.it.pts)+' pts':''}`;
   rbBubble(F,`${p.n} (${rbAb(opp)})`,sub+' ›',true);rbFocus(F.x,F.y-8);return}
  if(e.target.closest('[data-rbf],.rbbub,[data-lr],button,a'))return;
- if(e.target.closest('#rb .rbsvg')){const p=rbPt(e.clientX,e.clientY);if(!rbIsFull())rbFull(true,p);else rbTapScene(p)}});
+ if(e.target.closest('#rb .rbsvg')){const p=rbPt(e.clientX,e.clientY),near=rbNearFrog(p,rbIsFull()?9/Math.max(1,RBC.z)*2:12);if(near){rbTapFrog(near.id);return}if(!rbIsFull())rbFull(true,p);else rbTapScene(p)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('rb')?.classList.contains('rbfull')&&!$('sheet')?.open&&!$('card')?.open)rbFull(false)});
 addEventListener('hashchange',()=>rbFull(false));
 document.addEventListener('click',e=>{if(e.target.closest('#rbV,[data-rbv]')){RB.viewF=RB.view==='lodge'?'pond':'lodge';RB.built='';renderRB();return}if(e.target.closest('#rbH')){ui.rbOff=!ui.rbOff;save();RB.built='';renderRB();return}
- const f=e.target.closest('[data-rbf]');if(f){const F=RB.frogs[f.dataset.rbf],p=byId[f.dataset.rbf];if(!F||!p)return;F.el.classList.remove('hop','squish');void F.el.getBoundingClientRect();F.el.classList.add('squish');rbSfx('ribbit');rbBuzz(8);rbLook(F.x,F.y);rbBubble(F,p.n,`${p.no!=null?'#'+p.no+' ':''}${p.t} · ${rbNote(p,F.st||rbState(p))} ›`,true);rbFocus(F.x,F.y-8)}});
+ const f=e.target.closest('[data-rbf]');if(f){rbTapFrog(f.dataset.rbf)}});
+function rbTapFrog(id){const F=RB.frogs[id],p=byId[id];if(!F?.el||!p)return;F.el.classList.remove('hop','squish');void F.el.getBoundingClientRect();F.el.classList.add('squish');rbSfx('ribbit');rbBuzz(8);rbLook(F.x,F.y);rbBubble(F,p.n,`${p.no!=null?'#'+p.no+' ':''}${p.t} · ${rbNote(p,F.st||rbState(p))} ›`,true);rbFocus(F.x,F.y-8)}
+// a tap that just misses a player (they're small, especially up in the Keep) counts as tapping him, instead of opening Explore or doing nothing
+function rbNearFrog(p,r){const lg=RB.view==='lodge';let best=null,bd=r;for(const F of Object.values(RB.frogs)){if(!F.el?.isConnected||F.out||F.el.classList.contains('inside'))continue;const x=lg?24+.88*F.x:F.x,y=lg?25+.88*(F.y-4):F.y-6,d=Math.hypot(x-p.x,y-p.y);if(d<bd){bd=d;best=F}}return best}
 setInterval(()=>{try{if(document.visibilityState==='visible'&&!$('rbS')?.hidden&&$('v-trade')?.classList.contains('on'))renderRB()}catch(e){}},30000);
 // ---------- 🏆 Playoff planner (frogsOK): schedules in the fantasy playoff weeks ----------
 function poWeeks(){
@@ -4773,7 +4778,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797891977';
+const BUILD='1797892494';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
