@@ -2322,12 +2322,13 @@ function lgSleepSVG(p,bag){const tc=TC[p.t]||['#2b3a47','#8a98a5'],j1=tc[0],j2=t
 // A stone-and-timber keep rises behind the Lodge roof: one personal room per Frog (4 per floor, up to 6 floors), turrets with pennants, battlements and a flag on top. Rooms are kept per phone (ui.rbRooms) so nobody's room moves when the roster changes; a pickup gets the first free room, a drop frees his. Each room is painted in his NHL team's colours with his number on the framed jersey, his team pennant, a bed with a blanket in his colours, Frog-of-the-Week cups he's won, a gold star if he's a keeper; the light is on when he's in. Tap a room for the full room scene.
 const LG_TX=40,LG_TB=-30,LG_TW=320;// tower: x 80..320, bottom floor's floor line at y −30 (lodge coords)
 // tiers top → bottom (Dec 21, Nolan: "my best players at the top in a penthouse and then different tiers"): [label, rooms on the floor, floor height]
-const LG_TIERS=[['PENTHOUSE',2,72],['TOP LINE SUITES',3,62],['CLUB LEVEL',4,58],['SECOND LINE',4,58],['THIRD LINE',4,58],['FOURTH LINE',4,58],['PRESS BOX',4,58],['PRESS BOX',4,58]];
+const LG_SH=[182,218];// the grand staircase runs up the middle of the keep
+const LG_TIERS=[['PENTHOUSE',2,72],['TOP LINE SUITES',2,62],['CLUB LEVEL',4,58],['SECOND LINE',4,58],['THIRD LINE',4,58],['FOURTH LINE',4,58],['PRESS BOX',4,58],['PRESS BOX',4,58]];
 const lgVal=p=>(p.vor??p.ppg??0);
 function lgLayout(){const n=Math.max(2,lgRoster().length);if(lgLayout.n===n)return lgLayout.v;const fl=[];let left=n;for(const t of LG_TIERS){if(left<=0)break;const k=Math.min(t[1],left);fl.push({label:t[0],n:k,h:t[2]});left-=k}
  if(fl.length>1&&fl[fl.length-1].n===1){fl[fl.length-2].n+=0}
  let y=LG_TB;for(let i=fl.length-1;i>=0;i--){fl[i].yb=y;fl[i].yt=y-fl[i].h;y=fl[i].yt}
- const rooms=[];fl.forEach((f,k)=>{const w=LG_TW/f.n;for(let c=0;c<f.n;c++)rooms.push({x:LG_TX+c*w,w,yt:f.yt,yb:f.yb,tier:f.label,top:k===0,fi:k})});
+ const rooms=[];fl.forEach((f,k)=>{const nl=Math.ceil(f.n/2),nr=f.n-nl,wl=(LG_SH[0]-LG_TX)/nl,wr=nr?(LG_TX+LG_TW-LG_SH[1])/nr:0;f.nl=nl;f.nr=nr;for(let c=0;c<nl;c++)rooms.push({x:LG_TX+c*wl,w:wl,yt:f.yt,yb:f.yb,tier:f.label,top:k===0,fi:k});for(let c=0;c<nr;c++)rooms.push({x:LG_SH[1]+c*wr,w:wr,yt:f.yt,yb:f.yb,tier:f.label,top:k===0,fi:k})});
  lgLayout.n=n;lgLayout.v={fl,rooms,top:fl[0].yt};return lgLayout.v}
 const LG_LOCK=[[283,189],[298,189],[313,189],[328,189],[343,189],[358,189],[373,189],[388,189],[290,213],[316,213],[342,213],[368,213]];
 function lgReady(st){if(st.k!=='wait')return false;const t=st.t?Date.parse(st.t):NaN;return isFinite(t)?t-Date.now()<4*36e5:true}
@@ -2379,10 +2380,10 @@ const tow=(xa,xb,flag)=>{const cx=(xa+xb)/2,w=xb-xa,tt=ty-6;let o=`${stone(xa,tt
   ${rose}<g transform="translate(200,${top-8})"><rect x="-46" y="-7" width="92" height="12" rx="2" fill="#e9dfc5" stroke="#5a3a24" stroke-width="1"/><text x="0" y="1.6" text-anchor="middle" style="font:900 6.4px Georgia,serif;letter-spacing:1.4px" fill="#1f5c3a">THE FROG KEEP</text></g>`;
  const rooms=Object.entries(R).map(([id,i])=>lgRoomCell(byId[id],i,C)).join('');
  const empty=[];const used=new Set(Object.values(R));LY.rooms.forEach((_,i)=>{if(!used.has(i))empty.push(lgRoomCell(null,i,C))});
- return `<g id="lgTower">${chim(x0+24)}${chim(x1-24)}${keep}${rooms}${empty.join('')}
-  ${LY.fl.map((f,k)=>{const gold=k===0;return `<rect x="${x0-2}" y="${f.yb-2}" width="${x1-x0+4}" height="3.4" fill="#4a3020"/>${Array.from({length:f.n+1},(_,c)=>`<rect x="${x0+c*LG_TW/f.n-1.8}" y="${f.yt}" width="3.6" height="${f.h}" fill="#4a3020"/><path d="M${x0+c*LG_TW/f.n-1.8} ${f.yt+9} q1.8 -3 3.6 0" fill="#5d3f2b"/>`).join('')}
+ return `<g id="lgTower">${tow(lx0,lx1,'#1f5c3a')}${tow(rx0,rx1,'#c0392b')}${chim(x0+24)}${chim(x1-24)}${keep}${rooms}${empty.join('')}
+  ${LY.fl.map((f,k)=>{const gold=k===0;return `<rect x="${x0-2}" y="${f.yb-2}" width="${x1-x0+4}" height="3.4" fill="#4a3020"/>${lgFloorWalls(f,k)}
    <rect x="${x0-2}" y="${f.yt}" width="${x1-x0+4}" height="6.4" fill="#3a2618"/><path d="M${x0-2} ${f.yt+.6} H${x1+2}" stroke="#4e3422" stroke-width=".8"/>${Array.from({length:Math.floor((x1-x0)/12)},(_,j)=>`<path d="M${x0+4+j*12} ${f.yt+1.4} q3 2.4 6 0" stroke="#4e3422" stroke-width=".5" fill="none"/>`).join('')}<path d="M${x0-2} ${f.yt+6.4} H${x1+2}" stroke="${gold?'#c9a24a':'#2a1d14'}" stroke-width="${gold?.9:.6}"/>
-   <rect x="${200-f.label.length*1.35-6}" y="${f.yt+1.1}" width="${f.label.length*2.7+12}" height="4.2" rx=".5" fill="${gold?'#c9a24a':'#8f744a'}"/><text x="200" y="${f.yt+4.1}" text-anchor="middle" style="font:700 2.9px Georgia,serif;letter-spacing:1.1px" fill="#2a1d14">${f.label}</text>`}).join('')}
+`}).join('')}
   <g id="lgRoomDyn"></g></g>`}
 // ---------- Moving in / moving out (Dec 21, Nolan: "the staff or castle guards tear down the old guy's stuff and throw him off the tower… welcome the new guy and set his stuff up… a satisfying setup that takes a day… streamers' rooms are never really theirs") ----------
 // ui.rbJoin {pid: ms} = when he joined (ESPN add time if we have it), ui.rbSet {pid: ms} = when the crew started setting up his room, ui.rbGuest {pid:1} = was a streamer, ui.rbStg {pid: stage seen}, ui.rbEvict [{id,n,no,t,pos,ts,done}] = drops waiting for their send-off.
@@ -2716,10 +2717,10 @@ function lgScene(C,dim){const night=C.k==='night',dusk=C.k==='dusk',xm=rbXmas(),
  const stars=night?Array.from({length:14},(_,i)=>`<circle cx="${152+((i*37)%98)}" cy="${30+((i*23)%34)}" r="${i%3?.5:.8}" fill="#fff" opacity=".8"/>`).join(''):'';
  
  
- const win=`<g><rect x="148" y="24" width="106" height="82" rx="3" fill="#3a2618"/><clipPath id="lgWC"><rect x="151" y="27" width="100" height="76"/></clipPath><g clip-path="url(#lgWC)">
+ const win=`<g><path d="M148 106 V36 a17 12 0 0 1 34 0 V106Z M218 106 V36 a18 12 0 0 1 36 0 V106Z" fill="#3a2618"/><clipPath id="lgWC"><path d="M151 103 V36.5 a14 9.5 0 0 1 28 0 V103Z M221 103 V36.5 a15 9.5 0 0 1 30 0 V103Z"/></clipPath><g clip-path="url(#lgWC)">
   ${lgPondView(C)}
   ${RB.wx?.k==='snow'?Array.from({length:18},(_,i)=>`<circle cx="${153+((i*29)%96)}" cy="${29+((i*17)%70)}" r=".7" fill="#fff" opacity=".85"/>`).join(''):''}</g>
-  <path d="M201 27 V103 M151 64 H251" stroke="#3a2618" stroke-width="2.4"/><rect x="146" y="104" width="110" height="4" rx="1" fill="#4a3020"/></g>`;
+  <path d="M165 27 V103 M236 27 V103 M151 64 H181 M221 64 H251" stroke="#3a2618" stroke-width="2"/><rect x="146" y="104" width="38" height="4" rx="1" fill="#4a3020"/><rect x="216" y="104" width="40" height="4" rx="1" fill="#4a3020"/></g>${lgShaft(C)}`;
  const fire=`<g><rect x="98" y="58" width="44" height="104" fill="#7d7468"/>${[0,1,2,3,4,5,6,7].map(r=>[0,1,2].map(c=>`<rect x="${100+c*14+(r%2?7:0)}" y="${60+r*12}" width="${r%2&&c===2?6:12}" height="10" rx="1.6" fill="${S('#7d7468',((r*3+c)%4)*.05-.08)}"/>`).join('')).join('')}
   <rect x="94" y="98" width="52" height="5" rx="1" fill="#5a3d2a"/><g><rect x="99" y="28" width="42" height="24" rx="1.2" fill="#6b4a1e"/><rect x="101" y="30" width="38" height="20" fill="#c9a24a"/><rect x="102.4" y="31.4" width="35.2" height="17.2" fill="#8fb3c9"/><path d="M102.4 42 L110 36 L116 40 L124 34 L137.6 42 V48.6 H102.4Z" fill="#6b7f8e"/><path d="M102.4 44 Q120 40 137.6 44 V48.6 H102.4Z" fill="#eef3f6"/><path d="M110 36 L112 37.4 L108.6 38.2Z M124 34 L126.6 36 L122 36.4Z" fill="#fff"/><path d="M106 46.6 l1.6 -4 l1.6 4Z" fill="#2f5a3e"/><path d="M110 46.6 l1.6 -4 l1.6 4Z" fill="#2f5a3e"/><path d="M128 46.6 l1.6 -4 l1.6 4Z" fill="#2f5a3e"/><path d="M132 46.6 l1.6 -4 l1.6 4Z" fill="#2f5a3e"/></g><rect x="108" y="122" width="24" height="38" rx="3" fill="#20160f"/><ellipse cx="120" cy="158" rx="11" ry="2" fill="#3a2a1e"/>
   <path d="M111 158 Q113 142 118 149 Q120 134 124 151 Q128 141 129 158Z" fill="#ff8a2a"/><path d="M114 158 Q117 147 120 152 Q123 144 125 158Z" fill="#ffd36b"/>
@@ -2747,14 +2748,14 @@ function lgScene(C,dim){const night=C.k==='night',dusk=C.k==='dusk',xm=rbXmas(),
   <radialGradient id="lgFire"><stop offset="0" stop-color="#ffb35a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient><radialGradient id="lgLamp"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".5"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient>
   <linearGradient id="lgTwr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity=".06"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient><pattern id="lgDam" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M4 .8 q1.6 1.6 0 3.2 q-1.6 -1.6 0 -3.2Z M0 4.8 q1.6 1.6 0 3.2 M8 4.8 q-1.6 1.6 0 3.2" fill="#3d5946"/></pattern><linearGradient id="lgFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5134"/><stop offset="1" stop-color="#946540"/></linearGradient></defs>
  <rect x="-80" y="-700" width="560" height="760" fill="${C.s1}"/>${rbCozySky(C,RB.wx,night,grey,C.s1)}<rect x="-80" y="0" width="560" height="205" fill="url(#lgSkyLo)"/><defs><linearGradient id="lgSkyLo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.s1}"/><stop offset="1" stop-color="${C.s2}"/></linearGradient></defs>${lgOutside(C,night||dusk||grey,snowy)}<g transform="translate(24,25) scale(.88)">${lgTower(C,dim)}
- ${lgStone(-6,-26,412,48)}${[[-9,30],[370,409]].map(([a,b])=>Array.from({length:Math.floor((b-a)/9.5)},(_,j)=>`<rect x="${a+j*9.5}" y="-34" width="6.4" height="8" fill="#827b70" stroke="#5f594f" stroke-width=".5"/>${snowy?`<rect x="${a+j*9.5-.3}" y="-35.2" width="7" height="1.8" rx=".8" fill="#f4f8fa"/>`:''}`).join('')).join('')}<rect x="-9" y="-27.4" width="418" height="3" fill="#5f594f"/>${snowy?'<rect x="-9" y="-28.6" width="418" height="1.6" rx=".8" fill="#f4f8fa" opacity=".9"/>':''}<rect x="-9" y="20" width="418" height="3" fill="#5f594f"/>${lgStairs(C)}${lgOfficeSVG(C)}
+ ${lgStone(-6,-26,412,48)}${[[-9,30],[370,409]].map(([a,b])=>Array.from({length:Math.floor((b-a)/9.5)},(_,j)=>`<rect x="${a+j*9.5}" y="-34" width="6.4" height="8" fill="#827b70" stroke="#5f594f" stroke-width=".5"/>${snowy?`<rect x="${a+j*9.5-.3}" y="-35.2" width="7" height="1.8" rx=".8" fill="#f4f8fa"/>`:''}`).join('')).join('')}<rect x="-9" y="-27.4" width="418" height="3" fill="#5f594f"/>${snowy?'<rect x="-9" y="-28.6" width="418" height="1.6" rx=".8" fill="#f4f8fa" opacity=".9"/>':''}<rect x="-9" y="20" width="418" height="3" fill="#5f594f"/>${lgHalls(C)}<g transform="translate(-96,0)">${lgOfficeSVG(C)}</g>
  <rect x="0" y="16" width="400" height="148" fill="#6b4a33"/>${planks(90,270,22,160,'#5d3f2b')}
  ${rec}${lgLocker(C)}<rect x="88" y="16" width="5" height="104" fill="#4a3020"/><rect x="267" y="16" width="5" height="104" fill="#4a3020"/><rect x="86" y="116" width="9" height="5" fill="#3a2618"/><rect x="265" y="116" width="9" height="5" fill="#3a2618"/>
  <rect x="0" y="160" width="400" height="66" fill="url(#lgFloor)"/>${Array.from({length:5},(_,i)=>`<path d="M0 ${172+i*11} H400" stroke="#6e4a30" stroke-width=".6"/>`).join('')}<path d="M0 160 H400" stroke="#4a3020" stroke-width="2"/>
- ${lgCellar(C,night||dusk||grey)}<path d="M0 226 H400" stroke="#3a2618" stroke-width="3"/>${lgStone(-7,20,7,208)}${lgStone(400,20,7,208)}${lgStairsFront()}
+ ${lgCellar(C,night||dusk||grey)}<path d="M0 226 H400" stroke="#3a2618" stroke-width="3"/>${lgStone(-7,20,7,208)}${lgStone(400,20,7,208)}
  ${win}${fire}${bar}${lamp}${couch}${chair}${rug}${lgCozyGreat(C,dim)}${lgCandles(night||dusk||dim)}${recFloor}${lgLockerFloor()}${tree}
  <rect id="lgDim" x="0" y="16" width="400" height="210" fill="#0b1530" opacity="${dim?.4:0}" pointer-events="none"/>${glow}
- <g id="lgCD"></g><g id="rbFrogs"></g><g id="lgFg">${table}${lgDeskSVG()}</g><g id="rbFx2"></g></g>`}
+ <g id="lgCD"></g><g id="rbFrogs"></g><g id="lgFg">${table}<g transform="translate(-96,0)">${lgDeskSVG()}</g></g><g id="rbFx2"></g></g>`}
 function rbLodge(C,W,ice){RB.navS=0;const dim=rbBedtime(),key='lodge|'+(RB.ice||'')+'|'+C.k+'|'+(rbXmas()?1:0)+'|'+(W?.k||'')+'|'+(W?.g||0)+'|'+(dim?1:0)+'|'+lgRoomsSig()+'|'+ymd(new Date());
  if(RB.built!==key||!$('rbFrogs')){$('rb').innerHTML=`<div class="rbtop"><button id="rbX" aria-label="Close">✕</button><button class="rbsbp" data-rbx="score" id="rbSB" aria-label="Matchup"></button><span class="rbtr"><button id="rbSnd" aria-label="Sound">${ui.rbMute?'🔇':'🔊'}</button><button id="rbInfo" aria-label="Guide">i</button></span></div><div class="rbsc"><button class="lgsw lgback${RB.ice==='game'||RB.ice==='pre'?' lglive':''}" data-rbv="1">‹ ${RB.ice==='game'?'Game on · back to the rink':RB.bag?'Bag skate · back to the rink':RB.ice==='pre'?'Warm-ups · back to the rink':'Back to the rink'}</button><svg class="rbbg" viewBox="0 0 400 225" aria-hidden="true"></svg><svg viewBox="0 0 400 225" class="rbsvg" role="img" aria-label="The Frog Keep">${lgScene(C,dim)}</svg><div class="rbtk" id="rbTk" aria-live="polite"></div><div class="rbzh">Pinch or double-tap to zoom in · drag to look around</div></div><div class="lgrm" role="tablist" aria-label="Keep rooms">${LG_ROOMS.map(r=>`<button data-lgr="${r[0]}" role="tab">${r[1]}</button>`).join('')}</div><div id="rbCam"><button data-rbv="1">‹ Rink</button><button data-cam="all">Whole keep</button><button data-cam="lrec">Recovery</button><button data-cam="lmain">Great room</button><button data-cam="lbunk">Locker room</button><button data-cam="lrooms">Player rooms</button><button data-cam="loff">GM office</button></div><div class="rbfx" id="rbFx"></div>`;
   RB.built=key;RB.lgVB=null;setTimeout(()=>lgRoomApply(true),0);RB.init=0;RB.okey='';RB.ofr={};for(const id in RB.frogs){const F=RB.frogs[id];F.el=null;F.home=0;F.busy=0;F.act=0}if(RB.gm)RB.gm.el=null;setTimeout(rbCamApply,0)}
@@ -2785,65 +2786,57 @@ function lgWander(){try{if(RB.view!=='lodge'||document.hidden||RB.off||$('rb')?.
  const c=Object.values(RB.frogs).filter(F=>F.el&&!F.busy&&!F.out&&S[F.id]?.[0]==='a'&&['rest','done','wait','gtd'].includes(F.k));if(!c.length)return;
  const F=c[Math.floor(Math.random()*c.length)],to=free[Math.floor(Math.random()*free.length)],[x,y]=lgPos(to);S[F.id]=to;lgWalk(F,x,y)}catch(e){console.error(e)}}
 // ---------- GM office (Dec 16, Nolan: "his own office where he goes before and after games… working, scouting and taking notes… so it feels like real work is being done"): a loft under the Lodge roof — corkboard with today's real memo items (agmMemo), desk with laptop, lamp, coffee and a notepad that fills with lines as he writes. Office hours: morning scouting (8:30–9:30), pregame (RB.ice 'pre'), and ~90 min after the last game goes final. Outside the Lodge he's simply "in the office". ----------
-const LG_DESK=[228,4],LG_BOARD=[156,10],LG_STAIR=[146,192];
+const LG_DESK=[132,4],LG_BOARD=[60,10],LG_STAIR=[200,180];
 
-// ---------- Getting around the Keep (Dec 21, Nolan: "a better method for making it look like they can actually realistically travel to each room without just teleporting… stairways like Hogwarts… leaving their rooms and traveling back… the GM too… overhaul… cohesive… well planned"). Two spiral-stair turrets stand on the ground on either side of the castle (west x −52…−14, east 414…452). Every level has a door into both: the ground floor (doors in the side walls), the gallery level (stone halls on either side of the GM's study, inside the roof story) and every tower floor (a covered bridge from the turret to the end room). Rooms on a floor are connected by arched doors in the walls between them. lgRoute(a,b) = waypoints: walk to the nearer turret's door on this level → climb/descend the flights (zigzag, one flight per 13 units of height, drawn to match) → out the door on the target level → across the bridge → through the rooms → to the spot. lgNav(F,x,y,done) walks it at a steady pace (whole trip ≤ ~24 s), shows a plain walking frog and puts his room props/bed back on arrival. No teleports or fades for players or the GM any more.
-const LG_ST={w:[-52,-14],e:[414,452]},LG_GW=4.4,LG_GR=204,LG_FL=13;
+// ---------- The grand staircase (Dec 21, Nolan: the outside turrets + bridges "look lazy… bolted on… I wanted the passageways woven into the castle so it looks real"). One stair hall runs up the middle of the castle (LG_SH x 182…218): from the great room floor, through the roof story (where the GM's study now sits on the left and a long hall on the right), up through every floor of the keep to the top. Rooms sit on both sides of it; every floor has an arched door from the stair hall into the rooms beside it and arched doors between neighbouring rooms, so a player walks room → room → stair hall, climbs the switchback flights (one flight per 13 units of height, banister + lanterns on each landing, a tier plate over each floor's opening) and comes out on his floor. lgRoute plans that; lgNav walks it.
+const LG_G0=154.2,LG_GW=4.4,LG_FL=13;
 const lgWY=f=>f.yb-11.6;
-function lgLevel(y){if(y>=150)return {k:'g',y:LG_GR};if(y>-26)return {k:'gal',y:LG_GW};const fl=lgLayout().fl;for(let i=0;i<fl.length;i++)if(y>=fl[i].yt-2&&y<=fl[i].yb+2)return {k:'f'+i,y:lgWY(fl[i]),f:fl[i]};return {k:'f0',y:lgWY(fl[0]),f:fl[0]}}
-// the turret's door on a level and the walk from there to the turret's stair core
-function lgDoorPts(L,side){const w=side==='w',[a,b]=LG_ST[side],inn=w?b-4:a+4;
- if(L.k==='g')return [[w?6:394,LG_GR],[w?-7:407,LG_GR],[inn,LG_GR]];
- if(L.k==='gal')return [[w?2:398,LG_GW],[inn,LG_GW]];
- return [[w?LG_TX+5:LG_TX+LG_TW-5,L.y],[w?b:a,L.y],[inn,L.y]]}
-// stair flights: flight k climbs from walk y LG_GR−13k to LG_GR−13(k+1); even flights go door-side → outer wall, odd ones back
-function lgFlightX(side,k,t){const [a,b]=LG_ST[side],w=side==='w',near=w?b-5:a+5,far=w?a+5:b-5,from=k%2?far:near,to=k%2?near:far;return from+(to-from)*t}
-function lgClimb(side,y0,y1){const pts=[],up=y1<y0,kf=y=>(LG_GR-y)/LG_FL;let k0=kf(y0),k1=kf(y1);
- const at=k=>{const kk=Math.floor(k+1e-6),t=k-kk;return [lgFlightX(side,kk,t),LG_GR-LG_FL*k]};
- pts.push(at(k0));if(up){for(let k=Math.floor(k0+1e-6)+1;k<k1-1e-6;k++){pts.push([lgFlightX(side,k-1,1),LG_GR-LG_FL*k])}}else{for(let k=Math.ceil(k0-1e-6)-1;k>k1+1e-6;k--){pts.push([lgFlightX(side,k,0),LG_GR-LG_FL*k])}}
- pts.push(at(k1));return pts}
+function lgLevel(y){if(y>=150)return {k:'g',y:LG_G0};if(y>-26)return {k:'gal',y:LG_GW};const fl=lgLayout().fl;for(let i=0;i<fl.length;i++)if(y>=fl[i].yt-2&&y<=fl[i].yb+2)return {k:'f'+i,y:lgWY(fl[i])};return {k:'f0',y:lgWY(fl[0])}}
+function lgFlightX(k,t){const a=LG_SH[0]+5,b=LG_SH[1]-5,from=k%2?b:a,to=k%2?a:b;return from+(to-from)*t}
+function lgClimb(y0,y1){const pts=[],up=y1<y0,kf=y=>(LG_G0-y)/LG_FL,k0=kf(y0),k1=kf(y1),at=k=>{const kk=Math.max(0,Math.floor(k+1e-6)),t=k-kk;return [lgFlightX(kk,t),LG_G0-LG_FL*k]};
+ pts.push(at(k0));if(up){for(let k=Math.floor(k0+1e-6)+1;k<k1-1e-6;k++)pts.push([lgFlightX(k-1,1),LG_G0-LG_FL*k])}else{for(let k=Math.ceil(k0-1e-6)-1;k>k1+1e-6;k--)pts.push([lgFlightX(k,0),LG_G0-LG_FL*k])}pts.push(at(k1));return pts}
+// from a spot on a level to the stair hall (and the reverse for arriving)
+function lgToHall(L,x){if(L.k==='g')return [[200,172],[200,LG_G0]];if(L.k==='gal')return [[x<200?LG_SH[0]-3:LG_SH[1]+3,LG_GW]];return [[x,L.y],[x<200?LG_SH[0]:LG_SH[1],L.y]]}
 function lgRoute(a,b){const La=lgLevel(a[1]),Lb=lgLevel(b[1]);
- if(La.k===Lb.k){if(La.k==='g'||La.k==='gal')return [b];return [[a[0],La.y],[b[0],La.y],b]}
- const dx=(L,side,x)=>{const d=lgDoorPts(L,side)[0][0];return Math.abs(x-d)},side=dx(La,'w',a[0])+dx(Lb,'w',b[0])<=dx(La,'e',a[0])+dx(Lb,'e',b[0])?'w':'e';
- const out=lgDoorPts(La,side),inn=lgDoorPts(Lb,side).reverse();
- const pre=La.k[0]==='f'?[[a[0],La.y]]:[];return [...pre,...out,...lgClimb(side,La.y,Lb.y),...inn,b]}
+ if(La.k===Lb.k){if(La.k==='g')return [b];return [[a[0],La.y],[b[0],La.y],b]}
+ return [...lgToHall(La,a[0]),...lgClimb(La.y,Lb.y),...lgToHall(Lb,b[0]).reverse(),b]}
 function lgNav(F,x,y,done,walkH){if(!F?.el)return;if(RM){lgPlace(F,x,y);done&&done();return}const pts=lgRoute([F.x,F.y],[x,y]);let len=0,px=F.x,py=F.y;for(const [qx,qy] of pts){len+=Math.hypot(qx-px,qy-py);px=qx;py=qy}
  const per=Math.min(38,22000/Math.max(1,len)),fin=walkH?F.el.innerHTML:null;if(walkH)F.el.innerHTML=walkH;F.nav=1;F.busy=1;const el=F.el;let i=0;
  const step=()=>{if(F.el!==el||!el.isConnected){F.nav=0;F.busy=0;return}if(i>=pts.length){F.nav=0;F.busy=0;el.classList.remove('rbwalk');if(fin!=null)el.innerHTML=fin;done&&done();return}
   const [qx,qy]=pts[i++],d=Math.hypot(qx-F.x,qy-F.y),ms=Math.max(120,d*per),b=el.querySelector('.rbbody');if(b&&Math.abs(qx-F.x)>.6)b.setAttribute('transform',qx<F.x?'scale(-1,1)':'');
   el.classList.add('rbwalk');F.x=qx;F.y=qy;el.dataset.y=qy;el.style.transition=`transform ${ms}ms linear`;el.setAttribute('transform',`translate(${qx.toFixed(1)},${qy.toFixed(1)}) scale(${LG_S})`);el.style.transform=`translate(${qx.toFixed(1)}px,${qy.toFixed(1)}px) scale(${LG_S})`;setTimeout(step,ms+20)};step()}
-// art: the two stair turrets with bridges and doors, drawn behind the castle's front walls
-function lgStairs(C){const LY=lgLayout(),top=LY.top,yT=top-40,night=C.k==='night'||C.k==='dusk',lit=night||RB.bed,snow=(RB.wx?.g||0)>0;let o='';
- o+=`<defs><pattern id="lgStnP" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#5f594f"/><rect x=".4" y=".4" width="13.2" height="4.2" rx=".8" fill="#8a8378"/><rect x="-6.6" y="5.4" width="13.2" height="4.2" rx=".8" fill="#7f786d"/><rect x="7.4" y="5.4" width="13.2" height="4.2" rx=".8" fill="#938c80"/></pattern><linearGradient id="lgWell" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a241e"/><stop offset=".5" stop-color="#3d352c"/><stop offset="1" stop-color="#2a241e"/></linearGradient></defs>`;
- const lvls=[LG_GR,LG_GW,...LY.fl.map(lgWY)];
- for(const side of ['w','e']){const [a,b]=LG_ST[side],w=side==='w',cx=(a+b)/2,inL=a+5,inR=b-5,dS=w?b:a;
-  o+=`<rect x="${a}" y="${yT}" width="${b-a}" height="${226-yT}" fill="url(#lgStnP)"/><rect x="${inL}" y="${yT+6}" width="${inR-inL}" height="${220-yT}" fill="url(#lgWell)"/><rect x="${cx-1.3}" y="${yT+6}" width="2.6" height="${220-yT}" fill="#6b6357"/>`;
-  // flights
-  for(let k=0;LG_GR-LG_FL*(k+1)>=yT+8;k++){const y0=LG_GR-LG_FL*k+5.8,y1=y0-LG_FL,x0=lgFlightX(side,k,0),x1=lgFlightX(side,k,1),n=5;let d=`M${x0.toFixed(1)} ${(y0+2.2).toFixed(1)}`;for(let s_=0;s_<n;s_++){const xa=x0+(x1-x0)*s_/n,xb=x0+(x1-x0)*(s_+1)/n,ya=y0-LG_FL*s_/n,yb=y0-LG_FL*(s_+1)/n;d+=` L${xa.toFixed(1)} ${yb.toFixed(1)} L${xb.toFixed(1)} ${yb.toFixed(1)}`}d+=` L${x1.toFixed(1)} ${(y1+2.2).toFixed(1)}Z`;o+=`<path d="${d}" fill="#8a7f70" stroke="#5c544a" stroke-width=".3"/>`}
-  // landings + doors at every level, a little portrait by each landing, a torch
-  lvls.forEach((ly,i)=>{const fy=ly+5.8,dx=w?b-1:a+1;o+=`<rect x="${w?cx:inL}" y="${fy}" width="${(w?inR:cx)-(w?cx:inL)}" height="2" fill="#6b5a45"/><path d="M${dS-3.5} ${fy} V${fy-13} a3.5 3.5 0 0 1 7 0 V${fy}Z" fill="#1a130d" stroke="#6b4630" stroke-width=".6"/>`;
-   const px=w?inL+3:inR-8;o+=`<rect x="${px}" y="${fy-17}" width="5" height="6.4" fill="#b08a3c"/><rect x="${px+.6}" y="${fy-16.4}" width="3.8" height="5.2" fill="${['#2f4a6e','#6e2424','#1f4a33','#4a3a5e'][i%4]}"/><circle cx="${px+2.5}" cy="${fy-14.4}" r="1.1" fill="#5bb54c"/>`;
-   const tx=w?inR-2:inL+2;o+=`<rect x="${tx-.4}" y="${fy-15}" width=".8" height="3" fill="#3a2a1a"/><path d="M${tx} ${fy-18} q1 1.4 0 2.6 q-1 -1.2 0 -2.6Z" fill="#ffb53a"/>${lit?`<circle cx="${tx}" cy="${fy-16.5}" r="5" fill="url(#lgLamp)" opacity=".8"/>`:''}`});
-  // slit windows on the outer rim
-  for(let y=yT+30;y<200;y+=46)o+=`<rect x="${w?a+1.4:b-3.4}" y="${y}" width="2" height="7" rx="1" fill="${lit?'#ffd36b':'#2a241e'}"/>`;
-  // crenellations + conical slate roof + pennant
-  o+=`${Array.from({length:4},(_,j)=>`<rect x="${a-2+j*11}" y="${yT-6}" width="7" height="7" fill="#827b70" stroke="#5f594f" stroke-width=".5"/>`).join('')}<rect x="${a-3}" y="${yT}" width="${b-a+6}" height="3" fill="#5f594f"/><path d="M${a-5} ${yT-6} L${cx} ${yT-48} L${b+5} ${yT-6}Z" fill="#3f4a57"/><path d="M${cx} ${yT-48} L${b+5} ${yT-6} L${cx+6} ${yT-6}Z" fill="#33404c"/>${snow?`<path d="M${cx-4} ${yT-40} L${cx} ${yT-48} L${cx+4} ${yT-40} Q${cx} ${yT-43} ${cx-4} ${yT-40}Z" fill="#f4f8fa"/>`:''}<path d="M${cx} ${yT-48} V${yT-60}" stroke="#2d2d2d" stroke-width=".8"/><path d="M${cx} ${yT-60} L${cx+(w?-9:9)} ${yT-57} L${cx} ${yT-54}Z" fill="${w?'#1f5c3a':'#c0392b'}"/>`;
-  // covered bridges to every tower floor
-  for(const f of LY.fl){const dy=lgWY(f)+5.8,xa=w?b:LG_TX+LG_TW,xb=w?LG_TX:a,l=Math.min(xa,xb),r=Math.max(xa,xb),m=(l+r)/2;
-   o+=`<path d="M${l} ${dy+2.6} H${r} V${dy+5} Q${m} ${dy+13} ${l} ${dy+5}Z" fill="url(#lgStnP)"/><rect x="${l}" y="${dy}" width="${r-l}" height="2.8" fill="#6b4630"/>${Array.from({length:Math.floor((r-l)/6)+1},(_,j)=>`<rect x="${l+j*6-.4}" y="${dy-16}" width=".9" height="16" fill="#4a3020"/>`).join('')}<path d="M${l} ${dy-6.5} H${r}" stroke="#4a3020" stroke-width=".8"/><path d="M${l-2} ${dy-15} L${m} ${dy-22} L${r+2} ${dy-15}Z" fill="#3f4a57"/><rect x="${l-2}" y="${dy-16}" width="${r-l+4}" height="1.4" fill="#2d3640"/>${snow?`<path d="M${l-1} ${dy-15.6} L${m} ${dy-22.4} L${r+1} ${dy-15.6}" stroke="#f4f8fa" stroke-width="1.2" fill="none"/>`:''}<path d="M${m} ${dy-15} v2.4" stroke="#2d2d2d" stroke-width=".4"/><rect x="${m-1.1}" y="${dy-12.8}" width="2.2" height="2.8" rx=".4" fill="${lit?'#ffd36b':'#d9dee2'}" stroke="#2d2d2d" stroke-width=".3"/>${lit?`<circle cx="${m}" cy="${dy-11.4}" r="6" fill="url(#lgLamp)" opacity=".7"/>`:''}`}
- }
- // gallery halls on either side of the study, inside the roof story
- for(const [l,r] of [[-6,136],[264,406]]){o+=`<rect x="${l}" y="-20" width="${r-l}" height="36" fill="#3a332b"/><rect x="${l}" y="-20" width="${r-l}" height="2" fill="#2a241e"/><rect x="${l}" y="10.2" width="${r-l}" height="5.8" fill="#5a3d28"/>${Array.from({length:Math.floor((r-l)/12)},(_,j)=>`<path d="M${l+6+j*12} 10.2 V16" stroke="#46301f" stroke-width=".4"/>`).join('')}`;
-  for(let x=l+22;x<r-10;x+=40)o+=`<path d="M${x-5} 2 V-8 a5 5 0 0 1 10 0 V2Z" fill="${lit?'#1f2a44':C.s1}" stroke="#5f594f" stroke-width="1"/><rect x="${x+12}" y="-3" width=".9" height="3" fill="#3a2a1a"/><path d="M${x+12.45} -6 q1 1.4 0 2.6 q-1 -1.2 0 -2.6Z" fill="#ffb53a"/>${lit?`<circle cx="${x+12.45}" cy="-4.5" r="6" fill="url(#lgLamp)" opacity=".8"/>`:''}`}
- // short covered passages from each turret into the gallery halls
- for(const [l,r] of [[-14,-6],[406,414]])o+=`<rect x="${l}" y="-24" width="${r-l}" height="40" fill="url(#lgStnP)"/><rect x="${l}" y="-6" width="${r-l}" height="16.2" fill="#3a332b"/><rect x="${l}" y="10.2" width="${r-l}" height="5.8" fill="#5a3d28"/>`;
- // doors between the rooms on every floor (and out to the bridges)
- for(const f of LY.fl){const fy=lgWY(f)+5.8;for(let c=0;c<=f.n;c++){const x=LG_TX+c*LG_TW/f.n;o+=`<path d="M${x-3.4} ${fy} V${fy-12} a3.4 3.4 0 0 1 6.8 0 V${fy}Z" fill="#1a130d" stroke="#6b4630" stroke-width=".5"/>`}}
- // the study's doors out to the gallery
- o+=`<path d="M133 16 V4 a3.4 3.4 0 0 1 6.8 0 V16Z" fill="#1a130d" stroke="#6b4630" stroke-width=".5"/><path d="M260.2 16 V4 a3.4 3.4 0 0 1 6.8 0 V16Z" fill="#1a130d" stroke="#6b4630" stroke-width=".5"/>`;
- return `<g id="lgStairs">${o}</g>`}
-// ground-floor doors in the side walls (drawn over the wall stones)
-function lgStairsFront(){const fy=LG_GR+5.8;return `<g>${[[-7.5,0],[399.5,407]].map(([l,r])=>`<path d="M${l} ${fy} V${fy-15} a${(r-l)/2} 4 0 0 1 ${r-l} 0 V${fy}Z" fill="#1a130d" stroke="#6b4630" stroke-width=".6"/>`).join('')}<rect x="-14" y="${fy-17}" width="7" height="${226-fy+17}" fill="url(#lgStnP)"/><rect x="407" y="${fy-17}" width="7" height="${226-fy+17}" fill="url(#lgStnP)"/></g>`}
+// walls between rooms on a floor (incl. the stair hall's walls), each with an arched door at floor level
+function lgFloorWalls(f,k){const fy=lgWY(f)+5.8,R=lgLayout().rooms.filter(r=>r.fi===k),xs=[...new Set(R.flatMap(r=>[r.x,r.x+r.w]).map(v=>+v.toFixed(2)))];let o='';
+ for(const x of xs){const outer=x<=LG_TX+.5||x>=LG_TX+LG_TW-.5;o+=`<rect x="${x-1.8}" y="${f.yt}" width="3.6" height="${f.h}" fill="#4a3020"/><path d="M${x-1.8} ${f.yt+9} q1.8 -3 3.6 0" fill="#5d3f2b"/>`;if(!outer)o+=`<path d="M${x-3.6} ${fy} V${fy-12.5} a3.6 3.6 0 0 1 7.2 0 V${fy}Z" fill="#1a130d"/><path d="M${x-3.6} ${fy} V${fy-12.5} a3.6 3.6 0 0 1 7.2 0 V${fy}" fill="none" stroke="#6b4630" stroke-width=".6"/>`}
+ if(!f.nr)o+=`<rect x="${LG_SH[1]}" y="${f.yt+6.4}" width="${LG_TX+LG_TW-LG_SH[1]}" height="${f.h-6.4}" fill="#6b655b"/>${lgStone(LG_SH[1],f.yt+6.4,LG_TX+LG_TW-LG_SH[1],f.h-6.4)}`;
+ return o}
+// the stair hall itself: stone walls, dark well, switchback flights with a banister, landings at every level, lanterns, tier plates over each floor's opening
+function lgShaft(C){const LY=lgLayout(),[a,b]=LG_SH,top=LY.fl[0].yt,lit=C.k==='night'||C.k==='dusk'||RB.bed;let o='';
+ o+=`<defs><linearGradient id="lgWell" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b241d"/><stop offset=".5" stop-color="#3f362c"/><stop offset="1" stop-color="#2b241d"/></linearGradient></defs><rect x="${a}" y="${top}" width="${b-a}" height="${160-top}" fill="url(#lgWell)"/>`;
+ // faint stone courses inside the well
+ for(let y=top+4;y<160;y+=7)o+=`<path d="M${a+3} ${y} H${b-3}" stroke="#4a4036" stroke-width=".35"/>`;
+ for(let k=0;LG_G0-LG_FL*(k+1)>=top-6;k++){const y0=LG_G0-LG_FL*k+5.8,y1=y0-LG_FL,x0=lgFlightX(k,0),x1=lgFlightX(k,1),n=6;let d=`M${x0.toFixed(1)} ${(y0+2.4).toFixed(1)}`;
+  for(let q=0;q<n;q++){const xa=x0+(x1-x0)*q/n,xb=x0+(x1-x0)*(q+1)/n,yb=y0-LG_FL*(q+1)/n;d+=` L${xa.toFixed(1)} ${yb.toFixed(1)} L${xb.toFixed(1)} ${yb.toFixed(1)}`}d+=` L${x1.toFixed(1)} ${(y1+2.4).toFixed(1)}Z`;
+  o+=`<path d="${d}" fill="#8a7f70" stroke="#5c544a" stroke-width=".3"/><path d="M${x0.toFixed(1)} ${(y0-7).toFixed(1)} L${x1.toFixed(1)} ${(y1-7).toFixed(1)}" stroke="#6b4630" stroke-width=".7"/>${[0,.33,.66,1].map(t=>`<path d="M${(x0+(x1-x0)*t).toFixed(1)} ${(y0-LG_FL*t-7).toFixed(1)} V${(y0-LG_FL*t).toFixed(1)}" stroke="#5a3a24" stroke-width=".35"/>`).join('')}`}
+ const lv=[LG_GW,...LY.fl.map(lgWY)];
+ lv.forEach((wy,i)=>{const fy=wy+5.8;o+=`<rect x="${a}" y="${fy}" width="${b-a}" height="2.6" fill="#5a3d28"/><path d="M${a} ${fy} H${b}" stroke="#7a5536" stroke-width=".5"/>`;
+  const lx=i%2?a+4:b-4;o+=`<path d="M${lx} ${fy-20} v2.6" stroke="#2d2d2d" stroke-width=".35"/><rect x="${lx-1}" y="${fy-17.4}" width="2" height="2.6" rx=".4" fill="${lit?'#ffd36b':'#d9dee2'}" stroke="#2d2d2d" stroke-width=".25"/>${lit?`<circle cx="${lx}" cy="${fy-16}" r="6" fill="url(#lgLamp)" opacity=".75"/>`:''}`});
+ // stone walls of the hall, full height
+ o+=`${lgStone(a-1.2,top,3.4,160-top)}${lgStone(b-2.2,top,3.4,160-top)}`;
+ // re-open the doorways on each floor (and the study/hall doors on the gallery level)
+ const door=(x,fy)=>`<path d="M${x-3.6} ${fy} V${fy-12.5} a3.6 3.6 0 0 1 7.2 0 V${fy}Z" fill="#1a130d" stroke="#6b4630" stroke-width=".6"/>`;
+ for(const f of LY.fl){const fy=lgWY(f)+5.8;o+=door(a,fy);if(f.nr)o+=door(b,fy)}o+=door(a,LG_GW+5.8)+door(b,LG_GW+5.8);
+ // tier plates over each floor's opening
+ for(const f of LY.fl){const gold=f===LY.fl[0],w=f.label.length*2.7+12;o+=`<rect x="${200-w/2}" y="${f.yt+1.1}" width="${w}" height="4.2" rx=".5" fill="${gold?'#c9a24a':'#8f744a'}" stroke="#4a3020" stroke-width=".3"/><text x="200" y="${f.yt+4.1}" text-anchor="middle" style="font:700 2.9px Georgia,serif;letter-spacing:1.1px" fill="#2a1d14">${f.label}</text>`}
+ // the foot of the stairs opens onto the great room floor
+ o+=`<path d="M${a-4} 160 H${b+4} L${b+8} 163 H${a-8}Z" fill="#7a6a58"/>`;
+ return `<g id="lgShaft">${o}</g>`}
+// the roof story: the GM's study on the left (moved over from the middle), a long hall with windows and torches on the right
+function lgHalls(C){const lit=C.k==='night'||C.k==='dusk'||RB.bed;let o='';
+ for(const [l,r] of [[168,182],[218,406]]){o+=`<rect x="${l}" y="-20" width="${r-l}" height="36" fill="#3a332b"/><rect x="${l}" y="-20" width="${r-l}" height="2" fill="#2a241e"/><rect x="${l}" y="10.2" width="${r-l}" height="5.8" fill="#5a3d28"/>${Array.from({length:Math.max(1,Math.floor((r-l)/12))},(_,j)=>`<path d="M${l+6+j*12} 10.2 V16" stroke="#46301f" stroke-width=".4"/>`).join('')}`;
+  if(r-l>40)for(let x=l+24;x<r-14;x+=42)o+=`<path d="M${x-5} 2 V-8 a5 5 0 0 1 10 0 V2Z" fill="${lit?'#1f2a44':C.s1}" stroke="#5f594f" stroke-width="1"/><rect x="${x+14}" y="-3" width=".9" height="3" fill="#3a2a1a"/><path d="M${x+14.45} -6 q1 1.4 0 2.6 q-1 -1.2 0 -2.6Z" fill="#ffb53a"/>${lit?`<circle cx="${x+14.45}" cy="-4.5" r="6" fill="url(#lgLamp)" opacity=".8"/>`:''}<path d="M${x+28} -16 v14 l3 -2 l3 2 v-14Z" fill="${(x/42|0)%2?'#1f5c3a':'#c0392b'}"/>`}
+ o+=`<path d="M164.4 16 V3.5 a3.6 3.6 0 0 1 7.2 0 V16Z" fill="#1a130d" stroke="#6b4630" stroke-width=".6"/>`;
+ return `<g id="lgHalls">${o}</g>`}
 function lgOfficeSVG(C){const night=C.k==='night'||C.k==='dusk',lit=night||RB.bed;
  // GM's study (Dec 21, Nolan: the corkboard of notes felt gimmicky): walnut panelling, a leaded arched window, a full bookshelf with a globe, the club crest, a cabinet with a decanter, a green-shaded banker's lamp on the desk
  const books=(x,y,w)=>{let o='',xx=x;const cs=['#6e2424','#1f4a33','#2f4a6e','#6b4a1e','#4a3a5e','#7a5a2a'];for(let k=0;xx<x+w-1.4;k++){const bw=1.3+((k*7)%3)*.35,bh=5.2+((k*5)%4)*.5;o+=`<rect x="${xx.toFixed(1)}" y="${(y-bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${cs[k%cs.length]}"/><path d="M${(xx+.2).toFixed(1)} ${(y-bh+1.2).toFixed(1)} h${(bw-.4).toFixed(1)}" stroke="#c9a24a" stroke-width=".25"/>`;xx+=bw+.25}return o};
@@ -3073,7 +3066,7 @@ function rbPar(){if(rbIsFull())rbCamApply()}
 function rbLod(){const w=$('rb');if(!w)return;const z=rbIsFull()?RBC.z:0,l=z<1.5?0:z<2.4?1:2;if(w.dataset.lod!==String(l)){w.dataset.lod=l;w.classList.toggle('rbL0',l===0);w.classList.toggle('rbL1',l===1);w.classList.toggle('rbL2',l===2)}}
 // ---------- Lodge rooms (Dec 21, from the ideas queue): the small view frames one room at a time (4:3) so players read bigger; swipe sideways or tap a chip to glide to the next room; remembered per phone (ui.lgRoom). Explore keeps the whole lodge. Frames are in scene coords (lodge group = translate(24,25) scale(.88)). ----------
 const RB_PONDVB='0 22 400 225';
-const LG_ROOMS=[['rec','Recovery',[14,90,176,132]],['main','Great room',[63,45,240,180]],['bunk','Locker room',[200,36,212,159]],['rooms','Player rooms',null],['off','GM office',[125,-15,150,112.5]]];
+const LG_ROOMS=[['rec','Recovery',[14,90,176,132]],['main','Great room',[63,45,240,180]],['bunk','Locker room',[200,36,212,159]],['rooms','Player rooms',null],['off','GM office',[40.5,-15,150,112.5]]];
 function lgRoomCur(){return LG_ROOMS.find(r=>r[0]===ui.lgRoom)||LG_ROOMS[1]}
 function lgRoomApply(instant){const w=$('rb'),svg=w?.querySelector('.rbsvg'),bg=w?.querySelector('.rbbg');if(!svg)return;
  if(RB.view!=='lodge'||rbIsFull()){if(!rbIsFull()&&svg.getAttribute('viewBox')!==RB_PONDVB){for(const e of [svg,bg])e?.setAttribute('viewBox',RB_PONDVB);RB.lgVB=null}return}
@@ -4780,7 +4773,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797891246';
+const BUILD='1797891977';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
