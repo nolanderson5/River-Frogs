@@ -683,7 +683,7 @@ const droppable=p=>!protectedWhy(p);
 // pick a phrase per player (stable, so the same card doesn't change wording on every refresh)
 function vary(p,key,arr){let h=2166136261;const s=key+'|'+(p.n||p.id||'');for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return arr[(h>>>0)%arr.length]}
 function action(p){
- const s=status(p),hot=p.trend!=null&&p.trend>.8,cold=p.trend!=null&&p.trend<-.3,elite=p.tier==='Elite',G=p.pos==='G';
+ const s=status(p),hot=p.trend!=null&&p.trend>.8,cold=p.trend!=null&&p.trend<-.3,G=p.pos==='G';
  const under=!G&&p.gap>=2&&(p.pc.sc??.5)>=.5;
  if(s==='free'){if(hurt(p))return null;
   if(p.vor>=.2||(p.chg?.dir==='up'&&p.vor>-.6)||(!G&&p.brk>=1.2&&p.vor>-.3))return['add','Add'];
@@ -855,12 +855,7 @@ function agmMemo(){const out=[],mt=myTeam(),T=ymd(new Date());
  try{if(GL)for(const x of radarFlags().filter(x=>x.sc>=8&&!/watch list/.test(x.h)).slice(0,2))out.push({emo:x.emo,sc:x.sc-.6,h:x.h,t:x.t})}catch(e){}
  return out.sort((a,b)=>b.sc-a.sc)}
 // the AGM sends scouts on its own once a day (toggle in the GM office)
-function agmAuto(){return;const T=ymd(new Date());if(ui.agmDay===T)return;ui.agmDay=T;
- const A=ASG(),active=Object.values(A).filter(a=>a.by==='agm'&&!a.report).length;if(active>=4){save();return}
- const wk=myActive().filter(p=>droppable(p)&&p.pos!=='G').sort((a,b)=>a.proj-b.proj)[0];if(!wk){save();return}
- const picks=P.filter(p=>status(p)==='free'&&!A[p.id]&&!hurt(p)&&p.pos!=='G'&&p.gp>=8&&p.proj>=wk.proj+.2).sort((a,b)=>(b.form+b.proj)-(a.form+a.proj)).slice(0,Math.min(2,4-active));
- for(const p of picks){assign(p,7,1);A[p.id].by='agm'}save()}
-function renderAGM(){const on=frogsOK();$('evB').hidden=!on;$('agmS').hidden=!on;if(!on)return;try{agmAuto()}catch(e){}const m=agmMemo();
+function renderAGM(){const on=frogsOK();$('evB').hidden=!on;$('agmS').hidden=!on;if(!on)return;const m=agmMemo();
  $('agm').innerHTML=m.length?`<ul class="agml">${m.slice(0,3).map(x=>`<li><span>${x.emo}</span><div><b>${x.h}</b><p>${x.t}</p></div></li>`).join('')}</ul>`:'<div class="empty">Nothing urgent. Your AGM will flag moves as they come up.</div>'}
 function gmAuditH(){const a=AUDIT;if(!a)return '<div id="gmAud"></div>';const tr=(a.history||[]).slice(-6).map(h=>h.score).join(' → '),it=(a.items||[]).slice(0,4),id=(a.ideas||[]).slice(0,3),sev={high:'#e5484d',med:'#f5a524',low:'#8a98a5'};
  return `<div class="panel" id="gmAud"><h3>App check-up · ${a.score}/100</h3><p class="mut" style="margin:-2px 0 8px;font-size:12.5px">The GM's weekly audit${tr?` · trend ${esc(tr)}`:''} · ${new Date(a.ts).toLocaleDateString([],{month:'short',day:'numeric'})}</p>${it.length?`<ul class="gmaud">${it.map(x=>`<li><i style="background:${sev[x.sev]}"></i><div><b>${esc(x.title)}</b><p>${esc(String(x.detail).slice(0,140))}</p></div></li>`).join('')}</ul>`:'<p>Nothing to fix this week.</p>'}${id.length?`<h3 style="margin-top:10px">Ideas in the queue</h3><ul class="gmaud">${id.map(x=>`<li><i style="background:#3f8f3a"></i><div><b>${esc(x.title)}</b><p>${esc(x.why||'')}</p></div></li>`).join('')}</ul>`:''}<p class="mut" style="font-size:12px;margin:8px 0 0">Each one is a ready-made task on GitHub (Issues → gm-audit / gm-idea) you can hand to the coding agent.</p></div>`}
@@ -868,9 +863,9 @@ function openGMOffice(){if(!frogsOK())return;if(!AUDIT&&!openGMOffice.asked){ope
  openSheet(`<div class="sht"><span>📞 GM office · Frogs only</span></div><div class="gmhd"><img src="gm.jpg" alt="GM Nolan" width="56" height="56"><div><h2 class="shh2">GM Nolan’s office</h2><p>Your Assistant GM’s memo and buy-low board</p></div></div>${gmAuditH()}
  <div class="panel"><h3>Today’s memo</h3><ul class="agml">${m.map(x=>`<li><span>${x.emo}</span><div><b>${x.h}</b><p>${x.t}</p></div></li>`).join('')||'<li><div>Nothing urgent today.</div></li>'}</ul></div>
  <div class="panel"><h3>🛒 Buy-low board</h3>${bl.length?bl.map(x=>`<div class="lgr">${tlogo(x.owner)}<div class="who"><b><a data-pid="${esc(x.p.id)}">${esc(x.p.n)}</a> <span class="mute">· ${esc(x.p.pos)} · ${esc(x.owner)}</span></b><span style="white-space:normal">${x.why.join('; ')}. Offer: ${esc(x.give.n)} (${f1(x.give.proj)} vs ${f1(x.p.proj)} proj)${x.weak.length?`. They need ${x.weak.map(k=>({F:'forwards',D:'defense',G:'a goalie'}[k])).join(' and ')}.`:'.'}</span></div></div>`).join(''):'<p class="mute" style="margin:0">No clear buy-lows right now.</p>'}</div>
- <div class="panel"><h3>Auto-scouting</h3><p style="margin:0 0 10px;font-size:14px">Once a day the AGM sends scouts (1 week) after up to 2 free agents who look better than your weakest player. It keeps no more than 4 out at once.</p><div class="acts2"><button data-agmauto="1" class="${ui.agmAuto===false?'':'on'}">${ui.agmAuto===false?'Turn auto-scouting on':'✓ Auto-scouting is on'}</button></div></div>
+ 
  <p class="mute" style="font-size:12px;margin:4px 2px 10px">The AGM’s morning memo also goes to your phone through your private ntfy channel once it’s set up. These are leans, not orders.</p>`)}
-document.addEventListener('click',e=>{if(e.target.closest('#agmGo')){openGMOffice();return}const b=e.target.closest('[data-agmauto]');if(b){ui.agmAuto=ui.agmAuto===false?true:false;save();openGMOffice()}});
+document.addEventListener('click',e=>{if(e.target.closest('#agmGo')){openGMOffice();return}});
 // ---------- 🔁 Shop him: scouts + the AGM call around the league for realistic deals (free, no AI) ----------
 // "Realistic" = the other team's best lineup doesn't get worse on paper, they don't give up a player the league would value
 // much higher, and we never ask for their stars, last year's keepers, likely keepers or young risers.
@@ -1723,10 +1718,10 @@ function rbPondKeep(C,lit,night,g){const S=rbShade,fl=lgLayout().fl,n=fl.length,
   <path d="M${x0+8} ${top-7} L${mx} ${top-40} L${x1-8} ${top-7}Z" fill="#3e5148"/><path d="M${mx} ${top-40} L${x1-8} ${top-7} H${mx+3}Z" fill="#30413a"/>${g?`<path d="M${x0+8} ${top-7} L${mx} ${top-40} L${mx-2} ${top-30} L${x0+13} ${top-8}Z" fill="#f4f8fa" opacity=".85"/>`:''}
   <circle cx="${mx}" cy="${top-19}" r="4" fill="${lit&&night?'#ffcf6b':'#cfe3ef'}" stroke="#2b2b2b" stroke-width="1"/><path d="M${mx} ${top-40} V${top-58}" stroke="#2b2b2b" stroke-width="1"/><path d="M${mx} ${top-58} L${mx+16} ${top-54} L${mx} ${top-50}Z" fill="#1f5c3a"/><path d="M${mx} ${top-58} L${mx+16} ${top-54}" stroke="#c9a24a" stroke-width=".5"/>`;
  const lf=night?['#2d4a3a','#365a45','#25402f']:[S(C.tr||'#3f7d4a',-.05),S(C.tr||'#3f7d4a',.12),S(C.tr||'#3f7d4a',-.2)],cl=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${lf[0]}"/><circle cx="${cx-r*.55}" cy="${cy+r*.2}" r="${r*.7}" fill="${lf[2]}"/><circle cx="${cx+r*.45}" cy="${cy-r*.25}" r="${r*.62}" fill="${lf[1]}"/>${g?`<path d="M${cx-r*.9} ${cy-r*.35} Q${cx} ${cy-r*1.15} ${cx+r*.9} ${cy-r*.35} Q${cx} ${cy-r*.7} ${cx-r*.9} ${cy-r*.35}Z" fill="#f4f8fa" opacity="${g>=2?.92:.6}"/>`:''}`;
- const trunk=(xa,xb)=>`<path d="M${xa-3} ${base+2} C${xa-1} ${base-40} ${xa+1} ${top+40} ${xa+1} ${top-6} L${xb-1} ${top-6} C${xb-1} ${top+40} ${xb+1} ${base-40} ${xb+3} ${base+2}Z" fill="#6b4630"/>${[0,1,2].map(k=>`<path d="M${xa+1.5+k*(xb-xa-3)/2} ${top} C${xa+3+k*(xb-xa-3)/2} ${(top+base)/2} ${xa+k*(xb-xa-3)/2} ${base-30} ${xa+1.5+k*(xb-xa-3)/2} ${base}" stroke="#4c311f" stroke-width=".6" fill="none" opacity=".8"/>`).join('')}`;
- const branch=(xa,yy,L,s)=>`<path d="M${xa} ${yy+3} Q${xa+s*L*.5} ${yy-2} ${xa+s*L} ${yy-6} L${xa+s*L} ${yy-8} Q${xa+s*L*.45} ${yy-5} ${xa} ${yy-2}Z" fill="#6b4630"/>${cl(xa+s*L,yy-11,8)}<g transform="translate(${xa+s*L*.6},${yy+1})">${lit&&night?'<circle r="5" fill="#ffcf6b" opacity=".35"/>':''}<rect x="-1" y="-1" width="2" height="2.6" rx=".4" fill="${lit&&night?'#ffd36b':'#2b2b2b'}"/></g>`;
- const treeB=`${cl(mx,top-46,30)}${cl(mx-26,top-28,20)}${cl(mx+26,top-30,20)}${trunk(x0-12,x0-1)}${trunk(x1+1,x1+12)}${branch(x0-12,top+40,20,-1)}${branch(x1+12,top+70,18,1)}${branch(x0-12,base-36,16,-1)}`;
- const treeF=`${cl(x0-8,top-8,12)}${cl(x1+8,top-4,12)}`;
+ 
+ 
+ 
+ 
  return `<g class="rbx" data-rbx="keep"><title>The Frog Keep: your players' rooms</title><ellipse cx="${mx}" cy="${GR+1}" rx="60" ry="5" fill="#000" opacity=".16"/>${turret(x0-4,16,top+26,'#1f5c3a')}${turret(x1+4,16,top+34,'#c0392b')}${stone(x0,top,x1-x0,base-top)}${floors}${hall}${banner(x0+3.4)}${banner(x1-3.4)}${crown}${rbPondGuards(x0,x1,top)}</g><g class="rbx" data-rbx="tv" transform="translate(${x0+8},${base-37})"><title>Tonight’s NHL scores</title><rect x="-2.4" y="-2.4" width="78.8" height="35.8" rx="2" fill="#3a2618"/><rect x="-1" y="-1" width="76" height="33" rx="1.4" fill="#0b1a2b"/><rect x="-1" y="-1" width="76" height="8.2" rx="1.4" fill="#13263d"/><g id="rbJb"></g><path d="M14 33.4 V40 M60 33.4 V40" stroke="#3a2618" stroke-width="1.6"/></g>`}
 // ---------- Cozy Pond (Dec 21, Nolan: "a lot of empty space… feels cropped… take more care… how cozy and interconnected everything is") ----------
 // Everything on the Pond now ties together: a lantern-lit stone path runs from the Lodge door past the fire pit to the pier and down to the home bench at the rink; string lights hang from the Lodge eave to a pole by the pier, across the far end of the rink to the big tree; the visitors get their own bench across the ice; the ice resurfacer has a shed. The world past the old frame is real: framing spruces, split-rail fences, a welcome sign, sled, firewood, skate rack and snowbanks below; high clouds (or stars + a faint aurora on clear nights) above, with the big trees' canopies framing the top corners.
@@ -1820,14 +1815,11 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
  const sunY=C.k==='day'?34:night?30:82,sunX=C.k==='dawn'?60:dusk?330:night?310:300;
  const sun=grey?'':night?`<circle cx="${sunX}" cy="${sunY}" r="18" fill="${C.sun}" opacity=".12"/><circle cx="${sunX}" cy="${sunY}" r="10" fill="${C.sun}"/><circle cx="${sunX-3}" cy="${sunY-2}" r="2" fill="#d8d0b4"/><circle cx="${sunX+3}" cy="${sunY+3}" r="1.4" fill="#d8d0b4"/><circle cx="${sunX+3.6}" cy="${sunY-3}" r=".9" fill="#d8d0b4"/>`
   :`<g transform="translate(${sunX},${sunY})"><g opacity="${C.k==='day'?.18:.12}">${Array.from({length:12},(_,i)=>`<polygon points="-2.4,-22 2.4,-22 0,-44" fill="${C.sun}" transform="rotate(${i*30})"/>`).join('')}</g><circle r="28" fill="${C.sun}" opacity=".18"/><circle r="16" fill="${C.sun}"/><circle cx="-4" cy="-4" r="6" fill="#fff" opacity=".35"/></g>`;
- const birds=!night&&wk!=='storm'&&wk!=='rain'?`<g class="rbbirds">${[[60,40,1],[72,34,.8],[84,44,.9],[230,22,.7],[240,28,.6]].map(([x,y,k],i)=>`<g transform="translate(${x},${y}) scale(${k})"><path class="rbbird" style="animation-delay:${i*.13}s" d="M-4 0 Q-2 -2.4 0 0 Q2 -2.4 4 0" stroke="${night?'#9fb0c4':'#2b3440'}" stroke-width=".9" fill="none" stroke-linecap="round"/></g>`).join('')}</g>`:'';
+ 
  const tree=(x,y,s,c1,c2)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-3 0 C-4 -18 -2 -30 0 -40 C2 -30 4 -18 3 0Z" fill="#6b4630"/><path d="M0.6 -2 C1 -16 1.4 -28 0.6 -38" stroke="#57381f" stroke-width="1.2" fill="none"/><circle cx="0" cy="-46" r="16" fill="url(#rbCanopy)"/><circle cx="-12" cy="-38" r="12" fill="${c1}"/><circle cx="12" cy="-39" r="12" fill="${c2}"/><circle cx="4" cy="-54" r="10" fill="url(#rbCanopy)"/>
   <circle cx="7" cy="-36" r="9" fill="${S(c1,-.18)}" opacity=".8"/><circle cx="-6" cy="-52" r="6" fill="${S(c2,.2)}" opacity=".7"/><circle cx="-14" cy="-42" r="4" fill="${S(c1,.15)}" opacity=".6"/></g>`;
  const canopy=(pts,c1,c2)=>pts.map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${i%2?c2:c1}"/>`).join('');
- const bigL=`<g class="rbtree" id="rbTL"><path d="M18 225 C22 170 30 120 44 70 C50 50 60 38 76 30 L82 36 C66 46 58 60 54 80 C46 120 42 170 44 225Z" fill="#6b4630"/><path d="M38 225 C38 170 42 120 52 84" stroke="#4f321e" stroke-width="2.4" fill="none" opacity=".6"/><path d="M27 200 Q30 196 29 190 M33 160 Q36 156 35 150" stroke="#4f321e" stroke-width="1" fill="none"/><path d="M46 92 C70 84 92 88 110 100" stroke="#6b4630" stroke-width="5" fill="none" stroke-linecap="round"/>
-  ${canopy([[20,22,34],[62,14,30],[98,30,26],[118,56,20],[-4,60,30],[40,46,22],[78,2,22],[104,88,14]],C.tr,C.tr2)}
-  <circle cx="34" cy="58" r="16" fill="${S(C.tr2,-.2)}" opacity=".7"/><circle cx="96" cy="46" r="13" fill="${S(C.tr,-.2)}" opacity=".7"/><circle cx="112" cy="70" r="10" fill="${S(C.tr2,-.22)}" opacity=".7"/>
-  <circle cx="54" cy="4" r="11" fill="${S(C.tr2,.22)}" opacity=".6"/><circle cx="12" cy="10" r="12" fill="${S(C.tr,.2)}" opacity=".55"/><circle cx="92" cy="20" r="8" fill="${S(C.tr,.22)}" opacity=".55"/></g>`;
+ 
  const bigR=`<g class="rbtree" id="rbTR"><path d="M372 225 C368 180 362 140 356 100 L364 98 C372 140 380 180 386 225Z" fill="#6b4630"/><path d="M378 225 C374 180 368 140 362 102" stroke="#4f321e" stroke-width="1.6" fill="none" opacity=".6"/>${canopy([[360,86,26],[388,70,28],[336,104,18],[398,110,22]],C.tr2,C.tr)}
   <circle cx="368" cy="102" r="14" fill="${S(C.tr2,-.2)}" opacity=".7"/><circle cx="380" cy="60" r="10" fill="${S(C.tr,.22)}" opacity=".55"/><circle cx="350" cy="76" r="8" fill="${S(C.tr2,.22)}" opacity=".55"/></g>`;
  const qb=(t,a,b,c)=>[(1-t)*(1-t)*a[0]+2*(1-t)*t*b[0]+t*t*c[0],(1-t)*(1-t)*a[1]+2*(1-t)*t*b[1]+t*t*c[1]];
@@ -1837,14 +1829,13 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
  const reflect=`<g clip-path="url(#rbRC)" opacity=".2"><g transform="translate(201,136) scale(1,-.7)">${bridgeG}</g></g>`;
  const shimmer=Array.from({length:12},(_,i)=>{const [x,y]=rbMid(.08+i*.075);const w=6+i*1.4;return `<line class="rbsh" style="animation-delay:${(i%5)*0.6}s" x1="${x-w/2+((i%3)-1)*14}" y1="${y}" x2="${x+w/2+((i%3)-1)*14}" y2="${y}"/>`}).join('');
  const pads=[[.35,-14],[.55,18],[.78,-26],[.88,30]].map(([t,dx],i)=>{const [x,y]=rbMid(t),s=rbScale(y),cx=x+dx*s;return `<path d="M${cx} ${y} m${-9*s} 0 a${9*s} ${3*s} 0 1 0 ${18*s} 0 a${9*s} ${3*s} 0 0 0 ${-7*s} ${-2.6*s} l${-2*s} ${2.6*s}z" fill="#4c9b47"/><path d="M${cx-6*s} ${y} q${6*s} ${1.6*s} ${12*s} 0" stroke="#3a7e36" stroke-width="${.5*s}" fill="none"/>${i===1?`<g transform="translate(${cx+3*s},${y-1.4*s}) scale(${s})"><circle r="1.6" cx="-1.2" fill="#ff9fc0"/><circle r="1.6" cx="1.2" fill="#ff9fc0"/><circle r="1.6" cy="-1.2" fill="#ffc2d6"/><circle r=".8" fill="#ffd447"/></g>`:''}`}).join('');
- const reed=(x,y,s,f)=>`<g transform="translate(${x},${y}) scale(${f?-s:s},${s})"><g class="rbreed" style="animation-delay:-${(x*7)%4}s"><path d="M-1 0 Q-5 -6 -6.5 -11" stroke="#5f9e45" stroke-width="1.1" fill="none"/><path d="M0 0 Q-1 -8 -3 -15" stroke="#4f8a3c" stroke-width=".8" fill="none"/><path d="M1.5 0 Q2 -9 1 -17" stroke="#4f8a3c" stroke-width=".8" fill="none"/><path d="M3 0 Q5.5 -6 7.5 -10" stroke="#5f9e45" stroke-width="1.1" fill="none"/>
-  <ellipse cx="-2.9" cy="-15.6" rx="1.1" ry="2.6" fill="#7a4b2a"/><ellipse cx="1.1" cy="-17.6" rx="1.1" ry="2.8" fill="#6b3f22"/></g></g>`;
- const reeds=[[rbL(141)+1,141,.55],[rbL(170)+2,170,.7],[rbL(216)+3,216,.95],[rbR(186)-2,186,.8,1],[rbR(207)-3,207,.9,1],[rbR(150)-1,150,.6,1]].map(r=>reed(...r)).join('');
+ 
+ 
  const stones=[[128,214,2.4],[150,170,1.6],[156,176,1.1],[291,171,1.8],[300,197,2],[316,220,2.6],[246,146,1.4],[96,214,1.8]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r*1.4}" ry="${r}" fill="${night?'#5e666b':'#9aa3a8'}"/><ellipse cx="${x-r*.4}" cy="${y-r*.35}" rx="${r*.6}" ry="${r*.35}" fill="#fff" opacity=".35"/>`).join('');
- const tufts=[[70,160],[84,176],[58,206],[108,196],[124,170],[96,152],[76,214],[332,166],[352,186],[324,200],[360,214],[306,180],[338,150],[388,196],[268,152],[300,146],[230,140],[112,214],[46,214],[136,152]].map(([x,y],i)=>`<path transform="translate(${x},${y}) scale(${rbScale(y)*1.3})" d="M0 0 l-1.4 -3.2 M0 0 l0 -4 M0 0 l1.4 -3.2" stroke="${S(C.g2,-.25)}" stroke-width=".8" stroke-linecap="round"/>`).join('');
+ 
  const bush=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})"><circle cx="0" cy="0" r="9" fill="${C.tr2}"/><circle cx="9" cy="2" r="7" fill="${C.tr}"/><circle cx="-9" cy="2" r="7" fill="${C.tr}"/><circle cx="3" cy="4" r="6" fill="${S(C.tr,-.18)}" opacity=".7"/><circle cx="-3" cy="-4" r="3.4" fill="${S(C.tr2,.25)}" opacity=".6"/>${!night?'<circle cx="-5" cy="0" r=".9" fill="#d6363b"/><circle cx="6" cy="-2" r=".9" fill="#d6363b"/><circle cx="1" cy="3" r=".8" fill="#d6363b"/>':''}</g>`;
- const flowers=night?'':[[30,206],[92,214],[62,196],[352,200],[372,214],[118,200],[340,178],[74,190]].map(([x,y],i)=>`<g transform="translate(${x},${y})"><path d="M0 0 V3" stroke="#3f8a3c" stroke-width=".5"/>${[0,72,144,216,288].map(a=>`<circle r="1" cx="${(Math.cos(a*Math.PI/180)*1.3).toFixed(2)}" cy="${(Math.sin(a*Math.PI/180)*1.3).toFixed(2)}" fill="${['#ffd166','#ff8fab','#fff','#ffd166','#ff8fab','#cdb4ff','#fff','#ff8fab'][i]}"/>`).join('')}<circle r=".7" fill="#f4a261"/></g>`).join('');
- const hutRoofL=[[-2,17],[20,-1],[42,17]],roofB=[];for(let k=0;k<=8;k++)roofB.push([-2+k*2.75,17-k*2.25]);for(let k=1;k<=8;k++)roofB.push([20+k*2.75,-1+k*2.25]);
+ 
+ const roofB=[];for(let k=0;k<=8;k++)roofB.push([-2+k*2.75,17-k*2.25]);for(let k=1;k<=8;k++)roofB.push([20+k*2.75,-1+k*2.25]);
  const lodgeF='';
  const hut=`<g class="rbx" data-rbx="cabin"><title>The cabin: tonight’s results</title><g transform="translate(10,145) scale(1.18)">
   <rect x="27" y="0" width="5" height="10" fill="#7a4632"/><rect x="26.4" y="-.8" width="6.2" height="1.8" fill="#5e3424"/><g class="rbsmoke">${[0,1.7,3.4].map(d=>`<circle cx="29.5" cy="-3" r="2" style="animation-delay:${d}s"/>`).join('')}</g>
@@ -1864,18 +1855,8 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
  const flies=night||dusk?Array.from({length:12},(_,i)=>`<circle class="rbfly" style="animation-delay:${(i*0.7)%4}s" cx="${30+i*31}" cy="${150+((i*17)%60)}" r="1.2" fill="#ffe98a"/>`).join(''):'';
  const ducks=!night&&wk!=='storm'&&wk!=='rain'?`<g class="rbducks"><g class="rbduckb"><ellipse cx="0" cy="2.4" rx="5.4" ry="1.2" fill="#fff" opacity=".25"/><ellipse cx="0" cy="0" rx="4.4" ry="2.6" fill="#8a6a48"/><path d="M1 -1 Q4 -1.6 5 0.6 Q3 .4 1 0Z" fill="#5b4430"/><circle cx="-3.6" cy="-2.6" r="1.9" fill="#2f6b3a"/><path d="M-5.3 -2.4 L-7.2 -2 L-5.3 -1.6Z" fill="#f2a33a"/><circle cx="-4" cy="-3" r=".4" fill="#111"/><rect x="-3.2" y="-1.2" width="1.6" height=".5" fill="#fff"/>
   <g transform="translate(8,1)"><ellipse cx="0" cy="0" rx="2.2" ry="1.4" fill="#f6d55c"/><circle cx="-1.8" cy="-1.2" r="1.1" fill="#f6d55c"/><path d="M-2.8 -1.1 L-3.8 -.9 L-2.8 -.7Z" fill="#f2a33a"/></g><g transform="translate(13.5,1.6)"><ellipse cx="0" cy="0" rx="2.2" ry="1.4" fill="#f6d55c"/><circle cx="-1.8" cy="-1.2" r="1.1" fill="#f6d55c"/><path d="M-2.8 -1.1 L-3.8 -.9 L-2.8 -.7Z" fill="#f2a33a"/></g></g></g>`:'';
- const xtree=xm?`<g transform="translate(127,160)"><ellipse cx="0" cy="1" rx="12" ry="2.4" fill="#000" opacity=".15"/><rect x="-1.6" y="-1" width="3.2" height="3.4" fill="#6b4630"/>
-  <path d="M0 -30 L-6.5 -20 L-3.6 -20 L-9.5 -10.5 L-5.6 -10.5 L-12 0 L12 0 L5.6 -10.5 L9.5 -10.5 L3.6 -20 L6.5 -20Z" fill="#2f7d3d"/><path d="M0 -30 L6.5 -20 L3.6 -20 L9.5 -10.5 L5.6 -10.5 L12 0 L0 0Z" fill="#256634"/>
-  <path d="M-5 -19 Q0 -16 5 -19.6 M-8 -9.6 Q0 -6 8 -10.4 M-10.6 -1.6 Q0 2 10.6 -2" stroke="#f2d27a" stroke-width=".6" fill="none" opacity=".8"/>
-  ${bulbs([[-3,-22],[2.6,-24],[-5,-14],[0,-15.4],[5.2,-13.4],[-7.6,-5],[-2.4,-6.6],[3,-5.4],[8,-4],[-9,-1.4],[9.4,-1.2]],1)}
-  <polygon class="rbstar" points="0,-35 1.3,-31.8 4.6,-31.6 2,-29.4 2.9,-26.2 0,-28 -2.9,-26.2 -2,-29.4 -4.6,-31.6 -1.3,-31.8" fill="#ffd447"/>
-  <g transform="translate(-9,2.6)"><rect x="-3" y="-4" width="6" height="4.4" fill="#d6363b"/><rect x="-.6" y="-4" width="1.2" height="4.4" fill="#ffd447"/><rect x="-3.4" y="-4.8" width="6.8" height="1.2" fill="#b52a2e"/></g>
-  <g transform="translate(9.4,2.8)"><rect x="-2.6" y="-3.4" width="5.2" height="3.8" fill="#3a7bd5"/><rect x="-2.6" y="-1.9" width="5.2" height="1" fill="#fff"/></g><g transform="translate(4,3.6)"><rect x="-2" y="-2.6" width="4" height="3" fill="#ffd447"/><rect x="-.5" y="-2.6" width="1" height="3" fill="#d6363b"/></g></g>`:'';
- const snowman=xm&&(W?.g||0)>0?`<g transform="translate(50,213)"><ellipse cx="0" cy="1.4" rx="7" ry="1.6" fill="#000" opacity=".14"/><circle cx="0" cy="-4.6" r="5.6" fill="#f7fbff"/><circle cx="1.6" cy="-3" r="4.2" fill="#dfe9f2" opacity=".6"/><circle cx="0" cy="-12.6" r="4" fill="#f7fbff"/><circle cx="0" cy="-18.6" r="2.9" fill="#f7fbff"/>
-  <path d="M-3.4 -12.6 L-9 -16 M-9 -16 L-10.4 -15.4 M-9 -16 L-9.6 -17.6 M3.4 -12.6 L9 -15.6 M9 -15.6 L10.4 -15 M9 -15.6 L9.4 -17.2" stroke="#6b4630" stroke-width=".7" fill="none"/>
-  <rect x="-3.6" y="-15.8" width="7.2" height="1.6" rx=".6" fill="#d6363b"/><rect x="1.6" y="-15" width="1.6" height="4" fill="#d6363b"/><circle cx="0" cy="-12" r=".5" fill="#333"/><circle cx="0" cy="-10" r=".5" fill="#333"/>
-  <circle cx="-1" cy="-19.2" r=".45" fill="#222"/><circle cx="1" cy="-19.2" r=".45" fill="#222"/><path d="M0 -18.4 L-3.2 -17.8 L0 -17.8Z" fill="#f2862e"/>
-  <rect x="-3.2" y="-21.4" width="6.4" height="1" fill="#222"/><rect x="-2.1" y="-25.4" width="4.2" height="4.2" fill="#222"/><rect x="-2.1" y="-22.6" width="4.2" height=".8" fill="#d6363b"/></g>`:'';
+ 
+ 
  const gs=W?.g||0,snowCap=gs>=2?.55:gs===1?.28:0;
  const lfar=`<path d="M60 130 L95 104 L118 114 L150 92 L176 108 L214 86 L246 106 L272 96 L310 112 L350 98 L380 130Z" fill="${S(C.m1,.28)}" opacity=".75"/>`;
  const all=`<defs><linearGradient id="rbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky1}"/><stop offset="1" stop-color="${sky2}"/></linearGradient>
@@ -1911,21 +1892,8 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
 // ---------- frogs ----------
 // ---------- lived-in: path, woodpile, mailbox, practice net, canoe, fishing rod, fire pit; wildlife; blurry foreground for depth ----------
 function rbPath(C){return [[44,190,4],[57,193,4.2],[71,195,4.4],[86,196,4.6],[101,195,4.8],[114,193,4.8]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.42}" fill="${rbShade(C.sand,-.12)}"/><ellipse cx="${x-r*.25}" cy="${y-r*.12}" rx="${r*.55}" ry="${r*.2}" fill="#fff" opacity=".25"/>`).join('')}
-function rbProps(C,ice,lit){const ab=rbAb(myTeam())||'RF';
- const wood=`<g transform="translate(58,175)">${[[3,6],[9,6],[15,6],[6,1.4],[12,1.4],[9,-3.2]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#8a5a36"/><circle cx="${x}" cy="${y}" r="1.6" fill="#c89a68"/><circle cx="${x}" cy="${y}" r=".6" fill="#8a5a36"/>`).join('')}</g>`;
- const mail=`<g transform="translate(80,192)"><rect x="-.7" y="-8" width="1.4" height="9" fill="#6b4630"/><rect x="-4" y="-12.4" width="8" height="5" rx="2.4" fill="#2f5e8c"/><text x="0" y="-8.8" text-anchor="middle" style="font:800 3px -apple-system,sans-serif;fill:#fff">${esc(ab.slice(0,3))}</text><rect x="3.6" y="-14.4" width=".7" height="4" fill="#d6363b"/><rect x="3.6" y="-14.4" width="2.4" height="1.4" fill="#d6363b"/></g>`;
- const pnet=`<g transform="translate(86,170) scale(.62)"><path d="M-7 0 V-6 Q-7 -7.4 -5.6 -7.4 H5.6 Q7 -7.4 7 -6 V0" fill="#fff" fill-opacity=".5" stroke="#d6282e" stroke-width="1.3"/><path d="M-4.6 -7 V0 M0 -7 V0 M4.6 -7 V0 M-7 -3.6 H7" stroke="#c9d3da" stroke-width=".4"/><ellipse cx="-3" cy="4.4" rx="1.8" ry=".8" fill="#111"/><ellipse cx="4" cy="6" rx="1.8" ry=".8" fill="#111"/><path d="M-12 7 L-5 1 L-3 1.4" stroke="#8a5a32" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>`;
- const canoe=`<g transform="translate(125,214) rotate(-24)"><path d="M-12 0 Q0 5 12 0 Q10 -2.6 0 -2.6 Q-10 -2.6 -12 0Z" fill="#c4472f"/><path d="M-11 -.6 Q0 -2.2 11 -.6" stroke="#8e2f1f" stroke-width=".7" fill="none"/><path d="M-4 -2.2 V1.6 M4 -2.2 V1.6" stroke="#e9c79a" stroke-width=".8"/><path d="M6 2 L15 -4 M14 -5 l2.6 1.6" stroke="#a87650" stroke-width=".9"/></g>`;
- const rod=ice?'':0?`<g><ellipse cx="180" cy="199" rx="4" ry="1.5" fill="#2a4b63"/><ellipse cx="180" cy="198.6" rx="3" ry="1" fill="#3e6a88"/><path d="M174 196 L182 186 M182 186 L180 198.6" stroke="#5a3b25" stroke-width=".8" fill="none"/><path d="M182 186 L180 198.6" stroke="#ddd" stroke-width=".3"/></g>`
-  :`<g><path d="M161 182 Q166 170 176 164" stroke="#5a3b25" stroke-width=".9" fill="none"/><path d="M176 164 Q179 180 179 194" stroke="#e8e8e8" stroke-width=".3" fill="none"/><g class="rbfloat"><circle cx="179" cy="194.6" r="1.3" fill="#e23b3b"/><path d="M177.7 194.6 H180.3" stroke="#fff" stroke-width=".5"/><ellipse class="rbrip" cx="179" cy="196" rx="3" ry=".9"/></g></g>`;
- const fire=`<g transform="translate(97,206)">${[-5,-2.5,0,2.5,5].map((x,i)=>`<ellipse cx="${x}" cy="${i%2?.6:0}" rx="1.6" ry="1" fill="#8a8f93"/>`).join('')}<path d="M-3.6 -1 L3.6 1 M-3.4 1 L3.4 -1" stroke="#5a3b25" stroke-width="1.2"/>
-  ${lit?`<circle r="11" cy="-3" fill="#ffb347" opacity=".22"/><path class="rbflame" d="M-2.6 0 Q-3 -4 0 -8.4 Q3 -4 2.6 0Z" fill="#ff8a1e"/><path class="rbflame f2" d="M-1.4 0 Q-1.6 -2.6 0 -5.4 Q1.6 -2.6 1.4 0Z" fill="#ffd447"/>`:`<g class="rbsmoke">${[0,2.2].map(d=>`<circle cx="0" cy="-2" r="1.4" style="animation-delay:${d}s"/>`).join('')}</g>`}</g>`;
- const bird=lit?`<g class="rbbird2" transform="translate(84,85)"><ellipse cx="0" cy="0" rx="3.4" ry="4.4" fill="#7a5a3a"/><ellipse cx="0" cy="1.4" rx="2.2" ry="2.6" fill="#c9a878"/><path d="M-2.6 -3.6 L-3 -5.6 L-1.2 -4.2Z M2.6 -3.6 L3 -5.6 L1.2 -4.2Z" fill="#7a5a3a"/><g class="rbeye"><circle cx="-1.3" cy="-1.8" r="1.2" fill="#ffd447"/><circle cx="1.3" cy="-1.8" r="1.2" fill="#ffd447"/><circle cx="-1.3" cy="-1.8" r=".55" fill="#111"/><circle cx="1.3" cy="-1.8" r=".55" fill="#111"/></g><path d="M-.5 -.6 L0 .4 L.5 -.6Z" fill="#e0a23a"/></g>`
-  :`<g class="rbbird2" transform="translate(86,86)"><g class="rbhopb"><ellipse cx="0" cy="0" rx="3" ry="2.2" fill="#d22b2b"/><circle cx="-2.4" cy="-1.6" r="1.6" fill="#d22b2b"/><path d="M-2.4 -3 L-1.6 -4.6 L-1.2 -2.8Z" fill="#d22b2b"/><path d="M-3.4 -1.9 L-3.9 -.9 L-2.6 -1Z" fill="#222"/><path d="M-4 -1.6 L-5.2 -1.3 L-4 -1Z" fill="#f2a33a"/><path d="M2.6 0 L5 -1.4 L4.4 .8Z" fill="#a51f1f"/></g></g>`;
- const squirrel=`<g class="rbsqr"><g transform="rotate(-78)"><path d="M3 0 Q8 -5 5 -8 Q2 -6 3 0Z" fill="#9a6a3c"/><ellipse cx="0" cy="0" rx="3.2" ry="1.8" fill="#a8743f"/><circle cx="-3" cy="-.4" r="1.4" fill="#a8743f"/><circle cx="-3.4" cy="-.8" r=".3" fill="#111"/></g></g>`;
- const tent=`<g class="rbx" data-rbx="hut"><title>First aid: who’s hurt</title><g transform="translate(360,197)"><ellipse cx="0" cy="1" rx="15" ry="2.6" fill="#000" opacity=".14"/><path d="M-13 0 L0 -18 L13 0Z" fill="#f4f1ea"/><path d="M0 -18 L13 0 L5 0Z" fill="#dcd6c8"/><path d="M-3.6 0 L0 -8 L3.6 0Z" fill="#7a2a2a"/><rect x="-5.8" y="-13.4" width="3.4" height="1.2" fill="#d6282e" transform="translate(4.2,0)"/><rect x="-.6" y="-15" width="1.2" height="4.4" fill="#d6282e"/><rect x="-2.2" y="-13.4" width="4.4" height="1.2" fill="#d6282e"/><path d="M0 -18 V-22" stroke="#6b4630" stroke-width=".7"/><path d="M0 -22 L4 -21 L0 -20Z" fill="#d6282e"/>${lit?'<circle cx="0" cy="-3" r="6" fill="#ffd27a" opacity=".2"/>':''}</g><rect x="344" y="174" width="32" height="26" fill="transparent"/></g>`;
- return `${bird}${squirrel}`}
-function rbFg(C){return `<g id="rbFg" pointer-events="none" opacity=".9">${[[-4,0],[6,1],[16,0],[26,2],[392,0],[384,1],[374,2],[404,1]].map(([x,o],i)=>`<path d="M${x} 228 Q${x+(i%2?4:-4)} ${212-o*2} ${x+(i%2?9:-7)} ${200-o*3}" stroke="${rbShade(C.tr,-.3)}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M${x+3} 228 Q${x+6} 216 ${x+12} ${208-o*2}" stroke="${rbShade(C.tr2,-.2)}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`).join('')}<ellipse cx="14" cy="214" rx="1.6" ry="4.4" fill="#6b3f22" transform="rotate(18 14 214)"/><ellipse cx="388" cy="212" rx="1.6" ry="4.4" fill="#6b3f22" transform="rotate(-16 388 212)"/></g>`}
+
+
 // ---------- depth sort: frogs closer to the camera draw on top ----------
 function rbSort(){const L=$('rbFrogs');if(!L)return;const fs=[...L.children].filter(n=>n.classList.contains('rbf')),ys=fs.map(n=>RB.frogs[n.dataset.rbf]?.y??(+n.dataset.y||0));
  let ok=true;for(let i=1;i<ys.length;i++)if(ys[i]<ys[i-1]){ok=false;break}if(ok)return;fs.map((n,i)=>[n,ys[i]]).sort((a,b)=>a[1]-b[1]).forEach(([n])=>L.appendChild(n));for(const b of [...L.querySelectorAll('.rbbub')])L.appendChild(b)}
@@ -2286,7 +2254,7 @@ const LG_S=.74,LG_IN=[162,236];
 const LG_AWAKE=[[172,176],[189,176],[206,176],[223,176],[151,185],[111,197],[141,197],[126,190],[237,193],[253,195],[183,208],[219,208]];
 const LG_HURT=[[28,190],[24,209],[60,210],[72,196]];
 const LG_BED=[[285,71],[325,71],[365,71],[285,111],[325,111],[365,111],[285,151],[325,151],[365,151],[292,206],[332,206],[372,206]];
-const LG_GM=[[150,204],[247,207],[198,216],[124,210]],LG_GM_BED=[143,205];
+const LG_GM=[[150,204],[247,207],[198,216],[124,210]];
 function lgPos(k){if(k[0]==='r'||k[0]==='z')return lgRoomXY(+k.slice(1),k[0]==='z');const L=k[0]==='h'?LG_HURT:k[0]==='b'?LG_BED:k[0]==='l'?LG_LOCK:LG_AWAKE;return L[+k.slice(1)]}
 function lgHash(s){return [...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)}
 function lgSlotFor(id,cat){const S=RB.lgSlot=RB.lgSlot||{},cur=S[id],ri=lgRoomIdx(id);
@@ -2316,7 +2284,7 @@ function lgSleepSVG(p,bag){const tc=TC[p.t]||['#2b3a47','#8a98a5'],j1=tc[0],j2=t
  <g class="rbtag" transform="translate(3,10)"><rect x="${(-lw/2).toFixed(1)}" y="-3.4" width="${lw.toFixed(1)}" height="5.6" rx="2.8"/><text y="1" text-anchor="middle" class="rbl">${esc(lab)}</text></g></g>`}
 // ---------- The Frog Keep (Dec 21, Nolan: "each of my players should have their own room… personalized… the lodge a lot more levels… like a cool castle… see them come and go from their games and getting ready") ----------
 // A stone-and-timber keep rises behind the Lodge roof: one personal room per Frog (4 per floor, up to 6 floors), turrets with pennants, battlements and a flag on top. Rooms are kept per phone (ui.rbRooms) so nobody's room moves when the roster changes; a pickup gets the first free room, a drop frees his. Each room is painted in his NHL team's colours with his number on the framed jersey, his team pennant, a bed with a blanket in his colours, Frog-of-the-Week cups he's won, a gold star if he's a keeper; the light is on when he's in. Tap a room for the full room scene.
-const LG_ROOMW=80,LG_ROOMH=58,LG_TX=40,LG_TB=-30,LG_TW=320;// tower: x 80..320, bottom floor's floor line at y −30 (lodge coords)
+const LG_TX=40,LG_TB=-30,LG_TW=320;// tower: x 80..320, bottom floor's floor line at y −30 (lodge coords)
 // tiers top → bottom (Dec 21, Nolan: "my best players at the top in a penthouse and then different tiers"): [label, rooms on the floor, floor height]
 const LG_TIERS=[['PENTHOUSE',2,72],['TOP LINE SUITES',3,62],['CLUB LEVEL',4,58],['SECOND LINE',4,58],['THIRD LINE',4,58],['FOURTH LINE',4,58],['PRESS BOX',4,58],['PRESS BOX',4,58]];
 const lgVal=p=>(p.vor??p.ppg??0);
@@ -2330,33 +2298,26 @@ function lgReady(st){if(st.k!=='wait')return false;const t=st.t?Date.parse(st.t)
 function lgRoster(){return P.filter(p=>status(p)==='mine')}
 function lgRoomsSync(){const R={};[...lgRoster()].sort((a,b)=>lgVal(b)-lgVal(a)||a.n.localeCompare(b.n)).forEach((p,i)=>R[p.id]=i);return R}
 function lgRoomIdx(id){const R=lgRoomsSync();return R[id]??null}
-function lgFloors(){return lgLayout().fl.length}
+
 function lgRoomsSig(){const R=lgRoomsSync();return kpSig()+'|'+Object.entries(R).sort((a,b)=>a[1]-b[1]).map(([k])=>k.slice(0,6)).join(',')+'|'+(D.draft?Object.keys(D.draft).length:0)}
 function lgRoomBox(i){const L=lgLayout().rooms;return L[Math.min(i,L.length-1)]}
 function lgRoomXY(i,sleep){const b=lgRoomBox(i);return sleep?[b.x+18.1,b.yb-14.1]:[b.x+b.w*.52,b.yb-11.6]}// asleep: head on his pillow, blanket over the bed; awake: standing on his floor by the desk
 function LG_YB(){return [25+.88*(lgLayout().top-185),330]}// lodge world bounds in scene coords: flag top … bottom of the gear room
 function lgRoomsFrame(){const top=25+.88*(lgLayout().top-46),bot=25+.88*(LG_TB+8),h=bot-top,w=Math.max(h*4/3,240);return [200-w/2,top,w,w*.75]}
-function lgFotwCount(id){try{return (GL?fotwList():[]).filter(x=>x.p.id===id).length}catch(e){return 0}}
+
 function lgKept(p){return !!D.draft?.[p.id]?.k&&status(p)==='mine'}
 function lgTower(C,dim){const R=lgRoomsSync(),LY=lgLayout(),S=rbShade,top=LY.top,x0=LG_TX,x1=LG_TX+LG_TW,night=C.k==='night'||C.k==='dusk',g=RB.wx?.g||0,lit=night||RB.bed;
  // The Frog Keep (Dec 21, Nolan dropped the tree: "just go castle… really good looking and cozy"). Was: a great tree-castle (Dec 21, Nolan: "Hogwarts… cozy, lived in, magic… a massive tree house castle"): an ancient tree grows up both sides of the keep (bark columns with roots spilling over the Great Hall roof), branches reach out with lanterns, a rope swing and a lookout platform, its canopy crowns the spires. Stone keep with carved wood floors, a tall slate spire + two small spires, a stained-glass rose window, treehouse turrets with pennants on the trunk tops.
  const stone=(x,y,w,h)=>{let o='';for(let r=0;r*7<h;r++)for(let c=-1;c*14<w;c++){const xx=x+c*14+(r%2?7:0);if(xx>x+w-2||xx+13<x)continue;const l=Math.max(x,xx),rr=Math.min(x+w,xx+13);o+=`<rect x="${l}" y="${y+r*7}" width="${rr-l}" height="${Math.min(6.4,h-r*7)}" rx="1" fill="${['#8b8478','#7f786d','#948d81','#867f74'][(r*3+c+9)%4]}"/>`}return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#5f594f"/>${o}`};
- const bk=['#5b3b25','#6b4630','#4c311f'],lf=night?['#2d4a3a','#365a45','#25402f']:[S(C.tr||'#3f7d4a',-.05),S(C.tr||'#3f7d4a',.12),S(C.tr||'#3f7d4a',-.2)];
+ const lf=night?['#2d4a3a','#365a45','#25402f']:[S(C.tr||'#3f7d4a',-.05),S(C.tr||'#3f7d4a',.12),S(C.tr||'#3f7d4a',-.2)];
  const snowCap=(cx,cy,r)=>g?`<path d="M${cx-r*.9} ${cy-r*.35} Q${cx} ${cy-r*1.15} ${cx+r*.9} ${cy-r*.35} Q${cx} ${cy-r*.7} ${cx-r*.9} ${cy-r*.35}Z" fill="#f4f8fa" opacity="${g>=2?.92:.6}"/>`:'';
  const clump=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${lf[0]}"/><circle cx="${cx-r*.55}" cy="${cy+r*.2}" r="${r*.7}" fill="${lf[2]}"/><circle cx="${cx+r*.45}" cy="${cy-r*.25}" r="${r*.62}" fill="${lf[1]}"/>${snowCap(cx,cy,r)}`;
  const H=-26-(top-40);// trunk height from above the roof crown to the Great Hall roof
- const bark=(xa,xb,ya,yb,flip)=>{const w=xb-xa;let o=`<path d="M${xa} ${yb} C${xa-8*flip} ${yb-40} ${xa+3} ${(ya+yb)/2} ${xa+2} ${ya} L${xb-2} ${ya} C${xb-3} ${(ya+yb)/2} ${xb+6*flip} ${yb-40} ${xb} ${yb}Z" fill="${bk[1]}"/>`;
-  for(let i=0;i<5;i++){const xx=xa+4+i*(w-8)/4;o+=`<path d="M${xx.toFixed(1)} ${ya+4} C${(xx+2).toFixed(1)} ${ya+(yb-ya)*.3} ${(xx-2).toFixed(1)} ${ya+(yb-ya)*.65} ${(xx+1).toFixed(1)} ${yb-6}" stroke="${bk[i%2?0:2]}" stroke-width="${i%2?1.1:.7}" fill="none" opacity=".8"/>`}
-  for(let k=0;k<4;k++){const ky=ya+(yb-ya)*(.18+k*.22),kx=xa+w*(k%2?.66:.34);o+=`<ellipse cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" rx="2.4" ry="3.4" fill="${bk[2]}"/><ellipse cx="${kx.toFixed(1)}" cy="${(ky+.6).toFixed(1)}" rx="1.1" ry="1.8" fill="#2f1e12"/>`}
-  o+=`<path d="M${xa+1} ${ya+(yb-ya)*.4} q${w*.3} -6 ${w*.55} 2" stroke="#5f7d3f" stroke-width="2.2" fill="none" opacity=".55" stroke-linecap="round"/>`;return o};
+ 
  const lx0=x0-30,lx1=x0-4,rx0=x1+4,rx1=x1+30,ty=top-46;
- const roots=[[lx0+2,-28,-16,24],[lx0+12,-28,-4,22],[lx1-3,-28,8,18],[rx0+3,-28,-8,18],[rx1-12,-28,4,22],[rx1-2,-28,16,24]].map(([x,y,dx,dy])=>`<path d="M${x-3} ${y} C${x-2} ${y+dy*.5} ${x+dx*.6} ${y+dy*.7} ${x+dx} ${y+dy}" stroke="${bk[0]}" stroke-width="4.4" fill="none" stroke-linecap="round"/><path d="M${x-3} ${y} C${x-2} ${y+dy*.5} ${x+dx*.6} ${y+dy*.7} ${x+dx} ${y+dy}" stroke="${bk[1]}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>`).join('');
+ 
  // branches: [side, height fraction, length]
- const brs=[[-1,.22,58],[1,.3,64],[-1,.58,50],[1,.66,46],[-1,.86,40],[1,.9,52]].map(([s,f,L],k)=>{const yy=-26-H*f,xa=s<0?lx0+4:rx1-4,xe=xa+s*L,ym=yy-10;
-   const lan=`<path d="M${(xa+s*L*.62).toFixed(1)} ${(yy-6).toFixed(1)} v7" stroke="#2b2b2b" stroke-width=".5"/><g transform="translate(${(xa+s*L*.62).toFixed(1)},${(yy+3).toFixed(1)})">${lit?'<circle r="8" fill="url(#lgLamp)"/>':''}<rect x="-2" y="-2" width="4" height="5" rx=".8" fill="#2b2b2b"/><rect x="-1.3" y="-1.3" width="2.6" height="3.4" fill="${lit?'#ffd36b':'#e9e4d6'}"/><path d="M-2.4 -2 L0 -4 L2.4 -2Z" fill="#2b2b2b"/></g>`;
-   const swing=k===0?`<path d="M${xe+20} ${ym+3} V${ym+44} M${xe+30} ${ym+2} V${ym+44}" stroke="#c9b48a" stroke-width=".6"/><rect x="${xe+18}" y="${ym+44}" width="14" height="2.2" rx=".6" fill="#6b4630"/>`:'';
-   const deck=k===1?`<g transform="translate(${(xe-8).toFixed(1)},${(ym+2).toFixed(1)})"><rect x="-16" y="0" width="32" height="3" rx=".6" fill="#6b4630"/><path d="M-15 0 V-8 M15 0 V-8 M-15 -8 H15" stroke="#5a3a24" stroke-width="1"/>${Array.from({length:6},(_,j)=>`<path d="M${-12+j*5} 0 V-8" stroke="#5a3a24" stroke-width=".5"/>`).join('')}<g transform="translate(6,-4) rotate(-24)"><rect x="-1" y="-1.4" width="11" height="2.8" rx="1" fill="#c9a24a"/><rect x="9" y="-2" width="2.4" height="4" rx=".6" fill="#8a6a20"/></g><path d="M8 -2 l-3 3 M8 -2 l2 3" stroke="#3a2618" stroke-width=".6"/></g>`:'';
-   return `<path d="M${xa} ${yy+6} Q${xa+s*L*.5} ${ym+4} ${xe} ${ym} L${xe} ${ym-3} Q${xa+s*L*.45} ${ym-2} ${xa} ${yy-4}Z" fill="${bk[1]}"/><path d="M${xa+s*L*.4} ${ym+2} q${s*8} -10 ${s*16} -12" stroke="${bk[1]}" stroke-width="2" fill="none" stroke-linecap="round"/>${swing}${clump(xe,ym-8,15)}${clump(xe-s*16,ym-12,10)}${deck}${lan}`}).join('');
+ 
  const crown=[[200,top-104,54],[132,top-78,40],[268,top-78,40],[x0-6,top-40,30],[x1+6,top-40,30],[166,top-118,30],[236,top-118,30]].map(([cx,cy,r])=>clump(cx,cy,r)).join('');
  // treehouse turrets perched on the trunk tops
  const hut=(cx,flag)=>`<g><rect x="${cx-15}" y="${ty+6}" width="30" height="3" rx=".8" fill="#5a3a24"/><rect x="${cx-12}" y="${ty-18}" width="24" height="24" fill="#8a5e3c"/>${Array.from({length:4},(_,j)=>`<path d="M${cx-12} ${ty-13+j*5} H${cx+12}" stroke="#6e4a2e" stroke-width=".6"/>`).join('')}
@@ -2487,8 +2448,23 @@ function lgActSVG(p,act){const fr=rbFrogSVG(p,{k:'rest'}),lit=['night','dusk'].i
  else if(act==='game')front=`<g class="ka kagm"><path d="M-4.6 2.4 h9.2 q2 0 2 2 q0 2.4 -2 2 l-1.6 -1 h-6 l-1.6 1 q-2 .4 -2 -2 q0 -2 2 -2Z" fill="#2b2b2b"/><circle class="kab1" cx="3" cy="3.8" r=".55" fill="#5bd65b"/><circle class="kab2" cx="4.4" cy="4.8" r=".55" fill="#ff5b5b"/><path d="M-3.6 4.3 h2 M-2.6 3.3 v2" stroke="#aaa" stroke-width=".5"/></g>`;
  else if(act==='write')front=`<g transform="translate(10,2)"><rect x="-2" y="4" width="12" height="1.2" fill="#5a3a24"/><path d="M0 5.2 V8.6 M8 5.2 V8.6" stroke="#4a3020" stroke-width=".7"/><path d="M-.6 3.8 L7.6 3.8 L8.4 1.2 L.2 1.2Z" fill="#f1e3bf" stroke="#c9b58a" stroke-width=".25"/><path d="M1.4 2.2 h4 M1.2 3 h3" stroke="#6b5a3a" stroke-width=".25"/><g class="ka kaqu"><path d="M5.4 2.4 L9.4 -4.6 Q10.6 -3.2 9.8 -1.6Z" fill="#f4f1ea" stroke="#bdb5a6" stroke-width=".25"/></g><rect x="9" y="2.4" width="1.6" height="1.4" rx=".3" fill="#1d2b3a"/>${lit?'<g transform="translate(-2,0)"><circle cx="0" cy="-1" r="5" fill="url(#lgLamp)"/><rect x="-.6" y="0" width="1.2" height="3.6" fill="#f3ead2"/><path d="M0 -2 q.8 1 0 2 q-.8 -1 0 -2Z" fill="#ffb53a"/></g>':''}</g>`;
  return `<g class="lgact" data-act="${act}">${back}${fr}${front}</g>`}
+// ---------- Castle at dawn (Dec 21, Nolan picked it): the first time the Keep is on screen between 6 and 11 AM (once a day per phone, ui.dawn) the view pans to the player rooms, they start dark, lights come on room by room from the bottom floor up with a warm flash, and each player stretches as his light comes on; then everyone downstairs stretches and the view goes back to the room you had open. RB.dawnF=1 forces it for testing. Off with reduced motion.
+function lgDawnOK(){const d=new Date(),h=d.getHours();return !!RB.dawnF||(h>=6&&h<11&&ui.dawn!==ymd(d))}
+async function lgDawnCheck(){if(RB.view!=='lodge'||RB.dawnOn||RB.kpBusy||RB.off||document.hidden||RM||rbIsFull()||!$('v-trade')?.classList.contains('on')||!$('rbFrogs'))return;if(!lgDawnOK())return;
+ RB.dawnF=0;ui.dawn=ymd(new Date());try{localStorage.setItem(KEY,JSON.stringify(ui))}catch(e){}RB.dawnOn=1;try{await lgDawn0()}catch(x){console.error(x)}finally{RB.dawnOn=0;document.querySelectorAll('[id^="lgRL"],[id^="lgRG"]').forEach(e=>{e.style.transition='';e.style.opacity=''});$('lgDawnT')?.remove();RB.lgVBF=null;try{lgRoomApply(false);lgRoomsDyn()}catch(x){}}}
+async function lgDawn0(){const R=lgRoomsSync(),W=ms=>new Promise(r=>setTimeout(r,ms)),rooms=Object.entries(R).map(([id,i])=>({id,i,b:lgRoomBox(i)})).filter(r=>$('lgRL'+r.i)).sort((a,b)=>b.b.yb-a.b.yb||a.b.x-b.b.x);if(!rooms.length)return;
+ RB.lgVBF=lgRoomsFrame();lgRoomApply(false);
+ for(const r of rooms){const L=$('lgRL'+r.i),G=$('lgRG'+r.i);L.style.transition='';L.style.opacity='.62';if(G){G.style.transition='';G.style.opacity='0'}}
+ const top=lgLayout().top,fr=$('rbFrogs'),tint=document.createElementNS('http://www.w3.org/2000/svg','rect');tint.id='lgDawnT';for(const [k,v] of Object.entries({x:-40,y:top-220,width:480,height:460,fill:'#ffb46e','pointer-events':'none'}))tint.setAttribute(k,v);tint.style.opacity='.2';tint.style.transition='opacity 6s ease';fr.parentNode.insertBefore(tint,fr.nextSibling);
+ await W(700);requestAnimationFrame(()=>tint.style.opacity='0');
+ for(const r of rooms){if(!RB.dawnOn||RB.view!=='lodge')return;const L=$('lgRL'+r.i),G=$('lgRG'+r.i);if(!L)continue;L.style.transition='opacity .8s ease';L.style.opacity='0';
+  if(G){G.style.transition='opacity .25s';G.style.opacity='.85';setTimeout(()=>{G.style.transition='opacity 1.4s ease';G.style.opacity='0'},350)}
+  const F=RB.frogs[r.id],sl=RB.lgSlot?.[r.id]||'';if(F?.el&&!F.out&&/^r/.test(sl))setTimeout(()=>rbOneShot(F.el,'rbstx',1500),300);
+  await W(Math.max(160,2400/rooms.length))}
+ await W(900);const down=Object.values(RB.frogs).filter(F=>F.el&&!F.out&&F.k!=='hurt'&&!/^[rz]/.test(RB.lgSlot?.[F.id]||''));down.forEach((F,k)=>setTimeout(()=>rbOneShot(F.el,'rbstx',1500),k*180));
+ await W(2600)}
 function lgActTick(){if(RB.view!=='lodge'||document.hidden||RB.off||RM)return;const els=[...document.querySelectorAll('#rbFrogs .lgact:not(.go)')];for(let k=0;k<2&&els.length;k++){const e=els.splice(Math.floor(Math.random()*els.length),1)[0];e.classList.add('go');setTimeout(()=>e.classList.remove('go'),1800)}}
-setInterval(()=>{try{lgActTick()}catch(x){}},2300);
+setInterval(()=>{try{lgActTick()}catch(x){}try{lgDawnCheck()}catch(x){}},2300);
 // ---------- Room quirks (Dec 21, Nolan: "a lot of the players rooms look the same… any real world quirks about each player we can bring into their rooms?") ----------
 // Every item comes from his real data, nothing invented: birth country flag + hometown (players[].bio from the NHL player page, update_stats.py), draft pick (nd), NHL career milestones (bio totals), EDGE tracking (top speed, hardest shot, distance skated, high-danger shots), this season's style ranked against every skater with 10+ GP (goals, assists, hits, blocks, PIM, shots per game), hat tricks, PP1, rookie card, age. kqList(p) scores them and the room shows the most distinctive ones on its walls (2 in a normal room, 3 in a suite, 4 in the penthouse); the room sheet lists them with the numbers behind them.
 const KQ_CN={CAN:'Canada',USA:'United States',SWE:'Sweden',FIN:'Finland',RUS:'Russia',CZE:'Czechia',SVK:'Slovakia',SUI:'Switzerland',CHE:'Switzerland',GER:'Germany',DEU:'Germany',DEN:'Denmark',DNK:'Denmark',NOR:'Norway',LAT:'Latvia',LVA:'Latvia',AUT:'Austria',FRA:'France',SVN:'Slovenia',KAZ:'Kazakhstan',BLR:'Belarus',UKR:'Ukraine',GBR:'Great Britain',AUS:'Australia',NLD:'Netherlands',ITA:'Italy',POL:'Poland',JPN:'Japan',KOR:'South Korea',BRA:'Brazil',HUN:'Hungary',EST:'Estonia',LTU:'Lithuania',SRB:'Serbia',HRV:'Croatia',NGA:'Nigeria',JAM:'Jamaica',HTI:'Haiti',CHN:'China',VEN:'Venezuela',KEN:'Kenya'};
@@ -2599,7 +2575,7 @@ function lgRoomCell(p,i,C){const b=lgRoomBox(i),x=b.x,y=b.yt+6.4,w=b.w,h=b.yb-y,
   ${mv}
   <rect id="lgRL${i}" x="${x}" y="${y}" width="${w}" height="${h}" fill="#0b1530" opacity="0" pointer-events="none"/><ellipse id="lgRG${i}" cx="${x+w/2}" cy="${y+h/2+4}" rx="${w/2}" ry="${h/2.4}" fill="url(#lgLamp)" opacity="0" pointer-events="none"/><g id="lgRT${i}"></g></g>`}
 // lights + "where is he" tag on each room, updated on every render without rebuilding the scene
-function lgRoomsDyn(){const R=lgRoomsSync(),lit=['night','dusk'].includes(rbSky().k)||RB.bed;for(const [id,i] of Object.entries(R)){const F=RB.frogs[id],p=byId[id],L=$('lgRL'+i),G=$('lgRG'+i),T=$('lgRT'+i);if(!L||!p)continue;
+function lgRoomsDyn(){if(RB.dawnOn)return;const R=lgRoomsSync(),lit=['night','dusk'].includes(rbSky().k)||RB.bed;for(const [id,i] of Object.entries(R)){const F=RB.frogs[id],p=byId[id],L=$('lgRL'+i),G=$('lgRG'+i),T=$('lgRT'+i);if(!L||!p)continue;
   const s=RB.lgSlot?.[id]||'',home=!F?.out&&/^[rz]/.test(s)&&F?.el,b=lgRoomBox(i);L.setAttribute('opacity',home?(RB.bed?.3:0):(lit?.5:.22));G.setAttribute('opacity',home&&lit&&!RB.bed?.9:0);
   const where='';
   T.innerHTML=where?`<rect x="${b.x+b.w/2-where.length*1.1-3}" y="${b.yt+30}" width="${where.length*2.2+6}" height="5" rx="2.5" fill="${F?.out?'#b3122e':'#2a1d14'}" opacity=".9"/><text x="${b.x+b.w/2}" y="${b.yt+33.6}" text-anchor="middle" style="font:800 2.8px -apple-system,sans-serif;letter-spacing:.3px" fill="#fff">${where}</text>`:''}}
@@ -2684,8 +2660,8 @@ function lgCandles(lit){return [[156,32],[170,46],[188,28],[206,42],[222,30],[24
 function lgScene(C,dim){const night=C.k==='night',dusk=C.k==='dusk',xm=rbXmas(),S=rbShade,grey=['rain','storm','snow','fog'].includes(RB.wx?.k),snowy=(RB.wx?.g||0)>0||RB.wx?.k==='snow';
  const planks=(x0,x1,y0,y1,c)=>Array.from({length:Math.ceil((y1-y0)/11)},(_,i)=>`<path d="M${x0} ${y0+i*11} H${x1}" stroke="${c}" stroke-width=".6"/>`).join('');
  const stars=night?Array.from({length:14},(_,i)=>`<circle cx="${152+((i*37)%98)}" cy="${30+((i*23)%34)}" r="${i%3?.5:.8}" fill="#fff" opacity=".8"/>`).join(''):'';
- const lights=Array.from({length:12},(_,i)=>{const x=156+i*8.2,y=78+Math.sin(i/1.9)*1.6;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".9" fill="${['#ffd36b','#ff6b6b','#7fd1ff','#9ff28a'][i%4]}"/>`}).join('');
- const bunk=cx=>`<g><rect x="${cx-19}" y="52" width="2.4" height="110" fill="#5a3a24"/><rect x="${cx+16.6}" y="52" width="2.4" height="110" fill="#5a3a24"/>${[74,114,154].map(y=>`<rect x="${cx-18}" y="${y-2}" width="36" height="6" rx="1.6" fill="#ebe4d4"/><rect x="${cx-19}" y="${y+4}" width="38" height="3" fill="#6b4630"/>`).join('')}<path d="M${cx+13} 60 V160 M${cx+17} 60 V160" stroke="#7a5236" stroke-width=".8"/>${[70,84,98,112,126,140].map(y=>`<path d="M${cx+13} ${y} H${cx+17}" stroke="#7a5236" stroke-width=".8"/>`).join('')}</g>`;
+ 
+ 
  const win=`<g><rect x="148" y="24" width="106" height="82" rx="3" fill="#3a2618"/><clipPath id="lgWC"><rect x="151" y="27" width="100" height="76"/></clipPath><g clip-path="url(#lgWC)">
   ${lgPondView(C)}
   ${RB.wx?.k==='snow'?Array.from({length:18},(_,i)=>`<circle cx="${153+((i*29)%96)}" cy="${29+((i*17)%70)}" r=".7" fill="#fff" opacity=".85"/>`).join(''):''}</g>
@@ -2709,8 +2685,8 @@ function lgScene(C,dim){const night=C.k==='night',dusk=C.k==='dusk',xm=rbXmas(),
  const tree=xm?`<g transform="translate(96,198)"><path d="M0 -26 L9 -8 L5 -8 L11 4 L-11 4 L-5 -8 L-9 -8Z" fill="#2f7d3d"/><rect x="-1.6" y="4" width="3.2" height="4" fill="#6b4630"/>${[[-4,-6,'#ff6b6b'],[4,-2,'#ffd36b'],[-6,1,'#7fd1ff'],[1,-14,'#ff6b6b'],[5,2,'#9ff28a']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="1" fill="${c}"/>`).join('')}<path d="M0 -29 l1 2 l2 0 l-1.6 1.4 l.6 2 l-2 -1.2 l-2 1.2 l.6 -2 l-1.6 -1.4 l2 0Z" fill="#ffd36b"/><rect x="5" y="4" width="6" height="5" fill="#c0392b"/><rect x="-11" y="4.6" width="5" height="4.4" fill="#3f6fb0"/></g>`:'';
  const rug=`<ellipse cx="200" cy="212" rx="40" ry="9" fill="#8f3b2e"/><ellipse cx="200" cy="212" rx="32" ry="6.4" fill="#a8503c"/><ellipse cx="200" cy="212" rx="22" ry="4" fill="none" stroke="#d9a35a" stroke-width=".6"/>`;
  const table=`<g><ellipse cx="126" cy="203" rx="15" ry="4.6" fill="#6b4630"/><ellipse cx="126" cy="202" rx="15" ry="4.2" fill="#2f6b3f"/><rect x="124.6" y="206" width="2.8" height="7" fill="#5a3a24"/><rect x="119" y="200.6" width="3" height="2" rx=".4" fill="#fff"/><rect x="129" y="201" width="3" height="2" rx=".4" fill="#fff"/><circle cx="126" cy="201.6" r="1.2" fill="#c0392b"/></g>`;
- const bunks=`<g><rect x="270" y="18" width="126" height="142" fill="#5f4a3e"/>${planks(270,396,22,160,'#54403a')}<rect x="300" y="26" width="18" height="16" rx="2" fill="${C.s1}" stroke="#3a2618" stroke-width="2"/><circle cx="312" cy="31" r="2.4" fill="${C.sun}" opacity=".8"/>${bunk(285)}${bunk(325)}${bunk(365)}</g>`;
- const bags=[292,332,372].map(x=>`<rect x="${x-17}" y="203" width="34" height="7" rx="3" fill="#3d4f3a" opacity=".55"/>`).join('');
+ 
+ 
  const glow=`<ellipse cx="120" cy="170" rx="${dim?60:48}" ry="${dim?34:26}" fill="url(#lgFire)" opacity="${dim?.9:.6}"/>`;
  const lamp=`<g><path d="M246 18 V36" stroke="#3a2618" stroke-width=".6"/><path d="M240 36 h12 l-3 -5 h-6Z" fill="#d4a943"/><ellipse cx="246" cy="44" rx="${night||dusk||dim?26:0}" ry="${night||dusk||dim?14:0}" fill="url(#lgLamp)"/></g>`;
  return `<defs><radialGradient id="rbFrogG" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#86d873"/><stop offset=".55" stop-color="#5bb54c"/><stop offset="1" stop-color="#3f8f3a"/></radialGradient><radialGradient id="rbGlow"><stop offset="0" stop-color="#ffe27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient>
@@ -2726,7 +2702,7 @@ function lgScene(C,dim){const night=C.k==='night',dusk=C.k==='dusk',xm=rbXmas(),
  <rect id="lgDim" x="0" y="16" width="400" height="210" fill="#0b1530" opacity="${dim?.4:0}" pointer-events="none"/>${glow}
  <g id="lgCD"></g><g id="rbFrogs"></g><g id="lgFg">${table}${lgDeskSVG()}</g><g id="rbFx2"></g></g>`}
 function rbLodge(C,W,ice){const dim=rbBedtime(),key='lodge|'+(RB.ice||'')+'|'+C.k+'|'+(rbXmas()?1:0)+'|'+(W?.k||'')+'|'+(W?.g||0)+'|'+(dim?1:0)+'|'+lgRoomsSig()+'|'+ymd(new Date());
- if(RB.built!==key||!$('rbFrogs')){const keepFull=rbIsFull();$('rb').innerHTML=`<div class="rbtop"><button id="rbX" aria-label="Close">✕</button><button class="rbsbp" data-rbx="score" id="rbSB" aria-label="Matchup"></button><span class="rbtr"><button id="rbSnd" aria-label="Sound">${ui.rbMute?'🔇':'🔊'}</button><button id="rbInfo" aria-label="Guide">i</button></span></div><div class="rbsc"><button class="lgsw lgback${RB.ice==='game'||RB.ice==='pre'?' lglive':''}" data-rbv="1">‹ ${RB.ice==='game'?'Game on · back to the rink':RB.ice==='pre'?'Warm-ups · back to the rink':'Back to the rink'}</button><svg class="rbbg" viewBox="0 0 400 225" aria-hidden="true"></svg><svg viewBox="0 0 400 225" class="rbsvg" role="img" aria-label="The Frog Keep">${lgScene(C,dim)}</svg><div class="rbtk" id="rbTk" aria-live="polite"></div><div class="rbzh">Pinch or double-tap to zoom in · drag to look around</div></div><div class="lgrm" role="tablist" aria-label="Keep rooms">${LG_ROOMS.map(r=>`<button data-lgr="${r[0]}" role="tab">${r[1]}</button>`).join('')}</div><div id="rbCam"><button data-rbv="1">‹ Rink</button><button data-cam="all">Whole keep</button><button data-cam="lrec">Recovery</button><button data-cam="lmain">Great room</button><button data-cam="lbunk">Locker room</button><button data-cam="lrooms">Player rooms</button><button data-cam="loff">GM office</button></div><div class="rbfx" id="rbFx"></div>`;
+ if(RB.built!==key||!$('rbFrogs')){$('rb').innerHTML=`<div class="rbtop"><button id="rbX" aria-label="Close">✕</button><button class="rbsbp" data-rbx="score" id="rbSB" aria-label="Matchup"></button><span class="rbtr"><button id="rbSnd" aria-label="Sound">${ui.rbMute?'🔇':'🔊'}</button><button id="rbInfo" aria-label="Guide">i</button></span></div><div class="rbsc"><button class="lgsw lgback${RB.ice==='game'||RB.ice==='pre'?' lglive':''}" data-rbv="1">‹ ${RB.ice==='game'?'Game on · back to the rink':RB.ice==='pre'?'Warm-ups · back to the rink':'Back to the rink'}</button><svg class="rbbg" viewBox="0 0 400 225" aria-hidden="true"></svg><svg viewBox="0 0 400 225" class="rbsvg" role="img" aria-label="The Frog Keep">${lgScene(C,dim)}</svg><div class="rbtk" id="rbTk" aria-live="polite"></div><div class="rbzh">Pinch or double-tap to zoom in · drag to look around</div></div><div class="lgrm" role="tablist" aria-label="Keep rooms">${LG_ROOMS.map(r=>`<button data-lgr="${r[0]}" role="tab">${r[1]}</button>`).join('')}</div><div id="rbCam"><button data-rbv="1">‹ Rink</button><button data-cam="all">Whole keep</button><button data-cam="lrec">Recovery</button><button data-cam="lmain">Great room</button><button data-cam="lbunk">Locker room</button><button data-cam="lrooms">Player rooms</button><button data-cam="loff">GM office</button></div><div class="rbfx" id="rbFx"></div>`;
   RB.built=key;RB.lgVB=null;setTimeout(()=>lgRoomApply(true),0);RB.init=0;RB.okey='';RB.ofr={};for(const id in RB.frogs){const F=RB.frogs[id];F.el=null;F.home=0;F.busy=0;F.act=0}if(RB.gm)RB.gm.el=null;setTimeout(rbCamApply,0)}
  RB.bed=dim;const mine=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg),L=$('rbFrogs'),now=new Set(mine.map(p=>p.id));
  const live=!!ROSTER_TS,prev=live?(ui.rbIds||null):null,names=ui.rbNames||{},added=prev?mine.filter(p=>!prev.includes(p.id)):[],gone=prev?prev.filter(id=>!now.has(id)):[];
@@ -2748,7 +2724,7 @@ function rbLodge(C,W,ice){const dim=rbBedtime(),key='lodge|'+(RB.ice||'')+'|'+C.
  const rk=$('lgRink');if(rk)rk.innerHTML=out.slice(0,10).map((p,i)=>{const c=(TC[p.t]||['#2b3a47'])[0],a=i/Math.max(1,out.length)*Math.PI*2;return `<circle cx="${(232+Math.cos(a)*44).toFixed(1)}" cy="${(178+Math.sin(a)*16).toFixed(1)}" r="3.6" fill="${c}" stroke="#fff" stroke-width="1"/>`}).join('');
  const nRd=mine.filter(p=>RB.frogs[p.id]?.cat==='ready').length,nRm=mine.filter(p=>/^r/.test(RB.lgSlot?.[p.id]||'')&&RB.frogs[p.id]?.cat==='awake').length;
  $('rbC').textContent=`The Keep${nAw-nRd-nRm>0?` · ${pl(nAw-nRd-nRm,'Frog')} in the great room`:''}${nRd?` · ${nRd} getting ready`:''}${nRm?` · ${nRm} in their rooms`:''}${nSl?` · ${nSl} asleep`:''}${nHu?` · ${nHu} in recovery`:''}${nOut?` · ${nOut} on the pond`:''}`;try{lgRoomsDyn()}catch(x){console.error(x)}try{lgCountdown()}catch(x){console.error(x)}setTimeout(()=>{try{lgGuards();kpSparkles();kpEvictCheck()}catch(x){console.error(x)}},900);
- RB.init=1;try{rbGMEnsure();lgBoardFill()}catch(x){console.error(x)}try{lgTvStart()}catch(x){console.error(x)}rbSort();rbStart();if(!RB.lgW)RB.lgW=setInterval(lgWander,9000)}
+ RB.init=1;try{rbGMEnsure()}catch(x){console.error(x)}try{lgTvStart()}catch(x){console.error(x)}rbSort();rbStart();if(!RB.lgW)RB.lgW=setInterval(lgWander,9000);setTimeout(()=>{try{lgDawnCheck()}catch(x){}},1300)}
 // now and then one awake frog gets up and moves to another free spot in the main room
 function lgWander(){try{if(RB.view!=='lodge'||document.hidden||RB.off||$('rb')?.hidden||!($('v-trade')?.classList.contains('on')||rbIsFull()))return;if(Math.random()<.35)return;
  const S=RB.lgSlot||{},used=new Set(Object.entries(S).filter(([k])=>RB.frogs[k]?.el&&!RB.frogs[k].out).map(([,v])=>v)),free=LG_AWAKE.map((_,i)=>'a'+i).filter(k=>!used.has(k));if(!free.length)return;
@@ -2772,9 +2748,6 @@ function lgDeskSVG(){return `<g id="lgDesk"><rect x="199" y="6.4" width="44" hei
  <g><rect x="240.2" y="5" width="3.6" height="1.4" rx=".4" fill="#c9a24a"/><path d="M242 5 V1.2" stroke="#c9a24a" stroke-width=".5"/><path d="M238.4 1.4 Q242 -1.4 245.6 1.4 Z" fill="#1f6b3e" stroke="#0f3d22" stroke-width=".3"/><path d="M239 1.4 H245" stroke="#fff3c4" stroke-width=".35" opacity=".8"/></g>
  <rect x="235" y="4" width="2.6" height="2.6" rx=".5" fill="#f4f1ea"/><path d="M235.8 3.4 q.5 -1 0 -2 M237 3.4 q.5 -1 0 -2" stroke="#d8d8d8" stroke-width=".35" fill="none" opacity=".8"/></g>`}
 var AUDIT=null,AUDIT_T=0;function auditLoad(cb){if(AUDIT&&Date.now()-AUDIT_T<30*60e3)return cb&&cb(AUDIT);fetch('audit.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(a=>{if(a){AUDIT=a;AUDIT_T=Date.now()}cb&&cb(AUDIT)}).catch(()=>cb&&cb(null))}
-function lgBoardFill(){return;const b=$('lgBoard');if(!b)return;if(!AUDIT&&!lgBoardFill.asked){lgBoardFill.asked=1;auditLoad(a=>{if(a)lgBoardFill()})}let m=[];try{m=frogsOK()?agmMemo().slice(0,3):[]}catch(e){}
- let cards=(m.length?m.map(x=>x.h):['Lines check','Goalie starts','Waiver watch']).map(t=>String(t).replace(/<[^>]+>/g,''));if(AUDIT)cards=[...cards.slice(0,2),`App ${AUDIT.score}/100`];
- b.innerHTML=cards.map((t,i)=>{const x=153+i*8.6,y=-4+(i%2)*6;const s=t.length>11?t.slice(0,10)+'…':t;return `<g><rect x="${x}" y="${y}" width="7.6" height="6" rx=".4" fill="${['#f4f1ea','#fff3b0','#d9f0ff'][i]}" transform="rotate(${[-4,3,-2][i]} ${x+3.8} ${y+3})"/><circle cx="${x+3.8}" cy="${y+.6}" r=".55" fill="#c0392b"/><title>${esc(t)}</title><text x="${x+3.8}" y="${y+3.8}" text-anchor="middle" style="font:700 1.2px -apple-system,sans-serif" fill="#2b3a47">${esc(s)}</text></g>`}).join('')+`<path d="M157 -3 L165 3 L174 -2" stroke="#c0392b" stroke-width=".3" fill="none"/>`}
 function lgPadLine(){const p=$('lgPad');if(!p)return;if(p.children.length>=5)p.innerHTML='';const i=p.children.length,w=3+Math.random()*3.6,l=document.createElementNS('http://www.w3.org/2000/svg','path');l.setAttribute('d',`M213.4 ${5+i*.42} h${(w*.85).toFixed(1)}`);l.setAttribute('stroke','#2b3a47');l.setAttribute('stroke-width','.22');l.setAttribute('class','lgink');p.appendChild(l)}
 // one office beat: write a note, step over to the corkboard, or share what he's working on (from the real memo)
 function lgScreen(){const sc=$('lgScr');if(!sc)return;let x=202.6,y=4.6,d=`M${x} ${y}`;for(let i=0;i<5;i++){x+=1.6+Math.random()*.6;y=Math.max(.8,Math.min(5.6,y+(Math.random()*3.6-2.2)));d+=` L${x.toFixed(1)} ${y.toFixed(1)}`}sc.setAttribute('d',d)}
@@ -2845,7 +2818,7 @@ function rbOSpots(n){const out=[],r1=Math.ceil(n/2);for(let i=0;i<n;i++){const r
 function rbVs(p){const g=gnGameOf(p.t);if(g){const home=g.h.ab===p.t;return {g,vs:`${home?'vs':'@'} ${home?g.a.ab:g.h.ab}`}}return {g:null,vs:''}}
 // each league team gets its own critter across the bridge (by name; made-up pick for names with no obvious animal)
 const RBM_KEY=[[/imperial|knight|king|royal/i,'knight'],[/puck/i,'puck'],[/whoop|crane/i,'crane'],[/seal/i,'seal'],[/yeti|sasquatch|bigfoot/i,'yeti'],[/miracle|eagle|usa|america/i,'eagle'],[/star/i,'star'],[/chomp|gator|croc/i,'gator'],[/aero|rocket|jet|space|astro/i,'rocket'],[/bucket/i,'bucket'],[/owl/i,'owl'],[/bear/i,'bear']];
-const RBM_N={knight:'knights',puck:'pucks',crane:'cranes',seal:'seals',yeti:'yetis',eagle:'eagles',star:'stars',gator:'gators',rocket:'rockets',bucket:'buckets',owl:'owls',bear:'bears'};
+
 const rbMascot=n=>{for(const [r,k] of RBM_KEY)if(r.test(n||''))return k;return ['owl','bear'][tHue(n)%2]};
 const rbEye=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r||1.7}" fill="#fff"/><circle cx="${x-.3}" cy="${y+.1}" r="${(r||1.7)*.55}" fill="#1b1b1b"/>`;
 const RBM={
@@ -3116,15 +3089,7 @@ function fotwList(){if(!GL||!D.season?.w1)return [];const k=(GL.ts||'')+'|'+myTe
   for(const p of fr){let s=0,g=0;for(const r of glRows(p)||[])if(r[0]>=mon&&r[0]<=sun&&frogOwned(p.id,r[0])){s+=glPts(p,r);g++}if(g&&(!best||s>best.s))best={p,s,g}}
   if(best)out.push({mon,sun,...best,wk:weekNum(mon)});mon=add(mon,7)}
  fotwList.k=k;fotwList.v=out;return out}
-function lgFotwFill(){if(!GL){loadGL().then(()=>{if(GL)try{lgFotwFill();lgTvPages(1)}catch(e){}});return}const L=fotwList(),w=L[L.length-1],n=$('lgFotwN'),p=$('lgFotwP');if(!n)return;
- if(!w){n.textContent='Coming soon';if(p)p.textContent='';return}n.textContent=`#${w.p.no||''} ${w.p.n.split(' ').slice(-1)[0]}`.trim();if(p)p.textContent=`${f1(w.s)} pts · week of ${gld(w.mon)}`}
-function fotwSheet(){const go=()=>{const L=fotwList().slice().reverse(),w=L[0],cnt={};for(const x of L)cnt[x.p.id]=(cnt[x.p.id]||0)+1;
-  openSheet(`<div class="sht"><span>The Keep · trophy wall</span></div><h2 class="shh2">🏆 Frog of the Week</h2><p class="mute" style="margin:-4px 0 8px;font-size:13px">The Frog with the most fantasy points each Monday–Sunday week while on your roster (bench games count). A new name goes on the plaque every Monday.</p>
-  ${w?`<div class="panel fotwh"><div class="fotwc">🏆</div><div><small class="mute">Last week · ${gld(w.mon)}–${gld(w.sun)}</small><h3 style="margin:2px 0"><a data-pid="${esc(w.p.id)}">${esc(w.p.n)}</a></h3><p class="mute" style="margin:0">${esc(w.p.t)} · ${esc(w.p.pos)} · <b>${f1(w.s)} pts</b> in ${pl(w.g,'game')}${cnt[w.p.id]>1?` · ${cnt[w.p.id]}× winner`:''}</p></div></div>`:''}
-  <div class="panel" style="padding:4px 0">${L.length?L.map(x=>`<button class="row sdr" data-pid="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span>${cnt[x.p.id]>1?` <span class="mute">×${cnt[x.p.id]}</span>`:''}</span><span class="meta">Week ${x.wk||''} · ${gld(x.mon)}–${gld(x.sun)} · ${pl(x.g,'game')}</span></span><span class="val"><b>${f1(x.s)}</b><small class="mute">pts</small></span></button>`).join(''):'<p class="mute" style="margin:10px 14px">No finished weeks in the game logs yet.</p>'}</div>`)};
- if(GL)go();else loadGL().then(go)}
-// Lodge TV: live Frogs points during games, otherwise last game night's recap, then the Frog of the Week; tap for the full recap
-// ---------- Lodge TV live broadcast (Dec 21, Nolan: "have the TV actually play NHL games"). Real video can't be shown (NHL rights / ESPN+), so during games the TV shows a live game cast built from ESPN's free play-by-play: score bug, period + clock, a mini rink with each shot/goal plotted where it happened (when ESPN gives coordinates) and the puck gliding to the latest play, and the latest play as a ticker. Channels = live games with Frogs in them (most Frogs first), then any live game; flips every 20 s. Tap → full Frogs TV sheet with the big rink, plays, your Frogs in that game and a link to watch the real game on ESPN. ----------
+// Keep TV live cast: ESPN game summaries cached per game id.
 const TVC={};// gid -> {ts, sum}
 function tvLive(){if(!GNSB||GNSB.d!==ymd(new Date()))return [];const mine=P.filter(p=>status(p)==='mine'&&!hurt(p));
  return GNSB.games.filter(g=>g.state==='in').map(g=>({g,n:mine.filter(p=>p.t===g.h.ab||p.t===g.a.ab).length})).sort((a,b)=>b.n-a.n)}
@@ -3198,7 +3163,7 @@ document.addEventListener('click',e=>{const box=e.target.closest('#rb,#rbS');if(
  const tb_=e.target.closest('#rbTilt');if(tb_){rbTiltToggle(tb_);return}
  const sn_=e.target.closest('#rbSnd');if(sn_){ui.rbMute=!ui.rbMute;save();sn_.textContent=ui.rbMute?'🔇':'🔊';if(!ui.rbMute)rbSfx('ribbit');return}
  const cm=e.target.closest('[data-cam]');if(cm){const k=cm.dataset.cam;if(k==='all')rbCamTo(200,RB.view==='lodge'?(LG_YB()[0]+LG_YB()[1])/2:112.5,rbCamLim().zf,800);else if(k==='lrooms')rbCamTo(200,lgRoomsFrame()[1]+lgRoomsFrame()[3]/2,rbCamLim().zf*1.25,800);else rbCamTo(...RB_CAM[k],800);return}
- const x=e.target.closest('[data-rbx]');if(x){const k=x.dataset.rbx;if(k==='full')rbFull(true);else if(k==='pier')rbPier();else if(k==='hut')rbHut();else if(k==='cabin')rbCabin();else if(k==='zam')rbCrewSetup(true);else if(k==='gm')openGMOffice();else if(k==='fotw')fotwSheet();else if(k==='room')lgRoomScene(x.dataset.rid);else if(k==='keep'){ui.lgRoom='rooms';try{localStorage.setItem(KEY,JSON.stringify(ui))}catch(e){}RB.viewF='lodge';RB.built='';renderRB()}else if(k==='ohut'){rbOppHut()}else if(k==='tv'){tvLive().length?tvSheet():lgRecap()}else openGN();return}
+ const x=e.target.closest('[data-rbx]');if(x){const k=x.dataset.rbx;if(k==='full')rbFull(true);else if(k==='pier')rbPier();else if(k==='hut')rbHut();else if(k==='cabin')rbCabin();else if(k==='zam')rbCrewSetup(true);else if(k==='gm')openGMOffice();else if(k==='room')lgRoomScene(x.dataset.rid);else if(k==='keep'){ui.lgRoom='rooms';try{localStorage.setItem(KEY,JSON.stringify(ui))}catch(e){}RB.viewF='lodge';RB.built='';renderRB()}else if(k==='ohut'){rbOppHut()}else if(k==='tv'){tvLive().length?tvSheet():lgRecap()}else openGN();return}
  const o=e.target.closest('[data-rbo]');if(o){const F=RB.ofr?.[o.dataset.rbo];if(!F)return;const p=F.it.p,{g,vs}=rbVs(p),{opp}=gnSides();F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop');
   const sub=F.it.k==='rest'?'No game today':F.it.k==='pre'?`${vs}${g?.t?' · '+new Date(g.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}`:F.it.k==='in'?`${vs} · ${g?.det||'live'}${F.it.pts!=null?' · '+f1(F.it.pts)+' pts':''}`:`${vs} · final${F.it.pts!=null?' · '+f1(F.it.pts)+' pts':''}`;
   rbBubble(F,`${p.n} (${rbAb(opp)})`,sub+' ›',true);rbFocus(F.x,F.y-8);return}
@@ -3262,7 +3227,7 @@ function seasonDetail(S,mine,key){const done=S.filter(s=>s.teams?.length);if(!do
  const chips=`<div class="chips" id="hyS" style="margin:0 0 10px">${done.map(x=>`<button data-v="${x.yr}" aria-pressed="${x.yr===yr}">${ys(x.yr)}</button>`).join('')}</div>`;
  const fin=[...s.teams].sort((a,b)=>(a.final||99)-(b.final||99)||b.w-a.w).map(t=>`<div class="lgr ${myT&&t.id===myT.id?'me':''}"><span class="tlg ph" style="--h:${tHue(t.name)}">${t.final===1?'🏆':t.final||'–'}</span><div class="who"><b>${esc(t.name)}</b><span>${esc((t.mgr||[]).join(' & '))} · ${t.w}–${t.l}${t.t?'–'+t.t:''} · ${Math.round(t.pf)} PF</span></div></div>`).join('');
  let dr='';const P_=(s.draft||[]).filter(p=>p[3]);
- if(P_.length){const withPts=P_.filter(p=>p[5]!=null),rk=[...withPts].sort((a,b)=>b[5]-a[5]),rankOf=p=>rk.indexOf(p)+1;
+ if(P_.length){const withPts=P_.filter(p=>p[5]!=null),rk=[...withPts].sort((a,b)=>b[5]-a[5]);
   const steals=withPts.filter(p=>p[0]>=6).sort((a,b)=>b[5]-a[5]).slice(0,5),busts=P_.filter(p=>p[0]<=3&&!p[4]).sort((a,b)=>(a[5]??-1)-(b[5]??-1)).slice(0,5);
   const pk=p=>`<div class="lgr"><span class="tlg ph" style="--h:${tHue(tn(p[2])?.name||'')}">R${p[0]}</span><div class="who"><b>${esc(p[3])}${p[4]?' <span class="mute">(keeper)</span>':''}</b><span>${esc(tn(p[2])?.name||'')} · pick ${p[1]}</span></div><div class="rt"><b>${p[5]!=null?Math.round(p[5]):'—'}</b><small>${p[5]!=null?'pts':'gone by year-end'}</small></div></div>`;
   dr=`${steals.length?`<h3 class="hh">Steals (round 6 or later)</h3>${steals.map(pk).join('')}`:''}${busts.length?`<h3 class="hh">Busts (rounds 1–3)</h3>${busts.map(pk).join('')}`:''}<h3 class="hh">Round 1</h3>${P_.filter(p=>p[0]===1).sort((a,b)=>a[1]-b[1]).map(pk).join('')}`}
@@ -3371,7 +3336,7 @@ function renderPuck(){
 }
 setInterval(()=>{if(D&&$('v-home').classList.contains('on')){renderPuck();try{renderSD()}catch(e){}}},60000);
 // ---------- Lineup check (Dec 21, Nolan picked it): before puck drop, flag benched players who play today and starters with no game or hurt; pair a sure swap when the slot obviously fits (G↔G, D↔D/UTIL, F↔F/UTIL). Needs today's real ESPN slots (MYSLOT) or a live Game Night snap; otherwise hidden. ----------
-const ESPN_TEAMURL='https://fantasy.espn.com/hockey/team?leagueId=1116025547';
+
 function lcIssues(){const mine=P.filter(p=>status(p)==='mine');if(!mine.length)return null;const all=mine.map(p=>({p,st:rbState(p),sl:lrSlot(p)}));if(!all.some(o=>o.sl!=null))return null;
  const ben=all.filter(o=>o.sl===7&&(o.st.k==='wait'||o.st.k==='gtd')).sort((a,b)=>(b.p.proj||0)-(a.p.proj||0)),dead=all.filter(o=>o.sl!=null&&o.sl!==7&&o.sl!==8&&(o.st.k==='rest'||o.st.k==='hurt'));
  const fits=(o,sl)=>o.p.pos==='G'?sl===5:o.p.pos==='D'?(sl===4||sl===6):(sl===3||sl===6),used=new Set(),pairs=[];
@@ -3513,7 +3478,7 @@ function keepCut(p){if(status(p)!=='mine'||!linked())return null;const T=ymd(new
  // when could he sit in an IR slot (no roster cost)? now if he's there, or when the next IR occupant comes back
  const onIR=isIR(p),irEligible=tag==='IR-eligible'||onIR,irMates=mineAll.filter(x=>isIR(x)&&x.id!==p.id),cap=Math.max(2,irMates.length+(onIR?1:0));
  const slotFree=onIR?T:irMates.length<cap?T:irMates.map(x=>injOf(x)?.ret).filter(Boolean).sort()[0]||null;
- const outUntil=ret||null,gAfter=ret?tGames(p.t,ret):0,deadEnd=ret?dayBefore(ret):null;
+ const gAfter=ret?tGames(p.t,ret):0,deadEnd=ret?dayBefore(ret):null;
  const deadFrom=T,deadTo=irEligible&&slotFree&&(!deadEnd||slotFree<=deadEnd)?dayBefore(slotFree):deadEnd;
  const gDead=deadTo&&deadTo>=deadFrom?tGames(fa.t,deadFrom,deadTo):0;
  const proj=p.proj,keep=keeperVal(p),keeperish=keep.sur>=.5,pw=protectedWhy(p),prot=pw&&!/round \d/i.test(pw)?pw:null,small=p.gp<15;
@@ -4038,7 +4003,7 @@ function teamEval(){
  const CN={g:'Goals',a:'Assists',pp:'Power-play points',sog:'Shots',hb:'Hits, blocks & PIM'},CL={g:'goals',a:'assists',pp:'power-play points',sog:'shots',hb:'hits, blocks & PIM'};
  const diffs=Object.keys(CN).map(k=>[k,(mc[k]-lc[k])*3.5]).sort((a,b)=>b[1]-a[1]);
  // schedule
- const gw=mine.filter(p=>p.pos!=='G').reduce((a,p)=>a+p.gw,0),avgGw=WK.has?Object.values(WK.cur).reduce((a,b)=>a+b,0)/Math.max(1,Object.keys(WK.cur).length):0;
+ const gw=mine.filter(p=>p.pos!=='G').reduce((a,p)=>a+p.gw,0);
  // flags
  const flags=[];
  for(const p of mine){const a=action(p);
@@ -4410,7 +4375,7 @@ function openWR(re){if(!frogsOK())return;$('shb').dataset.gn='';const now=Date.n
   ['📈','Stats bot','Projections, schedule, ESPN league, NHL EDGE',null,D.league_ts===ymd(new Date())?null:0,`${P.length} players · ${Object.keys(league?.teams||{}).length} teams · updated ${D.league_ts===ymd(new Date())?'today':D.league_ts?nice(D.league_ts):'—'}`,'twice a day'],
   ['🔴','Live scores',inG?'ESPN every 30 seconds while games are on':'Wakes up when games start',lv,inG?3:null,inG?`${ESPN_OK?'Reading ESPN directly':'Using the backup feed'}`:'Off until puck drop','every 30 s during games'],
   ['🧠','Research sweep (Claude, optional)','Old researched rumors and injury takes; bots cover the daily work now',AI_TS,60*24*60,`${Object.keys(D.pnotes||{}).length} player write-ups · ${(D.rumors||[]).length} rumors · ${Object.keys(D.injx||{}).length} injury takes`,'6:35 AM'],
-  ['📞','Assistant GM','Buy-lows, waiver moves, auto-scouting',null,ui.agmDay===ymd(new Date())?null:0,`${Object.values(A).filter(a=>a.by==='agm'&&!a.report).length} of its scouts out · auto-scouting ${ui.agmAuto===false?'off':'on'}${ui.agmDay===ymd(new Date())?' · ran today':''}`,'each morning'],
+  ['📞','Assistant GM','Buy-lows, waiver moves, tough calls',null,null,'Built live from today’s data','live'],
   ['🔭','Scouts & Radar',inG?'Sweeping the league and watching live box scores for scouted players':'Sweeping every player and writing field notes after every game',null,null,`${pl(act.length,'scout')} in the field`,inG?'every minute during games':'after every game']];
  const dot=(ts,mx)=>{if(mx==null)return 'on';const m=ageM(ts);return m==null?'off':m<=mx?'on':m<=mx*2?'late':'off'};
  // work log from the bots' real output
@@ -4703,7 +4668,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797885874';
+const BUILD='1797887095';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
