@@ -1473,7 +1473,8 @@ function dcData(){if(!frogsOK()||!linked()||!SDC)return null;const T=ymd(new Dat
  if(SDC.call==='Use it'&&t){why.push(SDC.why);why.push(`Best fit: ${t.p.n} (${t.p.t}, ${t.p.pos}), about ${f1(t.v)} pts in your open spots this week.`);if(SDC.posTxt)why.push(`${cap} you have open: ${SDC.posTxt}.`);if(gtd.length)why.push(`Game-time calls: ${gtd.map(q=>ln(q.p.n)).join(', ')}.`);return {k:'add',h:`Add a ${t.p.pos==='G'?'goalie':t.p.pos==='D'?'D':'forward'} ${SDC.cut?'before '+SDC.cut.replace(/ \(.*\)$/,''):SDC.dnD}`,sub:`${t.p.n} is the best fit`,why}}
  if(SDC.call==='Lean hold'){why.push(SDC.why);return {k:'hold',h:`Probably hold your adds ${SDC.dnD}`,why}}
  why.push(SDC.why);if(gtd.length)why.push(`Keep an eye on ${gtd.map(q=>ln(q.p.n)).join(', ')} (game-time calls).`);return {k:'none',h:gtd.length?`No adds needed · watch ${gtd.length} game-time call${gtd.length>1?'s':''}`:`No moves needed ${SDC.dnD}`,why}}
-function renderDC(){const S=$('dcS');if(!S)return;const d=dcData();if(!d){S.hidden=true;return}S.hidden=false;
+function renderDC(){const S=$('dcS');if(!S)return;S.hidden=true;return; // Dec 21: Nolan found it redundant with the Streamer desk; off
+const d=dcData();if(!d){S.hidden=true;return}S.hidden=false;
  const ic={fix:'⚠️',add:'➕',hold:'⏸️',none:'✅'}[d.k];
  $('dc').innerHTML=`<button class="dcb dc-${d.k}" id="dcT" aria-expanded="${DCOPEN}"><span class="dci">${ic}</span><span class="dct"><small>Today’s call</small><b>${esc(d.h)}</b>${d.sub?`<em>${esc(d.sub)}</em>`:''}</span><span class="dcc">${DCOPEN?'▴':'▾'}</span></button>${DCOPEN?`<div class="dcw"><ul>${d.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="link" id="dcGo">Open the Streamer desk ›</button></div>`:''}`}
 document.addEventListener('click',e=>{if(e.target.closest('#dcT')){DCOPEN=!DCOPEN;renderDC();return}if(e.target.closest('#dcGo')){FOLDOPEN.add('sdS');try{foldCheck()}catch(x){}$('sdS')?.scrollIntoView({behavior:'smooth',block:'start'})}});
@@ -4890,7 +4891,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797896485';
+const BUILD='1797896617';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
