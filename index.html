@@ -2505,8 +2505,8 @@ const kqTop=pc=>`top ${Math.max(1,Math.round((1-pc)*100))}%`;
 function kqList(p){if(!p)return [];const k=String(p.id)+(D.asof||'');kqList.c=kqList.c||{};if(kqList.c[k])return kqList.c[k];
  const L=[],b=p.bio||{},s=p.s||{},e=p.edge||{},G=p.pos==='G',add=(id,sc,txt,o={})=>L.push({id,sc,txt,...o});
  if(b.c&&kqFlag(b.c))add('flag',60,`${KQ_CN[b.c]||b.c} flag${b.city?` · born in ${b.city}${b.st?', '+b.st:''}`:''}`,{c:b.c});
- if(!G&&b.gp>=1000)add('gp',58,`Gold stick for ${b.gp.toLocaleString()} NHL games`,{t:'1000',gold:1});else if(!G&&b.gp>=500)add('gp',44,`Silver stick for ${b.gp} NHL games`,{t:String(Math.floor(b.gp/100)*100)});
- if(!G&&b.g>=300)add('car',52,`Framed puck from goal No. 300 (${b.g} career goals)`,{t:String(Math.floor(b.g/100)*100)+'G'});else if(!G&&b.pts>=500)add('car',46,`Framed ${Math.floor(b.pts/100)*100}-point puck (${b.pts} career points)`,{t:String(Math.floor(b.pts/100)*100)+'P'});
+ if(!G&&b.gp>=1000)add('gp',40,`Gold stick for ${b.gp.toLocaleString()} NHL games`,{t:'1000',gold:1});else if(!G&&b.gp>=500)add('gp',29,`Silver stick for ${b.gp} NHL games`,{t:String(Math.floor(b.gp/100)*100)});
+ if(!G&&b.g>=300)add('car',36,`Framed puck for his ${Math.floor(b.g/100)*100}th career goal (${b.g} so far)`,{t:String(Math.floor(b.g/100)*100)+'G'});else if(!G&&b.pts>=500)add('car',28,`Framed ${Math.floor(b.pts/100)*100}-point puck (${b.pts} career points)`,{t:String(Math.floor(b.pts/100)*100)+'P'});
  if(G){add('mask',22,'His spare goalie mask hangs on the wall');const gv=P.filter(q=>q.pos==='G'&&(q.gp||0)>=8&&q.svp).map(q=>q.svp).sort((a,b)=>a-b);if((p.gp||0)>=8&&p.svp&&gv.length){const pc=gv.filter(v=>v<p.svp).length/gv.length;if(pc>=.8)add('wall',30+pc*10,`Brick-wall poster: ${String(p.svp.toFixed(3)).replace(/^0/,'')} save percentage (${kqTop(pc)} of goalies)`,{t:String(p.svp.toFixed(3)).replace(/^0/,'')})}if((+p.s?.SO||0)>=3)add('so',34,`${p.s.SO} shutout pucks on the shelf this season`,{t:String(p.s.SO)})}
  if(G&&b.so>=20)add('car',50,`Framed shutout puck (${b.so} career shutouts)`,{t:b.so+' SO'});else if(G&&b.w>=150)add('car',44,`Framed puck for ${b.w} career wins`,{t:b.w+' W'});
  const nd=p.nd;if(Array.isArray(nd)&&nd[1]){if(nd[1]===1&&nd[2]<=5)add('draft',48,`Framed draft-day jersey: No. ${nd[2]} overall in ${nd[0]}`,{t:'#'+nd[2],gold:1});else if(nd[1]>=4)add('draft',40,`Draft card: round ${nd[1]}, pick ${nd[2]} (${nd[0]}). A late pick who made it`,{t:'RD '+nd[1]});else if(nd[1]===1)add('draft',14,`Draft card: 1st round, No. ${nd[2]} in ${nd[0]}`,{t:'#'+nd[2]})}
@@ -4616,7 +4616,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797884738';
+const BUILD='1797884860';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,ai,lb])=>{
