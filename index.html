@@ -885,7 +885,7 @@ function buyLows(){if(!linked())return [];const mt=myTeam(),mine=P.filter(p=>sta
 function agmMemo(){const out=[],mt=myTeam(),T=ymd(new Date());
  const bl=buyLows();if(bl[0]){const x=bl[0];out.push({emo:'🛒',sc:9,h:`Buy low on <a data-id="${esc(x.p.id)}">${esc(x.p.n)}</a>`,t:`${x.why.join(', ')[0].toUpperCase()+x.why.join(', ').slice(1)}. Offer ${esc(x.owner)} <a data-id="${esc(x.give.id)}">${esc(x.give.n)}</a>${x.weak.length?` (they're thin at ${x.weak.map(k=>({F:'F',D:'D',G:'G'}[k])).join('/')})`:''}.`})}
  const wk=myActive().filter(p=>droppable(p)&&p.pos!=='G').sort((a,b)=>a.proj-b.proj)[0],fa=P.filter(p=>status(p)==='free'&&!hurt(p)&&p.pos!=='G'&&p.gp>=6).sort((a,b)=>b.form-a.form)[0];
- if(wk&&fa&&fa.form-wk.form>=.45)out.push({emo:'🔁',sc:8,h:`Waiver move: <a data-id="${esc(fa.id)}">${esc(fa.n)}</a> for ${esc(wk.n)}`,t:`${f1(fa.form)} vs ${f1(wk.form)} pts/g lately.`});
+ if(wk&&fa&&fa.form-wk.form>=.45)out.push({emo:'🔁',sc:8,h:`Waiver move: <a data-id="${esc(fa.id)}">${esc(fa.n)}</a> for ${esc(wk.n)}`,t:(fa.pos==='D')===(wk.pos==='D')?`Projects ${f1(fa.proj)} pts/g vs ${f1(wk.proj)}.`:`Projects ${f1(fa.proj)} pts/g vs ${f1(wk.proj)}, and he’s scarcer at his position.`});
  const sh=P.filter(p=>status(p)==='mine'&&sellable(p)).sort((a,b)=>(b.ppg-b.proj)-(a.ppg-a.proj))[0];if(sh)out.push({emo:'💰',sc:7,h:`Sell high on <a data-id="${esc(sh.id)}">${esc(sh.n)}</a>`,t:`${f1(sh.ppg)} pts/g now, projects ${f1(sh.proj)} from here.`});
  const tc=P.filter(p=>status(p)==='mine').map(p=>({p,k:keepCut(p)})).find(x=>x.k&&/cut/i.test(x.k.lean));if(tc)out.push({emo:'✂️',sc:6,h:`Tough call: ${esc(tc.p.n)}`,t:`The math leans cut. <a data-id="${esc(tc.p.id)}">See the breakdown</a>.`});
  const sent=Object.entries(ui.asg||{}).filter(([,a])=>a.by==='agm'&&!a.report&&a.start===T).map(([id])=>byId[id]).filter(Boolean);if(false)out.push({emo:'📋',sc:5,h:`Scouts sent: ${sent.map(p=>esc(p.n)).join(', ')}`,t:'Field notes will be in Scouting HQ.'});
@@ -1367,10 +1367,12 @@ function powerRank(){const T=league?.teams||{},wk=weekScores(),ws=Object.keys(wk
  return out.sort((a,b)=>b.sc-a.sc)}
 function lgRow(n,mid,right,cls){const t=TI(n)||{},me=n===myTeam();return `<div class="lgr ${me?'me':''} ${cls||''}">${tlogo(n)}<div class="who"><b>${esc(n)}${me?' <span class="mute">(you)</span>':''}</b><span>${mid}</span></div><div class="rt">${right}</div></div>`}
 // ---------- Playoff race (Dec 21, Nolan): your seed after every finished week + playoff odds from 4,000 simulated seasons (rest of this week from live score + lineup projection; later weeks from each team's season scoring, sd from the league's spread). Wins then points for, like ESPN. ----------
+// ESPN's playoff order (Dec 22): division winners take the first seeds, then everyone else; both groups by wins, then points for. ord = teams already sorted by wins/points
+function raceSeed(ord){const T=league.teams,dv=league.po?.divs||[];if(dv.length<2||ord.some(n=>T[n]?.div==null))return ord;const got=new Set(),w=[],o=[];for(const n of ord){const d=T[n].div;if(got.has(d))o.push(n);else{got.add(d);w.push(n)}}return [...w,...o]}
 function raceStand(res,teams,upto){const S={};for(const n of teams)S[n]={w:0,l:0,t:0,pf:0};for(const [wk,a,as,b,bs] of res){if(wk>upto)continue;const A=S[a],B=S[b];if(!A||!B)continue;A.pf+=as;B.pf+=bs;if(as>bs){A.w++;B.l++}else if(bs>as){B.w++;A.l++}else{A.t++;B.t++}}
- return teams.slice().sort((x,y)=>(S[y].w+S[y].t/2)-(S[x].w+S[x].t/2)||S[y].pf-S[x].pf).map((n,i)=>({n,seed:i+1,...S[n]}))}
+ return raceSeed(teams.slice().sort((x,y)=>(S[y].w+S[y].t/2)-(S[x].w+S[x].t/2)||S[y].pf-S[x].pf)).map((n,i)=>({n,seed:i+1,...S[n]}))}
 function raceOdds(){const T=league.teams,teams=Object.keys(T),res=league.results||[],po=league.po||{},spots=po.teams||6,reg=po.reg||24,cur=+league.cur||0;
- const k=res.length+'|'+cur+'|'+JSON.stringify(curScores());if(raceOdds.k===k)return raceOdds.v;
+ const k=res.length+'|'+cur+'|'+JSON.stringify(curScores())+'|'+(po.divs?.length||0);if(raceOdds.k===k)return raceOdds.v;
  const done=res.reduce((m,r)=>Math.max(m,r[0]),0),sc=res.flatMap(r=>[r[2],r[4]]),mu=sc.reduce((a,x)=>a+x,0)/Math.max(1,sc.length),sd=Math.sqrt(sc.reduce((a,x)=>a+(x-mu)**2,0)/Math.max(1,sc.length))||40;
  const avg={};for(const n of teams){const own=res.filter(r=>r[1]===n||r[3]===n).map(r=>r[1]===n?r[2]:r[4]);const m=own.length?own.reduce((a,x)=>a+x,0)/own.length:mu;avg[n]=(m*own.length+mu*3)/(own.length+3)}
  const live={};if(cur>done&&cur<=reg){const c=curScores();for(const [a,b] of league.weeks?.[cur]||league.matchups||[]){for(const n of [a,b]){const now=+c[n]||0,pj=lineupProj(n);live[n]=[now+pj,8+.2*pj]}}}
@@ -1379,7 +1381,7 @@ function raceOdds(){const T=league.teams,teams=Object.keys(T),res=league.results
  const base={};for(const r of res)if(r[0]<=done)for(const [n,s_,o] of [[r[1],r[2],r[4]],[r[3],r[4],r[2]]]){const b=base[n]=base[n]||{w:0,pf:0};b.pf+=s_;b.w+=s_>o?1:s_===o?.5:0}
  for(let it=0;it<N;it++){const S={};for(const n of teams)S[n]={w:base[n]?.w||0,pf:base[n]?.pf||0};
   for(let wk=done+1;wk<=reg;wk++)for(const [a,b] of league.weeks?.[wk]||[]){if(!S[a]||!S[b])continue;const sa=wk===cur&&live[a]?live[a][0]+g()*live[a][1]:avg[a]+g()*sd*.85,sb=wk===cur&&live[b]?live[b][0]+g()*live[b][1]:avg[b]+g()*sd*.85;S[a].pf+=sa;S[b].pf+=sb;if(sa>sb)S[a].w++;else S[b].w++}
-  const ord=teams.slice().sort((x,y)=>S[y].w-S[x].w||S[y].pf-S[x].pf);ord.forEach((n,i)=>{seedSum[n]+=i+1;if(i<spots)inPO[n]++;if(i<2)byes[n]++})}
+  const ord=raceSeed(teams.slice().sort((x,y)=>S[y].w-S[x].w||S[y].pf-S[x].pf));ord.forEach((n,i)=>{seedSum[n]+=i+1;if(i<spots)inPO[n]++;if(i<2)byes[n]++})}
  const v={spots,reg,done,odds:Object.fromEntries(teams.map(n=>[n,{po:inPO[n]/N,seed:seedSum[n]/N,top2:byes[n]/N}]))};raceOdds.k=k;raceOdds.v=v;return v}
 function renderRace(){const box=$('lgRace');if(!box||!league?.teams||!(league.results||[]).length){$('lgRaceS').hidden=true;return}$('lgRaceS').hidden=false;
  const T=league.teams,teams=Object.keys(T),mt=myTeam(),res=league.results,O=raceOdds(),done=O.done,n=teams.length;
@@ -1394,7 +1396,7 @@ function renderRace(){const box=$('lgRace');if(!box||!league?.teams||!(league.re
  const head=my?`<div class="raceh"><div><b>${pc(my.po)}</b><small>to make the playoffs</small></div><div><b>${last?'#'+last:'–'}</b><small>seed now</small></div><div><b>#${Math.round(my.seed)}</b><small>likely finish</small></div><div><b>${pc(my.top2)}</b><small>top 2 seed</small></div></div>`:'';
  const rows=raceStand(res,teams,done).map(t=>({...t,seed:T[t.n]?.seed||t.seed})).sort((a,b)=>a.seed-b.seed).map(t=>{const o=O.odds[t.n];return `<div class="racer${t.n===mt?' me':''}"><span class="rs">${t.seed}</span>${tlogo(t.n)}<span class="rn">${esc(t.n)}<small>${t.w}–${t.l}${t.t?'–'+t.t:''}</small></span><span class="rb"><i style="width:${Math.round(o.po*100)}%;background:${o.po>=.5?'#2fbf71':'#ff9f43'}"></i></span><b>${pc(o.po)}</b></div>`}).join('');
  $('lgRaceP').textContent=`${O.reg-done>0?`${pl(O.reg-done,'regular-season week')} left · top ${O.spots} make it`:'Regular season done'}`;
- box.innerHTML=`${head}${svg?`<div class="racew">${svg}<p class="hint" style="margin:2px 0 0">Your seed after each week (green dots = in a playoff spot).</p></div>`:''}<div class="racel2">${rows}</div><p class="hint" style="margin:8px 14px">Odds from 4,000 simulated seasons: this week from the live score and lineup projections, later weeks from each team’s scoring so far. Wins first, then points for.</p>`}
+ box.innerHTML=`${head}${svg?`<div class="racew">${svg}<p class="hint" style="margin:2px 0 0">Your seed after each week (green dots = in a playoff spot).</p></div>`:''}<div class="racel2">${rows}</div><p class="hint" style="margin:8px 14px">Odds from 4,000 simulated seasons: this week from the live score and lineup projections, later weeks from each team’s scoring so far. ${(league.po?.divs||[]).length>1?'Division winners get the top seeds, like on ESPN. After that it’s wins, then points for.':'Wins first, then points for.'}</p>`}
 function renderLeague(){if(!D||!league?.teams)return;const T=league.teams,mt=myTeam(),v=ui.lgt||'now';setP('lgTab',v);$('lgNow').hidden=v!=='now';$('lgArc').hidden=v!=='arc';$('lgX').hidden=['now','arc'].includes(v);
  if(v==='arc'){renderArchive();return}
  if(v!=='now'){$('lgX').innerHTML=({sch:lgSchedule,act:lgActivity,dft:lgDraft,ach:lgTrophies,info:lgInfo}[v]||(()=>''))();$('lgX').querySelectorAll('.chips button[aria-pressed=true]').forEach(b=>{const c=b.parentNode;c.scrollLeft=b.offsetLeft-c.clientWidth/2+b.offsetWidth/2});return}
@@ -2497,7 +2499,11 @@ function rbBubble(F,txt,sub,open,keep){const L=$('rbFrogs');if(!L)return;if(!kee
 function rbNote(p,st){if(st.k==='bk')return `Backup tonight · ${st.by} starts ${st.vs} · on the bench in his pads`;if(st.k==='bag')return RB.bag?`Bag skate · ${f1(st.pts)} pts ${st.vs} · skating lines all night`:`In the doghouse · ${f1(st.pts)} pts ${st.vs} · bag skate after the games`;if(st.k==='gtd')return st.live?`Game-time call · ${st.vs} · no shift yet`:`Game-time decision · ${st.vs}${st.t?' '+new Date(st.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}${st.lean==='out'?' · leaning out':' · waiting on word'}`;if(st.scr)return 'Didn’t play tonight';if(st.k==='hurt'){const it=rbInjText(p);return (st.why==='IR'?'On IR':st.why)+(it?' · '+it:', resting up')}if(st.k==='rest')return 'No game today, chilling';
  if(st.k==='wait')return `${st.vs}${st.t?' · '+new Date(st.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}`;
  if(st.k==='swim')return `${st.vs} · ${st.det||'live'}${st.pts!=null?' · '+f1(st.pts)+' pts':''}`;return `${st.vs} · final ${st.sc||''}${st.pts!=null?' · '+f1(st.pts)+' pts':''}`}
-function renderRB(){try{renderRB0()}catch(e){console.error('Riverbank',e)}}
+// on Today it sits far down the page, so it's only drawn once you scroll near it (Dec 22)
+function rbWait(){const S=$('rbS');if(RB.seen||!S||rbIsFull()||!$('v-home').classList.contains('on')||ui.rbOff||!('IntersectionObserver' in window)||!(frogsOK()&&linked()&&myTeam()))return false;
+ S.hidden=false;$('rb').hidden=false;$('rb').style.minHeight='270px';if(S.getBoundingClientRect().top<innerHeight+700&&S.getBoundingClientRect().bottom>-700){RB.seen=1;$('rb').style.minHeight='';return false}
+ if(!RB.nearIO){RB.nearIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;RB.nearIO.disconnect();RB.nearIO=null;if(!$('v-home').classList.contains('on'))return;RB.seen=1;$('rb').style.minHeight='';renderRB()},{rootMargin:'700px 0px'});RB.nearIO.observe(S)}return true}
+function renderRB(){try{if(rbWait())return;$('rb').style.minHeight='';renderRB0()}catch(e){console.error('Riverbank',e)}}
 function renderRB0(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked()&&myTeam();el.hidden=!on;if(!on){rbFull(false);return rbStop()}
  $('rbH').textContent=ui.rbOff?'Show':'Hide';$('rb').hidden=!!ui.rbOff;if(ui.rbOff)return rbStop();rbWxFetch();if(!RB.wxI)RB.wxI=setInterval(()=>{if(!document.hidden)rbWxFetch()},10*60e3);
  const C=rbSky(),W=RB.wx,ice=rbIceNow(),key=C.k+'|'+(W?.k||'')+'|'+(W?.g||0)+'|'+ice;RB.ice=ice;
@@ -3619,7 +3625,7 @@ function rbInfo(){const {opp}=gnSides(),mine=P.filter(p=>status(p)==='mine'),n=k
  <p class="hint" style="margin:8px 14px">Drag to look around, pinch or double-tap to zoom. Zoom in for names and what everyone’s doing. Tap a player for his card. In Explore you can pick a frog up and drop him somewhere else.</p>`)}
 document.addEventListener('click',e=>{const x=e.target.closest('[data-rbxs]');if(!x)return;const k=x.dataset.rbxs;$('sheet').close();setTimeout(()=>{if(k==='pier')rbPier();else if(k==='hut')rbHut();else if(k==='cabin')rbCabin();else openGN()},80)});
 // Game Night → watch it on the pond: opens Explore framed on the rink
-document.addEventListener('click',e=>{if(!e.target.closest('[data-rbwatch]'))return;$('sheet').close();if(!rbTabOn()&&location.hash!=='#trade')location.hash='#trade';setTimeout(()=>{try{RB.built='';renderRB();rbFull(true,{x:214,y:178});setTimeout(()=>rbCamBox('rink',700),250)}catch(x){}},150)});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-rbwatch]'))return;$('sheet').close();if(!rbTabOn()&&location.hash!=='#trade')location.hash='#trade';setTimeout(()=>{try{RB.seen=1;RB.built='';renderRB();rbFull(true,{x:214,y:178});setTimeout(()=>rbCamBox('rink',700),250)}catch(x){}},150)});
 // ---------- Explore camera: the scene is a camera view (SVG viewBox) — drag with momentum, pinch / double-tap / wheel to zoom, tap a frog to glide to him, shortcut chips and a mini-map ----------
 var RBC={cx:200,cy:112.5,z:1,anim:0,iner:0,ptr:new Map(),vx:0,vy:0,moved:false,drag:false,lastTap:0};
 const rbIsFull=()=>!!$('rb')?.classList.contains('rbfull');
@@ -3754,10 +3760,10 @@ function rbPier(){const T=ymd(new Date()),mine=P.filter(p=>status(p)==='mine'),s
  <div class="panel"><h3>Today</h3>${sec('In the water now',sw,o=>row(o,`${esc(o.st.vs)} · ${esc(o.st.det||'live')}`,o.st.pts!=null?fx(o.st.pts):'–','pts'))}${sec('On the pier',wt,o=>row(o,`${esc(o.st.vs)}${o.st.t?' · '+tm_(o.st.t):''}`,f1(o.p.proj*(o.p.pos==='G'?(o.p.sp||.5):1)),'proj'))}${sec('Back on the bank',dn,o=>row(o,`${esc(o.st.vs)} · final ${esc(o.st.sc||'')}`,o.st.pts!=null?fx(o.st.pts):'–','pts'))}${!sw.length&&!wt.length&&!dn.length?'<p class="mute" style="margin:0">None of your players have a game today.</p>':''}</div>
  ${$('sd')?.innerHTML?`<div class="panel"><h3>Streamer desk</h3>${$('sd').innerHTML.replace(/data-id=/g,'data-pid=')}</div>`:''}`)}
 // ---------- Frogs history from the game logs (Dec 21): who was a Frog on a given day (draft + season ledger), each Frog's points per day ----------
-function frogMv(){const L=ledgerMoves(),k=L.length+'|'+(D.ledger?.length||0);if(frogMv.k===k)return frogMv.v;const v={};for(const m of L)(v[m.id]=v[m.id]||[]).push(m);frogMv.k=k;frogMv.v=v;return v}
+function frogMv(){const L=ledgerMoves(),c=ledgerMoves.c;if(frogMv.c===c)return frogMv.v;frogMv.c=c;const k=L.length+'|'+(D.ledger?.length||0);const v={};for(const m of L)(v[m.id]=v[m.id]||[]).push(m);frogMv.k=k;frogMv.v=v;return v}
 function frogOwned(id,d){const mt=TT(myTeam()||'');if(!mt)return false;let own=TT(D.draft?.[id]?.team||'')===mt;
  for(const m of frogMv()[id]||[]){if(m.d>d)break;const t=TT(m.team);if(m.type==='add')own=t===mt;else if(m.type==='drop'){if(t===mt)own=false}else if(/trade/i.test(m.type)){if(m.to)own=TT(m.to)===mt;else if(t===mt)own=false}}return own}
-function frogEver(){const mt=TT(myTeam()||''),ids=new Set();for(const id in D.draft||{})if(TT(D.draft[id].team)===mt)ids.add(id);for(const id in frogMv())if(frogMv()[id].some(m=>TT(m.team)===mt||(m.to&&TT(m.to)===mt)))ids.add(id);for(const p of P)if(status(p)==='mine')ids.add(p.id);return [...ids].map(id=>byId[id]).filter(Boolean)}
+function frogEver(){const mt=TT(myTeam()||''),ids=new Set();for(const id in D.draft||{})if(TT(D.draft[id].team)===mt)ids.add(id);const mv=frogMv();for(const id in mv)if(mv[id].some(m=>TT(m.team)===mt||(m.to&&TT(m.to)===mt)))ids.add(id);for(const p of P)if(status(p)==='mine')ids.add(p.id);return [...ids].map(id=>byId[id]).filter(Boolean)}
 const glLine=(p,r)=>{if(p.pos==='G'){const [,,,dec,,sv,ga,so]=r;return `${dec==='W'?'W':dec==='L'?'L':dec==='O'?'OTL':'ND'} · ${sv} SV, ${ga} GA${so?' · shutout':''}`}const [,,,g,a,,,sog,,hit,blk]=r;return [g?g+'G':'',a?a+'A':'',`${sog} SOG`,hit?hit+' HIT':'',blk?blk+' BLK':''].filter(Boolean).join(' · ')};
 // every Frog who played on day d: [{p,r,pts}]
 function frogDay(d){const out=[];for(const p of frogEver()){const r=(glRows(p)||[]).find(x=>x[0]===d);if(r&&frogOwned(p.id,d))out.push({p,r,pts:glPts(p,r)})}return out.sort((a,b)=>b.pts-a.pts)}
@@ -4110,7 +4116,9 @@ function hotDrops(days){const T=ymd(new Date()),S=ymd(new Date(Date.now()-(days|
  return (D.moves||[]).filter(m=>m.type==='drop'&&m.d>=S&&m.team!==myTeam()).reverse().map(m=>({m,p:byId[m.id]})).filter(x=>x.p&&!seen.has(x.p.id)&&seen.add(x.p.id)).map(x=>({...x,v:dropVerdict(x.p)}))}
 const mdate=d=>pdate(d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 // ---------- 🧾 Move report card: every add, drop and trade graded by what happened next (free: ledger + game logs) ----------
-function ledgerMoves(){const seen=new Set(),out=[];for(const m of [...(D.ledger||[]),...allMoves()]){const k=[m.d,m.id,m.type,TT(m.team)].join('|');if(seen.has(k))continue;seen.add(k);out.push(m)}return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+// built once per data change: the Monday recap asks for it for every player on every day (Dec 22: that froze Today for seconds)
+function ledgerMoves(){const c=ledgerMoves.c,k=[D.ledger,LIVEMV,PULSE?.moves,D.moves];if(!c||k.some((x,i)=>x!==c.k[i])||c.n!==P.length)ledgerMoves.c={k,n:P.length,v:ledgerMoves0()};return ledgerMoves.c.v.slice()}
+function ledgerMoves0(){const seen=new Set(),out=[];for(const m of [...(D.ledger||[]),...allMoves()]){const k=[m.d,m.id,m.type,TT(m.team)].join('|');if(seen.has(k))continue;seen.add(k);out.push(m)}return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
 const idName=id=>byId[id]?.n||String(id).split('-').map(w=>w?w[0].toUpperCase()+w.slice(1):w).join(' ');
 function ptsWin(id,from,to){const p=byId[id];if(!p)return null;const r=glRows(p);if(!r)return null;let s=0,g=0;for(const x of r)if(x[0]>from&&x[0]<=to){s+=glPts(p,x);g++}return {s,g}}
 const MCG=n=>n>=20?'A+':n>=10?'A':n>=4?'B':n>-4?'C':n>-10?'D':'F',MCC=g=>({'A+':'#0b6b3f',A:'#0e7a48',B:'#1f5fbf',C:'#6b7b8a',D:'#b45309',F:'#c8102e',TBD:'#8a97a6'})[g];
@@ -4540,7 +4548,7 @@ function renderCW(){const el=$('gsTS');if(!el)return;const d=gsDay();if(!d||!d.d
  const T=ymd(new Date());if(d.day.date&&d.day.date!==T){el.hidden=true;return}el.hidden=false;
  const mt=myTeam(),mine=mt&&linked()?P.filter(p=>p.pos==='G'&&status(p)==='mine'&&!isIR(p)).sort((a,b)=>b.proj-a.proj):[];
  const myRows=mine.map(p=>{const z=d.all.find(q=>q.team===p.t);if(!z)return `<div class="gsr" data-id="${esc(p.id)}"><span class="gst">${esc(p.t)}</span><span class="gsn"><b>${esc(p.n)}</b></span><span class="gsp"><span class="mute">No game</span></span></div>`;
-  if(z.id===p.id)return gsRow(z);return `<div class="gsr" data-id="${esc(p.id)}"><span class="gst">${esc(p.t)}</span><span class="gsn"><b>${esc(p.n)}</b><small>${esc(String(z.n).split(' ').slice(-1)[0])} starts${z.st==='confirmed'?'':' (expected)'}</small></span><span class="gsp"><span class="act a-sell">Backup</span><b>${100-gsOdds(z,byId[z.id])}%</b></span></div>`}).join('');
+  if(z.id===p.id)return gsRow(z);return `<div class="gsr" data-id="${esc(p.id)}"><span class="gst">${esc(p.t)}</span><span class="gsn"><b>${esc(p.n)}</b><small>${esc(String(z.n).split(' ').slice(-1)[0])} ${gsOdds(z,byId[z.id])>=80?'starts'+(z.st==='confirmed'?'':' (expected)'):'is the guess so far'}</small></span><span class="gsp"><span class="act ${gsOdds(z,byId[z.id])>=80?'a-sell">Backup':'a-watch">Not set'}</span><b>${100-gsOdds(z,byId[z.id])}%</b></span></div>`}).join('');
  $('gsT').innerHTML=`<div class="gsh">${gsBar(d)}</div>${myRows?`<div class="crs-t">Your goalies today</div>${myRows}`:''}<button class="more" data-go="news" data-tab="gs">All ${d.all.length} starters and odds ›</button>`}
 function creaseH(){
  const gl=D.gl,today=ymd(new Date());if(!gl?.games)return '';
@@ -4830,13 +4838,14 @@ function renderLines(){
  $('ppg').innerHTML=teams.length?teams.map(t=>{const x=L[t];return `<div class="lc"><h3>${esc(TEAM[t]||t)}<span>${x.upd?'Updated '+esc(x.upd):''}</span></h3>${(x.f||[]).map((l,i)=>rowL('L'+(i+1),l)).join('')}${(x.d||[]).map((l,i)=>rowL('D'+(i+1),l)).join('')}${rowL('PP1',x.pp1)}${rowL('PP2',x.pp2)}${rowL('G',x.g)}</div>`}).join(''):`<div class="empty box">${Object.keys(L).length?'No team matches.':'Line combinations for all 32 teams post with the morning refresh.'}</div>`;
 }
 $('lq')?.addEventListener('input',()=>renderLines());
+var NMORE=15;document.addEventListener('click',e=>{if(e.target.closest('[data-nmore]')){NMORE+=15;renderNews()}});
 function renderNews(){renderGS();renderRumors();
  {const wa=wire(),w=wa.slice(0,ui.wireAll?15:5);$('wireS').hidden=!w.length;$('wireP').textContent=PULSE?`ESPN\u2019s NHL news wire · checked ${ago(PULSE.ts)}`:'';
   $('wireL').innerHTML=w.map(x=>{const p=(x.pids||[]).map(id=>byId[id]).find(Boolean);return `<div class="nw" ${p?`data-id="${esc(p.id)}"`:''}><div class="h"><b>${esc(x.head)}</b></div>${x.desc?`<p>${esc(x.desc)}</p>`:''}<time>${esc(ago(x.t))}</time>${x.url?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">ESPN</a>`:''}${p?' · <span class="more">'+esc(p.n)+' ›</span>':''}</div>`}).join('')+(wa.length>5?`<button class="bm" data-wireall="1" style="width:100%;padding:12px">${ui.wireAll?'Show fewer':'Show '+(Math.min(15,wa.length)-5)+' more'}</button>`:'')}
  {const es=(D.news||[]).filter(x=>x.espn&&x.t).map(x=>x.t).sort(),le=es[es.length-1];
   $('nUpd').innerHTML=le?`Player news from ESPN Fantasy, checked every 10 minutes. Newest item ${esc(ago(le))}.`:PULSE?.ts?`Player news from ESPN Fantasy, checked every 10 minutes (last check ${esc(ago(PULSE.ts))}).`:''}
  const n=freshNews();
- $('nList').innerHTML=n.length?n.map(newsH).join(''):'<div class="empty">The first sweep of all 32 teams’ beat writers hasn’t posted yet. It runs every morning at 6:35.</div>';
+ $('nList').innerHTML=n.length?n.slice(0,NMORE).map(newsH).join('')+(n.length>NMORE?`<button class="bm" data-nmore="1" style="width:100%;padding:12px">Show ${Math.min(15,n.length-NMORE)} more</button>`:''):'<div class="empty">The first sweep of all 32 teams’ beat writers hasn’t posted yet. It runs every morning at 6:35.</div>';
  renderLines();return;
  const by={};for(const p of P)if(p.pp?.u==='PP1')(by[p.t]??=[]).push(p);
  $('ppg').innerHTML=Object.keys(by).sort((a,b)=>(TEAM[a]||a).localeCompare(TEAM[b]||b)).map(t=>`<div class="ppt"><h3>${esc(TEAM[t]||t)}</h3>${by[t].sort((a,b)=>b.pp.pct-a.pp.pct).map(p=>`<button data-id="${esc(p.id)}">${esc(p.n)}<span>${p.pp.pct}% of PP time${status(p)==='free'?' · available':''}</span></button>`).join('')}</div>`).join('');
@@ -5398,7 +5407,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797950804';
+const BUILD='1797951416';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
