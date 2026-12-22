@@ -2218,7 +2218,7 @@ function gkGear(p,j1,j2){let h=0;for(const c of String(p.id||p.n))h=(h*31+c.char
    `<rect x="${x+1.5}" y="1" width="1.6" height="6.4" fill="${pa}"/>`,
    `<path d="M${x+.3} 2.4 L${x+2.3} 4 L${x+4.3} 2.4" stroke="${pa}" stroke-width=".8" fill="none"/><path d="M${x} 6 H${x+4.6}" stroke="${pa}" stroke-width=".6"/>`,
    `<rect x="${x}" y="4.2" width="4.6" height="3.2" rx="1" fill="${pa}"/>`][ps]};
- return {mask,pads:pad(-10.8)+pad(6.2)}}
+ return {mask,pads:pad(-10.8)+pad(6.2),mb,ma,ms,ink}}
 const S0=c=>c==='#f5f5f2'?'#b9bec2':'rgba(0,0,0,.35)';
 function rbFrogSVG(p,st){if(st?.k==='bk')st={...st,k:'swim'};const act=st.k==="wait"&&RB.ice==="pre"?(p.pos==="G"?"":"dangle"):st.k==="wait"?["tape","dangle","stretch"][[...String(p.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%3]:"";const tc=TC[p.t]||['#2b3a47','#8a98a5'],j1=tc[0],j2=tc[1],ink=rbInk(j1),G=p.pos==='G',nm=(p.n.split(' ').slice(1).join(' ')||p.n),lab=nm.length>9?nm.slice(0,8)+'.':nm,no=p.no!=null?String(p.no):'';
  const glow=st.k==='done'&&st.pts!=null&&st.pts>=(G?10:8),lw=lab.length*3.05+6;
@@ -3106,10 +3106,31 @@ function rbOppJersey(p,m){const tc=TC[p.t]||['#2b3a47','#8a98a5'],c1=tc[0],c2=tc
   bucket:`<path d="M-7.5 -6 H7.5 L5.8 7 H-5.8Z" fill="${c1}"/><path d="M-6.4 4.4 H6.4" stroke="${c2}" stroke-width=".9"/><ellipse cx="0" cy="-6" rx="7.5" ry="2" fill="#2a2f35" stroke="#c9d1d8" stroke-width=".6"/>${rbEye(-2.4,-.6,1.4)}${rbEye(2.4,-.6,1.4)}${num(0,3.6,3.6)}`};
  return `${J[m]||torso(0,3,5.6,4)}<g class="rbtag" transform="translate(0,9) scale(.76)"><rect x="${(-lw/2).toFixed(1)}" y="0" width="${lw.toFixed(1)}" height="7.4" rx="3.7"/><text x="0" y="5.5" text-anchor="middle" class="rbl">${esc(lab)}</text></g>`}
 // where each critter's face is (local units), so an opponent goalie's mask sits on his head, not floating (Dec 21, Nolan: "his goalie doesn't have pads or a helmet")
-const RBM_HEAD={knight:[0,-6,6],puck:[0,-3.2,5],crane:[-4.8,-14.4,2.6],seal:[-5.2,-5.5,5],yeti:[0,-6,6],eagle:[0,-6.8,5.2],star:[0,-1,5],gator:[-5.4,-.6,4],rocket:[0,-2.4,3.6],bucket:[0,-.6,4.2],owl:[0,-3.6,6],bear:[0,-4.4,6]};
-function rbOppGk(x,m){const tc=TC[x.p.t]||['#2b3a47','#8a98a5'],G=gkGear(x.p,tc[0],tc[1]),[hx,hy,r]=RBM_HEAD[m]||RBM_HEAD.owl,s=(r/7.6).toFixed(3);
- return {pads:`<g transform="translate(0,1.2) scale(.82)">${G.pads}</g>`,mask:`<g transform="translate(${hx},${hy}) scale(${s}) translate(0,7.5)">${G.mask}</g><path d="M5 .6 L9.6 8.4 L14.4 8.2" stroke="#222" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.2 4.2 L9 7.4" stroke="#222" stroke-width="2.3" stroke-linecap="round"/>`}}
-function rbToadSVG(x,h,opp){const m=rbMascot(opp),sk=(x.k==='in'&&RB.ice==='game')||(x.k==='pre'&&RB.ice==='pre'),gk=x.p?.pos==='G'&&(sk||x.bk)?rbOppGk(x,m):null;
+// Opponent goalie masks, built for each critter's own head (Dec 21, Nolan: "the helmets need to fit each team better"): front-facing heads get a
+// shell that wraps the head with a face opening + cage; side-facing heads (beak/snout pointing left) get a shell over the top and back of the
+// head with the cage across the face. Same paint (colours + style) as gkGear for that goalie, so his look matches everywhere.
+// [cx, cy, r, side] in the critter's local units (before the 1.32 draw scale)
+const RBM_HEAD={knight:[0,-3.6,7,0],puck:[0,.4,5.2,0],crane:[-4.5,-13,2.6,1],seal:[-5,-3.2,4.8,0],yeti:[0,-4.6,6.3,0],eagle:[0,-6,4.4,1],star:[0,-1,4.2,0],gator:[-5.2,-2.4,2.6,1],rocket:[0,-2.4,3.3,0],bucket:[0,-.6,4.3,0],owl:[0,-3.4,6,0],bear:[0,-4.6,5.6,0]};
+function rbCritMask(G,m){const [cx,cy,r,side]=RBM_HEAD[m]||RBM_HEAD.owl,f=n=>(+n).toFixed(2),P=(a,R)=>[cx+Math.cos(a*Math.PI/180)*R,cy+Math.sin(a*Math.PI/180)*R],dk=rbShade(G.mb,-.35),cg='#dde3e8',w=f(Math.max(.28,r*.075));
+ if(!side){const R=r*1.12,ri=r*.74,o=cy+r*.62,[ax,ay]=P(200,R),[bx,by]=P(-20,R);
+  const shell=`M${f(cx-r*1.04)} ${f(o)} L${f(ax)} ${f(ay)} A${f(R)} ${f(R)} 0 0 1 ${f(bx)} ${f(by)} L${f(cx+r*1.04)} ${f(o)} L${f(cx+ri)} ${f(o)} L${f(cx+ri)} ${f(cy-r*.1)} Q${f(cx)} ${f(cy-r*.72)} ${f(cx-ri)} ${f(cy-r*.1)} L${f(cx-ri)} ${f(o)}Z`;
+  const paint=[`<path d="M${f(cx-r*.2)} ${f(cy-R+.1)} H${f(cx+r*.2)} L${f(cx+r*.16)} ${f(cy-r*.55)} H${f(cx-r*.16)}Z" fill="${G.ma}"/>`,
+   `<path d="M${f(cx-r*1.04)} ${f(o)} L${f(cx-r*1.08)} ${f(cy)} Q${f(cx-r*.95)} ${f(cy-r*.5)} ${f(cx-r*.72)} ${f(cy-r*.05)} L${f(cx-ri)} ${f(o)}Z M${f(cx+r*1.04)} ${f(o)} L${f(cx+r*1.08)} ${f(cy)} Q${f(cx+r*.95)} ${f(cy-r*.5)} ${f(cx+r*.72)} ${f(cy-r*.05)} L${f(cx+ri)} ${f(o)}Z" fill="${G.ma}"/>`,
+   `<path d="M${f(cx)} ${f(cy-R)} A${f(R)} ${f(R)} 0 0 1 ${f(bx)} ${f(by)} L${f(cx+r*1.04)} ${f(o)} L${f(cx+ri)} ${f(o)} L${f(cx+ri)} ${f(cy-r*.1)} Q${f(cx+r*.4)} ${f(cy-r*.6)} ${f(cx)} ${f(cy-r*.72)}Z" fill="${G.ma}"/>`,
+   `<path d="M${f(P(205,R*.93)[0])} ${f(P(205,R*.93)[1])} A${f(R*.93)} ${f(R*.93)} 0 0 1 ${f(P(-25,R*.93)[0])} ${f(P(-25,R*.93)[1])}" stroke="${G.ma}" stroke-width="${f(r*.14)}" fill="none"/>`,
+   `${[-.55,0,.55].map(t=>`<circle cx="${f(cx+t*r)}" cy="${f(cy-R*.8+Math.abs(t)*r*.3)}" r="${f(r*.12)}" fill="${G.ma}"/>`).join('')}`,
+   `<path d="M${f(cx-r*.9)} ${f(cy-r*.35)} L${f(cx)} ${f(cy-r*.95)} L${f(cx+r*.9)} ${f(cy-r*.35)}" stroke="${G.ma}" stroke-width="${f(r*.15)}" fill="none" stroke-linejoin="round"/>`][G.ms];
+  const cage=`<path d="M${f(cx-ri)} ${f(cy+r*.08)} H${f(cx+ri)} M${f(cx-ri)} ${f(cy+r*.36)} H${f(cx+ri)} M${f(cx-r*.3)} ${f(cy-r*.42)} V${f(o)} M${f(cx)} ${f(cy-r*.55)} V${f(o)} M${f(cx+r*.3)} ${f(cy-r*.42)} V${f(o)}" stroke="${cg}" stroke-width="${w}" fill="none"/><path d="M${f(cx-ri)} ${f(o)} Q${f(cx)} ${f(o+r*.32)} ${f(cx+ri)} ${f(o)}" stroke="${cg}" stroke-width="${w}" fill="none"/>`;
+  return `<path d="${shell}" fill="${G.mb}" stroke="${dk}" stroke-width="${f(r*.06)}" stroke-linejoin="round"/>${paint}${cage}`}
+ // side-facing (looks left): shell over the top and back, cage across the face
+ const R=r*1.16,ri=r*.86,[ax,ay]=P(-140,R),[bx,by]=P(48,R),[cx2,cy2]=P(48,ri),[dx,dy]=P(-140,ri);
+ const shell=`M${f(ax)} ${f(ay)} A${f(R)} ${f(R)} 0 0 1 ${f(bx)} ${f(by)} L${f(cx2)} ${f(cy2)} A${f(ri)} ${f(ri)} 0 0 0 ${f(dx)} ${f(dy)}Z`;
+ const [mx,my]=P(-48,R*.93);const paint=G.ms%3===0?`<path d="M${f(P(-112,R)[0])} ${f(P(-112,R)[1])} A${f(R)} ${f(R)} 0 0 1 ${f(P(-70,R)[0])} ${f(P(-70,R)[1])} L${f(P(-70,ri)[0])} ${f(P(-70,ri)[1])} A${f(ri)} ${f(ri)} 0 0 0 ${f(P(-112,ri)[0])} ${f(P(-112,ri)[1])}Z" fill="${G.ma}"/>`:G.ms%3===1?`<path d="M${f(P(-20,R)[0])} ${f(P(-20,R)[1])} A${f(R)} ${f(R)} 0 0 1 ${f(bx)} ${f(by)} L${f(cx2)} ${f(cy2)} A${f(ri)} ${f(ri)} 0 0 0 ${f(P(-20,ri)[0])} ${f(P(-20,ri)[1])}Z" fill="${G.ma}"/>`:`<circle cx="${f(mx)}" cy="${f(my)}" r="${f(r*.16)}" fill="${G.ma}"/>`;
+ const fx=cx-r*1.02,cage=`<path d="M${f(ax)} ${f(ay)} Q${f(fx-r*.12)} ${f(cy-r*.2)} ${f(fx+r*.08)} ${f(cy+r*.75)} M${f(dx+r*.1)} ${f(cy-r*.22)} H${f(fx-r*.02)} M${f(cx-r*.3)} ${f(cy+r*.3)} H${f(fx+r*.03)} M${f(cx-r*.55)} ${f(cy+r*.72)} L${f(fx+r*.08)} ${f(cy+r*.75)}" stroke="${cg}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+ return `<path d="${shell}" fill="${G.mb}" stroke="${dk}" stroke-width="${f(r*.07)}" stroke-linejoin="round"/>${paint}${cage}`}
+function rbOppGk(x,m){const tc=TC[x.p.t]||['#2b3a47','#8a98a5'],G=gkGear(x.p,tc[0],tc[1]);
+ return {pads:`<g transform="translate(0,1.2) scale(.82)">${G.pads}</g>`,mask:`${rbCritMask(G,m)}<path d="M5 .6 L9.6 8.4 L14.4 8.2" stroke="#222" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.2 4.2 L9 7.4" stroke="#222" stroke-width="2.3" stroke-linecap="round"/>`}}
+function rbToadSVG(x,h,opp){const m=rbMascot(opp),sk=(x.k==='in'&&RB.ice==='game')||(x.k==='pre'&&RB.ice==='pre'),gk=x.p?.pos==='G'&&(sk||x.bk||((x.k==='in'||x.k==='pre')&&(RB.ice==='pre'||RB.ice==='game')))?rbOppGk(x,m):null;
  const legs=['puck','rocket','bucket','crane'].includes(m)?'':`<g class="rbwalklegs"><g class="rblimb rbstep-a"><path d="M-3.2 3.8 L-3.8 6.7 L-5.3 8.5" fill="none" stroke="hsl(${h} 18% 28%)" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-3.8" cy="6.7" r=".75" fill="hsl(${h} 22% 43%)"/><path d="M-5.5 8.5 Q-7.5 8.1 -7.5 9.1 Q-7.4 10 -4.1 9.6 L-3.1 8.9Z" fill="#343a3c" stroke="#22292b" stroke-width=".4"/><path d="M-6.8 8.9 L-5.3 9.1" stroke="#d7e0dc" stroke-width=".35"/></g><g class="rblimb rbstep-b"><path d="M3.2 3.8 L3.8 6.7 L5.3 8.5" fill="none" stroke="hsl(${h} 18% 28%)" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3.8" cy="6.7" r=".75" fill="hsl(${h} 22% 43%)"/><path d="M5.5 8.5 Q7.5 8.1 7.5 9.1 Q7.4 10 4.1 9.6 L3.1 8.9Z" fill="#343a3c" stroke="#22292b" stroke-width=".4"/><path d="M6.8 8.9 L5.3 9.1" stroke="#d7e0dc" stroke-width=".35"/></g></g>`;
  return `<g class="rbin">${sk?'<ellipse cx="0" cy="8.6" rx="9" ry="2" fill="#000" opacity=".15"/>':x.k==='in'?'<ellipse class="rbrip" cx="0" cy="8" rx="12" ry="3"/>':''}${legs}${gk?gk.pads:''}${(RBM[m]||RBM.owl)(h)}${rbOppJersey(x.p,m)}${gk?gk.mask:''}${sk&&x.p.pos!=='G'?'<path d="M-6 1 L-12 8.6 L-15.6 8.4" stroke="#222" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-12.6 8.6 H-15.6" stroke="#fff" stroke-width=".7"/>':''}
   ${x.k==='post'&&x.pts!=null?`<g transform="translate(-11,-18)"><line x1="0" y1="6" x2="0" y2="14" stroke="#6b4a2e" stroke-width="1.2"/><rect x="-8" y="-2" width="16" height="9" rx="2" fill="#ead7cc" stroke="#6b4a2e" stroke-width=".7"/><text x="0" y="4.6" text-anchor="middle" class="rbsg">${f1(x.pts)}</text></g>`:''}</g>`}
@@ -4963,7 +4984,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797901955';
+const BUILD='1797902583';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
