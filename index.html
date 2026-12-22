@@ -2591,13 +2591,8 @@ function kpGuardSVG(){const ST='#b9c0c7',SD='#7b838b',GD='#c9a24a',GR='#1f5c3a',
  <path d="M-5.6 -2.6 H5.6 L6.2 6.2 H-6.2Z" fill="${GR}" stroke="${GD}" stroke-width=".55"/><path d="M0 -2.6 V6.2" stroke="${RD}" stroke-width="1.6"/><path d="M0 -.4 l1.8 2.2 -1.8 2.2 -1.8 -2.2Z" fill="${GD}" stroke="#8a6a24" stroke-width=".3"/>
  <path d="M-6 4.3 H6" stroke="#3a2618" stroke-width="1.1"/><rect x="-1" y="3.6" width="2" height="1.4" rx=".3" fill="none" stroke="${GD}" stroke-width=".5"/>
  <path d="M-12 -3.4 H-3.2 V1.8 Q-3.2 6.4 -7.6 8.4 Q-12 6.4 -12 1.8Z" fill="${GR}" stroke="${GD}" stroke-width=".7"/><path d="M-11.1 -2.6 H-4.1 V1.6 Q-4.1 5.6 -7.6 7.3 Q-11.1 5.6 -11.1 1.6Z" fill="none" stroke="#174a2e" stroke-width=".4"/><path d="M-7.6 -1 l2 2.5 -2 2.5 -2 -2.5Z" fill="${GD}" stroke="#8a6a24" stroke-width=".3"/><circle cx="-7.6" cy="1.5" r=".5" fill="${RD}"/>
- <ellipse cx="0" cy="-6.2" rx="6.8" ry="4.7" fill="url(#rbFrogG)" stroke="#2f5a26" stroke-width=".35"/>
- <ellipse cx="-3.5" cy="-8" rx="2.5" ry="2.3" fill="#5bb54c" stroke="#2f5a26" stroke-width=".3"/><ellipse cx="3.5" cy="-8" rx="2.5" ry="2.3" fill="#5bb54c" stroke="#2f5a26" stroke-width=".3"/>
- <circle cx="-3.4" cy="-8" r="1.5" fill="#fff"/><circle cx="3.6" cy="-8" r="1.5" fill="#fff"/><circle cx="-3" cy="-7.8" r=".75" fill="${DK}"/><circle cx="4" cy="-7.8" r=".75" fill="${DK}"/><circle cx="-3.3" cy="-8.2" r=".25" fill="#fff"/><circle cx="3.7" cy="-8.2" r=".25" fill="#fff"/>
- <path d="M-4.4 -9.3 l2 .5 M4.4 -9.3 l-2 .5" stroke="${DK}" stroke-width=".55" stroke-linecap="round"/><path d="M-3.2 -3.9 Q0 -2.6 3.2 -3.9" stroke="#24461d" stroke-width=".5" fill="none" stroke-linecap="round"/><circle cx="-4.8" cy="-4.6" r=".9" fill="#e48a8a" opacity=".35"/><circle cx="4.8" cy="-4.6" r=".9" fill="#e48a8a" opacity=".35"/>
- <path d="M-5.8 -10.4 Q0 -17.4 5.8 -10.4Z" fill="${ST}" stroke="${SD}" stroke-width=".45"/><path d="M-3.4 -12.8 Q0 -15.6 2.4 -13.6" stroke="#eef1f4" stroke-width=".5" fill="none"/><path d="M0 -16.3 V-10.6" stroke="${SD}" stroke-width=".5"/>
- <ellipse cx="0" cy="-10.4" rx="9" ry="1.6" fill="${ST}" stroke="${SD}" stroke-width=".45"/><path d="M-7.4 -10.9 Q0 -11.9 7.4 -10.9" stroke="#e6eaee" stroke-width=".35" fill="none"/>${[-4,-1.3,1.3,4].map(x=>`<circle cx="${x}" cy="-10.4" r=".28" fill="${SD}"/>`).join('')}
- <path d="M.3 -16.6 C-2.4 -21.6 -8.6 -21.4 -11 -16.6 C-8.6 -18.6 -4.2 -18.8 -1.4 -15.6Z" fill="${RD}" stroke="#6e1f19" stroke-width=".35"/><path d="M-1.6 -17.4 C-4 -19.6 -7.6 -19.4 -9.6 -17.4" stroke="#d9564b" stroke-width=".4" fill="none"/>
+ <g transform="translate(0,-1.6)"><ellipse cx="-4" cy="-4.8" rx="2.8" ry="2.6" fill="#5bb54c"/><ellipse cx="4" cy="-4.8" rx="2.8" ry="2.6" fill="#5bb54c"/><circle cx="-4" cy="-5" r="1.4" fill="#fff"/><circle cx="4" cy="-5" r="1.4" fill="#fff"/><path d="M-5.4 -5.2 h2.8 M2.6 -5.2 h2.8" stroke="#2b2b2b" stroke-width=".7"/>
+ <path d="M-9.6 -6.6 Q0 -16 9.6 -6.6 Z" fill="#aeb5bd" stroke="#6f777f" stroke-width=".5"/><path d="M-11 -6.6 H11" stroke="#6f777f" stroke-width="1.4" stroke-linecap="round"/><path d="M0 -15 V-11" stroke="#c0392b" stroke-width="1.6" stroke-linecap="round"/></g>
  </g>`}
 // little celebration when a new piece of his room goes up (stage advanced since this phone last saw it)
 function kpSparkles(){if(RB.view!=='lodge'||RM)return;const R=lgRoomsSync(),L=$('rbFrogs');if(!L)return;ui.rbStg=ui.rbStg||{};let ch=0;
@@ -5066,7 +5061,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797904604';
+const BUILD='1797904968';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
