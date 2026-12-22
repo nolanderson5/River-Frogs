@@ -417,7 +417,7 @@ def main():
                     'mgr': [mem.get(o) for o in (tm.get('owners') or []) if mem.get(o)][:2],
                     'w': trec.get('wins', 0), 'l': trec.get('losses', 0), 't': trec.get('ties', 0),
                     'pf': round(f(trec.get('pointsFor', 0)), 1), 'pa': round(f(trec.get('pointsAgainst', 0)), 1),
-                    'seed': tm.get('playoffSeed'), 'streak': f"{(trec.get('streakType') or '')[:1]}{trec.get('streakLength') or ''}"}
+                    'div': tm.get('divisionId'), 'seed': tm.get('playoffSeed'), 'streak': f"{(trec.get('streakType') or '')[:1]}{trec.get('streakLength') or ''}"}
             # logos saved in the repo (logos/<ESPN team id>.png|jpg|svg) win: ESPN hides uploaded logos from logged-out viewers
             for nm_, t_ in tinfo.items():
                 for ext in ('png', 'jpg', 'jpeg', 'svg', 'webp'):
@@ -583,8 +583,10 @@ def main():
                         if v:
                             mp[str(k)] = [pday(min(v)), pday(max(v))]
                 po = {'teams': ss.get('playoffTeamCount'), 'len': ss.get('playoffMatchupPeriodLength') or 1,
-                      'reg': ss.get('matchupPeriodCount'), 'n': len(raw) or None, 'mp': mp}
-                log.append(f"Playoffs: {po['teams']} teams, rounds of {po['len']} week(s) after week {po['reg']}; {len(mp)} matchup periods dated")
+                      'reg': ss.get('matchupPeriodCount'), 'n': len(raw) or None, 'mp': mp,
+                      'divs': [{'id': d.get('id'), 'name': d.get('name') or ''} for d in ss.get('divisions') or []],
+                      'rule': ss.get('playoffSeedingRule')}
+                log.append(f"Playoffs: {po['teams']} teams, rounds of {po['len']} week(s) after week {po['reg']}; {len(mp)} matchup periods dated; {len(po['divs'])} divisions, seeding rule {po['rule']}")
             except Exception as e:
                 log.append(f'playoff settings failed: {str(e)[:60]}')
             league = {'me': me, 'owner': owner, 'inj': inj, 'matchups': matchups, 'scores': scores, 'weeks': allwk, 'cur': cur,
