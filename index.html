@@ -202,7 +202,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .rk{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--soft);line-height:1}
 .rk.f{background:light-dark(#e6effc,#16263a)}.rk.d{background:light-dark(#e7f6ee,#12291f)}.rk.g{background:light-dark(#fff4e0,#2c2214)}
 .rk b{display:block;font-size:13px;font-weight:700;color:var(--ink2)}
-#wOrd{margin:0 0 12px}#wOrd button{flex:1}.rk.eo b{font-size:14px;color:var(--ink)}.ours{font-size:11.5px;font-weight:600;color:var(--ink2);background:var(--soft);border-radius:6px;padding:1px 6px;white-space:nowrap}.wvr{color:#b7791f;font-weight:600}.esrc{margin:2px 14px 10px;font-size:12px}
+.wtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 10px}.wtop h2{margin:0;white-space:nowrap}#wOrd{margin:0;flex:none}#wOrd button{padding-left:11px;padding-right:11px;white-space:nowrap}.wsub{margin:-4px 2px 10px;color:var(--ink2);font-size:14px}.wlk{display:flex;justify-content:space-between;gap:12px;margin:0 2px 8px}.wlk .link{all:unset;cursor:pointer;color:var(--blue);font-weight:600;font-size:14px;padding:6px 0}.rk.eo b{font-size:14px;color:var(--ink)}.ours{font-size:11.5px;font-weight:600;color:var(--ink2);background:var(--soft);border-radius:6px;padding:1px 6px;white-space:nowrap}.wvr{color:#b7791f;font-weight:600}.esrc{margin:2px 14px 10px;font-size:12px}
 .rk small{display:block;font-size:11px;color:var(--mute);font-weight:600}
 .who{display:block;min-width:0}
 .nm{display:flex;align-items:center;gap:6px;font-weight:600;font-size:15.5px}
@@ -256,12 +256,12 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 
 
 <section class="view" id="v-players">
- <div class="acts2" id="evB" style="margin:0 0 10px" hidden><button data-evb="1">Player Evaluator ›</button></div>
  <div class="seg2" id="plTab" role="group" aria-label="Player sections"><button data-v="fa" aria-pressed="true">Pickups</button><button data-v="all">All</button><button data-v="st">Week plan</button><button data-v="wl">Watch list</button></div>
  <div id="wWire">
- <div class="seg2" id="wOrd" role="group" aria-label="List order"><button data-v="espn" aria-pressed="true">ESPN order</button><button data-v="ours">Our ranking</button></div>
- <div class="sh"><div><h2 id="wH">Free agents</h2><p id="wSub">Best available, by fantasy points per game</p></div></div>
+ <div class="wtop"><h2 id="wH">Free agents</h2><div class="seg2" id="wOrd" role="group" aria-label="List order"><button data-v="espn" aria-pressed="true">ESPN</button><button data-v="ours">Ours</button></div></div>
+ <p id="wSub" class="wsub" hidden></p>
  <div class="chips" id="wPos"><button data-v="A" id="wPosA">All</button><button data-v="F" aria-pressed="true">Forwards</button><button data-v="D">Defense</button><button data-v="G">Goalies</button></div>
+ <div class="wlk"><button class="link" data-cmpgo="1">Compare two players ›</button><span id="evB" hidden><button class="link" data-evb="1">Player Evaluator ›</button></span></div>
  <div class="chips" id="wFil"><button data-v="all" aria-pressed="true">Best value</button><button data-v="hot">Trending up</button><button data-v="pp">On top power play</button><button data-v="brk">Breakout signs</button><button data-v="wk">This week</button><button data-v="young">Young guns</button></div>
  <div class="box" id="wList"></div>
  <p class="hint" id="wAvail"></p>
@@ -580,6 +580,12 @@ dialog::backdrop{background:rgba(5,15,25,.55)}
 .seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
 /* compare */
+.cpw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.cpx{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:10px 12px;min-width:0}.cpx button{all:unset;cursor:pointer;display:block;width:100%}.cpx b{display:block;font-size:16px;line-height:1.2}.cpx small{display:block;color:var(--ink2);font-size:12.5px;margin-top:3px}
+.cpx label{position:relative;display:inline-block;margin-top:8px;color:var(--blue);font-weight:600;font-size:13.5px;padding:4px 0}.cpx select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+.cpc{background:var(--soft);border-radius:12px;padding:12px 14px}.cpc b{font-size:17px}.cpc p{margin:4px 0 0;font-size:14.5px;line-height:1.45;color:var(--ink2)}
+.cpt h3{font-size:13px;color:var(--ink2);margin:16px 0 2px;font-weight:600}.cpr{display:grid;grid-template-columns:1fr 142px 1fr;gap:5px 10px;padding:8px 0;border-top:1px solid var(--line);align-items:baseline}.cpr em{font-style:normal;font-size:13.5px;color:var(--ink2);text-align:center;grid-column:2}.cpr span{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.cpr span:nth-of-type(2){text-align:right}.cpr span.w{color:var(--good)}
+.cpr i{grid-column:1;height:4px;border-radius:2px;background:var(--soft);display:flex;justify-content:flex-end;overflow:hidden}.cpr i.r{grid-column:3;justify-content:flex-start}.cpr u{display:block;background:var(--mute);opacity:.55;border-radius:2px}.cpr u.w{background:var(--good);opacity:1}
+
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 12px;font-size:14px;margin-top:8px}
 .cmp>*{padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .cmp .hd{border-top:0;font-weight:700;font-size:13px;padding-top:0}
@@ -760,24 +766,26 @@ function quipFor(p){const a=action(p),s=status(p);if(s==='mine'){if(isIR(p))retu
 
 // ---------- compare a free agent with someone on your roster ----------
 function cmpPool(p){return myActive().sort((a,b)=>((a.pos===p.pos?0:1)-(b.pos===p.pos?0:1))||((droppable(a)?0:1)-(droppable(b)?0:1))||(a.form-b.form))}
-function cmpH(p,d){
- if(!d)return '';
- const rows=[['Projected pts/g',p.proj,d.proj,f1],['Pts/G this season',p.ppg,d.ppg,f1],...(p.pos==='G'||d.pos==='G'?[]:[['Pts/G last 2 weeks',p.recPpg??p.ppg,d.recPpg??d.ppg,f1]]),...(WK.has?[['Games left this week',p.gw,d.gw,x=>String(x)],['Proj. pts this week',p.wk,d.wk,f1]]:[]),['Proj. pts rest of season',p.ros,d.ros,x=>String(Math.round(x))]];
- const lv=p.form-d.form,wk=WK.has?p.wk-d.wk:0,dl=d.n.split(' ').slice(-1)[0],pl_=p.n.split(' ').slice(-1)[0];
- let v,cls,kind='';
- const pw_=protectedWhy(d);
- if(pw_&&status(p)!=='mine')v=['Keep '+dl,'a-buy',`${pw_}, so he\u2019s not a drop candidate. If you want ${pl_}, cut someone else.`];
- else if(p.pos!==d.pos&&!(p.pos!=='G'&&d.pos!=='G'))v=['Different spot','a-watch',`${d.n} is a ${d.pos==='G'?'goalie':'skater'}, so this swap changes your lineup shape. Pick someone at the same position for a fair comparison.`];
- else if(lv>=.25&&wk>=-1){v=['Make the swap','a-add',`${pl_} is the better player right now${WK.has&&wk>=1?` and gives you about ${f1(wk)} more points this week`:''}. Drop ${dl}.`];kind=lv>=.6?'up':''}
- else if(lv>=.25){v=['Swap after this week','a-watch',`${pl_} is better going forward, but ${dl} has more games left this week (${f1(-wk)} pts more). Make the move once ${dl}’s games are done, unless someone else might grab ${pl_} first.`]}
- else if(lv>-.25&&wk>=1.5){v=['Stream him','a-add',`About the same player, but ${pl_} has more games this week: roughly +${f1(wk)} points. Good streaming move.`]}
- else if(lv>-.25&&wk<=-1.5){v=[`Keep ${dl}`,'a-sell',`About the same player, but ${dl} has more games this week (${f1(-wk)} more points). Revisit next week.`]}
- else if(lv>-.25){v=['Coin flip','a-watch',`They’re about even${WK.has?` and the schedule doesn’t separate them much (${wk>=0?'+':'−'}${f1(Math.abs(wk))} pts this week)`:''}. Keep ${dl} unless you like ${pl_}’s role better.`]}
- else if(wk>=2.5){v=['Short-term only','a-watch',`${pl_} gets you about ${f1(wk)} more points this week, but ${dl} is the better player long-term. Only do it if you’re fine losing ${dl} for good.`]}
- else{v=[`Keep ${dl}`,'a-sell',`${dl} is the better player${WK.has&&wk<0?' and has the better week too':''}. Not worth the move.`];kind='down'}
- return `<div class="cmp"><span class="hd"></span><span class="hd v">${esc(pl_)}</span><span class="hd v">${esc(dl)}</span>${rows.map(([l,a,b,fm])=>`<span class="l">${l}</span><span class="v ${a>b+.05?'w':''}">${fm(a)}</span><span class="v ${b>a+.05?'w':''}">${fm(b)}</span>`).join('')}</div>
- <div class="cmpv"><span class="act ${v[1]}">${v[0]}</span>${esc(v[2])}</div>${kind?quip(kind,p,d):''}`;
-}
+// Compare (Dec 22): full screen, both sides can be changed. It shows who has the edge and why; the call stays with the user.
+function cmpData(p,d){const sk=p.pos!=='G'&&d.pos!=='G',N=v=>v==null||isNaN(v)?null:+v,own=x=>x.espn?.own,rows=[];const add=(sec,l,a,b,fm,tol=.05)=>{a=N(a);b=N(b);if(a==null&&b==null)return;rows.push({sec,l,a,b,A:a==null?'–':fm(a),B:b==null?'–':fm(b),w:a==null||b==null||Math.abs(a-b)<=tol?0:a>b?1:2})};
+ add('Points','Projected a game',p.proj,d.proj,f1);add('Points','This season a game',p.ppg,d.ppg,f1);if(sk)add('Points','Last 2 weeks a game',p.recPpg,d.recPpg,f1);
+ if(WK.has){add('Schedule','Games left this week',p.gw,d.gw,String,0);add('Schedule','Points left this week',p.wk,d.wk,f1,.4)}add('Schedule','Points rest of season',p.ros,d.ros,x=>String(Math.round(x)),3);
+ if(sk){add('Role','Share of power play',p.pp?.pct||0,d.pp?.pct||0,x=>x+'%',4);add('Role','Ice time',p.toi,d.toi,mmss,30)}else if(p.pos==='G'&&d.pos==='G')add('Role','Share of starts',(p.sp||0)*100,(d.sp||0)*100,x=>Math.round(x)+'%',4);
+ add('Role','Rostered in ESPN',own(p),own(d),x=>f1(x)+'%',2);return rows}
+function cmpCall(p,d){const a=p.n.split(' ').slice(1).join(' ')||p.n,b=d.n.split(' ').slice(1).join(' ')||d.n,lv=p.form-d.form,wk=WK.has?p.wk-d.wk:0,out=[];
+ if((p.pos==='G')!==(d.pos==='G'))return ['Different positions','A goalie and a skater fill different spots, so the numbers don’t line up.'];
+ const t=Math.abs(lv)<.25?'Close to even':`Edge: ${lv>0?a:b}`;out.push(Math.abs(lv)<.25?'They project about the same per game.':`${lv>0?a:b} projects ${f1(Math.abs(p.proj-d.proj))} points a game better.`);
+ if(WK.has&&Math.abs(wk)>=1)out.push(`${wk>0?a:b} has about ${f1(Math.abs(wk))} more points left this week${Math.sign(wk)!==Math.sign(lv)&&Math.abs(lv)>=.25?', so timing matters':''}.`);
+ if(p.pos!==d.pos)out.push(`One is a forward and one is a defenseman, so check which spot you need.`);
+ for(const x of [p,d]){const i=injOf(x),n=x===p?a:b;if(hurt(x))out.push(`${n} is hurt${i?.ret?`, back around ${gld(i.ret)}`:''}.`)}
+ for(const x of [p,d]){const w=protectedWhy(x);if(w)out.push(`${x===p?a:b}: ${w.charAt(0).toLowerCase()+w.slice(1)}.`)}return [t,out.join(' ')]}
+function openCmp(pid,did){const p=byId[pid]||ourOrder('F').find(x=>!hurt(x));if(!p)return;const d=byId[did]||cmpPool(p)[0]||P.filter(x=>x!==p&&x.pos===p.pos).sort((a,b)=>b.ppg-a.ppg)[0];if(!d)return;
+ const opt=(cur,oth)=>{const g=[['Available',P.filter(x=>status(x)==='free'&&x.gp>=5).sort((a,b)=>b.form-a.form).slice(0,80)],['Your team',P.filter(x=>status(x)==='mine').sort((a,b)=>a.form-b.form)],['Other teams',P.filter(x=>!['free','mine'].includes(status(x))).sort((a,b)=>b.ppg-a.ppg)]];if(!g.some(([,l])=>l.includes(cur)))g.unshift(['Selected',[cur]]);return g.filter(x=>x[1].length).map(([l,a])=>`<optgroup label="${l}">${a.filter(x=>x!==oth).map(x=>`<option value="${esc(x.id)}"${x===cur?' selected':''}>${esc(x.n)} · ${esc(slotOf(x))}</option>`).join('')}</optgroup>`).join('')};
+ const side=(x,o,k)=>{const tc=TC[x.t]||['#0b1f33','#174a7c'],st=status(x);return `<div class="cpx" style="--c:${tc[0]}"><button data-pid="${esc(x.id)}"><b>${esc(x.n)}</b><small>${esc(x.t)} · ${esc(slotOf(x))} · ${st==='free'?'Available':st==='mine'?'Yours':'Taken'}${injTag(x)?' · '+esc(injTag(x)):''}</small></button><label>Change<select data-cmpside="${k}" aria-label="Change player">${opt(x,o)}</select></label></div>`};
+ const rows=cmpData(p,d),[t,why]=cmpCall(p,d);let sec='';
+ openSheet(`<h2>Compare</h2><div class="cpw" data-a="${esc(p.id)}" data-b="${esc(d.id)}">${side(p,d,'a')}${side(d,p,'b')}</div><div class="cpc"><b>${esc(t)}</b><p>${esc(why)}</p></div><div class="cpt">${rows.map(r=>{const m=Math.max(Math.abs(r.a||0),Math.abs(r.b||0))||1,h=r.sec!==sec?`<h3>${sec=r.sec}</h3>`:'';return `${h}<div class="cpr"><span class="${r.w===1?'w':''}">${r.A}</span><em>${r.l}</em><span class="${r.w===2?'w':''}">${r.B}</span><i><u class="${r.w===1?'w':''}" style="width:${Math.round(Math.max(0,r.a||0)/m*100)}%"></u></i><i class="r"><u class="${r.w===2?'w':''}" style="width:${Math.round(Math.max(0,r.b||0)/m*100)}%"></u></i></div>`}).join('')}</div><p class="mute" style="font-size:13px;margin:14px 0 0">Green = the better number. Tap a name for his full card.</p>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cmpgo]');if(!b)return;const v=b.dataset.cmpgo;openCmp(v==='1'?null:v)});
+document.addEventListener('change',e=>{const k=e.target.dataset?.cmpside;if(!k)return;const w=e.target.closest('.cpw');openCmp(k==='a'?e.target.value:w.dataset.a,k==='b'?e.target.value:w.dataset.b)});
 function lvl(x){return x>=.9?'elite':x>=.7?'well above average':x>=.4?'about average':x>=.2?'below average':'low'}
 
 function note(p){
@@ -2495,13 +2503,15 @@ function rbAct(a){const p=a.pid?{id:a.pid,n:a.pid}:byEid()[a.eid];if(!p)return;c
 function rbDrill(field){RB.dr=RB.dr||{};const now=Date.now();
  for(const side of ['me','opp']){const sk=field.filter(S=>(S.o?'opp':'me')===side);if(!sk.length)continue;const D=RB.dr[side]||(RB.dr[side]={q:[],t:0,cur:null});
   const ids=sk.map(S=>S.F.id),by=Object.fromEntries(sk.map(S=>[S.F.id,S]));D.q=D.q.filter(id=>ids.includes(id)&&id!==D.cur).concat(ids.filter(id=>!D.q.includes(id)&&id!==D.cur));
-  const me=side==='me',[nx,ny]=me?RB_NET.near:RB_NET.far,ly=me?182:160,sy=me?205:152,s_=rbScale(ly);
-  // one tidy line across the ice (Dec 19), a second row only when the first is full
-  const st2=(me?24:31)*s_,lo=rbL(ly)+10*s_,hi=rbR(ly)-14*s_,per=Math.max(1,Math.floor((hi-lo)/st2)+1);D.q.forEach((id,k)=>{const S=by[id];if(!S)return;const r=Math.floor(k/per),x=lo+(k%per)*st2+(r%2?st2/2:0),y=ly+r*(me?-12:12)*s_;if(S.F.x==null||Math.abs(S.F.x-x)+Math.abs(S.F.y-y)>.5)rbSkMove(S,x,y,1800,'cubic-bezier(.4,0,.2,1)')});
+  const me=side==='me';
+  // everyone has his own spot on his half (Dec 22): two rows either side of an open shooting lane, extras on the bench; he shoots, then goes back to it
+  D.sp=D.sp||{};for(const id in D.sp)if(!ids.includes(id))delete D.sp[id];const SP=rbWarmSpots(me);for(const id of ids)if(D.sp[id]==null){const u=new Set(Object.values(D.sp));let k=0;while(u.has(k))k++;D.sp[id]=k}
+  const home=id=>SP[D.sp[id]%SP.length];for(const id of D.q){const S=by[id],h=home(id);if(S&&(S.F.x==null||Math.abs(S.F.x-h[0])+Math.abs(S.F.y-h[1])>.5))rbSkMove(S,h[0],h[1],1800,'cubic-bezier(.4,0,.2,1)')}
   D.t++;if(side==='me')RB.drT=(RB.drT||0)+1;const both=field.some(S=>S.o)&&field.some(S=>!S.o),turn=both?(Math.floor((RB.drT||0)/4)%2?'opp':'me'):side;if(D.cur||((RB.drT||0)%4)!==0||turn!==side)continue;const id=D.q.shift();if(!id)continue;const S=by[id];D.cur=id;
-  const tx=nx-14*rbScale(sy)+Math.random()*8*rbScale(sy);rbSkMove(S,tx,sy,1500,'cubic-bezier(.4,0,.2,1)');
-  setTimeout(()=>{if(!S.F.el?.isConnected){D.cur=null;return}const sc=rbScale(sy),px=S.F.x+(S.o?-10:9)*sc,py=S.F.y+8*sc;rbShot(px,py,side==='me'?'near':'far');
-   setTimeout(()=>{rbSkMove(S,nx+34*rbScale(sy),me?sy-10:sy+10,1600,'cubic-bezier(.4,0,.2,1)');setTimeout(()=>{D.cur=null;D.q.push(id)},1700)},500)},1550)}}
+  const sy=me?184:163,tx=(me?214:211)+Math.random()*6;rbSkMove(S,tx,sy,1500,'cubic-bezier(.4,0,.2,1)');
+  setTimeout(()=>{if(!S.F.el?.isConnected){D.cur=null;return}const sc=rbScale(sy),px=S.F.x+(S.o?-10:9)*sc,py=S.F.y+8*sc;rbShot(px,py,me?'near':'far');
+   setTimeout(()=>{const h=home(id)||[tx,sy];rbSkMove(S,h[0],h[1],1700,'cubic-bezier(.4,0,.2,1)');setTimeout(()=>{D.cur=null;D.q.push(id)},1800)},500)},1550)}}
+function rbWarmSpots(me){return me?[[268,207],[179,207],[282,185],[158,185],[293,207],[153,207],[252,185],[186,185],...RB_BENCH.slice(0,4)]:[[238,167],[190,167],[232,151],[183,151],[258,167],[170,167],...RB_VBENCH.slice(0,4)]}
 // a warm-up shot: goal into the net or a save (goalie reacts, puck kicks out to the corner)
 function rbShot(x,y,net){const L=$('rbDrill');if(!L)return;const [nx,ny,ns]=RB_NET[net],g=rbNS('g');g.setAttribute('class','rbdp');g.innerHTML='<ellipse rx="1.7" ry=".8" fill="#111"/>';L.appendChild(g);
  const put=(px,py,ms)=>{g.style.transition=ms?`transform ${ms}ms cubic-bezier(.2,.7,.3,1), opacity .4s`:'none';g.style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px) scale(${rbScale(py).toFixed(2)})`};
@@ -2513,7 +2523,7 @@ function rbZamIn(){return `<ellipse cx="0" cy="3" rx="13" ry="2.4" fill="#000" o
 function rbRinkSpot(self,near){const r=(a,b)=>a+Math.random()*(b-a),sk=rbSkaters().filter(S=>S.F.id!==self);let best=null,bs=-1;
  for(let a=0;a<50;a++){let y=r(150,212);if(near)y=Math.max(150,Math.min(212,near[1]+r(-22,22)));const lo=rbL(y)+12,hi=rbR(y)-12;let x=near?Math.max(lo,Math.min(hi,near[0]+r(-38,38))):r(lo,hi);
   let m=9;for(const S of sk){const s_=(rbScale(y)+rbScale(S.F.y))/2,d=Math.hypot((x-S.F.x)/(22*s_),(y-S.F.y)/(14*s_));if(d<m)m=d}if(m>bs){bs=m;best=[x,y]}if(m>=1.2)break}return best||rbMid(.5)}
-function rbGoalieSpot(mine,k){const [x,y]=mine?RB_NET.near:RB_NET.far,dx=k?(k%2?15:-15)*Math.ceil(k/2):0;return mine?[x+1+dx,y-19]:[x+dx,y+9]}
+function rbGoalieSpot(mine,k){const [x,y]=mine?RB_NET.near:RB_NET.far,dx=k?(k%2?-1:1)*(mine?25:15)*Math.ceil(k/2):0;return mine?[x+1+dx,y-19]:[x+dx,y+9]}
 // two of your goalies on the ice at once (e.g. both of tonight's games): the second stands beside the net instead of on top of the first
 const rbGIdx=id=>Object.values(RB.frogs).filter(F=>F.el&&byId[F.id]?.pos==='G'&&(F.k==='swim'||(F.k==='wait'&&RB.ice==='pre'))).map(F=>F.id).concat(id).filter((v,i,a)=>a.indexOf(v)===i).sort().indexOf(id);
 // Dec 19 declutter (Nolan: "looks kinda like slop"): only players whose game is up next warm up on the pond; the rest wait in the Lodge
@@ -2561,15 +2571,18 @@ const RB_KPATH=[[116,199],[100,193],[86,185],[77,174],[73,162],[67,151],[59,143]
 function rbSpot(k,i,n,self){const r=(a,b)=>a+Math.random()*(b-a);if(k==='bag'){if(RB.bag){const f=.14+((i*.23)%.72);return [rbL(218)+(rbR(218)-rbL(218))*f,218]}const gt=Object.values(RB.frogs).filter(F=>F.k==='gtd').length;return [...RB_BENCH[Math.max(0,RB_BENCH.length-1-gt-i)%RB_BENCH.length]]}if(k==='done'||k==='home')return [...RB_DOOR];
  if(k==='gtd')return [...RB_BENCH[RB_BENCH.length-1-(i%RB_BENCH.length)]];if(k==='bk'){const gt=Object.values(RB.frogs).filter(F=>F.k==='gtd').length;return [...RB_BENCH[Math.max(0,RB_BENCH.length-1-gt-i)%RB_BENCH.length]]}
  if(k==='hurt')return [[336,204],[384,206],[350,212],[372,213],[328,214],[392,214]][i%6];
- if(k==='wait'){if(RB.ice==='pre')return byId[self]?.pos==='G'?rbGoalieSpot(true,rbGIdx(self)):rbRinkSpot(self);if(rbPainted()&&RB.ice!=='game'){const Q=RB_BANKQ;if(i<Q.length)return [...Q[i]]}if(i<RB_BENCH.length){return [...RB_BENCH[i]]}k='rest'}
+ if(k==='wait'){if(RB.ice==='pre')return byId[self]?.pos==='G'?rbGoalieSpot(true,rbGIdx(self)):rbRinkSpot(self);if(rbPainted()&&RB.ice!=='game'){const q=RB_BANKQ.find(([x,y])=>!rbTaken(x,y,self));if(q)return rbTake(self,q)}if(i<RB_BENCH.length){return [...RB_BENCH[i]]}k='rest'}
  if(k==='swim'){if(RB.ice==='game')return byId[self]?.pos==='G'?rbGoalieSpot(true,rbGIdx(self)):rbRinkSpot(self);return rbMid((((i*0.137)+Math.random()*0.05)%0.85)+0.02)}
  if(k==='rest'&&self){RB.staOf=RB.staOf||{};const occ=new Set(Object.entries(RB.staOf).filter(([id])=>id!==self&&RB.frogs[id]?.el&&RB.frogs[id].k==='rest'&&!RB.frogs[id].home).map(([,v])=>v)),ST=rbStations(),cur=RB.staOf[self];
-  if(cur!=null&&ST[cur]&&!occ.has(cur))return [ST[cur][0],ST[cur][1]];for(let q=0;q<ST.length;q++)if(!occ.has(q)){RB.staOf[self]=q;return [ST[q][0],ST[q][1]]}delete RB.staOf[self]}
+  if(cur!=null&&ST[cur]&&!occ.has(cur)&&!rbTaken(ST[cur][0],ST[cur][1],self))return rbTake(self,ST[cur]);for(let q=0;q<ST.length;q++)if(!occ.has(q)&&!rbTaken(ST[q][0],ST[q][1],self)){RB.staOf[self]=q;return rbTake(self,ST[q])}delete RB.staOf[self]}
  let best=null,bs=-1;for(let a=0;a<80;a++){const right=k==='done'||Math.random()<.62,y=r(right?160:146,211),x=right?r(rbR(y)+20,372):r(46,rbL(y)-24);
   if(!(right?rbOkR(x,y):rbOkL(x,y)))continue;const g=rbGap(x,y,self);if(g>bs){bs=g;best=[x,y]}if(g>=1.15)break}
  return best||(k==='done'?[350,200]:[90,205])}
 // stations for frogs with no game today: [x, y, what, look-at x, look-at y]
-const RB_BANKQ=[[142,163],[116,163],[122,185],[93,181],[62,187],[30,191],[119,206],[84,206],[48,211],[15,213]];
+const RB_BANKQ=[[140,166],[104,170],[128,188],[90,190],[52,188],[120,209],[84,208],[46,211],[16,198],[384,203],[356,191],[326,188]];
+// who has which bank spot (Dec 22): players waiting for tonight fill from the front, resting ones from the back, and nobody gets a spot that's taken
+function rbTaken(x,y,self){const B=RB.bank||{};for(const id in B)if(id!==self&&B[id][0]===x&&B[id][1]===y&&RB.frogs[id]&&['wait','rest'].includes(RB.frogs[id].k)&&(RB.warm?.has(id)||RB.outS?.has(id)))return true;return false}
+function rbTake(self,q){(RB.bank=RB.bank||{})[self]=[q[0],q[1]];return [q[0],q[1]]}
 function rbStations(){const xm=rbXmas(),rink=!!RB.ice,cx=215,cy=180;if(rbPainted()&&RB.ice!=='pre'&&RB.ice!=='game')return [[70,228,'fire',88,224],[108,228,'fire',88,224],...RB_BANKQ.slice().reverse().map(([x,y],i)=>[x,y,i===1?'porch':'',215,180])];return [
  [78,221,'fire',88,224],[100,221,'fire',88,224],[34,224,'porch',44,214],[52,225,'porch',40,214],
  ...(xm&&(RB.wx?.g||0)>0?[[64,236,'snow',50,232]]:[]),
@@ -2800,12 +2813,33 @@ function renderRB0(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked(
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rbf');g.innerHTML=rbFrogSVG({n:names[id],t:'',pos:'F'},{k:'rest'});L.appendChild(g);const F={id,el:g,x:0,y:0};const [sx,sy]=rbSpot('rest',0,0,id);rbPlace(F,sx,sy,false);setTimeout(()=>rbLeave(F,names[id]),600)}
  if(live){try{kpRosterDiff(added,gone,names)}catch(x){console.error(x)}ui.rbIds=[...now];ui.rbNames=Object.fromEntries(mine.map(p=>[p.id,p.n]));try{localStorage.setItem(KEY,JSON.stringify(ui))}catch(e){}}else for(const id in RB.frogs)if(!now.has(id)){RB.frogs[id].el?.remove();delete RB.frogs[id]}
  const n=k=>mine.filter(p=>RB.frogs[p.id]?.k===k).length,sw=n('swim'),wt0=n('wait'),wt=mine.filter(p=>RB.frogs[p.id]?.k==='wait'&&rbWarm(p.id)).length,wl=wt0-wt,dn=n('done');
- $('rbC').textContent=(W?`${W.t}° ${RB_WXW[W.k]} · `:'')+(RB.bag?`Bag skate: ${pl(Object.values(RB.frogs).filter(F=>F.k==='bag').length,'Frog')} skating lines after a bad night${RB.bg?.set?` · set ${RB.bg.set+1}`:''}`:RB.ice==='pre'?`Rink’s set up: ${pl(wt,'Frog')} warming up${wl?` · ${wl} more in the Keep`:''}${(()=>{const t=Object.values(RB.frogs).filter(F=>F.k==='wait'&&F.st?.t).map(F=>Date.parse(F.st.t)).filter(x=>x>Date.now()-6e4).sort((x,y)=>x-y)[0];return t?' · first puck drop '+new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''})()}`:RB.ice==='game'?`Pond hockey: ${sw?pl(sw,'Frog')+' on the ice':(rbAb(gnSides().opp)||'Opponent')+' skating'}${wt?` · ${wt} warming up`:''}${dn?` · ${dn} in the Keep`:''}`:sw?`${sw} in the water now`:wt?`${wt} warming up for tonight${dn?` · ${dn} in the cabin`:''}`:RB.bed?'Lights out. Everyone’s in the cabin':dn?`${dn} back in the cabin after tonight’s games`:`Everyone’s hanging out on the bank`);
+ $('rbC').textContent=(W?`${W.t}° ${RB_WXW[W.k]} · `:'')+(RB.bag?`Bag skate: ${pl(Object.values(RB.frogs).filter(F=>F.k==='bag').length,'Frog')} skating lines after a bad night${RB.bg?.set?` · set ${RB.bg.set+1}`:''}`:RB.ice==='pre'?`Rink’s set up: ${pl(wt,'Frog')} warming up${wl?` · ${wl} more in the Keep`:''}${(()=>{const t=Object.values(RB.frogs).filter(F=>F.k==='wait'&&F.st?.t).map(F=>Date.parse(F.st.t)).filter(x=>x>Date.now()-6e4).sort((x,y)=>x-y)[0];return t?' · first puck drop '+new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''})()}`:RB.ice==='game'?`Pond hockey: ${sw?pl(sw,'Frog')+' on the ice':(rbAb(gnSides().opp)||'Opponent')+' skating'}${wt?` · ${wt} warming up`:''}${dn?` · ${dn} in the Keep`:''}`:sw?`${sw} in the water now`:wt0?`${wt0} play tonight${(()=>{const t=Object.values(RB.frogs).filter(F=>F.k==='wait'&&F.st?.t).map(F=>Date.parse(F.st.t)).sort((x,y)=>x-y)[0];return t?' · first puck drop '+new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''})()}${dn?` · ${dn} in the Keep`:''}`:RB.bed?'Lights out. Everyone’s in the Keep':dn?`${dn} back in the Keep after tonight’s games`:`Everyone’s hanging out on the bank`);
  try{rbKeepWin()}catch(x){}
  {const nr=mine.filter(p=>RB.frogs[p.id]?.rhOut).length;if(nr&&$('rbC'))$('rbC').textContent+=` · ${nr} on a rehab skate`}
  {const gt=mine.filter(p=>RB.frogs[p.id]?.k==='gtd').length;if(gt&&$('rbC'))$('rbC').textContent+=` · ${pl(gt,'game-time call')}`;const dh=mine.filter(p=>RB.frogs[p.id]?.k==='bag').length;if(dh&&!RB.bag&&$('rbC'))$('rbC').textContent+=` · ${dh} in the doghouse`}
  try{if(RB.bag)rbBagGM();else{$('rbBagGM')?.remove();RB.bg=null}}catch(x){console.error(x)}
- const wasInit=RB.init;RB.init=1;rbDyn();try{rbGMEnsure();}catch(x){console.error(x)}rbSort();rbStart();if((!wasInit||rbCalm())&&(RB.ice==='pre'||RB.ice==='game')&&RB.skPrime!==RB.built){RB.skPrime=RB.built;try{rbSkSnap()}catch(x){console.error(x)}}try{rbCrewCheck()}catch(x){console.error(x)}if(RB.ice==='game'&&$('rbPuck')&&RB.px==null){const [cx,cy]=rbMid(.5);rbPuckTo(cx,cy,0)}else if($('rbPuck')&&RB.px!=null)rbPuckTo(RB.px,RB.py,0)}
+ const wasInit=RB.init;RB.init=1;rbDyn();try{rbGMEnsure();}catch(x){console.error(x)}rbSort();rbStart();if((!wasInit||rbCalm())&&(RB.ice==='pre'||RB.ice==='game')&&RB.skPrime!==RB.built){RB.skPrime=RB.built;try{rbSkSnap()}catch(x){console.error(x)}}try{rbCrewCheck()}catch(x){console.error(x)}try{rbWalkout()}catch(x){console.error(x);RB.woOn=0}if(RB.ice==='game'&&$('rbPuck')&&RB.px==null){const [cx,cy]=rbMid(.5);rbPuckTo(cx,cy,0)}else if($('rbPuck')&&RB.px!=null)rbPuckTo(RB.px,RB.py,0)}
+// ---------- the walkout (Dec 22, Nolan ok'd it): once a day, the first time the rink is on screen before games, your warm-up group comes down the trail in single file (goalies first) and onto the ice. Waits for the rink crew; one calm march, never repeated that day. ----------
+function rbWalkout(){const TD=ymd(new Date());if(RB.woOn||RM||ui.rbWalk===TD||RB.ice!=='pre'||RB.bag||RB.view!=='pond')return;const isG=F=>byId[F.id]?.pos==='G',l=Object.values(RB.frogs).filter(F=>F.el&&!F.busy&&F.k==='wait'&&rbWarm(F.id)).sort((a,b)=>isG(b)-isG(a));if(l.length<2)return;
+ RB.woOn=1;const ids=l.map(F=>F.id),G=id=>RB.frogs[id],ok=()=>RB.ice==='pre'&&RB.view==='pond'&&!RB.bag,here=F=>F?.el?.isConnected&&F.k==='wait',hide=id=>{const F=G(id);if(!here(F))return;F.busy=1;if(F.el.classList.contains('inside'))return;F.el.style.transition='none';F.el.classList.add('inside');rbPlace(F,...RB_DOOR,false)};
+ // work by id, never by object: a weather or roster refresh redraws the scene and swaps every player's node, also halfway down the trail
+ const goalies=ids.filter(id=>byId[id]?.pos==='G'),SP=rbWarmSpots(true);let sp=0;const spot=Object.fromEntries(ids.map(id=>[id,goalies.includes(id)?rbGoalieSpot(true,goalies.indexOf(id)):SP[sp++%SP.length]])),
+  free=id=>{const F=G(id);if(!F)return;F.busy=0;if(F.el){F.el.classList.remove('inside');if(RB.ice==='pre'&&F.k==='wait')rbPlace(F,...spot[id],false)}},end=()=>{ids.forEach(free);RB.woOn=0};ids.forEach(hide);
+ const go=()=>{ui.rbWalk=TD;try{localStorage.setItem(KEY,JSON.stringify(ui))}catch(e){}kpSalute();const P=[...RB_KPATH].reverse();let left=ids.length;const done=id=>{const F=G(id);if(F)F.busy=0;if(!--left)RB.woOn=0};
+  RB.dr=RB.dr||{};const D=RB.dr.me=RB.dr.me||{q:[],t:0,cur:null};D.sp={};let n=0;for(const id of ids)if(!goalies.includes(id))D.sp[id]=n++;
+  ids.forEach((id,i)=>setTimeout(()=>{const pts=[...P,spot[id]];let k=0;const step=()=>{const F=G(id);if(!ok()||!here(F)||k>=pts.length){if(k<pts.length)free(id);done(id);return}F.busy=1;F.el.classList.remove('inside');const [x,y]=pts[k++],last=k===pts.length,ms=Math.max(260,Math.hypot(x-F.x,y-F.y)/rbScale((y+F.y)/2)*(last?16:24));rbWalkTo(F,x,y,ms);F.el.style.transition=`transform ${ms}ms ${last?'cubic-bezier(.2,.4,.3,1)':'linear'}`;setTimeout(step,ms)};
+   const F=G(id);if(ok()&&here(F)){rbPlace(F,...RB_DOOR,false);F.el.classList.remove('inside')}setTimeout(step,40)},i*900))};
+ const t0=Date.now(),wait=()=>{if(!ok()){end();return}ids.forEach(hide);if(RB.off||document.hidden||!(rbTabOn()||rbIsFull())||(RB.crewOn&&Date.now()-t0<95e3)){setTimeout(wait,600);return}setTimeout(()=>ok()?go():end(),900)};wait()}
+// ---------- the mood in the Keep after the games (Dec 22): tonight's points from everyone who played against what those players usually score. Big night = bigger fire, music, players up on their feet; quiet night = low fire, dimmer room. Still felt the next morning (until 11), read from the game log. ----------
+function lgMood(){if(RB.moodF)return RB.moodF;const T=ymd(new Date()),h=new Date().getHours(),mine=P.filter(p=>status(p)==='mine'),rate=(pts,exp,n,last)=>n<3||!(exp>0)?null:{m:pts>=exp*1.2?'good':pts<=exp*.7?'bad':'ok',pts,exp,last};
+ const st=mine.map(p=>[p,rbState(p)]);if(st.some(([,s])=>['swim'].includes(s.k)))return null;const pl_=st.filter(([,s])=>['done','bag'].includes(s.k)&&s.pts!=null);
+ if(pl_.length)return st.some(([,s])=>s.k==='wait'||s.k==='gtd')?null:rate(pl_.reduce((a,[,s])=>a+s.pts,0),pl_.reduce((a,[p])=>a+(p.ppg||0),0),pl_.length,0);
+ if(h<11&&GL){const x=new Date();x.setDate(x.getDate()-1);const l=frogDay(ymd(x));return rate(l.reduce((a,o)=>a+o.pts,0),l.reduce((a,o)=>a+(o.p.ppg||0),0),l.length,1)}return null}
+function lgMoodDraw(M){const g=$('rb')?.querySelector('.lgfire'),m=M?.m,k=m==='good'?1.28:m==='bad'?.62:1;RB.mood=m||'';if(g)g.setAttribute('transform',k===1?'':`translate(280 158) scale(${k}) translate(-280 -158)`);
+ const d=$('lgDim');if(d&&!RB.bed)d.setAttribute('opacity',m==='bad'?'.2':'0');if(!RB.moodI)RB.moodI=setInterval(()=>{try{lgMoodTick()}catch(e){console.error(e)}},3400)}
+function lgMoodTick(){if(RB.mood!=='good'||RB.view!=='lodge'||RB.bed||RM||document.hidden||RB.off||!(rbTabOn()||rbIsFull()))return;
+ const L=$('rbFx2');if(L){const t=rbNS('text');t.setAttribute('pointer-events','none');t.setAttribute('fill','#c8892b');t.setAttribute('style','font:700 7px -apple-system,sans-serif');t.textContent=Math.random()<.5?'♪':'♫';L.appendChild(t);const x=22+Math.random()*8;const a=t.animate([{transform:`translate(${x}px,118px)`,opacity:0},{transform:`translate(${x+3}px,108px)`,opacity:.9,offset:.25},{transform:`translate(${x-2}px,88px)`,opacity:0}],{duration:2800,easing:'ease-out'});a.onfinish=a.oncancel=()=>t.remove()}
+ const up=Object.values(RB.frogs).filter(F=>F.el&&!F.busy&&!F.nav&&F.cat==='awake'&&F.y>120&&F.y<226);if(up.length){const F=up[Math.floor(Math.random()*up.length)],n=F.el.querySelector('.rbin');n?.animate([{transform:'translateY(0)'},{transform:'translateY(-4px)'},{transform:'translateY(0)'},{transform:'translateY(-2.4px)'},{transform:'translateY(0)'}],{duration:760,easing:'ease-in-out'})}}
 // ---------- home time: a frog whose game is final walks the path to the cabin and goes inside; late at night (games over) everyone heads in; in the morning they come back out ----------
 function rbBedtime(){const h=new Date().getHours();if(h>=6&&h<23)return false;return !Object.values(RB.frogs).some(F=>F.k==='swim'||F.k==='wait'||F.k==='gtd'||F.k==='bag'||F.k==='bk')}
 function rbHomeCheck(F,p,st){if(!F.el)return;if(F.busy&&F.home&&!F.walkT)F.walkT=Date.now();if(F.busy&&F.walkT&&Date.now()-F.walkT>20000)F.busy=0;if(F.busy)return;F.walkT=0;const want=st.k==='done'||(RB.bed&&st.k==='rest');
@@ -3489,8 +3523,9 @@ function rbLodge(C,W,ice){RB.navS=0;const dim=rbBedtime(),key='lodge|'+(RB.ice||
  for(const id of [...Object.keys(RB.frogs)])if(!now.has(id)){const F=RB.frogs[id];if(live&&F.el){const el=F.el;if(names[id])rbGMQ({t:'out',name:names[id]});rbBubble(F,'Dropped',names[id]||'',false,true);F.busy=1;setTimeout(()=>{lgNav(F,LG_IN[0],LG_IN[1]+8,()=>el.remove(),byId[id]?`<title>${esc(names[id]||'')}</title>`+rbFrogSVG(byId[id],{k:'rest'}):null)},1400)}else F.el?.remove();delete RB.frogs[id];if(RB.lgSlot)delete RB.lgSlot[id]}
  if(live){try{kpRosterDiff(added,gone,names)}catch(x){console.error(x)}ui.rbIds=[...now];ui.rbNames=Object.fromEntries(mine.map(p=>[p.id,p.n]));try{localStorage.setItem(KEY,JSON.stringify(ui))}catch(e){}}
  const rk=$('lgRink');if(rk)try{rk.innerHTML=lgRinkMini(out)}catch(x){console.error(x);rk.innerHTML=''}
+ const nW=mine.filter(p=>RB.frogs[p.id]?.k==='wait').length,MD=lgMood();
  const nRd=mine.filter(p=>RB.frogs[p.id]?.cat==='ready').length,nRm=mine.filter(p=>/^r/.test(RB.lgSlot?.[p.id]||'')&&RB.frogs[p.id]?.cat==='awake').length;
- $('rbC').textContent=`The Keep${nAw-nRd-nRm>0?` · ${pl(nAw-nRd-nRm,'Frog')} in the great room`:''}${nRd?` · ${nRd} getting ready`:''}${nRm?` · ${nRm} in their rooms`:''}${nSl?` · ${nSl} asleep`:''}${nHu?` · ${nHu} in recovery`:''}${nOut?` · ${nOut} on the pond`:''}`;try{lgRoomsDyn()}catch(x){console.error(x)}try{lgCountdown()}catch(x){console.error(x)}setTimeout(()=>{try{lgGuards();lgStairGuards();kpSparkles();kpEvictCheck()}catch(x){console.error(x)}},900);
+ $('rbC').textContent=`The Keep${MD?` · ${MD.m==='good'?'Big night':MD.m==='bad'?'Quiet night':'Games are done'}, ${f1(MD.pts)} pts${MD.last?' last night':''}`:''}${nAw-nRd-nRm>0&&(!nW||RB.ice==='pre'||RB.ice==='game')?` · ${pl(nAw-nRd-nRm,'Frog')} in the great room`:''}${RB.ice==='pre'||RB.ice==='game'?(nRd?` · ${nRd} getting ready`:''):nW?` · ${nW} play tonight`:''}${nRm&&(!nW||RB.ice==='pre'||RB.ice==='game')?` · ${nRm} in their rooms`:''}${nSl?` · ${nSl} asleep`:''}${nHu?` · ${nHu} in recovery`:''}${nOut?` · ${nOut} on the pond`:''}`;try{lgRoomsDyn()}catch(x){console.error(x)}try{lgCountdown()}catch(x){console.error(x)}try{lgMoodDraw(MD)}catch(x){console.error(x)}setTimeout(()=>{try{lgGuards();lgStairGuards();kpSparkles();kpEvictCheck()}catch(x){console.error(x)}},900);
  RB.init=1;try{rbGMEnsure()}catch(x){console.error(x)}try{lgTvStart()}catch(x){console.error(x)}rbSort();rbStart();if(!RB.lgW)RB.lgW=setInterval(lgWander,9000);setTimeout(()=>{try{lgDawnCheck()}catch(x){}},1300)}
 // now and then one awake frog gets up and moves to another free spot in the main room
 function lgWander(){try{if(rbCalm()||RB.view!=='lodge'||document.hidden||RB.off||$('rb')?.hidden||!(rbTabOn()||rbIsFull()))return;if(Math.random()<.35)return;
@@ -3883,7 +3918,7 @@ function rbDyn(){const {mt,opp}=gnSides(),sc=curScores(),a=+sc[mt]||0,b=+sc[opp]
  const hn=Object.values(RB.frogs).filter(F=>F.k==='hurt').length,hm=$('rbHutM');if(hm)hm.innerHTML=hn?`<g class="rbx" data-rbx="hut"><circle cx="372" cy="178" r="5.5" fill="#e5484d" stroke="#fff" stroke-width="1"/><text x="372" y="180.3" text-anchor="middle" class="rbhn">${hn}</text></g>`:'';
  rbCabinDyn();rbOpp();try{rbJumboFill()}catch(x){}rbFxPanel()}
 // ---------- heads-up display (Explore): scoreboard pill with win chance, live play ticker from Game Night ----------
-function rbFxPanel(){if(!rbIsFull())return;const {mt,opp}=gnSides(),sc=curScores(),a=+sc[mt]||0,b=+sc[opp]||0,T=ymd(new Date()),wp=GN?.d===T&&GN.wp?.length?GN.wp[GN.wp.length-1][1]:null,cap=esc($('rbC')?.textContent||'');
+function rbFxPanel(){if(!rbIsFull())return;const {mt,opp}=gnSides(),sc=curScores(),a=+sc[mt]||0,b=+sc[opp]||0,T=ymd(new Date()),wp=GN?.d===T&&GN.wp?.length?GN.wp[GN.wp.length-1][1]:null,cap=esc(($('rbC')?.textContent||'').split(' · ').filter(x=>!/^\d+° |^-\d+° |^The Keep$/.test(x))[0]||'');
  const sb=$('rbSB');if(sb)sb.innerHTML=opp?`<span class="r1"><em>${esc(rbAb(mt))}</em><b>${fx(a)}</b><i>${wp!=null?wp+'%':'vs'}</i><b>${fx(b)}</b><em>${esc(rbAb(opp))}</em></span>${wp!=null?`<span class="wm"><s style="width:${wp}%"></s></span>`:''}<span class="r2">${cap}</span>`:`<span class="r2">${cap}</span>`;
  const tk=$('rbTk');if(tk){const ev=GN?.d===T?(GN.ev||[])[0]:null,key=ev?ev.t+ev.n+ev.pts:'';if(key!==RB.tkK){RB.tkK=key;tk.innerHTML=ev&&Date.now()-Date.parse(ev.t)<45*6e4?`<div class="tki ${ev.who}"><span>${ev.emo}</span><span><b>${esc(ev.n)}</b> ${esc(ev.txt)}</span><em>${ev.pts>0?'+':''}${fx(ev.pts)}</em></div>`:''}}}
 function rbInfo(){const {opp}=gnSides(),mine=P.filter(p=>status(p)==='mine'),n=k=>mine.filter(p=>RB.frogs[p.id]?.k===k).length,mgr=(TI(opp)?.mgr||[]).join(' & '),rec=TI(opp)?`${TI(opp).w}–${TI(opp).l}${TI(opp).t?'–'+TI(opp).t:''}`:'';
@@ -3954,7 +3989,7 @@ function rbPoiGo(el,fn){if(!rbIsFull()||RM||!el){fn();return}const r=el.getBound
 function rbSwap(fn){const sc=$('rb')?.querySelector('.rbsc');if(!sc||RM||RB.swapping){fn();return}RB.swapping=1;sc.classList.add('rbfo');setTimeout(()=>{try{fn()}finally{const s2=$('rb')?.querySelector('.rbsc');if(s2){s2.classList.add('rbfo');requestAnimationFrame(()=>requestAnimationFrame(()=>s2.classList.remove('rbfo')))}RB.swapping=0}},200)}
 function rbFull(on,pt){const w=$('rb');if(!w)return;if(on===rbIsFull())return;const svg=w.querySelector('.rbsvg');
  if(on){document.body.appendChild(w);w.classList.add('rbfull');document.documentElement.classList.add('rbnoscroll');RBC.zb=0;rbFxPanel();
-  const {zf,a}=rbCamLim(),port=a<1.2;RB.port=port;RBC.z=zf;RBC.cx=pt?.x??200;RBC.cy=pt?.y??112.5;rbCamApply();const hz=w.querySelector('.rbzh');if(hz)hz.textContent=port?'Pinch to zoom in · turn sideways for a bigger view':'Pinch or double-tap to zoom in';hz?.classList.add('on');
+  const {zf,a}=rbCamLim(),port=a<1.2;RB.port=port;const near=port&&RB.view!=='lodge';/* upright phone: open closer in on the players, castle and rink (Dec 22); the Whole scene button shows the full map */RBC.z=near?zf*1.55:zf;RBC.cx=near?148:pt?.x??200;RBC.cy=near?112.5:pt?.y??112.5;rbCamApply();const hz=w.querySelector('.rbzh');if(hz)hz.textContent=port?'Pinch to zoom in · turn sideways for a bigger view':'Pinch or double-tap to zoom in';hz?.classList.add('on');
   try{const d=document.documentElement;if(d.requestFullscreen&&!document.fullscreenElement&&matchMedia('(pointer:coarse)').matches){RB.fs=1;d.requestFullscreen({navigationUI:'hide'}).catch(()=>{RB.fs=0})}}catch(x){}setTimeout(()=>w.querySelector('.rbzh')?.classList.remove('on'),3800)}
  else{try{if(document.fullscreenElement&&RB.fs)document.exitFullscreen().catch(()=>{})}catch(x){}RB.fs=0;cancelAnimationFrame(RBC.anim);cancelAnimationFrame(RBC.iner);RBC.ptr.clear();w.classList.remove('rbfull');document.documentElement.classList.remove('rbnoscroll');RBC.zb=0;rbCamApply();$('rbS')?.appendChild(w)}}
 document.addEventListener('pointerdown',e=>{const sc=e.target.closest('#rb.rbfull .rbsc');if(!sc)return;const mm=e.target.closest('.rbmm');RBC.drag=false;
@@ -4667,7 +4702,9 @@ function pulseBots(j){
  const pn=j.pnews||{},byE={};for(const p of P)if(p.eid)byE[String(p.eid)]=p;
  const cut=Date.now()-3*864e5,items=[];
  for(const e in pn){const p=byE[e];if(!p)continue;for(const x of pn[e].slice(0,2)){const t=new Date(x.t).getTime();if(!(t>=cut))continue;const txt=x.h+' '+x.s;
-  const imp=/\b(won't play|will not play|ruled out|will miss|out (for|indefinitely)|placed on|surgery|scratched|sidelined)\b/i.test(txt)?'down':/\b(will return|returns|promoted|top line|first line|top power-play|scored twice|hat trick|activated|will play)\b/i.test(txt)?'up':'watch';
+  const h_=x.h||'',DN=/\b(won't play|will not play|ruled out|will miss|out (for|indefinitely)|placed on|surgery|scratched|sidelined)\b/i,UP=/\b(will return|returns|promoted|top line|first line|top power-play|scored twice|hat trick|activated|will play)\b/i,SOON=/\b(hop(es|ing) to (play|return)|expected to (play|return)|on track|could (play|return)|close to (a )?return|nearing a return|targeting|set to return|aiming to|likely to (play|return)|trending toward)/i;
+  // the headline decides first: "is hoping to play Saturday" isn't bad news just because the story mentions the games he missed
+  const imp=DN.test(h_)?'down':UP.test(h_)?'up':SOON.test(h_)&&!/\b(not|no|doubtful|unlikely|without)\b|n't\b/i.test(h_)?'soon':DN.test(txt)?'down':UP.test(txt)?'up':'watch';
   items.push({team:p.t,player:p.n,date:new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'}),t:x.t,text:x.h+(x.s&&x.s!==x.h?' '+(x.s.length>230?x.s.slice(0,230).replace(/\s+\S*$/,'')+'…':x.s):''),source:x.src||'ESPN Fantasy',url:x.url||`https://www.espn.com/nhl/player/_/id/${e}`,impact:imp,espn:1})}}
  items.sort((a,b)=>String(b.t).localeCompare(String(a.t)));
  const own=(D.news||[]).filter(x=>!x.espn),seen=new Set(items.map(x=>x.player));
@@ -4855,7 +4892,7 @@ function espnRow(x,i){const p=x.pid?byId[x.pid]:null,pos=p?p.pos:x.pos,ok=OURRK[
  const inner=`<span class="rk eo ${pos.toLowerCase()}"><b>${i+1}</b></span><span class="who"><span class="nm"><span class="t">${p&&watched(p.id)?'<i class="wst" aria-label="On your watch list">★</i>':''}${esc(x.n)}</span>${inj?`<span class="act a-ir">${esc(inj)}</span>`:''}</span><span class="meta">${bits.join(' · ')}</span><span class="note">${ot}</span></span><span class="val"><b>${f1(x.own)}%</b>${ch}</span>`;
  return p?`<button class="row" data-id="${esc(p.id)}">${inner}</button>`:`<div class="row">${inner}</div>`}
 function renderEspnFA(k){pollFA();const o=espnOrder(k),l=o.l.slice(0,ui.lim||40);
- $('wH').textContent='Free agents · ESPN order';$('wSub').textContent='Same order as the ESPN app (most rostered first), so you can find them fast. Tap a player for our card.';
+ $('wSub').hidden=true;
  $('wList').innerHTML=l.length?'<div class="lh"><span>#</span><span>Player</span><span>% Rostered</span></div>'+l.map(espnRow).join('')+(o.l.length>l.length?'<button class="more" id="wMore">Show more</button>':''):'<div class="empty">Nobody fits right now.</div>';
  $('wAvail').innerHTML=(o.live?`Order read straight from ESPN ${ago(o.ts)}. `:`ESPN's live list didn't load, so this uses ESPN's ownership numbers from ${o.ts?ago(o.ts):'this morning'}. `)+esc(availNote());}
 function renderWaivers(){renderPlanner();
@@ -4864,7 +4901,6 @@ function renderWaivers(){renderPlanner();
  const kk=ui.wpos||'F';OURRK={};for(const q of (kk==='A'?['F','D','G']:[kk]))ourOrder(q).forEach((p,i)=>OURRK[p.id]=i+1);
  ESPNRK={};espnOrder(kk==='A'?'A':kk).l.forEach((x,i)=>{if(x.pid)ESPNRK[x.pid]=i+1});
  if(om){renderEspnFA(kk);setP('wPos',kk);setP('wpPos',kk);return}
- $('wH').textContent='Free agents · our ranking';
  const k=ui.wpos,f=k==='G'?'all':ui.wfil;
  let l=P.filter(p=>p.pos===k&&status(p)==='free'&&p.gp>=(k==='G'?5:6));
  if(f==='hot')l=l.filter(p=>p.trend!=null).sort((a,b)=>b.trend-a.trend);
@@ -4875,7 +4911,7 @@ function renderWaivers(){renderPlanner();
  else l.sort((a,b)=>((action(b)?.[0]==='add'?2:0)+b.form)-((action(a)?.[0]==='add'?2:0)+a.form));
  l.sort((a,b)=>(hurt(a)?1:0)-(hurt(b)?1:0));
  $('wSub').textContent=k==='G'&&D.gl?'Who\u2019s in net, tracked live. Tap any goalie for his card.':{all:'Best available, by fantasy points per game with recent form mixed in',hot:'Biggest jump in scoring rate over the last two weeks',young:'Available players 23 and under, ranked for this year and keeper value',pp:'Available players getting top power-play time',brk:'Shooting below normal, rising usage or heating up',wk:'Most projected fantasy points for the rest of this week — best for streaming'}[f]||'';
- SHOWK=f==='young';const wsum=(()=>{if(!linked()||!myTeam()||!['F','D','G'].includes(k))return '';const w=myActive().filter(x=>x.pos===k&&droppable(x)).sort((a,b)=>a.form-b.form)[0];if(!w)return '';const top=[...l].filter(x=>!hurt(x)).sort((a,b)=>b.form-a.form)[0];if(!top)return '';const g=top.form-w.form,nm=k==='F'?'forward':k==='D'?'defenseman':'goalie';
+ $('wSub').hidden=!$('wSub').textContent||f==='all'&&k!=='G';SHOWK=f==='young';const wsum=(()=>{if(!linked()||!myTeam()||!['F','D','G'].includes(k))return '';const w=myActive().filter(x=>x.pos===k&&droppable(x)).sort((a,b)=>a.form-b.form)[0];if(!w)return '';const top=[...l].filter(x=>!hurt(x)).sort((a,b)=>b.form-a.form)[0];if(!top)return '';const g=top.form-w.form,nm=k==='F'?'forward':k==='D'?'defenseman':'goalie';
   return g>=.45?`<div class="wsum ok"><b>Upgrade available.</b> ${esc(top.n)} beats your weakest droppable ${nm}, ${esc(w.n)}.</div>`:g>=.15?`<div class="wsum"><b>Close call.</b> ${esc(top.n)} is only slightly better than ${esc(w.n)}. Worth it if you need games this week.</div>`:`<div class="wsum"><b>No upgrades right now.</b> None of these beat your weakest droppable ${nm} (${esc(w.n)}). Use them to stream games.</div>`})();
  $('wList').innerHTML=(k==='G'&&D.gl?creaseH()+listH(l.slice(0,25),true):wsum+listH(l.slice(0,25),true,f==='wk'?WKR:null))||'<div class="empty">Nobody fits right now.</div>';
  SHOWK=false;$('wAvail').textContent=availNote();
@@ -5023,7 +5059,7 @@ function renderTrade(){try{renderLR()}catch(e){console.error(e)}try{if(rbTabOn()
  <p class="mute" style="margin:0;font-size:13px">The verdict compares value above a waiver pickup${ui.give.length!==ui.get.length?', so the extra roster spot in an uneven deal is accounted for':''}.</p>`;
  renderKeepers();
 }
-function newsH(x){const p=x.player?byId[slug(x.player)]:null;return `<div class="nw ${ageDays(x.date)>=2?'old':''}" ${p?`data-id="${esc(p.id)}"`:''}><div class="h"><b>${esc(x.player||x.team)}${x.player&&x.team?` <span class="mute" style="font-weight:500">· ${esc(x.team)}</span>`:''}</b>${x.impact?`<span class="act ${x.impact==='up'?'a-add':x.impact==='down'?'a-sell':'a-watch'}">${x.impact==='up'?'Value up':x.impact==='down'?'Value down':'Monitor'}</span>`.replace(/^.*Monitor<\/span>$/,''):''}</div><p>${esc(x.text)}</p>${newTag(x.date)}<time>${esc(x.date||'')}</time>${p?' · <span class="more">Full story ›</span>':''}${x.url&&/^https:\/\//.test(x.url)?` · <a href="${esc(x.url)}">${esc(x.source||'Source')}</a>`:''}</div>`}
+function newsH(x){const p=x.player?byId[slug(x.player)]:null;return `<div class="nw ${ageDays(x.date)>=2?'old':''}" ${p?`data-id="${esc(p.id)}"`:''}><div class="h"><b>${esc(x.player||x.team)}${x.player&&x.team?` <span class="mute" style="font-weight:500">· ${esc(x.team)}</span>`:''}</b>${x.impact?`<span class="act ${x.impact==='up'?'a-add':x.impact==='down'?'a-sell':x.impact==='soon'?'a-buy':'a-watch'}">${x.impact==='up'?'Value up':x.impact==='down'?'Value down':x.impact==='soon'?'Returning soon':'Monitor'}</span>`.replace(/^.*Monitor<\/span>$/,''):''}</div><p>${esc(x.text)}</p>${newTag(x.date)}<time>${esc(x.date||'')}</time>${p?' · <span class="more">Full story ›</span>':''}${x.url&&/^https:\/\//.test(x.url)?` · <a href="${esc(x.url)}">${esc(x.source||'Source')}</a>`:''}</div>`}
 function renderGS(){
  const today=ymd(new Date()),gd=gsDay();
  if(gd&&gd.day){const upd=PULSE?.ts?new Date(PULSE.ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
@@ -5529,8 +5565,7 @@ function openCard(id){
  const role=g?'':((p.line?um('Line',`${ORD[p.line.i]} ${p.line.k==='F'?'line':'pair'}`,p.line.mates.length?`With ${p.line.mates.join(' and ')}.${p.chg?` ${p.chg.dir==='up'?'Promoted':'Demoted'} from the ${p.chg.from}.`:''}`:'',p.line.k==='F'?(4-p.line.i)/4:(3-p.line.i)/3,p.chg?.dir==='up'?'ok':''):'')+um('Power-play role',p.pp?`${p.pp.u}${p.pp.pct?` · ${p.pp.pct}% of PP time`:''}`:'Second unit or none',p.pp?.u==='PP1'?'On the top unit, which drives power-play points and a lot of shots.':p.pp?'Gets some power-play time but not the top unit.':'Little or no power-play time, which caps his upside.',p.pp?p.pp.pct/100:.1,'ok')
   +um('Ice time',`${mmss(p.toi)} per game`,(p.toi>=(p.pos==='D'?1320:1110)?'Top-of-lineup minutes.':p.toi>=(p.pos==='D'?1110:900)?'Middle-of-lineup minutes.':'Depth minutes.')+(p.toiTr!=null&&Math.abs(p.toiTr)>=45?` ${p.toiTr>0?'Up':'Down'} ${mmss(Math.round(Math.abs(p.toiTr)))} a night over the last two weeks${p.toiTr>0?' — a sign the coach trusts him more.':'.'}`:''),Math.min(1,p.toi/(p.pos==='D'?1560:1260)),p.toiTr>=90?'ok':'')
   +(WK.has?um('Schedule',`${p.gw} left this wk · ${p.gn} next`,`Projects to about ${f1(p.wk)} fantasy points over the rest of this week.`,Math.min(1,p.gw/4),'ok'):''));
- const pool=s==='free'?cmpPool(p):[],d0=pool.find(x=>x.id===ui.cmp?.[p.pos])||pool[0];
- const cmp=pool.length?`<div class="panel"><h3>Compare with your roster</h3><select class="search" id="cmpSel" style="margin:0" aria-label="Compare with">${pool.map(x=>`<option value="${esc(x.id)}"${x===d0?' selected':''}>${x===pool[0]?'Weakest: ':''}${esc(x.n)} · ${x.pos==='G'?'G':esc(x.sl)} · ${f1(x.ppg)} pts/g</option>`).join('')}</select><div id="cmpBox">${cmpH(p,d0)}</div></div>`:'';
+ const cmp='';
  const inj=injOf(p),injP=it?`<div class="panel injp"><h3>Injury</h3><div class="take"><b>${it==='Not playing'?'Hasn’t played in 2 weeks':esc(INJ[inj?.st]||it)}${inj?.type?` · ${esc(inj.type)}`:''}</b>${inj?.ret?` · expected back ${esc(new Date(inj.ret+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}))}`:''}${inj?.note&&inj.note.length>20?`<br><span class="mute" style="font-size:13.5px">${esc(inj.note)}</span>`:it==='Not playing'?'<br><span class="mute" style="font-size:13.5px">His team has played several games without him. He’s likely hurt, scratched or sent down.</span>':''}</div></div>`:'';
  const ct=['deep','log'].includes(ui.ct)?ui.ct:'over';
  $('cb').innerHTML=`<div class="seg2" id="cTab" role="group" aria-label="Card sections"><button data-ct="over" aria-pressed="${ct==='over'}">Overview</button><button data-ct="log" aria-pressed="${ct==='log'}">Game log</button><button data-ct="deep" aria-pressed="${ct==='deep'}">Deep dive</button></div>
@@ -5538,7 +5573,7 @@ function openCard(id){
  <div id="cOver" ${ct==='over'?'':'hidden'}>
  ${doctorH(p)?'':injP}
  ${(()=>{const [vt,vc]=verdictOf(p);return `<div class="panel verdictp" data-v="${vc}"><div class="vt">${esc(vt)}</div><div class="take">${esc(note(p))}</div>${protectedWhy(p)?`<p class="vwhy">🔒 ${esc(protectedWhy(p))}</p>`:''}${quipFor(p)}</div>`})()}
- ${espnAddH(p)}${dfoH(p)}
+ ${espnAddH(p)}${linked()&&s!=='mine'&&myTeam()?`<div class="eadd cmpb"><button data-cmpgo="${esc(p.id)}"><b>Compare ›</b><small>Side by side with someone on your roster</small></button></div>`:''}${dfoH(p)}
  ${doctorH(p)}
  ${s==='mine'&&doctorH(p)?'':keepCutH(p)}
  <div id="cSig"></div>
@@ -5642,7 +5677,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-asgo],[dat
 document.addEventListener('click',e=>{const b=e.target.closest('#hyS button');if(!b)return;ui.hy=+b.dataset.v;save();renderArchive()});
 $('lgTab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.lgt=b.dataset.v;save();renderLeague()});
 $('wlS').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.wls=b.dataset.v;save();renderWatch()});
-$('card').addEventListener('change',e=>{if(e.target.id!=='cmpSel')return;const p=byId[$('card').dataset.id],d=byId[e.target.value];if(!p||!d)return;(ui.cmp??={})[p.pos]=d.id===cmpPool(p)[0]?.id?null:d.id;save();$('cmpBox').innerHTML=cmpH(p,d)});
 $('card').addEventListener('click',e=>{
  if(e.target===$('card')){if(outsideBox($('card'),e))dlgClose($('card'));return}
  const id=$('card').dataset.id,b=e.target.closest('button');if(!b)return;
@@ -5672,7 +5706,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797960116';
+const BUILD='1797969992';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -6145,7 +6179,7 @@ dialog.dlgout::backdrop{transition:opacity .22s;opacity:0}
 .sdc{background:var(--soft);font-size:13.5px}
 </style>
 <style>
-.eadd{margin:12px 0 2px}.eadd a{text-decoration:none;box-sizing:border-box}.eadd button,.eadd a{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 14px;border-radius:12px;border:0;background:#1f6feb;color:#fff;text-align:left;font:inherit;cursor:pointer}.eadd b{font-size:15px}.eadd small{font-size:12px;opacity:.9;line-height:1.35}
+.eadd{margin:12px 0 2px}.eadd a{text-decoration:none;box-sizing:border-box}.eadd button,.eadd a{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 14px;border-radius:12px;border:0;background:#1f6feb;color:#fff;text-align:left;font:inherit;cursor:pointer}.cmpb button{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.eadd b{font-size:15px}.eadd small{font-size:12px;opacity:.9;line-height:1.35}
 .dfo2{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}.dfo2 a{flex:1 1 auto;text-align:center;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:13.5px;font-weight:600;text-decoration:none}
 </style>
 <style>
@@ -6265,8 +6299,8 @@ dialog.dlgout::backdrop{transition:opacity .22s;opacity:0}
 #rb.rbfull .rbtop>*{pointer-events:auto}.rbtop .rbtr{display:flex;gap:6px;flex:none}
 #rb.rbfull .rbtop button:not(.rbsbp){background:rgba(12,20,28,.55);-webkit---bf:blur(14px);--bf:blur(14px);box-shadow:0 0 0 .5px rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.22)}
 #rbInfo{font:italic 700 15px Georgia,serif!important}
-.rbtop .rbsbp{width:auto!important;height:auto!important;line-height:normal!important;text-align:center!important;border-radius:16px!important;background:rgba(10,18,26,.72)!important;max-width:min(calc(100vw - 186px),380px)!important;flex:0 1 auto!important;padding:7px 18px 6px!important;min-width:0!important;overflow:hidden!important;margin:0 auto!important}.rbsbp{all:unset;box-sizing:border-box;cursor:pointer;flex:0 1 auto;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 14px 6px;border-radius:16px;background:rgba(12,20,28,.58);-webkit---bf:blur(14px);--bf:blur(14px);box-shadow:0 0 0 .5px rgba(255,255,255,.22),0 8px 24px rgba(0,0,0,.25);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",sans-serif;min-width:0;max-width:62vw}
-.rbsbp .r1{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}.rbsbp em{font-style:normal;font-size:11px;font-weight:700;opacity:.7;letter-spacing:.05em}.rbsbp b{font-size:19px;font-weight:800;letter-spacing:-.01em}.rbsbp i{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:8px;background:rgba(255,255,255,.14)}
+.rbtop .rbsbp{width:auto!important;height:auto!important;line-height:normal!important;text-align:center!important;border-radius:16px!important;background:rgba(10,18,26,.72)!important;max-width:min(calc(100vw - 178px),380px)!important;flex:0 1 auto!important;padding:7px 11px 6px!important;min-width:0!important;overflow:hidden!important;margin:0 auto!important}.rbsbp{all:unset;box-sizing:border-box;cursor:pointer;flex:0 1 auto;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 14px 6px;border-radius:16px;background:rgba(12,20,28,.58);-webkit---bf:blur(14px);--bf:blur(14px);box-shadow:0 0 0 .5px rgba(255,255,255,.22),0 8px 24px rgba(0,0,0,.25);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",sans-serif;min-width:0;max-width:62vw}
+.rbsbp .r1{display:flex;align-items:baseline;gap:clamp(4px,1.3vw,8px);white-space:nowrap;font-variant-numeric:tabular-nums}.rbsbp em{font-style:normal;font-size:11px;font-weight:700;opacity:.7;letter-spacing:.05em}.rbsbp b{font-size:clamp(14px,4.1vw,19px);font-weight:800;letter-spacing:-.01em}.rbsbp i{font-style:normal;font-size:11px;font-weight:700;padding:1px 5px;border-radius:8px;background:rgba(255,255,255,.14)}
 .rbsbp .wm{width:100%;height:3px;border-radius:2px;background:rgba(255,128,128,.45);overflow:hidden}.rbsbp .wm s{display:block;height:100%;background:#4ade80;text-decoration:none;transition:width .8s}
 .rbsbp .r2{font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #rb.rbfull #rbCam{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:5;padding:0 12px}
