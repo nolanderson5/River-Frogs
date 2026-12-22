@@ -1717,7 +1717,7 @@ function lrRow(p,slot,W){const st=lrStat(p),dr=D.draft?.[p.id],kept=dr?.k&&TT(dr
   const cells=W.map(w=>{const g=w.g.find(x=>x.includes(p.t));if(!g)return `<i class="wc${w.past?' ps':''}${w.today?' td':''}"></i>`;const home=g[1]===p.t,o=home?g[0]:g[1],ok=!out(w.d);if(!w.past&&ok&&!(w.today&&st.k==='fin'))left++;
    return `<i class="wc on${w.past?' ps':''}${w.today?' td':''}${ok?'':' hu'}" title="${home?'vs':'@'} ${esc(o)}">${home?'':'@'}${esc(o)}</i>`}).join('');
   return `<button class="erw ewk${slot===7||slot===8?' ebn':''}" data-lr="${esc(p.id)}"><span class="esl">${slot!=null?LR_SLOT[slot]:pos}</span><span class="epl">${nm}<span class="wkst">${cells}</span></span><span class="enum b">${left}</span></button>`}
- const game=st.k==='hurt'?`<span class="eg hurt">${esc(st.t)}</span>`:st.k==='off'?'<span class="eg mute">No game</span>':`<span class="eg ${st.k}">${st.k==='live'?'<i class="ldot"></i>':''}${esc(st.t)}</span>`;
+ const game=st.k==='hurt'?`<span class="eg hurt">${esc(st.t)}</span>`:st.k==='off'?'<span class="eg mute">No game</span>':`<span class="eg ${st.k==='live'?'lv':st.k}">${st.k==='live'?'<i class="lvdot"></i>':''}${esc(st.t)}</span>`;
  return `<button class="erw${slot===7||slot===8?' ebn':''}" data-lr="${esc(p.id)}"><span class="esl">${slot!=null?LR_SLOT[slot]:pos}</span>
  <span class="epl">${nm}<span class="etm">${esc(p.t)} · ${pos} · ${game}</span></span>
  <span class="enum">${proj!=null?f1(proj):'--'}</span><span class="enum b">${tod!=null?f1(tod):'--'}</span></button>`}
@@ -5050,7 +5050,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797903485';
+const BUILD='1797903886';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -5557,7 +5557,7 @@ dialog.dlgout::backdrop{transition:opacity .22s;opacity:0}
 .lmk{color:#e0a526;font-size:9px}.lkp{font-size:10.5px;font-weight:600;color:#7a5af5;background:rgba(122,90,245,.1);border-radius:5px;padding:1px 5px}
 .lsub{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lst{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lst.on{color:#1a8f55}.lst.live{color:#d33a2f;font-weight:500}.lst.hurt{color:#d33a2f}
-.ldot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#d33a2f;margin-right:5px;vertical-align:1px;animation:lpulse 1.6s infinite}@keyframes lpulse{50%{opacity:.3}}
+.lvdot{position:relative;display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5483d;margin:0 6px 0 1px;vertical-align:middle;top:-1px}.lvdot::after{content:'';position:absolute;inset:0;border-radius:50%;background:#e5483d;animation:lvring 1.8s ease-out infinite}@keyframes lvring{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.6);opacity:0}}@media (prefers-reduced-motion:reduce){.lvdot::after{animation:none;opacity:0}}
 .lfh{color:#e8741c;font-weight:600}.lfc{color:#3a7bd5;font-weight:600}
 .lrt2{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.lrt2 b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 .lsp{color:var(--mute);display:flex;flex-direction:column;align-items:flex-end}.lsp small{display:none}.lsp .lrsp{width:56px;height:18px}
@@ -5760,7 +5760,7 @@ html.rbnoscroll,html.rbnoscroll body{overflow:hidden}
 .enm{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
 .einj{font-style:normal;font-size:10.5px;font-weight:700;color:#d33a2f}.ekp{font-style:normal;font-size:10px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px}
 .etm{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.eg{font-size:12px;color:var(--ink);font-weight:500}.eg.hurt{color:#d33a2f}.eg.live{color:#d33a2f;font-weight:600}.eg.fin{color:var(--mute)}.eg.mute{color:var(--mute)}
+.eg{font-size:12px;color:var(--ink);font-weight:500}.eg.hurt{color:#d33a2f}.eg.lv{color:#d33a2f;font-weight:600;white-space:nowrap}.eg.fin{color:var(--mute)}.eg.mute{color:var(--mute)}
 .enum{text-align:right;font-size:15px;font-variant-numeric:tabular-nums;color:var(--mute)}.enum.b{color:var(--ink);font-weight:700}
 </style>
 <style>
