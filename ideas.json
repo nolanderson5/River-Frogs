@@ -36,6 +36,78 @@
    "status": "done",
    "why": "The TV is decoration right now. Showing real recaps there makes checking in rewarding without any tapping.",
    "task": "Make the Lodge TV (lgScene bar TV) cycle every 5 s through: last night's Frogs total, the top Frogs performer with points, the current matchup score, and tonight's first puck drop. Use data the app already has (GN snapshots / gamelog.json / league scores). Small white text that fits the TV screen."
+  },
+  {
+   "id": "mcm-conversation-pit",
+   "title": "Sunken conversation pit facing the picture window",
+   "by": "Design desk",
+   "added": "2026-12-21",
+   "status": "open",
+   "why": "The left half of the great room is a sofa + rug + card table that reads like a waiting room. A walnut-rimmed sunken pit with built-in mustard cushions is the most iconic 60s living room move and gives the frogs one clear place to gather.",
+   "how": "Replace the teal sofa, floor lamps and left rug/card table with a low oval pit (walnut rim, olive and mustard cushions); LG_AWAKE spots around its rim."
+  },
+  {
+   "id": "mcm-fireplace-wall",
+   "title": "Walnut media credenza + sunburst clock fireplace wall",
+   "by": "Design desk",
+   "added": "2026-12-21",
+   "status": "open",
+   "why": "The fireplace wall has a cream arch, a framed TV, a mantel clock, candlesticks, stockings and two bookcases: too many separate pieces.",
+   "how": "Long low walnut credenza across the wall holding the TV, a slab stone surround around the fire, one sunburst clock above, bookcases become two slatted walnut screens."
+  },
+  {
+   "id": "mcm-lighting",
+   "title": "One statement light instead of eight sconces",
+   "by": "Design desk",
+   "added": "2026-12-21",
+   "status": "open",
+   "why": "There are around 8 small brass sconces plus 2 floor lamps; nothing reads as the light of the room.",
+   "how": "A brass sputnik chandelier hanging in the stairwell opening, one Arco lamp arching over the armchairs, keep two sconces."
+  },
+  {
+   "id": "mcm-palette",
+   "title": "Tighten the Keep palette and floor",
+   "by": "Design desk",
+   "added": "2026-12-21",
+   "status": "open",
+   "why": "Pink walls + raspberry wainscot + mustard + teal + navy + orange checker floor is six loud colours at once.",
+   "how": "Warm white walls, walnut wainscot, terrazzo or wide walnut floor; keep mustard, olive/teal and one burnt orange accent. Swap the palms for fiddle-leaf figs in planters on hairpin legs, armchairs for Eames lounges."
+  },
+  {
+   "id": "mcm-player-rooms",
+   "title": "Calmer player rooms: platform beds, three objects each",
+   "by": "Design desk",
+   "added": "2026-12-21",
+   "status": "open",
+   "why": "22 rooms repeat the same bed + flag + pennant + jersey + candles, so the tower reads as noise from a distance.",
+   "how": "Walnut platform bed with his team-colour throw, one framed jersey, one personal quirk, a globe pendant; penthouse becomes a glass-walled suite with an Eames lounge."
+  },
+  {
+   "id": "mcm-aframe-cottage",
+   "title": "Visitors' cottage as an A-frame",
+   "by": "Design desk",
+   "added": "2026-12-21",
+   "status": "open",
+   "why": "An A-frame with a glass front in their team colour is pure mid-century cabin and reads instantly from across the river.",
+   "how": "Steep A-frame roof to the ground, triangular glass front showing the fire inside, small deck; flag moved beside it so it doesn't sit behind the roof."
+  },
+  {
+   "id": "mcm-googie-scoreboard",
+   "title": "Googie-style score sign",
+   "by": "Design desk",
+   "added": "2026-12-21",
+   "status": "open",
+   "why": "The wooden score sign looks rustic next to everything else and covers the home bench during games.",
+   "how": "Boomerang/starburst sign on a slim pole in mustard and teal with Futura numbers, moved left of the bench so it covers nobody."
+  },
+  {
+   "id": "mcm-warming-hut",
+   "title": "Glass warming pavilion by the home bench",
+   "by": "Design desk",
+   "added": "2026-12-21",
+   "status": "open",
+   "why": "The rink side has benches, poles, lamps and string lights spread around with no anchor.",
+   "how": "A small butterfly-roof pavilion with floor-to-ceiling glass behind the home bench where players wait; fold the string lights into its roof line."
   }
  ]
 }
