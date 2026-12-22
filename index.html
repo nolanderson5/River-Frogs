@@ -2687,7 +2687,7 @@ function renderRB(){try{if(rbWait())return;$('rb').style.minHeight='';renderRB0(
 function renderRB0(){const el=$('rbS');if(!el)return;const on=frogsOK()&&linked()&&myTeam();el.hidden=!on;if(!on){rbFull(false);return rbStop()}
  $('rbH').textContent=ui.rbOff?'Show':'Hide';$('rb').hidden=!!ui.rbOff;if(ui.rbOff)return rbStop();rbWxFetch();if(!RB.wxI)RB.wxI=setInterval(()=>{if(!document.hidden)rbWxFetch()},10*60e3);
  const C=rbSky(),W=RB.wx,ice=rbIceNow(),key=C.k+'|'+(W?.k||'')+'|'+(W?.g||0)+'|'+ice+'|'+(rbPainted()?'p':'');RB.ice=ice;
- if(RB.viewIce!==ice){if(RB.viewIce==='game'&&ice!=='game')RB.postT=Date.now();RB.viewIce=ice;RB.viewF=null}RB.view=RB.viewF||(ice==='pre'||ice==='game'?'pond':'lodge');if($('rbV'))$('rbV').textContent=RB.view==='lodge'?'Pond':'Keep';
+ if(RB.viewIce!==ice){if(RB.viewIce==='game'&&ice!=='game')RB.postT=Date.now();if(ice!=='game'&&ice!=='pre')for(const F of Object.values(RB.frogs||{}))if(!F.busy&&['wait','gtd','bk'].includes(F.k)&&RB.view==='pond'){F.x=F.y=null}RB.viewIce=ice}RB.view=RB.viewF||'pond';if($('rbV'))$('rbV').textContent=RB.view==='lodge'?'Pond':'Keep';
  if(RB.view==='lodge'){RB.lastView='lodge';rbLodge(C,W,ice);try{rbDyn()}catch(x){}return}if(RB.lastView==='lodge'){RB.lastView='pond';RB.init=0;RB.built='';for(const id in RB.frogs){const F=RB.frogs[id];F.el=null;F.busy=0;F.x=F.y=null;F.lgPos=0}if(RB.gm)RB.gm.el=null}
  if(RB.built!==key||!$('rbFrogs')){$('rb').innerHTML=`<div class="rbtop"><button id="rbX" aria-label="Close">✕</button><button class="rbsbp" data-rbx="score" id="rbSB" aria-label="Matchup"></button><span class="rbtr"><button id="rbTilt" class="${ui.rbTilt?'on':''}" aria-label="Tilt to look around">3D</button><button id="rbSnd" aria-label="Sound">${ui.rbMute?'🔇':'🔊'}</button><button id="rbInfo" aria-label="Guide">i</button></span></div><div class="rbsc"><button class="lgsw" data-rbv="1">Keep ›</button>${(()=>{const m=rbScene(C,W,ice);const vb=rbIsFull()?'0 0 400 225':rbPondVB();if(rbPainted())return `<canvas class="rbpnt0"></canvas>${ice?'':'<canvas id="rbRiv" aria-hidden="true"></canvas>'}<svg viewBox="${vb}" class="rbsvg rbptd" role="img" aria-label="The Riverbank">${m}</svg>`;const q=ice||RM?-1:m.indexOf('<!--rbriv-->');return `<svg class="rbbg" viewBox="${vb}" aria-hidden="true">${RB.bgH}</svg>${q<0?'':`<svg class="rbgd" viewBox="${vb}" aria-hidden="true">${m.slice(0,q)}</svg><canvas id="rbRiv" aria-hidden="true"></canvas>`}<svg viewBox="${vb}" class="rbsvg" role="img" aria-label="The Riverbank">${q<0?m:m.slice(q)}</svg>`})()}
   <div class="rbmm" aria-label="Map"><svg viewBox="0 0 400 225" preserveAspectRatio="none"><rect width="400" height="132" fill="${C.s1}"/><rect y="128" width="400" height="97" fill="${C.g2}"/><path d="${RB_RIVER}" fill="${C.w2}"/><rect x="12" y="150" width="44" height="34" fill="#8a4f34"/><circle cx="127" cy="146" r="9" fill="#2f7d3d"/><rect id="rbMmR" x="0" y="0" width="400" height="225" rx="10" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="12"/></svg></div>
@@ -3825,9 +3825,12 @@ function rbCamLim(){const v=rbVp(),a=v.w/v.h;return {a,zf:225*a/400,zx:4.6}}
 function rbPar(){if(rbIsFull())rbCamApply()}
 function rbLod(){const w=$('rb');if(!w)return;const z=rbIsFull()?RBC.z:0,l=z<1.5?0:z<2.4?1:2;if(w.dataset.lod!==String(l)){w.dataset.lod=l;w.classList.toggle('rbL0',l===0);w.classList.toggle('rbL1',l===1);w.classList.toggle('rbL2',l===2)}}
 // ---------- Lodge rooms (Dec 21, from the ideas queue): the small view frames one room at a time (4:3) so players read bigger; swipe sideways or tap a chip to glide to the next room; remembered per phone (ui.lgRoom). Explore keeps the whole lodge. Frames are in scene coords (lodge group = translate(24,25) scale(.88)). ----------
-const RB_PONDVB='0 22 400 225';
+const RB_PONDVB='0 -8 400 255';
 // during warm-ups / games the small Pond view zooms in on the rink (the Keep stays up the hill, one tap away)
-function rbPondVB(){return (RB.ice==='game'||RB.ice==='pre')?'92 92 280 157.5':RB_PONDVB}
+function rbPondVB(){return RB_PONDVB}
+// River first (Dec 22, Nolan: "always show the riverbank from the river view first. I like that zoomed out photo of the whole map"): the Keep only shows after you tap it; changing tabs or coming back after 5+ minutes away starts on the river again.
+function rbRiverFirst(){if(!RB.viewF||rbIsFull())return;RB.viewF=null;if(RB.view==='lodge'){RB.built='';if(rbTabOn())setTimeout(renderRB,30)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)RB.awayT=Date.now();else if(RB.awayT&&Date.now()-RB.awayT>3e5)rbRiverFirst()});
 const LG_ROOMS=[['rec','Infirmary',[16,204,112,84]],['main','Great room',[56,40,288,216]],['bunk','Locker room',[264,204,112,84]],['rooms','Player rooms',null],['off','GM office',[40.5,-15,150,112.5]]];
 function lgRoomCur(){return LG_ROOMS.find(r=>r[0]===ui.lgRoom)||LG_ROOMS[1]}
 function lgRoomApply(instant){const w=$('rb'),svg=w?.querySelector('.rbsvg'),bg=w?.querySelector('.rbbg');if(!svg)return;
@@ -5508,7 +5511,7 @@ function route(){
  if(location.hash==='#waivers'){pltab(ui.pl==='st'?'st':'fa');history.replaceState(null,'','#players')}
  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
- try{rbSlotMove(v)}catch(e){}
+ try{rbSlotMove(v);if(RB.tabV!==v){RB.tabV=v;rbRiverFirst()}}catch(e){}
  try{if(D)rFlush(v)}catch(e){}
  document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  window.scrollTo(0,0);
@@ -5597,7 +5600,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797956777';
+const BUILD='1797957568';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -6272,7 +6275,7 @@ dialog.dlgout::backdrop{transition:opacity .22s;opacity:0}
 @keyframes rbGt{0%{transform:scale(2.4);opacity:0}16%{transform:scale(.92);opacity:1}26%{transform:scale(1)}100%{transform:scale(1.04)}}
 .rbsvg.rbshake{animation:rbShake .45s cubic-bezier(.36,.07,.19,.97)}@keyframes rbShake{10%,90%{transform:translate(-1px,0)}20%,80%{transform:translate(2px,1px)}30%,50%,70%{transform:translate(-4px,-1px)}40%,60%{transform:translate(4px,1px)}}
 #rb.rbfull .rbsc{flex:none;height:min(58vh,calc(100vw * .6));overflow:hidden;touch-action:none;background:#0e1a22;cursor:grab;-webkit-user-select:none;user-select:none}#rb.rbfull .rbsc:active{cursor:grabbing}
-.lgfxs{will-change:transform}.lgfxs .rbbub{pointer-events:auto}#rbPnt{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;max-width:none;transition:opacity .2s ease}#rb .rbsc.rbfo>#rbPnt{opacity:0}.rbgr{position:absolute;inset:0;pointer-events:none;background-size:150px 150px;opacity:.75}
+.lgsw:not(.lgback){top:auto!important;left:auto!important;bottom:10px;right:10px}.lgfxs{will-change:transform}.lgfxs .rbbub{pointer-events:auto}#rbPnt{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;max-width:none;transition:opacity .2s ease}#rb .rbsc.rbfo>#rbPnt{opacity:0}.rbgr{position:absolute;inset:0;pointer-events:none;background-size:150px 150px;opacity:.75}
 /* detail pass (Dec 22): fewer stock-template tells — no coloured side stripes, no emoji bullets, one-line header, readable header icons */
 .agml li>span,.mus .me,.mood .me{display:none}#fkB{flex-wrap:wrap}#fkB>:first-child{flex:1 1 100%}.pdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 5px 1px 1px;background:#c99a2e}.pdot.in{background:#2f9e5a}.pdot.out{background:#d2453b}
 .dcb,.docq,.quip,.injp,[data-skin=hud] .injp,[data-skin=hud] .brief,.srcx.lower,.srcx.higher,.srcx.agree,.tsc.rmc,.tsc.pn,.newsp .pnote.espn{border-left:0!important}.newsp .pnote.espn,[data-skin=hud] .brief{padding-left:0}.docq,.quip{border-radius:10px}
