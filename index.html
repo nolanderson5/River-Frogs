@@ -1821,7 +1821,7 @@ function rbCozyBank(C,W,ice,lit,night,xm){const g=W?.g||0,sp=[S_(C.tr2,-.12),S_(
   <g opacity=".35" fill="${night?'#7d8794':'#d6dde3'}"><circle cx="1" cy="-12" r="2"/><circle cx="-.6" cy="-16.6" r="2.6"/><circle cx="1.4" cy="-21.4" r="3.1"/></g>
   <g transform="translate(-12,3)"><rect x="-5" y="-2" width="10" height="3.2" rx="1.6" fill="#7a4f33"/><ellipse cx="-5" cy="-.4" rx="1" ry="1.6" fill="#c89a68"/></g><g transform="translate(12.5,3.4)"><rect x="-5" y="-2" width="10" height="3.2" rx="1.6" fill="#6e4a2e"/><ellipse cx="5" cy="-.4" rx="1" ry="1.6" fill="#c89a68"/></g>
   <g transform="translate(14,1)"><rect x="-1.2" y="-2.4" width="2.4" height="2.6" rx=".5" fill="#c0392b"/><path d="M1.2 -1.8 q1.2 .6 0 1.4" stroke="#c0392b" stroke-width=".5" fill="none"/>${lit||g?'<path d="M-.4 -3 q.6 -1 0 -2 M.6 -3.2 q.6 -1 0 -2" stroke="#fff" stroke-width=".35" fill="none" opacity=".7"/>':''}</g></g>`;
- const lamps=[[66,189,.9],[106,192,.95],[136,226,1.05],[318,226,1.05]].map(([x,y,k])=>rbLamp(x,y,k,lit)).join('');
+ const lamps=[[136,226,1.05],[318,226,1.05]].map(([x,y,k])=>rbLamp(x,y,k,lit)).join('');
  // string lights: Lodge eave → pole by the pier → over the far end of the rink → pole on the far bank → the big tree
  const pole=(x,y,h)=>`<path d="M${x} ${y} V${y-h}" stroke="#5a3a24" stroke-width="1.3"/><path d="M${x-2} ${y-h+2} H${x+2}" stroke="#5a3a24" stroke-width=".8"/><ellipse cx="${x}" cy="${y+.3}" rx="1.8" ry=".5" fill="#000" opacity=".18"/>`;
  const strands=`${pole(160,150,23)}${pole(292,163,42)}${rbStrand([116,144],[160,127],5,9,lit,xm)}${rbStrand([160,127],[292,122],7,14,lit,xm)}${rbStrand([292,122],[360,106],4,7,lit,xm)}`;
@@ -3050,7 +3050,9 @@ function rbOppList(){const {opp}=gnSides();if(!opp||!league?.owner)return null;c
  if(!l.length)l=active(P.filter(p=>league.owner[p.id]===opp)).map(p=>({p,pts:null}));
  const play=l.filter(o=>tdy.has(o.p.t));return {opp,list:play.sort((a,b)=>b.p.proj-a.p.proj).slice(0,8),tdy}}
 function rbOSpots(n){const out=[],r1=Math.ceil(n/2);for(let i=0;i<n;i++){const row=i<r1?0:1,k=row?i-r1:i,m=row?n-r1:r1,y=row?151:139,x0=rbR(y)+(row?22:26),x1=row?326:334;
- out.push([m<2?(x0+x1)/2:x0+k*(x1-x0)/(m-1),y+(k%2)*2])}return out}
+ out.push([m<2?(x0+x1)/2:x0+k*(x1-x0)/(m-1),y+(k%2)*2])}
+ // keep them clear of the string-light pole on the far bank (x 292) so nobody looks like he's hanging off it, and off the visitors' bench box
+ return out.map(([x,y])=>{if(Math.abs(x-292)<9)x=x<292?283:301;const bx=rbR(y)+17*rbScale(y);if(y>=152&&x<bx)x=bx;return [+x.toFixed(1),y]})}
 function rbVs(p){const g=gnGameOf(p.t);if(g){const home=g.h.ab===p.t;return {g,vs:`${home?'vs':'@'} ${home?g.a.ab:g.h.ab}`}}return {g:null,vs:''}}
 // each league team gets its own critter across the bridge (by name; made-up pick for names with no obvious animal)
 const RBM_KEY=[[/imperial|knight|king|royal/i,'knight'],[/puck/i,'puck'],[/whoop|crane/i,'crane'],[/seal/i,'seal'],[/yeti|sasquatch|bigfoot/i,'yeti'],[/miracle|eagle|usa|america/i,'eagle'],[/star/i,'star'],[/chomp|gator|croc/i,'gator'],[/aero|rocket|jet|space|astro/i,'rocket'],[/bucket/i,'bucket'],[/owl/i,'owl'],[/bear/i,'bear']];
@@ -3103,12 +3105,16 @@ function rbOppJersey(p,m){const tc=TC[p.t]||['#2b3a47','#8a98a5'],c1=tc[0],c2=tc
   rocket:`<path d="M-4.9 -4 Q-5.1 0 -5 5.2 H5 Q5.1 0 4.9 -4Z" fill="${c1}"/><path d="M-5 3.4 H5" stroke="${c2}" stroke-width=".9"/><circle cx="0" cy="-2.4" r="3" fill="#2a4d7a" stroke="#98a4b0" stroke-width=".7"/><circle cx="-1" cy="-2.6" r=".7" fill="#fff"/><circle cx="1" cy="-2.6" r=".7" fill="#fff"/>${num(0,2.9,3)}`,
   bucket:`<path d="M-7.5 -6 H7.5 L5.8 7 H-5.8Z" fill="${c1}"/><path d="M-6.4 4.4 H6.4" stroke="${c2}" stroke-width=".9"/><ellipse cx="0" cy="-6" rx="7.5" ry="2" fill="#2a2f35" stroke="#c9d1d8" stroke-width=".6"/>${rbEye(-2.4,-.6,1.4)}${rbEye(2.4,-.6,1.4)}${num(0,3.6,3.6)}`};
  return `${J[m]||torso(0,3,5.6,4)}<g class="rbtag" transform="translate(0,9) scale(.76)"><rect x="${(-lw/2).toFixed(1)}" y="0" width="${lw.toFixed(1)}" height="7.4" rx="3.7"/><text x="0" y="5.5" text-anchor="middle" class="rbl">${esc(lab)}</text></g>`}
-function rbToadSVG(x,h,opp){const m=rbMascot(opp),sk=(x.k==='in'&&RB.ice==='game')||(x.k==='pre'&&RB.ice==='pre');
+// where each critter's face is (local units), so an opponent goalie's mask sits on his head, not floating (Dec 21, Nolan: "his goalie doesn't have pads or a helmet")
+const RBM_HEAD={knight:[0,-6,6],puck:[0,-3.2,5],crane:[-4.8,-14.4,2.6],seal:[-5.2,-5.5,5],yeti:[0,-6,6],eagle:[0,-6.8,5.2],star:[0,-1,5],gator:[-5.4,-.6,4],rocket:[0,-2.4,3.6],bucket:[0,-.6,4.2],owl:[0,-3.6,6],bear:[0,-4.4,6]};
+function rbOppGk(x,m){const tc=TC[x.p.t]||['#2b3a47','#8a98a5'],G=gkGear(x.p,tc[0],tc[1]),[hx,hy,r]=RBM_HEAD[m]||RBM_HEAD.owl,s=(r/7.6).toFixed(3);
+ return {pads:`<g transform="translate(0,1.2) scale(.82)">${G.pads}</g>`,mask:`<g transform="translate(${hx},${hy}) scale(${s}) translate(0,7.5)">${G.mask}</g><path d="M5 .6 L9.6 8.4 L14.4 8.2" stroke="#222" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.2 4.2 L9 7.4" stroke="#222" stroke-width="2.3" stroke-linecap="round"/>`}}
+function rbToadSVG(x,h,opp){const m=rbMascot(opp),sk=(x.k==='in'&&RB.ice==='game')||(x.k==='pre'&&RB.ice==='pre'),gk=x.p?.pos==='G'&&(sk||x.bk)?rbOppGk(x,m):null;
  const legs=['puck','rocket','bucket','crane'].includes(m)?'':`<g class="rbwalklegs"><g class="rblimb rbstep-a"><path d="M-3.2 3.8 L-3.8 6.7 L-5.3 8.5" fill="none" stroke="hsl(${h} 18% 28%)" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-3.8" cy="6.7" r=".75" fill="hsl(${h} 22% 43%)"/><path d="M-5.5 8.5 Q-7.5 8.1 -7.5 9.1 Q-7.4 10 -4.1 9.6 L-3.1 8.9Z" fill="#343a3c" stroke="#22292b" stroke-width=".4"/><path d="M-6.8 8.9 L-5.3 9.1" stroke="#d7e0dc" stroke-width=".35"/></g><g class="rblimb rbstep-b"><path d="M3.2 3.8 L3.8 6.7 L5.3 8.5" fill="none" stroke="hsl(${h} 18% 28%)" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3.8" cy="6.7" r=".75" fill="hsl(${h} 22% 43%)"/><path d="M5.5 8.5 Q7.5 8.1 7.5 9.1 Q7.4 10 4.1 9.6 L3.1 8.9Z" fill="#343a3c" stroke="#22292b" stroke-width=".4"/><path d="M6.8 8.9 L5.3 9.1" stroke="#d7e0dc" stroke-width=".35"/></g></g>`;
- return `<g class="rbin">${sk?'<ellipse cx="0" cy="8.6" rx="9" ry="2" fill="#000" opacity=".15"/>':x.k==='in'?'<ellipse class="rbrip" cx="0" cy="8" rx="12" ry="3"/>':''}${legs}${(RBM[m]||RBM.owl)(h)}${rbOppJersey(x.p,m)}${sk&&x.p.pos!=='G'?'<path d="M-6 1 L-12 8.6 L-15.6 8.4" stroke="#222" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-12.6 8.6 H-15.6" stroke="#fff" stroke-width=".7"/>':''}
+ return `<g class="rbin">${sk?'<ellipse cx="0" cy="8.6" rx="9" ry="2" fill="#000" opacity=".15"/>':x.k==='in'?'<ellipse class="rbrip" cx="0" cy="8" rx="12" ry="3"/>':''}${legs}${gk?gk.pads:''}${(RBM[m]||RBM.owl)(h)}${rbOppJersey(x.p,m)}${gk?gk.mask:''}${sk&&x.p.pos!=='G'?'<path d="M-6 1 L-12 8.6 L-15.6 8.4" stroke="#222" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-12.6 8.6 H-15.6" stroke="#fff" stroke-width=".7"/>':''}
   ${x.k==='post'&&x.pts!=null?`<g transform="translate(-11,-18)"><line x1="0" y1="6" x2="0" y2="14" stroke="#6b4a2e" stroke-width="1.2"/><rect x="-8" y="-2" width="16" height="9" rx="2" fill="#ead7cc" stroke="#6b4a2e" stroke-width=".7"/><text x="0" y="4.6" text-anchor="middle" class="rbsg">${f1(x.pts)}</text></g>`:''}</g>`}
 function rbOpp(){const L=$('rbOppL');if(!L)return;const o=rbOppList();if(!o){L.innerHTML='';RB.okey='';RB.ofr={};return}
- const items=o.list.map(({p,pts})=>{const g=o.tdy.has(p.t)?(rbLiveG(p.t)||gnGameOf(p.t)):null;return {p,pts,k:!o.tdy.has(p.t)?'rest':g?.state==='in'?'in':g?.state==='post'?'post':'pre'}});
+ const items=o.list.map(({p,pts})=>{const g=o.tdy.has(p.t)?(rbLiveG(p.t)||gnGameOf(p.t)):null,sn=GN?.d===ymd(new Date())?GN.snap?.[String(p.eid)]:null,bk=o.tdy.has(p.t)&&g?.state!=='post'&&!!rbBackupG(p,g?.state==='in',sn);return {p,pts,bk,k:!o.tdy.has(p.t)?'rest':g?.state==='in'?'in':g?.state==='post'?'post':'pre'}});
  for(const x of items){const pv=RB.OPP?.[x.p.id],F=RB.ofr?.[x.p.id];if(F?.el&&x.pts!=null&&pv!=null&&x.pts-pv>=.25){F.el.classList.remove('hop');void F.el.getBoundingClientRect();F.el.classList.add('hop');rbSplash(F,x.pts-pv,'opp')}}
  RB.OPP=Object.fromEntries(items.map(x=>[x.p.id,x.pts]));
  const TD=ymd(new Date());for(const x of items){const sn=GN?.d===TD&&GN.snap?.[String(x.p.eid)];if(!sn||sn.seed)continue;const gl=+(sn.raw?.[13]||0),gp=RB.OG[x.p.id],F=RB.ofr?.[x.p.id];if(gp!=null&&gl>gp&&F?.el){rbBubble(F,'Goal, '+rbAb(o.opp),x.p.n,false,true);rbBanner(`${rbAb(o.opp)} score`,'#3b4652','#1b232b',false);rbSfx('boo');if(RB.ice==='game')rbPuckGoal('near')}RB.OG[x.p.id]=gl}
@@ -4957,7 +4963,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797901352';
+const BUILD='1797901955';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
