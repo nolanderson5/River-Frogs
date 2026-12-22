@@ -1806,7 +1806,7 @@ function rbCozyBank(C,W,ice,lit,night,xm){const g=W?.g||0,sp=[S_(C.tr2,-.12),S_(
   <rect x="-11" y="-20" width="22" height="5" rx=".8" fill="#e9dfc5" stroke="#5a3a24" stroke-width=".5"/><text x="0" y="-16.4" text-anchor="middle" style="font:800 3.4px -apple-system,sans-serif;letter-spacing:.4px" fill="#1f3a5c">ICE CREW</text>
   <g transform="translate(-24,9)">${[[0,0],[4,0],[8,0],[2,-3.4],[6,-3.4],[4,-6.8]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#8a5a36"/><circle cx="${x}" cy="${y}" r="1.2" fill="#c89a68"/>`).join('')}</g></g>`;
  const spr=[[396,206,.62],[390,226,.7]].map(([x,y,k])=>rbSpruce(x,y,k,g,sp[0],sp[1])).join('');
- return `${stones}${prints}${strands}${benches}${shed}${spr}${fire}${lamps}`}
+ return `${stones}${prints}${strands}${benches}${spr}${fire}${lamps}`}
 const S_=(c,a)=>rbShade(c,a);
 // the world past the old frame: foreground banks below, sky above
 function rbCozyNear(C,W,ice,lit,night){const g=W?.g||0,sp=[S_(C.tr2,-.1),S_(C.tr2,-.3)],snow=g>0,iceC=night?'#6f93ad':'#bfe2f1';
@@ -1862,7 +1862,7 @@ function rbScene(C,W,ice){const night=C.k==='night',dusk=C.k==='dusk',wk=W?.k||'
   <circle cx="7" cy="-36" r="9" fill="${S(c1,-.18)}" opacity=".8"/><circle cx="-6" cy="-52" r="6" fill="${S(c2,.2)}" opacity=".7"/><circle cx="-14" cy="-42" r="4" fill="${S(c1,.15)}" opacity=".6"/></g>`;
  const canopy=(pts,c1,c2)=>pts.map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${i%2?c2:c1}"/>`).join('');
  
- const bigR=`<g class="rbtree" id="rbTR"><path d="M372 225 C368 180 362 140 356 100 L364 98 C372 140 380 180 386 225Z" fill="#6b4630"/><path d="M378 225 C374 180 368 140 362 102" stroke="#4f321e" stroke-width="1.6" fill="none" opacity=".6"/>${canopy([[360,86,26],[388,70,28],[336,104,18],[398,110,22]],C.tr2,C.tr)}
+ const bigR=`<g class="rbtree" id="rbTR" transform="translate(34,0)"><path d="M372 225 C368 180 362 140 356 100 L364 98 C372 140 380 180 386 225Z" fill="#6b4630"/><path d="M378 225 C374 180 368 140 362 102" stroke="#4f321e" stroke-width="1.6" fill="none" opacity=".6"/>${canopy([[360,86,26],[388,70,28],[336,104,18],[398,110,22]],C.tr2,C.tr)}
   <circle cx="368" cy="102" r="14" fill="${S(C.tr2,-.2)}" opacity=".7"/><circle cx="380" cy="60" r="10" fill="${S(C.tr,.22)}" opacity=".55"/><circle cx="350" cy="76" r="8" fill="${S(C.tr2,.22)}" opacity=".55"/></g>`;
  const qb=(t,a,b,c)=>[(1-t)*(1-t)*a[0]+2*(1-t)*t*b[0]+t*t*c[0],(1-t)*(1-t)*a[1]+2*(1-t)*t*b[1]+t*t*c[1]];
  const bulbs=(pts,r)=>pts.map(([x,y],i)=>`<circle class="rbbulb" style="animation-delay:${(i*.37)%1.6}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r||.9}" fill="${['#ff4d4d','#ffd447','#4dd2ff','#5bd65b'][i%4]}"/>`).join('');
@@ -2028,15 +2028,15 @@ const RB_PANEL=`<g transform="translate(0,-13)"><rect x="-5" y="-3.6" width="10"
 function rbBoardsBuild(root,done){const seq=rbBoardSeq(),el=i=>root.querySelector(`.rbbp[data-o="${i}"]`);
  for(const q of seq){const g=el(q.i);if(!g)continue;g.style.transition='none';g.style.opacity='0';const gs=g.querySelector('.rbgs');if(gs){gs.style.transition='none';gs.style.opacity='0'}}
  const out=q=>q.s==='l'?[q.m[0]-6,q.m[1]+2]:q.s==='r'?[q.m[0]+7,q.m[1]+2]:q.s==='f'?[q.m[0],q.m[1]-3]:[q.m[0],q.m[1]+5];
- const crewL=rbCrewMk(0,118,193),crewR=rbCrewMk(0,350,206),jobs=[[crewL,seq.filter(q=>q.s==='l'||q.s==='f')],[crewR,seq.filter(q=>q.s==='r'||q.s==='n')]];let left=2;
+ const crewL=rbCrewMk(0,118,193),crewR=rbCrewMk(0,404,206),jobs=[[crewL,seq.filter(q=>q.s==='l'||q.s==='f')],[crewR,seq.filter(q=>q.s==='r'||q.s==='n')]];let left=2;
  const finish=()=>{if(--left>0)return;seq.forEach((q,k)=>{const gs=el(q.i)?.querySelector('.rbgs');if(gs)setTimeout(()=>{gs.style.transition='opacity .5s';gs.style.opacity=''},k*45)});setTimeout(()=>done&&done(),seq.length*45+500)};
- for(const [g,list] of jobs){const c=g.querySelector('.rbcarry');let i=0;const nx=()=>{if(!g.isConnected){finish();return}if(i>=list.length){if(c)c.innerHTML='';rbCrewPath(g,[g===crewL?[118,193]:[350,206]],26,()=>{g.style.transition='opacity .5s';g.style.opacity='0';setTimeout(()=>g.remove(),550)});finish();return}
+ for(const [g,list] of jobs){const c=g.querySelector('.rbcarry');let i=0;const nx=()=>{if(!g.isConnected){finish();return}if(i>=list.length){if(c)c.innerHTML='';rbCrewPath(g,[g===crewL?[118,193]:[404,206]],26,()=>{g.style.transition='opacity .5s';g.style.opacity='0';setTimeout(()=>g.remove(),550)});finish();return}
    const q=list[i++];if(c)c.innerHTML=RB_PANEL;rbCrewPath(g,[out(q)],34,()=>{const p=el(q.i);if(p){p.classList.remove('rbbpin');void p.getBoundingClientRect();p.style.transition='';p.style.opacity='';p.classList.add('rbbpin')}if(c)c.innerHTML='';rbSfx('clack');g.classList.add('hop');setTimeout(()=>{g.classList.remove('hop');nx()},380)})};setTimeout(nx,g===crewL?0:500)}}
 // tear down: glass comes off in a sweep, then the crews take the panels away in reverse order
 function rbBoardsTear(root,done){const seq=rbBoardSeq(),el=i=>root.querySelector(`.rbbp[data-o="${i}"]`);seq.forEach((q,k)=>{const gs=el(q.i)?.querySelector('.rbgs');if(gs)setTimeout(()=>{gs.style.transition='opacity .4s';gs.style.opacity='0'},k*35)});
  const out=q=>q.s==='l'?[q.m[0]-6,q.m[1]+2]:q.s==='r'?[q.m[0]+7,q.m[1]+2]:q.s==='f'?[q.m[0],q.m[1]-3]:[q.m[0],q.m[1]+5];
- const crewL=rbCrewMk(0,118,193),crewR=rbCrewMk(0,350,206),jobs=[[crewL,seq.filter(q=>q.s==='l'||q.s==='f').reverse()],[crewR,seq.filter(q=>q.s==='r'||q.s==='n').reverse()]];let left=2;const fin=()=>{if(--left<=0)done&&done()};
- setTimeout(()=>{for(const [g,list] of jobs){const c=g.querySelector('.rbcarry');let i=0;const nx=()=>{if(!g.isConnected){fin();return}if(i>=list.length){if(c)c.innerHTML='';rbCrewPath(g,[g===crewL?[118,193]:[350,206]],26,()=>{g.style.transition='opacity .5s';g.style.opacity='0';setTimeout(()=>g.remove(),550)});fin();return}
+ const crewL=rbCrewMk(0,118,193),crewR=rbCrewMk(0,404,206),jobs=[[crewL,seq.filter(q=>q.s==='l'||q.s==='f').reverse()],[crewR,seq.filter(q=>q.s==='r'||q.s==='n').reverse()]];let left=2;const fin=()=>{if(--left<=0)done&&done()};
+ setTimeout(()=>{for(const [g,list] of jobs){const c=g.querySelector('.rbcarry');let i=0;const nx=()=>{if(!g.isConnected){fin();return}if(i>=list.length){if(c)c.innerHTML='';rbCrewPath(g,[g===crewL?[118,193]:[404,206]],26,()=>{g.style.transition='opacity .5s';g.style.opacity='0';setTimeout(()=>g.remove(),550)});fin();return}
    const q=list[i++];rbCrewPath(g,[out(q)],30,()=>{const p=el(q.i);if(p){p.style.transition='opacity .3s, transform .3s';p.style.opacity='0';p.style.transform='translateY(-3px)'}if(c)c.innerHTML=RB_PANEL;rbSfx('clack');g.classList.add('hop');setTimeout(()=>{g.classList.remove('hop');nx()},330)})};nx()}},seq.length*35+300)}
 function rbCrewSetup(){if(RB.crewOn||!$('rbRinkL'))return;RB.crewOn=1;rbCrewSave(1);const lines=rbLinesY($('rbRinkL')),nets=['far','near'].map(k=>$('rbNet'+k)),zp=$('rbZamP'),bd=$('rbBoards');
  for(const [n] of lines){n.style.transition='none';n.style.opacity='0'}for(const n of nets)if(n){n.style.transition='none';n.style.opacity='0'}if(zp)zp.style.opacity='0';
@@ -2096,7 +2096,7 @@ function rbShot(x,y,net){const L=$('rbDrill');if(!L)return;const [nx,ny,ns]=RB_N
  put(x,y,0);void g.getBoundingClientRect();const save=Math.random()<.6,gl=rbSkaters().find(S=>S.g&&(net==='near'?!S.o:S.o));
  requestAnimationFrame(()=>{if(save){const dx=(Math.random()<.5?-1:1)*20*ns,ty=ny+(net==='near'?-10:7);put(nx+dx*.3,ty,260);if(gl){const ox=gl.F.x;rbSkMove(gl,ox+dx*.18,gl.F.y,180,'ease-out');setTimeout(()=>rbSkMove(gl,ox,gl.F.y,500),420)}setTimeout(()=>put(nx+dx,ty+(net==='near'?-6:5),700),280)}else put(nx+(Math.random()*6-3)*ns,ny-1.5*ns,300)});
  setTimeout(()=>{g.style.opacity='0'},1300);setTimeout(()=>g.remove(),1800)}
-function rbZam(){return `<g transform="translate(300,214) scale(.95)">${rbZamIn()}</g>`}
+function rbZam(){return ''}/* Dec 21: no parked Zamboni on the ice (Nolan: 'why is the Zamboni always on the ice'); it only drives during setup/teardown */
 function rbZamIn(){return `<ellipse cx="0" cy="3" rx="13" ry="2.4" fill="#000" opacity=".15"/><rect x="-12" y="-9" width="22" height="11" rx="2.4" fill="#f4f6f8"/><rect x="-12" y="-3" width="22" height="3" fill="#2f6fb5"/><rect x="5" y="-15" width="8" height="7" rx="1.4" fill="#cfe6f6" stroke="#8aa0b2" stroke-width=".6"/><rect x="-14" y="-1" width="4" height="4" rx="1" fill="#9aa6b0"/><circle cx="-6" cy="3" r="2.4" fill="#2b2b2b"/><circle cx="6" cy="3" r="2.4" fill="#2b2b2b"/><text x="-1" y="-4.2" text-anchor="middle" style="font:800 3px -apple-system,sans-serif;fill:#2f6fb5">ICE</text>`}
 function rbRinkSpot(self,near){const r=(a,b)=>a+Math.random()*(b-a),sk=rbSkaters().filter(S=>S.F.id!==self);let best=null,bs=-1;
  for(let a=0;a<50;a++){let y=r(150,212);if(near)y=Math.max(150,Math.min(212,near[1]+r(-22,22)));const lo=rbL(y)+12,hi=rbR(y)-12;let x=near?Math.max(lo,Math.min(hi,near[0]+r(-38,38))):r(lo,hi);
@@ -4926,7 +4926,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797899538';
+const BUILD='1797900445';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
