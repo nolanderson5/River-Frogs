@@ -2109,7 +2109,7 @@ function rbWarmSet(list){const now=Date.now(),w=[];for(const p of list){const s=
  const lim=Math.max(now+90*6e4,w[0].t+6e4),soon=w.filter(x=>x.t<=lim),G=soon.filter(x=>x.p.pos==='G').slice(0,2),S=soon.filter(x=>x.p.pos!=='G').slice(0,7);return new Set([...G,...S].map(x=>x.p.id))}
 const rbWarm=id=>!RB.warm||RB.warm.has(id);
 function rbSkaters(){const a=[],pre=RB.ice==='pre';for(const F of Object.values(RB.frogs))if(F.el&&!F.busy&&(F.k==='swim'||(pre&&F.k==='wait'&&rbWarm(F.id))))a.push({F,o:0,g:byId[F.id]?.pos==='G'});for(const O of Object.values(RB.ofr||{}))if(O.el&&(O.it?.k==='in'||(pre&&O.it?.k==='pre')))a.push({F:O,o:1,g:O.it.p.pos==='G'});return a}
-function rbSkMove(S,x,y,ms,ez){const F=S.F,sc=rbScale(y)*(S.o?1.32:1);if(!S.o){const b=F.el.querySelector('.rbbody');if(b)b.setAttribute('transform',x<F.x-2?'scale(-1,1)':x>F.x+2?'':b.getAttribute('transform')||'')}
+function rbSkMove(S,x,y,ms,ez){if(!S?.F?.el)return;const F=S.F,sc=rbScale(y)*(S.o?1.32:1);if(!S.o){const b=F.el.querySelector('.rbbody');if(b)b.setAttribute('transform',x<F.x-2?'scale(-1,1)':x>F.x+2?'':b.getAttribute('transform')||'')}
  const dur=ms||1300,first=!F.el.style.transform||F.x==null;clearTimeout(F.animWalkT);F.el.classList.add('rbwalk');F.animWalkT=setTimeout(()=>F.el?.classList.remove('rbwalk'),dur+120);F.x=x;F.y=y;F.el.style.transition=first?'none':`transform ${dur}ms ${ez||'cubic-bezier(.45,.05,.3,1)'}`;F.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)})`;F.el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${sc.toFixed(3)})`)}
 function rbPuckTo(x,y,ms){const p=$('rbPuck');if(!p)return;RB.px=x;RB.py=y;p.style.transition=ms&&p.style.transform?`transform ${ms}ms cubic-bezier(.45,.05,.3,1)`:'none';p.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${rbScale(y).toFixed(3)})`}
 function rbPuckGoal(net){const [x,y]=RB_NET[net];if(!$('rbPuck'))return;RB.pgoal=Date.now();rbPuckTo(x,y-1.5,420);setTimeout(()=>{const l=$('rbLamp'+net);if(l){l.classList.remove('on');void l.getBoundingClientRect();l.classList.add('on')}},420);setTimeout(()=>{const [cx,cy]=rbMid(.5);rbPuckTo(cx,cy,900)},2600)}
@@ -4926,7 +4926,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797899521';
+const BUILD='1797899538';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
