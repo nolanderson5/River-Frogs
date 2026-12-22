@@ -68,6 +68,23 @@ button{cursor:pointer}
 @keyframes kaWh{to{transform:rotate(720deg)}}@keyframes kaBd{50%{transform:scaleX(1.25)}}@keyframes kaBo{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}@keyframes kaSl{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}@keyframes kaBdy{50%{transform:translateX(-1.5px) rotate(-4deg)}}
 .dcb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:16px;padding:12px 14px;background:var(--card);box-shadow:var(--sh);color:var(--ink);font:inherit;cursor:pointer;border-left:4px solid #3a8dde}.dcb.dc-fix{border-left-color:#e0483e}.dcb.dc-add{border-left-color:#2f9e5a}.dcb.dc-hold{border-left-color:#c99a2e}.dcb.dc-none{border-left-color:#8a98a5}.dci{font-size:20px}.dct{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.dct small{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);font-weight:700}.dct b{font-size:16.5px}.dct em{font-style:normal;font-size:13px;color:var(--ink2)}.dcc{color:var(--ink2)}.dcw{background:var(--card);box-shadow:var(--sh);border-radius:0 0 16px 16px;margin-top:-10px;padding:16px 16px 10px}.dcw ul{margin:0 0 8px;padding-left:18px;font-size:14px;line-height:1.45}.dcw li{margin:0 0 4px}#dcS{margin-bottom:18px}
 .lvr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.lvr>div{flex:1;min-width:0;display:flex;flex-direction:column}.lvr b{font-size:14.5px}.lvr small{font-size:12px;color:var(--ink2);line-height:1.35}.lvr>span{flex:none;font-size:13.5px}
+.ptb{cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.45);text-underline-offset:3px}
+.ptbx{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;animation:ptbIn .18s ease-out}
+.ptbx.out{opacity:0;transition:opacity .18s}
+@keyframes ptbIn{from{opacity:0}to{opacity:1}}
+.ptbc{position:relative;width:100%;max-width:420px;background:#1d2126;color:#f2f4f6;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:ptbUp .22s ease-out}
+@keyframes ptbUp{from{transform:translateY(14px) scale(.98)}to{transform:none}}
+.ptbX{position:absolute;right:10px;top:8px;background:none;border:0;color:#cfd5da;font-size:20px;padding:8px;cursor:pointer}
+.ptbh{display:flex;flex-direction:column;align-items:center;gap:3px;padding:20px 16px 14px;text-align:center}
+.ptbn{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 18px -apple-system,sans-serif;margin-bottom:6px;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.ptbh b{font-size:20px}.ptbh small{color:#aab3bb;font-size:13.5px}
+.ptbt{width:100%;border-collapse:collapse;font-size:15px}
+.ptbt th{white-space:nowrap;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;text-align:right;padding:9px 16px;border-top:1px solid #333a41;border-bottom:1px solid #333a41;color:#e6e9ec}
+.ptbt th:first-child,.ptbt td:first-child{text-align:left}
+.ptbt td{padding:12px 16px;border-bottom:1px solid #2c3238;text-align:right;color:#c6ccd2}
+.ptbt td:first-child{color:#f2f4f6}.ptbt td b{color:#fff}
+.ptbt tfoot td{background:#24292f;font-weight:800;color:#fff;border-bottom:0;padding:14px 16px}
+.ptbm{font-size:12px;padding:8px 16px 12px;margin:0}
 </style>
 </head>
 <body>
@@ -1142,6 +1159,22 @@ function gnGameOf(team){const g=GNSB?.games?.find(g=>g.h.ab===team||g.a.ab===tea
  const T=ymd(new Date()),day=(D?.season?.days||[]).find(x=>x.d===T);if(!day)return null;const gm=day.g?.find(x=>x[0]===team||x[1]===team);if(!gm)return null;
  const t=day.tm?.[gm[0]+'@'+gm[1]]||(day.f0&&day.f0[0]===gm[0]&&day.f0[1]===gm[1]?day.t0:null);if(!t)return null;const el=(Date.now()-Date.parse(t))/6e4;
  return {id:'',state:el<0?'pre':el<170?'in':'post',det:el<0?'':el<170?'In progress':'Final',t,h:{ab:gm[1],sc:null},a:{ab:gm[0],sc:null},est:1}}
+// Points breakdown (Dec 21, Nolan sent ESPN's version: "click on a player's point numbers and it breaks it down like ESPN does"): tap a player's
+// points in the matchup lineup → category, points per, count, score, total. Counts are ESPN's own stats for today (GN.snap raw), points per = this
+// league's scoring (ui.sc). If ESPN's total differs from our sum (a category we don't track), the gap shows as "Other".
+const PTB_ROWS={sk:[[13,'G','Goals'],[14,'A','Assists'],[38,'PPP','Power-play points'],[39,'SHP','Shorthanded points'],[29,'SOG','Shots on goal'],[31,'HIT','Hits'],[32,'BLK','Blocked shots'],[17,'PIM','Penalty minutes']],go:[[1,'W','Wins'],[6,'SV','Saves'],[4,'GA','Goals against'],[7,'SO','Shutouts'],[9,'OTL','OT losses']]};
+function ptBreak(eid){const sn=GN?.snap?.[String(eid)],p=byEid()[eid];if(!sn||!p)return;const G=p.pos==='G',w=(G?ui.sc.go:ui.sc.sk)||{},raw=sn.raw||{},T=ymd(new Date());
+ const rows=[];for(const [id,k,lab] of PTB_ROWS[G?'go':'sk']){const n=+raw[id]||0,pp=+w[k]||0;if(!n||!pp)continue;rows.push([lab,pp,n,n*pp])}
+ if(!G&&(+raw[13]||0)>=3&&+w.HAT)rows.push(['Hat trick',+w.HAT,1,+w.HAT]);
+ const sum=rows.reduce((a,r)=>a+r[3],0),tot=sn.tot!=null?+sn.tot:sum;if(Math.abs(tot-sum)>=.01)rows.push(['Other',null,null,tot-sum]);
+ const d=(D.season?.days||[]).find(x=>x.d===T),g=d?.g?.find(x=>x.includes(p.t)),vs=g?(g[1]===p.t?`vs ${TEAM[g[0]]||g[0]}`:`@ ${TEAM[g[1]]||g[1]}`):'',dt=pdate(T).toLocaleDateString(undefined,{weekday:'short',month:'numeric',day:'numeric'}).replace(',','');
+ const n=v=>(+v).toFixed(2).replace(/0$/,'').replace(/\.0$/,'.0'),tc=TC[p.t]||['#2b3a47','#8a98a5'];
+ const el=document.createElement('div');el.className='ptbx';el.innerHTML=`<div class="ptbc" role="dialog" aria-label="Points breakdown"><button class="ptbX" aria-label="Close">✕</button>
+  <div class="ptbh"><span class="ptbn" style="background:${tc[0]};color:${rbInk(tc[0])}">${p.no!=null?esc(String(p.no)):esc(p.pos)}</span><b>${esc(p.n)}</b><small>${esc(dt)}${vs?' '+esc(vs):''} · ${esc(p.t)} ${esc(p.pos)}</small></div>
+  <table class="ptbt"><thead><tr><th>Scoring category</th><th>Pts per</th><th>#</th><th>Score</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]==null?'':n(r[1])}</td><td>${r[2]==null?'':r[2]}</td><td><b>${n(r[3])}</b></td></tr>`).join(''):'<tr><td colspan="4" class="mute">No scoring plays yet.</td></tr>'}</tbody>
+  <tfoot><tr><td colspan="3">Total</td><td><b>${n(tot)}</b></td></tr></tfoot></table>${sn.seed?'<p class="mute ptbm">From the backup feed, so the stat counts may be missing.</p>':''}</div>`;
+ const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),180)};el.addEventListener('click',e=>{e.stopPropagation();if(e.target===el||e.target.closest('.ptbX'))close()});(document.querySelector('dialog[open]')||document.body).appendChild(el)}
+document.addEventListener('click',e=>{const t=e.target.closest?.('[data-ptb]');if(!t)return;e.stopPropagation();e.preventDefault();ptBreak(t.dataset.ptb)},true);
 function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatchup();return}gnLoad();if(!ESPN_OK&&LIVEJ&&!Object.keys(GN.snap).length)gnSeed(LIVEJ);if((!GNSB||Date.now()-GNSB.ts>6e4)&&!re)gnScoreboard();
  const E=byEid(),sc=curScores(),a0=+sc[mt]||0,b0=+sc[opp]||0,T=ymd(new Date()),frogs=frogsOK();
  const a=a0+lineupProj(mt),b=b0+lineupProj(opp),lead=a-b,rem=Math.max(1,a+b-a0-b0),sd=8+.2*rem,wp=Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-1.7*lead/sd)))));
@@ -1162,7 +1195,7 @@ function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatc
   if(!l.length){const ro=P.filter(p=>league.owner[p.id]===team),act=new Set(active(ro).map(p=>p.id));l=ro.map(p=>({p,slot:isIR(p)?8:!act.has(p.id)?7:{C:0,L:1,R:2,LW:1,RW:2,D:4,G:5}[p.sl]??(p.pos==='D'?4:p.pos==='G'?5:3),tot:0}))}
   return l.sort((a,b)=>(ORD[a.slot]??9)-(ORD[b.slot]??9)||b.p.proj-a.p.proj)}
  function lineupsH(){const A_=lineup('me'),B_=lineup('opp'),groups=[...new Set([...A_,...B_].map(o=>o.slot))].sort((a,b)=>(ORD[a]??9)-(ORD[b]??9));let h='';
-  const cell=(o,side)=>{if(!o)return `<div class="lu ${side} empty"></div>`;const s_=gStat(o.p);return `<div class="lu ${side} ${s_.k}" data-id="${esc(o.p.id)}"><div><b>${esc(o.p.n.replace(/^(\S)\S*\s/,'$1. '))}</b><small>${s_.k==='in'?'<i class="live"></i>':''}${s_.t}</small></div><em>${s_.k==='none'||s_.k==='pre'&&!o.tot?'–':fx(o.tot)}</em></div>`};
+  const cell=(o,side)=>{if(!o)return `<div class="lu ${side} empty"></div>`;const s_=gStat(o.p);return `<div class="lu ${side} ${s_.k}" data-id="${esc(o.p.id)}"><div><b>${esc(o.p.n.replace(/^(\S)\S*\s/,'$1. '))}</b><small>${s_.k==='in'?'<i class="live"></i>':''}${s_.t}</small></div><em${o.p.eid&&GN.snap?.[String(o.p.eid)]&&!(s_.k==='none'||s_.k==='pre'&&!o.tot)?` class="ptb" data-ptb="${o.p.eid}"`:''}>${s_.k==='none'||s_.k==='pre'&&!o.tot?'–':fx(o.tot)}</em></div>`};
   for(const sl of groups){const a=A_.filter(o=>o.slot===sl),b=B_.filter(o=>o.slot===sl),n=Math.max(a.length,b.length);if(sl===7||sl===8)h+=`<div class="luh">${sl===7?'Bench':'Injured reserve'}</div>`;
    for(let i=0;i<n;i++)h+=`<div class="lur ${sl>=7?'bn':''}">${cell(a[i],'me')}<span class="lus">${SLOT[sl]||''}</span>${cell(b[i],'opp')}</div>`}
   return `<div class="panel lup"><h3>Lineups today <span class="mute" style="font-weight:500;font-size:12.5px">points today</span></h3>${h}</div>`}
@@ -4984,7 +5017,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797902583';
+const BUILD='1797903057';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
