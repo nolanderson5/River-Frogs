@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ran": "2026-12-22T14:29:56+00:00",
+ "ran": "2026-12-22T14:56:07+00:00",
  "log": [
   "NHL: 832 skaters, 84 goalies, 675 recent",
   "MoneyPuck: 832 skaters, 84 goalies",
@@ -17,7 +17,7 @@
   "ESPN draft: 264 picks, 264 matched",
   "ESPN player pages: 1000 players, 1000 with stats",
   "ESPN projections/ownership: 530 players",
-  "Playoffs: 6 teams, rounds of 1 week(s) after week 24; 0 matchup periods dated",
+  "Playoffs: 6 teams, rounds of 1 week(s) after week 24; 0 matchup periods dated; 4 divisions, seeding rule H2H_RECORD",
   "ESPN: 12 teams, 280 rostered players",
   "League moves logged: 230 in the last 30 days",
   "Season ledger: 729 moves",
