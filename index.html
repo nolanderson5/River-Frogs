@@ -1247,17 +1247,19 @@ function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatc
  const need=frogs&&!allDone?(()=>{const myLeft=L1.now+L1.later,thLeft=L2.now+L2.later,threats=L2.all.filter(o=>st(o.p)!=='post').sort((x,y)=>y.p.proj-x.p.proj).slice(0,2);
   return `<div class="panel gnedge"><h3>🧠 Frogs edge</h3><ul class="myb"><li>${a0>=b0?`Up <b>${fx(a0-b0)}</b>`:`Down <b>${fx(b0-a0)}</b>`} with ${pl(myLeft,'player')} still to play vs their ${thLeft}.</li>${threats.length?`<li><b>Their threats still to play:</b> ${threats.map(o=>`${esc(o.p.n)} (${f1(o.p.proj)} proj)`).join(', ')}.</li>`:''}<li>Rest of the week projects <b>${f1(a)}–${f1(b)}</b>.</li></ul></div>`})():'';
  const scrollY=$('shb').scrollTop;
- openSheet(`<div class="sht"><span>Matchup · week ${league.cur||''}${gnTonight()?' · 🏒 game night':''}</span></div>${frogs&&$('rbS')?`<button class="rbwatch" data-rbwatch><span><b>Watch it on the pond</b><small>${tonight.some(o=>st(o.p)==='in')?'Live now: pond hockey on the Riverbank':'Your frogs and their crew on the Riverbank'}</small></span><i>›</i></button>`:''}
+ openSheet(`<div class="sht"><span>Matchup · week ${league.cur||''}${gnTonight()?' · 🏒 game night':''}</span></div>
  <div class="gnsc"><div class="me"><span>${esc(mt)}</span><b>${fx(a0)}</b></div><div class="gnwp"><b class="${wp>=50?'up':'down'}">${wp}%</b><span>win chance</span></div><div class="opp"><span>${esc(opp)}</span><b>${fx(b0)}</b></div></div>
- <div class="gnmeter"><i style="width:${wp}%"></i></div>${spark}${swing?`<p class="gnsw">${swing}</p>`:''}
- ${recap}
+ <div class="gnmeter"><i style="width:${wp}%"></i></div>
  <div class="gnleft"><div class="me">${cnt(L1)}<span>${esc(mt)} today</span></div><div class="opp">${cnt(L2)}<span>${esc(opp)} today</span></div></div>
- ${!ESPN_OK&&LIVE?.ts?`<p class="mute" style="margin:0 2px 8px;font-size:12px">⚠️ Couldn’t reach ESPN directly, so this is the backup feed from ${new Date(LIVE.ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. It catches up every few minutes.</p>`:''}<div class="gnmo"><span>Last 30 min</span><b class="me">+${f1(m30('me'))}</b><b class="opp">+${f1(m30('opp'))}</b></div>
- ${need}
- ${MU_DET||''}
+ ${!ESPN_OK&&LIVE?.ts?`<p class="mute" style="margin:0 2px 8px;font-size:12px">⚠️ Couldn’t reach ESPN directly, so this is the backup feed from ${new Date(LIVE.ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. It catches up every few minutes.</p>`:''}
  ${lineupsH()}
+ ${recap}
  ${feed||gnTonight()?`<div class="panel"><h3>Live feed</h3>${feed?`<ol class="gnfeed">${feed}</ol>`:`<p class="mute" style="margin:0">${tonight.length?'Waiting for the first scoring play. Leave this open: it updates every 30 seconds.':'None of your players or theirs play today.'}</p>`}</div>`:''}
  ${board?`<div class="panel"><h3>Games tonight</h3>${board}</div>`:''}
+ ${need}
+ <div class="gnmo"><span>Last 30 min</span><b class="me">+${f1(m30('me'))}</b><b class="opp">+${f1(m30('opp'))}</b></div>${spark}${swing?`<p class="gnsw">${swing}</p>`:''}
+ ${MU_DET||''}
+ ${frogs&&$('rbS')?`<button class="rbwatch" data-rbwatch><span><b>Watch it on the pond</b><small>${tonight.some(o=>st(o.p)==='in')?'Live now: pond hockey on the Riverbank':'Your frogs and their crew on the Riverbank'}</small></span><i>›</i></button>`:''}
  <div class="acts2"><button data-gn="days">Day-by-day breakdown</button></div>`);
  $('shb').dataset.gn='1';if(re)$('shb').scrollTop=scrollY}
 function openMatchup(){$('shb').dataset.gn='';const mt=myTeam();if(!mt||!linked())return;let opp=null;for(const [a,b] of league.matchups||[]){if(a===mt)opp=b;if(b===mt)opp=a}if(!opp)return;
@@ -5098,7 +5100,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797906779';
+const BUILD='1797906874';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
