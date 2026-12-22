@@ -1767,15 +1767,26 @@ function rbKeepWin(){const ws=document.querySelectorAll('#rb .rbkw');if(!ws.leng
   const h=w.nextElementSibling;if(h?.classList.contains('rbkwh'))h.setAttribute('opacity',on?(eve?.22:.08):0)}}
 // ---------- Cozy Pond (Dec 21, Nolan: "a lot of empty space… feels cropped… take more care… how cozy and interconnected everything is") ----------
 // Everything on the Pond now ties together: a lantern-lit stone path runs from the Lodge door past the fire pit to the pier and down to the home bench at the rink; string lights hang from the Lodge eave to a pole by the pier, across the far end of the rink to the big tree; the visitors get their own bench across the ice; the ice resurfacer has a shed. The world past the old frame is real: framing spruces, split-rail fences, a welcome sign, sled, firewood, skate rack and snowbanks below; high clouds (or stars + a faint aurora on clear nights) above, with the big trees' canopies framing the top corners.
-const RB_BENCH=Array.from({length:6},(_,i)=>[128-i*14.5,237]);// home bench seats behind the near boards, rink end → outward
-const RB_VBENCH=Array.from({length:5},(_,i)=>[333+i*12,237]);
+// Dec 21 (Nolan: "the bench should be parallel with the boards like in real life"): both benches sit along the SIDE boards in the neutral zone, home on the left, visitors on the right, following the rink edge (rbL/rbR) with perspective
+const RB_BENCH=Array.from({length:6},(_,i)=>{const y=162+i*10;return [+(rbL(y)-11*rbScale(y)).toFixed(1),y]});// home bench seats behind the near boards, rink end → outward
+const RB_VBENCH=Array.from({length:5},(_,i)=>{const y=164+i*11;return [+(rbR(y)+11*rbScale(y)).toFixed(1),y]});
 function rbSpruce(x,y,s,snow,c1,c2){const sn=snow?`<path d="M0 -40 L-5 -31 L5 -31Z M-8 -24 L-3 -27 L4 -26 L9 -24 L0 -21Z M-12 -12 L-4 -16 L5 -15 L12 -12 L0 -9Z M-15 -1 L-6 -5 L6 -4 L15 -1 L0 1Z" fill="#f4f8fb" opacity="${snow>=2?.92:.6}"/>`:'';
  return `<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="1" rx="13" ry="2.4" fill="#000" opacity=".14"/><rect x="-1.6" y="-3" width="3.2" height="5" fill="#5a3a24"/><path d="M0 -42 L-7 -30 L-4 -30 L-11 -18 L-7 -18 L-15 -4 L15 -4 L7 -18 L11 -18 L4 -30 L7 -30Z" fill="${c1}"/><path d="M0 -42 L7 -30 L4 -30 L11 -18 L7 -18 L15 -4 L0 -4Z" fill="${c2}"/>${sn}</g>`}
 function rbLamp(x,y,s,lit){return `<g transform="translate(${x},${y}) scale(${s})">${lit?'<circle cx="0" cy="-13" r="9" fill="url(#rbGlow)" opacity=".9"/>':''}<rect x="-.6" y="-11" width="1.2" height="11" fill="#2d2d2d"/><rect x="-2" y="-15.4" width="4" height="4.6" rx=".6" fill="#2d2d2d"/><rect x="-1.3" y="-14.6" width="2.6" height="3" fill="${lit?'#ffd36b':'#d9dee2'}"/><path d="M-2.4 -15.4 L0 -17.4 L2.4 -15.4Z" fill="#2d2d2d"/><ellipse cx="0" cy=".3" rx="2.2" ry=".6" fill="#000" opacity=".2"/></g>`}
 function rbStrand(a,b,sag,n,lit,xm){const pts=[];for(let i=1;i<n;i++){const t=i/n,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t+sag*4*t*(1-t);pts.push([x,y])}
  const cols=xm?['#ff4d4d','#ffd447','#4dd2ff','#5bd65b']:rbWinter()?['#cfe8ff','#ffffff','#9fd0ff']:['#ffd99a','#ffe7b8'];
  return `<path d="M${a[0]} ${a[1]} Q${(a[0]+b[0])/2} ${(a[1]+b[1])/2+sag*2} ${b[0]} ${b[1]}" stroke="#2a2a2a" stroke-width=".35" fill="none" opacity=".8"/>${pts.map(([x,y],i)=>`${lit?`<circle cx="${x.toFixed(1)}" cy="${(y+.9).toFixed(1)}" r="2.2" fill="${cols[i%cols.length]}" opacity=".18"/>`:''}<circle cx="${x.toFixed(1)}" cy="${(y+.9).toFixed(1)}" r=".75" fill="${lit?cols[i%cols.length]:rbShade(cols[i%cols.length],.35)}"/>`).join('')}`}
-function rbBenchH(seats,side,tone,g){// a team bench behind the boards: back rail, seat, legs, a little shelter roof with snow
+function rbBenchH(seats,side,tone,g){const sd=side==='home'?-1:1,c=tone||'#8a5a36',d=rbShade(c,-.3),P=[...seats].sort((a,b)=>a[1]-b[1]),k=y=>rbScale(y),f=n=>n.toFixed(1);
+ const a=P[0],b=P.at(-1),ya=a[1]-5,yb=b[1]+5,xa=a[0]+(rbL===null?0:0),ex=(pt,dy)=>[pt[0],pt[1]+dy];
+ const at=y=>{const t=(y-a[1])/((b[1]-a[1])||1);return a[0]+(b[0]-a[0])*t};// seat line, extended a little past the end seats
+ const L=[ya,yb],X=L.map(at),K=L.map(k);
+ const seat=`<path d="M${f(X[0]-sd*1.5*K[0])} ${f(L[0])} L${f(X[1]-sd*1.5*K[1])} ${f(L[1])} L${f(X[1]+sd*4*K[1])} ${f(L[1]-1.2*K[1])} L${f(X[0]+sd*4*K[0])} ${f(L[0]-1.2*K[0])}Z" fill="${c}"/><path d="M${f(X[0]-sd*1.5*K[0])} ${f(L[0])} L${f(X[1]-sd*1.5*K[1])} ${f(L[1])} L${f(X[1]-sd*1.5*K[1])} ${f(L[1]+1.6*K[1])} L${f(X[0]-sd*1.5*K[0])} ${f(L[0]+1.6*K[0])}Z" fill="${d}"/>`;
+ const back=`<path d="M${f(X[0]+sd*5*K[0])} ${f(L[0]-1.5*K[0])} L${f(X[1]+sd*5*K[1])} ${f(L[1]-1.5*K[1])} L${f(X[1]+sd*5*K[1])} ${f(L[1]-12*K[1])} L${f(X[0]+sd*5*K[0])} ${f(L[0]-12*K[0])}Z" fill="${rbShade(c,-.12)}"/>${P.map(([x,y])=>`<path d="M${f(x+sd*5*k(y))} ${f(y-1.5*k(y))} V${f(y-12*k(y))}" stroke="${d}" stroke-width=".45"/>`).join('')}`;
+ const legs=[ya+2,(ya+yb)/2,yb-1].map(y=>{const x=at(y);return `<path d="M${f(x)} ${f(y)} V${f(y+3*k(y))}" stroke="${d}" stroke-width="${f(1.1*k(y))}"/>`}).join('');
+ const roof=`<path d="M${f(X[0]-sd*3*K[0])} ${f(L[0]-15*K[0])} L${f(X[1]-sd*3*K[1])} ${f(L[1]-15*K[1])} L${f(X[1]+sd*7*K[1])} ${f(L[1]-19*K[1])} L${f(X[0]+sd*7*K[0])} ${f(L[0]-19*K[0])}Z" fill="${rbShade(c,-.38)}"/>${g?`<path d="M${f(X[0]+sd*1*K[0])} ${f(L[0]-16.6*K[0])} L${f(X[1]+sd*1*K[1])} ${f(L[1]-16.6*K[1])} L${f(X[1]+sd*7*K[1])} ${f(L[1]-19.4*K[1])} L${f(X[0]+sd*7*K[0])} ${f(L[0]-19.4*K[0])}Z" fill="#f4f8fb"/>`:''}${[0,1].map(i=>`<path d="M${f(X[i]+sd*5*K[i])} ${f(L[i]-12*K[i])} V${f(L[i]-18*K[i])}" stroke="${d}" stroke-width="${f(1.1*K[i])}"/>`).join('')}`;
+ const sh=`<path d="M${f(X[0]-sd*2*K[0])} ${f(L[0]+2)} L${f(X[1]-sd*2*K[1])} ${f(L[1]+3)} L${f(X[1]+sd*8*K[1])} ${f(L[1]+1)} L${f(X[0]+sd*8*K[0])} ${f(L[0])}Z" fill="#000" opacity=".13"/>`;
+ return sh+back+roof+seat+legs}
+function rbBenchHOld(seats,side,tone,g){// a team bench behind the boards: back rail, seat, legs, a little shelter roof with snow
  const xs=seats.map(p=>p[0]),x0=Math.min(...xs)-7,x1=Math.max(...xs)+7,y=seats[0][1],c=tone||'#8a5a36',d=rbShade(c,-.3);
  return `<ellipse cx="${(x0+x1)/2}" cy="${y+3}" rx="${(x1-x0)/2+3}" ry="2" fill="#000" opacity=".14"/><rect x="${x0}" y="${y-15}" width="${x1-x0}" height="9" rx="1" fill="${rbShade(c,-.12)}"/>${Array.from({length:Math.round((x1-x0)/8)},(_,i)=>`<path d="M${x0+4+i*8} ${y-15} V${y-6}" stroke="${d}" stroke-width=".5"/>`).join('')}
  <rect x="${x0-1}" y="${y-2.2}" width="${x1-x0+2}" height="2.6" rx=".8" fill="${c}"/><rect x="${x0-1}" y="${y-2.2}" width="${x1-x0+2}" height=".8" fill="${rbShade(c,.2)}"/>${[x0+1,(x0+x1)/2,x1-1].map(x=>`<path d="M${x} ${y+.4} V${y+3}" stroke="${d}" stroke-width="1.2"/>`).join('')}
@@ -1798,8 +1809,8 @@ function rbCozyBank(C,W,ice,lit,night,xm){const g=W?.g||0,sp=[S_(C.tr2,-.12),S_(
  const opp=GN?.opp||league?.weeks?.[weekNum(ymd(mondayOf(new Date())))]?.find?.(m=>m.includes(myTeam()))?.find(t=>t!==myTeam())||'',oab=rbAb(opp)||'AWAY';
  const tag=(x,y,t,f)=>`<g transform="translate(${x},${y})"><rect x="-11" y="-3" width="22" height="5" rx="1" fill="${f}" stroke="#e9dfc5" stroke-width=".45"/><text x="0" y=".9" text-anchor="middle" style="font:800 3px -apple-system,sans-serif;letter-spacing:.35px" fill="#e9dfc5">${esc(t)}</text></g>`;
  const hx=(RB_BENCH[0][0]+RB_BENCH.at(-1)[0])/2,vx=(RB_VBENCH[0][0]+RB_VBENCH.at(-1)[0])/2;
- const benches=`<g class="rbx" data-rbx="pier"><title>Home bench: tonight’s lineup</title>${rbBenchH(RB_BENCH,'home','#8a5a36',g)}${tag(hx,RB_BENCH[0][1]-11,me+' BENCH','#1f5c3a')}</g>
-  <g class="rbx" data-rbx="opp"><title>Visitors’ bench</title>${rbBenchH(RB_VBENCH,'away','#6e5a4a',g)}${tag(vx,RB_VBENCH[0][1]-11,oab+' BENCH','#5c2a33')}</g>`;
+ const benches=`<g class="rbx" data-rbx="pier"><title>Home bench: tonight’s lineup</title>${rbBenchH(RB_BENCH,'home','#8a5a36',g)}${tag(RB_BENCH[2][0]-13,RB_BENCH[2][1]-20,me+' BENCH','#1f5c3a')}</g>
+  <g class="rbx" data-rbx="opp"><title>Visitors’ bench</title>${rbBenchH(RB_VBENCH,'away','#6e5a4a',g)}${tag(RB_VBENCH[2][0]+13,RB_VBENCH[2][1]-20,oab+' BENCH','#5c2a33')}</g>`;
  // ice resurfacer shed on the near-right bank, spruces and firewood so the right side has a place of its own
  const shed=`<g transform="translate(354,205)"><ellipse cx="0" cy="11" rx="26" ry="3" fill="#000" opacity=".15"/><rect x="-22" y="-12" width="44" height="23" fill="#6e4a2e"/>${Array.from({length:6},(_,i)=>`<path d="M${-22+i*8.8} -12 V11" stroke="#5a3a24" stroke-width=".6"/>`).join('')}<path d="M-25 -11 L0 -25 L25 -11Z" fill="#3e4a52"/>${g?`<path d="M-25 -11 L0 -25 L25 -11 L21 -11.6 L0 -22.6 L-21 -11.6Z" fill="#f4f8fa" opacity="${g>=2?.92:.6}"/>`:''}
   <rect x="-15" y="-5" width="22" height="16" fill="#2a2420"/><path d="M-15 -5 H7 M-15 -1 H7" stroke="#3c332d" stroke-width=".6"/><rect x="-16" y="-6.4" width="24" height="1.6" fill="#5a3a24"/><rect x="10" y="-5" width="8" height="7" fill="${lit?'#ffcf6b':'#8fb3c9'}" stroke="#3a2618" stroke-width=".9"/>${lit?'<ellipse cx="14" cy="-1.5" rx="8" ry="6" fill="#ffcf6b" opacity=".16"/>':''}
@@ -4926,7 +4937,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797900445';
+const BUILD='1797900776';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
