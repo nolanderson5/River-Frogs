@@ -85,6 +85,16 @@ button{cursor:pointer}
 .ptbt td:first-child{color:#f2f4f6}.ptbt td b{color:#fff}
 .ptbt tfoot td{background:#24292f;font-weight:800;color:#fff;border-bottom:0;padding:14px 16px}
 .ptbm{font-size:12px;padding:8px 16px 12px;margin:0}
+.ptbu{animation:ptbFl .5s ease-out}
+@keyframes ptbFl{0%{box-shadow:0 0 0 2px #c9a24a,0 20px 50px rgba(0,0,0,.5)}100%{box-shadow:0 20px 50px rgba(0,0,0,.5)}}
+.ptbn2{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:9500;display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:14px;background:#1d2126;color:#fff;border-left:5px solid var(--tc,#1f5c3a);box-shadow:0 10px 28px rgba(0,0,0,.45);animation:ptbDn .32s cubic-bezier(.2,.9,.3,1.2);cursor:pointer;max-width:520px;margin:0 auto}
+.ptbn2.s{padding:8px 13px;border-left-color:#5a6670;opacity:.96}.ptbn2.s b{font-size:13.5px}.ptbn2.s em{font-size:15px}
+.ptbn2.g{background:linear-gradient(90deg,#24301f,#1d2126 70%)}
+.ptbn2.out{transform:translateY(-130%);opacity:0;transition:transform .26s ease-in,opacity .26s}
+.ptbn2 .ptbe{font-size:22px}.ptbn2 div{flex:1;min-width:0}.ptbn2 b{display:block;font-size:15px}.ptbn2 small{display:block;color:#aab3bb;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptbn2 em{font-style:normal;font-weight:800;font-size:17px;color:#7fe08a}
+@keyframes ptbDn{from{transform:translateY(-130%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.ptbn2,.ptbu{animation:none}}
 </style>
 </head>
 <body>
@@ -1137,6 +1147,7 @@ function gnIngest(js){const {mt,opp}=gnSides();if(!mt||!opp)return;gnLoad();cons
    const p=E[pj.id],ok=parts.length&&Math.abs(sum-dt)<.3,top=ok?parts.find(x=>['G','SO','W','A','SHP','PPP'].includes(x.key))||parts[0]:null;
    const emo=ok?top.emo:dt>=4?'🚨':dt>0?'➕':'➖';if(who==='me'&&ok&&parts.some(x=>x.key==='G'||x.key==='SO'))big=true;
    const ev={t:now,who,pid:p?.id||'',n:pj.fullName,emo,txt:ok?parts.map(x=>x.txt).join(', '):(dt>0?'scoring play':'points taken away'),pts:dt};
+   if(who==='me'&&dt>0){if(parts.some(x=>x.key==='G'||x.key==='A'))ptBanner(p,pj,parts,dt,tot,k);else ptSmall(p,pj,parts,dt)}
    if(ok&&dt>0&&dt<1.5&&!parts.some(x=>['G','A','W','SO','PPP','SHP','GA','OTL'].includes(x.key)))(small[who]=small[who]||[]).push(ev);else GN.ev.unshift(ev)}}}
  if(Object.keys(nsnap).length)GN.snap=nsnap;
  for(const w of ['opp','me'])if(small[w]?.length){const l=small[w];if(l.length===1)GN.ev.unshift(l[0]);else GN.ev.unshift({t:now,who:w,pid:'',n:'Shots & hits',emo:'🎯',txt:l.map(x=>x.n.split(' ').slice(-1)[0]).join(', '),pts:Math.round(l.reduce((s_,x)=>s_+x.pts,0)*100)/100})}
@@ -1144,7 +1155,7 @@ function gnIngest(js){const {mt,opp}=gnSides();if(!mt||!opp)return;gnLoad();cons
  const lastWp=GN.wp[GN.wp.length-1];if(!lastWp||lastWp[1]!==wp||Date.now()-Date.parse(lastWp[0])>10*6e4)GN.wp.push([now,wp,Math.round(a0),Math.round(b0)]);
  gnSave();if(big&&document.visibilityState==='visible'&&navigator.vibrate)try{navigator.vibrate([90,60,90])}catch(e){}
  try{if($('rbS')&&!$('rbS').hidden&&!ui.rbOff&&(rbTabOn()||rbIsFull()))renderRB()}catch(x){}try{rbPlayActs()}catch(x){}
- if(gnOpen())openGN(true)}
+ if(gnOpen())openGN(true);try{ptbRefresh()}catch(x){}try{ptbNext()}catch(x){}}
 function gnSeed(j){try{if(!j?.ln||!league||j.cur!==league.cur||ymd(new Date(j.ts))!==ymd(new Date()))return;const {mt,opp}=gnSides();if(!mt||!opp)return;gnLoad();
  if(Object.keys(GN.snap).length&&!Object.values(GN.snap).some(x=>x.seed))return; // real ESPN snapshot wins
  const E=byEid(),ns={};for(const [tm,rows] of Object.entries(j.ln)){const who=TT(tm)===TT(mt)?'me':TT(tm)===TT(opp)?'opp':null;if(!who)continue;
@@ -1163,17 +1174,39 @@ function gnGameOf(team){const g=GNSB?.games?.find(g=>g.h.ab===team||g.a.ab===tea
 // points in the matchup lineup → category, points per, count, score, total. Counts are ESPN's own stats for today (GN.snap raw), points per = this
 // league's scoring (ui.sc). If ESPN's total differs from our sum (a category we don't track), the gap shows as "Other".
 const PTB_ROWS={sk:[[13,'G','Goals'],[14,'A','Assists'],[38,'PPP','Power-play points'],[39,'SHP','Shorthanded points'],[29,'SOG','Shots on goal'],[31,'HIT','Hits'],[32,'BLK','Blocked shots'],[17,'PIM','Penalty minutes']],go:[[1,'W','Wins'],[6,'SV','Saves'],[4,'GA','Goals against'],[7,'SO','Shutouts'],[9,'OTL','OT losses']]};
-function ptBreak(eid){const sn=GN?.snap?.[String(eid)],p=byEid()[eid];if(!sn||!p)return;const G=p.pos==='G',w=(G?ui.sc.go:ui.sc.sk)||{},raw=sn.raw||{},T=ymd(new Date());
+// Goal / assist banners (Dec 21, Nolan: "if the app is open… simple banners with my point updates, for goals and assists"): in-app only, no phone
+// notifications. Built from the same 30-second ESPN read as the matchup; one banner at a time (queue), 4.5 s each, tap → matchup screen.
+const PTBQ=[];let PTBON=0;
+function ptBanner(p,pj,parts,dt,tot,eid){const g=parts.find(x=>x.key==='G')?.dv||0,a=parts.find(x=>x.key==='A')?.dv||0,pp=parts.some(x=>x.key==='PPP'),sh=parts.some(x=>x.key==='SHP');
+ const what=[g?(g>1?`${g} goals`:'Goal'):'',a?(a>1?`${a} assists`:'Assist'):''].filter(Boolean).join(' + ')+(pp?' · power play':sh?' · shorthanded':'');
+ PTBQ.push({n:p?.n||pj.fullName,t:p?.t||'',no:p?.no,g:!!g,what,dt,tot,eid});if(PTBQ.length>6)PTBQ.splice(0,PTBQ.length-6)}
+// Everything else (shots, hits, blocks, saves, PIM) is rolled up so it never feels like spam: at most one quiet roll-up pill every 5 minutes,
+// "+1.75 · 3 shots, 2 hits · Thomas, Celebrini" — no buzz, shorter on screen.
+const PTBS={pts:0,n:new Set(),c:{},t:0};
+function ptSmall(p,pj,parts,dt){PTBS.pts+=dt;PTBS.n.add((p?.n||pj.fullName).split(' ').slice(-1)[0]);for(const x of parts)if(x.dv>0)PTBS.c[x.key]=(PTBS.c[x.key]||0)+x.dv;if(!PTBS.t)PTBS.t=Date.now()}
+function ptSmallFlush(){if(PTBS.pts<.5||Date.now()-PTBS.t<5*6e4)return;const L={SOG:['shot','shots'],HIT:['hit','hits'],BLK:['block','blocks'],SV:['save','saves'],PIM:['PIM','PIM'],W:['win','wins'],SO:['shutout','shutouts']};
+ const what=Object.entries(PTBS.c).filter(([k])=>L[k]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${v} ${L[k][v>1?1:0]}`).join(', ')||'small plays',names=[...PTBS.n].slice(0,3).join(', ')+(PTBS.n.size>3?` +${PTBS.n.size-3}`:'');
+ PTBQ.push({small:1,what,n:names,dt:Math.round(PTBS.pts*100)/100});PTBS.pts=0;PTBS.n.clear();PTBS.c={};PTBS.t=0}
+function ptbNext(){try{ptSmallFlush()}catch(x){}if(PTBON||!PTBQ.length||document.visibilityState!=='visible')return;const b=PTBQ.shift();PTBON=1;const tc=TC[b.t]||['#1f5c3a','#c9a24a'];if(b.small){const el=document.createElement('div');el.className='ptbn2 s';el.setAttribute('role','status');el.innerHTML=`<span class="ptbe">🎯</span><div><b>${esc(b.what)}</b><small>${esc(b.n)}</small></div><em>+${fx(b.dt)}</em>`;el.addEventListener('click',()=>{el.remove();PTBON=0;setTimeout(ptbNext,300)});(document.querySelector('dialog[open]')||document.body).appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.remove();PTBON=0;ptbNext()},260)},3000);return}
+ const el=document.createElement('div');el.className='ptbn2'+(b.g?' g':'');el.setAttribute('role','status');el.style.setProperty('--tc',tc[0]);
+ el.innerHTML=`<span class="ptbe">${b.g?'🚨':'🍎'}</span><div><b>${esc(b.what)}</b><small>${esc(b.n)}${b.t?' · '+esc(b.t):''} · tonight ${fx(b.tot)}</small></div><em>+${fx(b.dt)}</em>`;
+ el.addEventListener('click',()=>{el.remove();PTBON=0;try{if(!gnOpen())openGN()}catch(x){}setTimeout(ptbNext,300)});
+ (document.querySelector('dialog[open]')||document.body).appendChild(el);if(b.g&&navigator.vibrate)try{navigator.vibrate(60)}catch(x){}
+ setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.remove();PTBON=0;ptbNext()},260)},4500)}
+function ptBreak(eid){const h=ptbHTML(eid);if(!h)return;const el=document.createElement('div');el.className='ptbx';el.dataset.eid=eid;el.innerHTML=h;
+ const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),180)};el.addEventListener('click',e=>{e.stopPropagation();if(e.target===el||e.target.closest('.ptbX'))close()});(document.querySelector('dialog[open]')||document.body).appendChild(el)}
+// an open breakdown follows the live poll: new goals/assists/shots show up while you're looking at it
+function ptbRefresh(){for(const el of document.querySelectorAll('.ptbx:not(.out)')){const h=ptbHTML(el.dataset.eid);if(h&&h!==el.__h){el.innerHTML=h;el.__h=h;el.querySelector('.ptbc')?.classList.add('ptbu')}}}
+function ptbHTML(eid){const sn=GN?.snap?.[String(eid)],p=byEid()[eid];if(!sn||!p)return '';const G=p.pos==='G',w=(G?ui.sc.go:ui.sc.sk)||{},raw=sn.raw||{},T=ymd(new Date());
  const rows=[];for(const [id,k,lab] of PTB_ROWS[G?'go':'sk']){const n=+raw[id]||0,pp=+w[k]||0;if(!n||!pp)continue;rows.push([lab,pp,n,n*pp])}
  if(!G&&(+raw[13]||0)>=3&&+w.HAT)rows.push(['Hat trick',+w.HAT,1,+w.HAT]);
  const sum=rows.reduce((a,r)=>a+r[3],0),tot=sn.tot!=null?+sn.tot:sum;if(Math.abs(tot-sum)>=.01)rows.push(['Other',null,null,tot-sum]);
  const d=(D.season?.days||[]).find(x=>x.d===T),g=d?.g?.find(x=>x.includes(p.t)),vs=g?(g[1]===p.t?`vs ${TEAM[g[0]]||g[0]}`:`@ ${TEAM[g[1]]||g[1]}`):'',dt=pdate(T).toLocaleDateString(undefined,{weekday:'short',month:'numeric',day:'numeric'}).replace(',','');
  const n=v=>(+v).toFixed(2).replace(/0$/,'').replace(/\.0$/,'.0'),tc=TC[p.t]||['#2b3a47','#8a98a5'];
- const el=document.createElement('div');el.className='ptbx';el.innerHTML=`<div class="ptbc" role="dialog" aria-label="Points breakdown"><button class="ptbX" aria-label="Close">✕</button>
+ return `<div class="ptbc" role="dialog" aria-label="Points breakdown"><button class="ptbX" aria-label="Close">✕</button>
   <div class="ptbh"><span class="ptbn" style="background:${tc[0]};color:${rbInk(tc[0])}">${p.no!=null?esc(String(p.no)):esc(p.pos)}</span><b>${esc(p.n)}</b><small>${esc(dt)}${vs?' '+esc(vs):''} · ${esc(p.t)} ${esc(p.pos)}</small></div>
   <table class="ptbt"><thead><tr><th>Scoring category</th><th>Pts per</th><th>#</th><th>Score</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]==null?'':n(r[1])}</td><td>${r[2]==null?'':r[2]}</td><td><b>${n(r[3])}</b></td></tr>`).join(''):'<tr><td colspan="4" class="mute">No scoring plays yet.</td></tr>'}</tbody>
-  <tfoot><tr><td colspan="3">Total</td><td><b>${n(tot)}</b></td></tr></tfoot></table>${sn.seed?'<p class="mute ptbm">From the backup feed, so the stat counts may be missing.</p>':''}</div>`;
- const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),180)};el.addEventListener('click',e=>{e.stopPropagation();if(e.target===el||e.target.closest('.ptbX'))close()});(document.querySelector('dialog[open]')||document.body).appendChild(el)}
+  <tfoot><tr><td colspan="3">Total</td><td><b>${n(tot)}</b></td></tr></tfoot></table>${sn.seed?'<p class="mute ptbm">From the backup feed, so the stat counts may be missing.</p>':''}<p class="mute ptbm">Updates every 30 seconds while games are on.</p></div>`}
 document.addEventListener('click',e=>{const t=e.target.closest?.('[data-ptb]');if(!t)return;e.stopPropagation();e.preventDefault();ptBreak(t.dataset.ptb)},true);
 function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatchup();return}gnLoad();if(!ESPN_OK&&LIVEJ&&!Object.keys(GN.snap).length)gnSeed(LIVEJ);if((!GNSB||Date.now()-GNSB.ts>6e4)&&!re)gnScoreboard();
  const E=byEid(),sc=curScores(),a0=+sc[mt]||0,b0=+sc[opp]||0,T=ymd(new Date()),frogs=frogsOK();
@@ -5017,7 +5050,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1797903057';
+const BUILD='1797903485';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
