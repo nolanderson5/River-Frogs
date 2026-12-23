@@ -2554,7 +2554,7 @@
    "Out long-term: Mikko Rantanen (hand, IR) and Bo Horvat (4–6 weeks). Matvei Michkov (upper body) is day-to-day."
   ]
  },
- "ts": "2026-12-22T12:44:23Z",
+ "ts": "2026-12-23T12:36:21Z",
  "linechg": [
   {
    "team": "DET",
@@ -3661,19 +3661,8 @@
   }
  },
  "gtd": {
-  "date": "2026-12-22",
-  "players": {
-   "mikko-rantanen": {
-    "play": "out",
-    "why": "On injured reserve with a hand injury from a blocked teammate shot Saturday; Glen Gulutzan called it pretty serious. Firm: out vs Calgary.",
-    "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-20-2026"
-   },
-   "ivan-demidov": {
-    "play": "out",
-    "why": "Still listed out with an undisclosed issue (estimated back around Dec 26) and no update from Montreal since mid-December. Not official for tonight at Columbus, but expect him to sit.",
-    "url": "https://www.yardbarker.com/nhl/articles/ivan_demidov_wont_play_tomorrow_the_mystery_continues/s1_17387_44698383"
-   }
-  }
+  "date": "2026-12-23",
+  "players": {}
  },
  "injx": {
   "Ivan Demidov": {
