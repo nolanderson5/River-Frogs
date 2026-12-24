@@ -1858,55 +1858,163 @@
   {
    "team": "DAL",
    "player": "Jason Robertson",
-   "date": "Dec 22",
-   "text": "Scored his team-high 19th goal, then left late in the first period with a lower-body injury and did not return in a 5-2 win over Calgary. No timeline yet.",
-   "source": "ESPN; Bruce LeVine (Stars radio) via RotoWire",
-   "url": "https://www.espn.com/nhl/story/_/id/50863951/stars-forward-robertson-exits-first-period-injury",
-   "impact": "down"
+   "date": "Dec 23",
+   "text": "Robertson is day to day with a lower-body injury after a collision with Calgary's Aydar Suniev. Coach Glen Gulutzan said it wasn't precautionary; he'll be evaluated over the break. Dallas next plays Sunday.",
+   "source": "NHL.com / Dobber Hockey",
+   "url": "https://dobberhockey.com/2026/12/23/injury-ward-holiday-updates-on-robertson-sorokin-malkin-hagel-more/",
+   "impact": "watch"
   },
   {
    "team": "DAL",
    "player": "Mikko Rantanen",
    "date": "Dec 22",
-   "text": "GM Jim Nill expects the hand injury to keep him out at least a month; Stars radio says multiple weeks. He has 42 points in 34 games.",
-   "source": "Robert Tiffin / Bruce LeVine via Pro Hockey Rumors",
-   "url": "https://www.prohockeyrumors.com/2026/12/injury-notes-stars-sabres-fantilli.html",
+   "text": "GM Jim Nill told NHL.com Rantanen (hand) is probably out at least four weeks, though the time frame isn't definite. A mid-to-late January return is the realistic target.",
+   "source": "Robert Tiffin, NHL.com",
+   "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026",
    "impact": "down"
   },
   {
    "team": "DAL",
    "player": "Tyler Seguin",
    "date": "Dec 22",
-   "text": "On IR with a lower-body injury; Nill says he is out another two to four weeks. Dallas is now without Robertson, Rantanen and Seguin up front.",
-   "source": "Robert Tiffin via Pro Hockey Rumors",
-   "url": "https://www.prohockeyrumors.com/2026/12/injury-notes-stars-sabres-fantilli.html",
+   "text": "Nill said Seguin (lower body) is likely out two to three weeks, leaving Dallas without three top-six forwards if Robertson misses time.",
+   "source": "NHL.com",
+   "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026",
    "impact": "down"
+  },
+  {
+   "team": "NYI",
+   "player": "Ilya Sorokin",
+   "date": "Dec 23",
+   "text": "Sorokin (lower body) is day to day; Pete DeBoer said he's really optimistic coming out of the break. Dobber expects he could return Saturday vs. Boston. Semyon Varlamov started Tuesday.",
+   "source": "NHL.com / Dobber Hockey",
+   "url": "https://dobberhockey.com/2026/12/23/injury-ward-holiday-updates-on-robertson-sorokin-malkin-hagel-more/",
+   "impact": "watch"
   },
   {
    "team": "NYI",
    "player": "Matthew Schaefer",
    "date": "Dec 22",
-   "text": "Scored on each of his first two shifts in a 5-2 win over Boston, setting several records for a defenseman.",
+   "text": "Schaefer scored on each of his first two shifts in a 5-2 win over Boston, setting several defenseman marks and giving him back-to-back two-goal games.",
    "source": "ESPN",
    "url": "https://www.espn.com/nhl/story/_/id/50864675/islanders-teen-schaefer-2-goals-2-shifts-sets-records",
-   "impact": "up"
-  },
-  {
-   "team": "BUF",
-   "player": "Zach Benson",
-   "date": "Dec 22",
-   "text": "Scored the go-ahead goal at 12:59 of the third as Buffalo won 4-3 in Pittsburgh. He has 11 points over his last seven games.",
-   "source": "ESPN",
-   "url": "http://www.espn.com/nhl/recap?gameId=401892986",
    "impact": "up"
   },
   {
    "team": "LAK",
    "player": "Adrian Kempe",
    "date": "Dec 22",
-   "text": "Career-high five points with his second hat trick of the season as the Kings beat Minnesota 9-3, their biggest scoring night in over a decade.",
-   "source": "ESPN",
+   "text": "Kempe had a career-high five points with a hat trick as the Kings beat Minnesota 9-3. Alex Laferriere and Artemi Panarin each added a goal and two-plus assists.",
+   "source": "AP via ESPN",
    "url": "http://www.espn.com/nhl/recap?gameId=401892991",
+   "impact": "up"
+  },
+  {
+   "team": "SJS",
+   "player": "Ivar Stenberg",
+   "date": "Dec 23",
+   "text": "Stenberg (lower body) was a late scratch Tuesday after warmups. Sheng Peng reports it isn't expected to be lasting; he could return Saturday vs. Vegas.",
+   "source": "Sheng Peng, San Jose Hockey Now",
+   "url": "https://www.prohockeyrumors.com/2026/12/injury-notes-robertson-stenberg-voronkov.html",
+   "impact": "watch"
+  },
+  {
+   "team": "SJS",
+   "player": "Macklin Celebrini",
+   "date": "Dec 22",
+   "text": "Celebrini scored on the power play and added an assist in a 5-2 win at Seattle, stretching his point streak to 13 games.",
+   "source": "AP via ESPN",
+   "url": "http://www.espn.com/nhl/recap?gameId=401892992",
+   "impact": "up"
+  },
+  {
+   "team": "SJS",
+   "player": "Michael Misa",
+   "date": "Dec 23",
+   "text": "Misa didn't play after the first period Tuesday and will be evaluated after the holiday break.",
+   "source": "NHL.com",
+   "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026",
+   "impact": "watch"
+  },
+  {
+   "team": "CBJ",
+   "player": "Dmitri Voronkov",
+   "date": "Dec 23",
+   "text": "Voronkov left Tuesday's overtime win over Montreal with a lower-body injury; assistant coach Don Granato doesn't believe it's long term.",
+   "source": "NHL.com / Pro Hockey Rumors",
+   "url": "https://www.prohockeyrumors.com/2026/12/injury-notes-robertson-stenberg-voronkov.html",
+   "impact": "watch"
+  },
+  {
+   "team": "CBJ",
+   "player": "Adam Fantilli",
+   "date": "Dec 23",
+   "text": "Fantilli (illness) sat out the second half of the back-to-back Tuesday; Dobber expects him back Saturday vs. Washington.",
+   "source": "Dobber Hockey",
+   "url": "https://dobberhockey.com/2026/12/23/injury-ward-holiday-updates-on-robertson-sorokin-malkin-hagel-more/",
+   "impact": "watch"
+  },
+  {
+   "team": "PHI",
+   "player": "Matvei Michkov",
+   "date": "Dec 23",
+   "text": "Michkov (upper body) is day to day; Rick Tocchet said it's not too serious but he tried it and it wasn't good. Expected back Sunday at Chicago.",
+   "source": "NHL.com / Dobber Hockey",
+   "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026",
+   "impact": "watch"
+  },
+  {
+   "team": "PHI",
+   "player": "Owen Tippett",
+   "date": "Dec 23",
+   "text": "Tippett (lower body) went on injured reserve Tuesday and will be reevaluated after the break.",
+   "source": "NHL.com",
+   "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026",
+   "impact": "down"
+  },
+  {
+   "team": "VAN",
+   "player": "Elias Pettersson",
+   "date": "Dec 22",
+   "text": "Coach Manny Malhotra called Pettersson week to week after a helmet-to-helmet collision with teammate Paul Cotter on Dec. 16. He has missed two straight games.",
+   "source": "NHL.com",
+   "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026",
+   "impact": "down"
+  },
+  {
+   "team": "BUF",
+   "player": "Ukko-Pekka Luukkonen",
+   "date": "Dec 23",
+   "text": "Luukkonen and Jiri Kulich are both day to day after missing the morning skate and Tuesday's win in Pittsburgh.",
+   "source": "NHL.com",
+   "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026",
+   "impact": "watch"
+  },
+  {
+   "team": "PIT",
+   "player": "Evgeni Malkin",
+   "date": "Dec 23",
+   "text": "Malkin (upper body) is day to day after missing a second straight game; Dobber gives him a good chance to play Saturday at Carolina.",
+   "source": "Michelle Crechiolo via Dobber Hockey",
+   "url": "https://dobberhockey.com/2026/12/23/injury-ward-holiday-updates-on-robertson-sorokin-malkin-hagel-more/",
+   "impact": "watch"
+  },
+  {
+   "team": "TBL",
+   "player": "Brandon Hagel",
+   "date": "Dec 23",
+   "text": "Jon Cooper said Hagel is trending toward playing Saturday at Florida after missing 12 straight games.",
+   "source": "Erik Erlendsson via Dobber Hockey",
+   "url": "https://dobberhockey.com/2026/12/23/injury-ward-holiday-updates-on-robertson-sorokin-malkin-hagel-more/",
+   "impact": "up"
+  },
+  {
+   "team": "BUF",
+   "player": "Zach Benson",
+   "date": "Dec 22",
+   "text": "Benson's tiebreaking goal at 12:59 of the third lifted Buffalo to a 4-3 win at Pittsburgh.",
+   "source": "AP via ESPN",
+   "url": "http://www.espn.com/nhl/recap?gameId=401892986",
    "impact": "up"
   },
   {
@@ -1935,15 +2043,6 @@
    "source": "ESPN",
    "url": "http://www.espn.com/nhl/recap?gameId=401892987",
    "impact": "watch"
-  },
-  {
-   "team": "CBJ",
-   "player": "Dmitri Voronkov",
-   "date": "Dec 22",
-   "text": "Did not finish the game against Montreal with a lower-body injury. He was also a healthy scratch Monday after a stick-smashing misconduct.",
-   "source": "Blue Jackets PR via RotoWire; Spector's Hockey",
-   "url": "https://www.rotowire.com/hockey/news.php?view=injuries",
-   "impact": "down"
   },
   {
    "team": "STL",
@@ -1991,15 +2090,6 @@
    "impact": "down"
   },
   {
-   "team": "VAN",
-   "player": "Elias Pettersson",
-   "date": "Dec 22",
-   "text": "Week to week with an upper-body injury after a collision with teammate Paul Cotter on Dec. 16, per Manny Malhotra.",
-   "source": "NHL.com",
-   "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-22-2026",
-   "impact": "down"
-  },
-  {
    "team": "MTL",
    "player": "Chris Kreider",
    "date": "Dec 22",
@@ -2018,57 +2108,12 @@
    "impact": "watch"
   },
   {
-   "team": "TBL",
-   "player": "Brandon Hagel",
-   "date": "Dec 22",
-   "text": "Hoping to return from a lower-body injury Saturday against Florida.",
-   "source": "Erik Erlendsson (LightningInsider) via RotoWire",
-   "url": "https://www.rotowire.com/hockey/news.php?view=injuries",
-   "impact": "watch"
-  },
-  {
-   "team": "PIT",
-   "player": "Evgeni Malkin",
-   "date": "Dec 22",
-   "text": "Missed a second straight game with an upper-body injury. He has 31 points in 31 games.",
-   "source": "NHL.com",
-   "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-22-2026",
-   "impact": "down"
-  },
-  {
    "team": "BUF",
    "player": "Jiri Kulich",
    "date": "Dec 22",
    "text": "Kulich and goalie Ukko-Pekka Luukkonen sat out in Pittsburgh with what Lindy Ruff called very minor lower-body injuries.",
    "source": "Rachel Lenzi (Buffalo News) via Pro Hockey Rumors",
    "url": "https://www.prohockeyrumors.com/2026/12/injury-notes-stars-sabres-fantilli.html",
-   "impact": "watch"
-  },
-  {
-   "team": "PHI",
-   "player": "Owen Tippett",
-   "date": "Dec 22",
-   "text": "Placed on injured reserve with a lower-body injury; Philadelphia will re-evaluate him after the holiday break.",
-   "source": "Flyers via RotoWire; NHL.com",
-   "url": "https://www.rotowire.com/hockey/news.php?view=injuries",
-   "impact": "down"
-  },
-  {
-   "team": "SJS",
-   "player": "Michael Misa",
-   "date": "Dec 22",
-   "text": "Left the game against Seattle with an upper-body injury; Ivar Stenberg was a late scratch with a lower-body issue.",
-   "source": "Sharks PR / Sheng Peng via RotoWire",
-   "url": "https://www.rotowire.com/hockey/news.php?view=injuries",
-   "impact": "down"
-  },
-  {
-   "team": "CHI",
-   "player": "Bowen Byram",
-   "date": "Dec 20",
-   "text": "Did not play either game in Germany; Jeff Blashill said he is not quite there yet. Chicago's next game is Dec. 27.",
-   "source": "NHL.com",
-   "url": "https://www.nhl.com/news/bowen-byran-patrick-kane-injury-status-update-global-series-germany-december-19-2026",
    "impact": "watch"
   },
   {
@@ -2090,15 +2135,6 @@
    "impact": "watch"
   },
   {
-   "team": "NYI",
-   "player": "Ilya Sorokin",
-   "date": "Dec 22",
-   "text": "Day-to-day with a lower-body injury; the Islanders recalled Joshua Kotai on an emergency basis. Not ruled out for Tuesday vs. Boston, but he looks very unlikely to play.",
-   "source": "RotoWire via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/3151981",
-   "impact": "down"
-  },
-  {
    "team": "STL",
    "player": "Robert Thomas",
    "date": "Dec 22",
@@ -2114,15 +2150,6 @@
    "text": "Goal and an assist in the first period of the 7-5 win at Florida, his first multi-point game since Nov. 27.",
    "source": "RotoWire via ESPN",
    "url": "https://www.espn.com/nhl/player/_/id/4697397",
-   "impact": "up"
-  },
-  {
-   "team": "CBJ",
-   "player": "Adam Fantilli",
-   "date": "Dec 22",
-   "text": "Scored twice, including the overtime winner at 2:18, as Columbus rallied past Philadelphia 4-3. The Blue Jackets play four times this week.",
-   "source": "ESPN recap",
-   "url": "http://www.espn.com/nhl/recap?gameId=401892980",
    "impact": "up"
   },
   {
@@ -2153,15 +2180,6 @@
    "impact": "up"
   },
   {
-   "team": "PHI",
-   "player": "Matvei Michkov",
-   "date": "Dec 21",
-   "text": "Day-to-day with an upper-body injury from Sunday's win over Boston; he missed Monday's game vs. Columbus.",
-   "source": "Jordan Hall (NBC Sports Philadelphia) via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/5149170",
-   "impact": "down"
-  },
-  {
    "team": "VGK",
    "player": "Victor Olofsson",
    "date": "Dec 21",
@@ -2178,42 +2196,6 @@
    "source": "Michael Russo (The Athletic) via ESPN",
    "url": "https://www.espn.com/nhl/player/_/id/4874737",
    "impact": "watch"
-  },
-  {
-   "team": "STL",
-   "player": "Joel Hofer",
-   "date": "Dec 21",
-   "text": "Gets the second half of the back-to-back Tuesday at Tampa Bay after Jordan Binnington played in Florida.",
-   "source": "Lou Korac (NHL.com) via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/4587909",
-   "impact": "watch"
-  },
-  {
-   "team": "DET",
-   "player": "Michal Postava",
-   "date": "Dec 21",
-   "text": "Starts again Tuesday vs. Toronto after winning his first four NHL starts, allowing two goals on his last 77 shots.",
-   "source": "Ansar Khan (MLive) via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/5302578",
-   "impact": "up"
-  },
-  {
-   "team": "BUF",
-   "player": "Jason Zucker",
-   "date": "Dec 21",
-   "text": "Week-to-week with an upper-body injury from Friday's overtime win over Montreal.",
-   "source": "NHL.com status report",
-   "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-20-2026",
-   "impact": "down"
-  },
-  {
-   "team": "DAL",
-   "player": "Wyatt Johnston",
-   "date": "Dec 21",
-   "text": "Power-play assist and an empty-netter in Sunday's 5-3 win at Winnipeg, reaching 300 career points.",
-   "source": "RotoWire via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/4874740",
-   "impact": "up"
   }
  ],
  "goalies": {
@@ -2572,17 +2554,17 @@
   }
  ],
  "briefing": {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "title": "Around the league",
   "points": [
-   "Christmas break: no NHL games Dec. 23-25. Only Boston, the Islanders, New Jersey, Montreal and Columbus play twice (Dec. 26 and 27) to finish this week; everyone else plays once or not at all. Roster freeze ends Dec. 28.",
-   "Dallas is gutted: Jason Robertson left Tuesday with a lower-body injury, Mikko Rantanen is out at least a month and Tyler Seguin 2-4 weeks. Wyatt Johnston and Miro Heiskanen should soak up more top-six and power-play time.",
-   "Line move: Columbus shuffled its top six; Kent Johnson and Luca Del Bel Belluz moved up to the first line while Sean Monahan dropped to the third.",
-   "Breakout watch: Gabriel Vilardi (WPG) has 8 goals on 14.3 expected and ranks in the 94th percentile in high-danger shots; he is rostered in under half of ESPN leagues.",
-   "Hot hand: Alex Laferriere has eight goals in eight games on LA's top line, and Zach Benson scored another winner Tuesday."
+   "Holiday break: no NHL games Dec 24–25; play resumes Saturday with 16 games over the weekend. Columbus, the Islanders, Boston, New Jersey and Montreal play twice to close this week.",
+   "Line moves: Ryan Hartman took Maxim Shabanov's spot on Minnesota's PP1, and Jean-Gabriel Pageau jumped to the Islanders' top power play.",
+   "Dallas is hurting: Rantanen out at least four weeks, Seguin two to three, and Robertson day to day (lower body). Wyatt Johnston's role only grows.",
+   "Breakout call: Gabriel Vilardi has 8 goals on 14.3 expected and a heavy net-front shot rate; the finishing should catch up.",
+   "Next week: Vegas, Detroit, Nashville, Florida, Edmonton, Washington, Tampa, Carolina, San Jose and Vancouver play four; the Islanders only two. Sell-high idea: Boone Jenner has 15 goals on 8.7 expected."
   ]
  },
- "ts": "2026-12-24T12:36:21Z",
+ "ts": "2026-12-24T12:44:18Z",
  "linechg": [
   {
    "team": "DET",
@@ -2763,13 +2745,17 @@
    ]
   },
   "Ilya Sorokin": {
-   "date": "Dec 22",
-   "head": "Sorokin day-to-day, likely out tonight",
-   "text": "The Islanders listed Sorokin as day-to-day with a lower-body injury Monday and recalled Joshua Kotai from the AHL on an emergency basis. He isn't officially out for tonight against Boston, but RotoWire calls it very unlikely. He's been elite, with 18.1 goals saved above expected, which is among the league's best. The Islanders have 3 games left this week, so this hurts. If you roster him, find a replacement goalie for tonight.",
+   "date": "Dec 23",
+   "head": "DeBoer optimistic after the break",
+   "text": "Sorokin left Sunday's overtime win over the Rangers with a lower-body injury and is day to day. Pete DeBoer said he's really optimistic after the holiday break, and Dobber says he could return Saturday vs. Boston. He has been elite with 18 goals saved above expected. The Islanders play twice this weekend but only twice next week, so Varlamov is a short-term streamer at best.",
    "src": [
     {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/3151981"
+     "name": "NHL.com",
+     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026"
+    },
+    {
+     "name": "Dobber Hockey",
+     "url": "https://dobberhockey.com/2026/12/23/injury-ward-holiday-updates-on-robertson-sorokin-malkin-hagel-more/"
     }
    ]
   },
@@ -2796,13 +2782,17 @@
    ]
   },
   "Ivar Stenberg": {
-   "date": "Dec 20",
-   "head": "Stenberg's 12-game point streak",
-   "text": "The 19-year-old No. 2 pick extended his point streak to 12 games (7 goals, 9 assists) and now plays top line and PP1 in San Jose. He has 15 goals, tied for the rookie lead. He's on the Miracle On Ice, so watch him in the matchup and as a long-term keeper.",
+   "date": "Dec 23",
+   "head": "Late scratch, not expected to linger",
+   "text": "Stenberg took warmups Tuesday but was a late scratch with a lower-body issue. Sheng Peng reports it isn't expected to be a lasting problem, and he could return Saturday vs. Vegas. The 19-year-old has 32 points and 14 power-play points in 39 games on San Jose's PP1. The Sharks play four next week, so hold him.",
    "src": [
     {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/5361709"
+     "name": "Pro Hockey Rumors",
+     "url": "https://www.prohockeyrumors.com/2026/12/injury-notes-robertson-stenberg-voronkov.html"
+    },
+    {
+     "name": "NHL.com",
+     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026"
     }
    ]
   },
@@ -2914,17 +2904,17 @@
    ]
   },
   "Matvei Michkov": {
-   "date": "Dec 22",
-   "head": "Michkov day-to-day with upper-body injury",
-   "text": "Michkov was hurt in Sunday's 4-1 win over Boston and missed Monday's game against Columbus, per Jordan Hall. He has 16 goals and 27 points in 36 games, mostly on PP1. With his injury, Denver Barkey and Cole Knuble moved up to Philadelphia's second line. The Flyers play just once more this week, so the fantasy hit is small.",
+   "date": "Dec 23",
+   "head": "Day to day, Sunday target",
+   "text": "Michkov is day to day with an upper-body injury; Rick Tocchet said it's not too serious, though he tried it and it wasn't good. Dobber expects him back Sunday at Chicago. He has 16 goals on only 8.5 expected and 57 shots, so his finishing is running hot. He's a sell-high candidate in keeper formats once he's back.",
    "src": [
     {
-     "name": "Jordan Hall via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/5149170"
+     "name": "NHL.com",
+     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026"
     },
     {
-     "name": "Jordan Hall",
-     "url": "https://x.com/JHallNBCS/status/2135157738158407807"
+     "name": "Dobber Hockey",
+     "url": "https://dobberhockey.com/2026/12/23/injury-ward-holiday-updates-on-robertson-sorokin-malkin-hagel-more/"
     }
    ]
   },
@@ -3381,23 +3371,31 @@
   },
   "Mikko Rantanen": {
    "date": "Dec 23",
-   "head": "Month on the shelf, at least",
-   "text": "Jim Nill now expects the hand injury, from a Wyatt Johnston shot on Dec. 19, to cost Rantanen at least a month, and Stars radio says multiple weeks. He had 17 goals and 42 points in 34 games on Dallas' top power play when he went down. A mid-to-late January return is the realistic target, which costs you roughly 12-15 games. Keep him in an IR slot; nothing about this hurts his keeper value.",
+   "head": "At least four weeks out",
+   "text": "Jim Nill told NHL.com Rantanen is probably out at least four weeks with the hand injury from Wyatt Johnston's shot on Dec. 19, though the exact time frame isn't set. That points to a mid-to-late January return. He had 42 points in 34 games and was on PP1. Keep him in the IR slot; Dallas' top power play now runs through Johnston.",
    "src": [
     {
-     "name": "Pro Hockey Rumors",
-     "url": "https://www.prohockeyrumors.com/2026/12/injury-notes-stars-sabres-fantilli.html"
+     "name": "NHL.com",
+     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026"
+    },
+    {
+     "name": "Gino Hard",
+     "url": "https://www.ginohard.com/mikko-rantanen-hand-injury-timeline-stars/"
     }
    ]
   },
   "Wyatt Johnston": {
    "date": "Dec 23",
-   "head": "Dallas leans on him now",
-   "text": "Johnston had a goal and an assist with two shots in Tuesday's 5-2 win over Calgary, the same night Jason Robertson left hurt. With Rantanen and Seguin also out, he is the healthiest top-six center the Stars have, centering Justin Hryckowian and Jamie Benn, and he stays on PP1. He has six goals and 10 points in his last seven games, with 18.3 expected goals on the season against 17 actual, so this is real. One game left this week (Dec. 27 at Montreal); a must-start and a clear keeper at 23.",
+   "head": "Dallas needs Johnston more than ever",
+   "text": "Johnston opened the scoring and set up Jamie Benn in the 5-2 win over Calgary, his third straight multi-point game (six goals and three assists in his last six). With Rantanen out at least four weeks, Seguin two to three, and Robertson day to day, he's Dallas' clear top-six center and stays on PP1. His 17 goals match an 18.3 expected-goals mark and a strong 9.1 scoring chances per 60, so the production is earned. Dallas plays Sunday and three times next week; at 23 he's a strong keeper.",
    "src": [
     {
-     "name": "ESPN",
+     "name": "AP via ESPN",
      "url": "http://www.espn.com/nhl/recap?gameId=401892990"
+    },
+    {
+     "name": "NHL.com",
+     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026"
     }
    ]
   },
@@ -3414,71 +3412,71 @@
   },
   "Jason Robertson": {
    "date": "Dec 23",
-   "head": "Stars lose their top scorer",
-   "text": "Robertson scored his team-high 19th goal (45 points) Tuesday, then left late in the first period with a lower-body injury and did not return, per Stars radio. Dallas had no timeline after the game. He plays on the top line with Roope Hintz and on PP1, so if he misses time, Johnston and Heiskanen gain the most. Watch for an update before Dallas plays again on Dec. 27.",
+   "head": "Robertson day to day after collision",
+   "text": "Robertson scored his team-high 19th goal before leaving late in the first period Tuesday after colliding with Calgary's Aydar Suniev. He's listed day to day; Glen Gulutzan said the move wasn't precautionary. He has played 410 straight regular-season games, a streak at risk Sunday at Montreal. With Rantanen and Seguin already out, Dallas' depth is thin, so watch the Saturday skate before setting lineups.",
    "src": [
     {
      "name": "ESPN",
      "url": "https://www.espn.com/nhl/story/_/id/50863951/stars-forward-robertson-exits-first-period-injury"
     },
     {
-     "name": "RotoWire",
-     "url": "https://www.rotowire.com/hockey/news.php?view=injuries"
+     "name": "Pro Hockey Rumors",
+     "url": "https://www.prohockeyrumors.com/2026/12/injury-notes-robertson-stenberg-voronkov.html"
+    },
+    {
+     "name": "Dobber Hockey",
+     "url": "https://dobberhockey.com/2026/12/23/injury-ward-holiday-updates-on-robertson-sorokin-malkin-hagel-more/"
     }
    ]
   },
   "Tyler Seguin": {
    "date": "Dec 23",
-   "head": "Two to four more weeks",
-   "text": "Nill said Seguin, placed on IR Saturday with a lower-body injury, needs another two to four weeks. That puts his return somewhere in early-to-mid January. With Rantanen and Robertson also hurt, Dallas' depth will get stretched, but Seguin himself is a drop candidate in shallow formats.",
+   "head": "Out two to three weeks",
+   "text": "Jim Nill expects Seguin (lower body) to miss about two to three weeks. He had just 13 points in 33 games on PP2, so his fantasy loss is minor, but Dallas' forward depth is now very thin.",
    "src": [
     {
-     "name": "Pro Hockey Rumors",
-     "url": "https://www.prohockeyrumors.com/2026/12/injury-notes-stars-sabres-fantilli.html"
+     "name": "NHL.com",
+     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026"
     }
    ]
   },
   "Zach Benson": {
    "date": "Dec 23",
-   "head": "Another winner for Benson",
-   "text": "Benson scored the go-ahead goal at 12:59 of the third in Tuesday's 4-3 win in Pittsburgh, his 13th of the season. He has 11 points in his last seven games and 23 points since Nov. 17, playing on the top line with Tage Thompson and Josh Doan and on PP1. His 15.7 expected goals and a 99th-percentile mark for high-danger shots say the scoring is earned, though a 1.049 PDO hints at some luck. One game left this week (Dec. 26 vs. New Jersey). At 21, keeper value is rising fast.",
+   "head": "Benson's breakout keeps rolling",
+   "text": "Benson scored the tiebreaker at 12:59 of the third in Buffalo's 4-3 win at Pittsburgh. He has 11 points in his last seven games and 39 in 35, but zero power-play points in that stretch despite a listed PP1 role. His 13 goals trail 15.7 expected and he leads the team in high-danger chances per 60 (1.9), so the scoring looks sustainable. At 21 and still only 65% rostered in ESPN, he's a strong keeper piece. Buffalo plays once more this week, three next.",
    "src": [
     {
-     "name": "ESPN",
+     "name": "AP via ESPN",
      "url": "http://www.espn.com/nhl/recap?gameId=401892986"
-    },
-    {
-     "name": "Field Level Media",
-     "url": "https://fieldlevelmedia.com/news/red-hot-zach-benson-leads-streaking-sabres-into-clash-with-penguins/"
     }
    ]
   },
   "Alex Laferriere": {
    "date": "Dec 23",
-   "head": "Eight goals in eight games",
-   "text": "Laferriere had a multi-point night (the NHL game log credits a goal and three assists, two on the power play) as LA crushed Minnesota 9-3. He skates on the top line with Artemi Panarin and Adrian Kempe and on PP1, and he has 8 goals and 14 points over his last eight games. His 15 goals match his 15.7 expected, so the role is driving this, not luck. ESPN still projects him at only 3.9 points a game, well below his recent output. One game left this week (Dec. 26 vs. Utah).",
+   "head": "Four-point night in Kings' rout",
+   "text": "Laferriere scored a power-play goal and added three assists in the 9-3 win over Minnesota, his seventh point in three games and a match of his season high. He's on the Kings' top line with Kempe and Panarin plus PP1, which is where these numbers come from: 11 points and 24 shots in his last seven. His 15 goals sit right at his 15.7 expected goals, so this isn't luck, and 114 hits pad every week. LA plays once more this week (Saturday) and three times next week.",
    "src": [
     {
-     "name": "ESPN",
+     "name": "AP via ESPN",
      "url": "http://www.espn.com/nhl/recap?gameId=401892991"
     }
    ]
   },
   "Adrian Kempe": {
    "date": "Dec 23",
-   "head": "Five-point night in a rout",
-   "text": "Kempe had a career-high five points, including his second hat trick of the season, as the Kings scored nine on Minnesota. He is on LA's top line with Panarin and Laferriere and on the first power play. Lines like that make him a strong start for the Dec. 26 game vs. Utah.",
+   "head": "Career-high five points",
+   "text": "Kempe had a hat trick and two assists in the Kings' 9-3 win over Minnesota, his second hat trick of the season. That's 12 points in his last seven games while playing on the top line and PP1 with Panarin and Laferriere. His 13 goals still trail 15.3 expected, so the hot run is backed by chances. LA plays Saturday, then three next week.",
    "src": [
     {
-     "name": "ESPN",
+     "name": "AP via ESPN",
      "url": "http://www.espn.com/nhl/recap?gameId=401892991"
     }
    ]
   },
   "Matthew Schaefer": {
    "date": "Dec 23",
-   "head": "Two goals, two shifts",
-   "text": "The Islanders' teenage defenseman scored on his first two shifts of Tuesday's 5-2 win over Boston, setting several records for a defenseman. New York plays twice more this week (Dec. 26 at Boston, Dec. 27 vs. Ottawa), one of only five teams with two games left. Young, productive and on a busy week: if he is somehow available, he is an add and a long-term keeper.",
+   "head": "Two goals, two shifts, records fall",
+   "text": "Schaefer scored on his first two shifts in a 5-2 win over Boston, setting several defenseman marks and posting his second straight two-goal game. The 19-year-old has 35 points, 133 shots and 41 blocks in 37 games, with nine points in his last seven. He plays on the top pair and the top power play. His goals run ahead of his 10.3 expected, so some cooling is likely, but he's a premium keeper.",
    "src": [
     {
      "name": "ESPN",
@@ -3499,12 +3497,16 @@
   },
   "Jet Greaves": {
    "date": "Dec 23",
-   "head": "A win, but not a sharp one",
-   "text": "Greaves picked up the overtime win Tuesday as Columbus came back to beat Montreal 4-3, but he stopped only 17 of 20 shots. The Blue Jackets have won four straight comeback games. Columbus is one of the five teams with two games left this week (Dec. 26 at Washington, Dec. 27 vs. Edmonton), so check Daily Faceoff's starting goalies feed: two starts would make him a strong play.",
+   "head": "Greaves grinds out an OT win",
+   "text": "Greaves stopped 17 of 20 in Columbus' 4-3 overtime win over Montreal, the Blue Jackets' fourth straight comeback win. He's 7-11 with an .887 save percentage and is about three goals below expected, so the ratios still hurt. The draw is volume: Columbus plays twice this weekend and four times next week, so he and Cam Talbot should split plenty of starts. Voronkov's lower-body injury and Fantilli's illness are worth watching in front of him.",
    "src": [
     {
-     "name": "ESPN",
+     "name": "AP via ESPN",
      "url": "http://www.espn.com/nhl/recap?gameId=401892987"
+    },
+    {
+     "name": "Pro Hockey Rumors",
+     "url": "https://www.prohockeyrumors.com/2026/12/injury-notes-robertson-stenberg-voronkov.html"
     }
    ]
   },
@@ -3547,16 +3549,12 @@
   },
   "Macklin Celebrini": {
    "date": "Dec 23",
-   "head": "Two more points in Seattle",
-   "text": "Celebrini had a goal and an assist, one of them on the power play, on Tuesday in Seattle (NHL game log), giving him 54 points in 38 games. He has 10 points in his last six games while centering Ivar Stenberg and Will Smith. Stenberg was a late scratch and Michael Misa left hurt, so the Sharks' depth is thin around him. One game this week, Dec. 26 vs. Vegas.",
+   "head": "Point streak hits 13 games",
+   "text": "Celebrini scored on the power play and added an assist in a 5-2 win at Seattle, running his streak to 13 games. Over his last five, he has one goal and eight assists. He drives the Sharks' top line and PP1, with 54 points in 38 games. His 16 goals trail 18.2 expected, so more goals could come. San Jose plays Saturday, then four next week, a great window for the 20-year-old cornerstone keeper.",
    "src": [
     {
-     "name": "NHL game log",
-     "url": "https://www.nhl.com/sharks/schedule"
-    },
-    {
-     "name": "RotoWire",
-     "url": "https://www.rotowire.com/hockey/news.php?view=injuries"
+     "name": "AP via ESPN",
+     "url": "http://www.espn.com/nhl/recap?gameId=401892992"
     }
    ]
   },
@@ -3595,12 +3593,12 @@
   },
   "Elias Pettersson": {
    "date": "Dec 23",
-   "head": "Week to week for Vancouver",
-   "text": "Pettersson is week to week with an upper-body injury after a helmet-to-helmet collision with teammate Paul Cotter on Dec. 16, per Manny Malhotra. He has 25 points in 27 games. Expect him to miss at least the first games after Christmas.",
+   "head": "Week to week after collision",
+   "text": "Manny Malhotra called Pettersson week to week after he collided helmet to helmet with teammate Paul Cotter on Dec. 16. He has missed two straight games. Even healthy, his numbers were soft: 25 points in 27 games and only 34 shots. Vancouver plays four next week, but he's unlikely to play many of them.",
    "src": [
     {
      "name": "NHL.com",
-     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-22-2026"
+     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026"
     }
    ]
   },
@@ -3669,6 +3667,39 @@
      "url": "https://edge.nhl.com/"
     }
    ]
+  },
+  "Artemi Panarin": {
+   "date": "Dec 23",
+   "head": "Panarin's second four-point night",
+   "text": "Panarin scored and added three assists, two on the power play, in the 9-3 rout of Minnesota, his second four-point game in three outings. He has 12 points in his last seven and 17 power-play points this season on the Kings' top unit. At 35 his keeper value is limited, but his rest-of-season scoring looks safe.",
+   "src": [
+    {
+     "name": "AP via ESPN",
+     "url": "http://www.espn.com/nhl/recap?gameId=401892991"
+    }
+   ]
+  },
+  "Brandon Hagel": {
+   "date": "Dec 23",
+   "head": "Trending toward a Saturday return",
+   "text": "Jon Cooper said Hagel is trending toward playing Saturday at Florida, per Erik Erlendsson, after 12 straight missed games. Before getting hurt he had 25 points in 22 games, and he leads strong forwards with 2.0 high-danger shots per 60. Tampa plays four next week, so he's a good stash to activate.",
+   "src": [
+    {
+     "name": "Dobber Hockey",
+     "url": "https://dobberhockey.com/2026/12/23/injury-ward-holiday-updates-on-robertson-sorokin-malkin-hagel-more/"
+    }
+   ]
+  },
+  "Ukko-Pekka Luukkonen": {
+   "date": "Dec 23",
+   "head": "Day to day for Buffalo",
+   "text": "Luukkonen missed the morning skate and Tuesday's win at Pittsburgh and is day to day. He's 12-6-3 but only slightly above expected. Buffalo plays once more this week and three times next week; check the Saturday skate before starting him.",
+   "src": [
+    {
+     "name": "NHL.com",
+     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026"
+    }
+   ]
   }
  },
  "gtd": {
@@ -3697,12 +3728,16 @@
    ]
   },
   "Ilya Sorokin": {
-   "date": "Dec 22",
-   "take": "The Islanders now call it a lower-body injury and list Sorokin as day-to-day. They recalled Joshua Kotai on an emergency basis Monday. RotoWire says he hasn't been ruled out for Tuesday against Boston, but it looks very unlikely. No medical expert has commented publicly, and day-to-day suggests a short absence. Treat him as week-to-week until he practices.",
+   "date": "Dec 23",
+   "take": "Sorokin left Sunday's game against the Rangers late in the third with a lower-body injury and is day to day. Pete DeBoer said he's really optimistic coming out of the holiday break, and Dobber Hockey expects he could return Saturday vs. Boston. No diagnosis has been given.",
    "src": [
     {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/3151981"
+     "name": "NHL.com",
+     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026"
+    },
+    {
+     "name": "Dobber Hockey",
+     "url": "https://dobberhockey.com/2026/12/23/injury-ward-holiday-updates-on-robertson-sorokin-malkin-hagel-more/"
     }
    ]
   },
@@ -3718,15 +3753,15 @@
   },
   "Mikko Rantanen": {
    "date": "Dec 23",
-   "take": "Rantanen took a teammate's shot off the hand on Dec. 19; Glen Gulutzan called it pretty serious, and GM Jim Nill now expects at least a month out. The team has not named a fracture or surgery, so the exact diagnosis is not public. A January return lines up with the timelines Dallas has given.",
+   "take": "Rantanen took a teammate's shot off the hand on Dec. 19 and is on IR. GM Jim Nill told NHL.com he's probably out at least four weeks, but said the time frame isn't definite. The team hasn't named a fracture or surgery. A Gino Hard injury tracker expects mid-to-late January at the earliest, which fits Dallas' timeline.",
    "src": [
     {
-     "name": "The Hockey News",
-     "url": "https://thehockeynews.com/nhl/colorado-avalanche/latest-news/pretty-serious-injury-leaves-former-avalanche-star-facing-extended-absence"
+     "name": "NHL.com",
+     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026"
     },
     {
-     "name": "Pro Hockey Rumors",
-     "url": "https://www.prohockeyrumors.com/2026/12/injury-notes-stars-sabres-fantilli.html"
+     "name": "Gino Hard",
+     "url": "https://www.ginohard.com/mikko-rantanen-hand-injury-timeline-stars/"
     }
    ]
   },
@@ -3760,25 +3795,29 @@
   },
   "Jason Robertson": {
    "date": "Dec 23",
-   "take": "Robertson left late in the first period Tuesday with a lower-body injury and did not return, per Stars radio. Dallas gave no diagnosis or timeline after the game. The holiday break gives him three days before the next game on Dec. 27.",
+   "take": "Robertson collided with Calgary's Aydar Suniev near center ice and left late in the first period with a lower-body injury. He's listed day to day. Coach Glen Gulutzan said it wasn't precautionary and he'd be evaluated the next day. Dobber Hockey's injury report thinks the break gives him a chance at Sunday in Montreal. No diagnosis has been released.",
    "src": [
     {
-     "name": "ESPN",
-     "url": "https://www.espn.com/nhl/story/_/id/50863951/stars-forward-robertson-exits-first-period-injury"
+     "name": "Pro Hockey Rumors",
+     "url": "https://www.prohockeyrumors.com/2026/12/injury-notes-robertson-stenberg-voronkov.html"
+    },
+    {
+     "name": "Dobber Hockey",
+     "url": "https://dobberhockey.com/2026/12/23/injury-ward-holiday-updates-on-robertson-sorokin-malkin-hagel-more/"
+    },
+    {
+     "name": "NHL.com",
+     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026"
     }
    ]
   },
   "Elias Pettersson": {
    "date": "Dec 23",
-   "take": "Pettersson took a helmet-to-helmet hit from teammate Paul Cotter on Dec. 16 and is listed week to week with an upper-body injury, per Manny Malhotra. TSN's Farhan Lalji reports no timeline. Head-contact injuries like this tend to have unpredictable timelines.",
+   "take": "Pettersson was hurt in a helmet-to-helmet collision with teammate Paul Cotter on Dec. 16, and coach Manny Malhotra now calls him week to week. Vancouver hasn't specified the injury. Head contact makes the timeline hard to predict, so treat any return date as soft until he practices.",
    "src": [
     {
      "name": "NHL.com",
-     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-22-2026"
-    },
-    {
-     "name": "RotoWire",
-     "url": "https://www.rotowire.com/hockey/news.php?view=injuries"
+     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026"
     }
    ]
   }
