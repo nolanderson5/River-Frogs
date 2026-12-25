@@ -756,7 +756,7 @@ def main():
 
     # ---------- jersey numbers (NHL team rosters; last known number kept if a call fails) ----------
     prev_no = {p['id']: p['no'] for p in (prev.get('players') or []) if p.get('no') is not None}
-    nums = {}
+    nums = {}; ros = {}
     try:
         from concurrent.futures import ThreadPoolExecutor
         def fetch_ros(t):
@@ -764,6 +764,10 @@ def main():
                 j = json.loads(get(f'https://api-web.nhle.com/v1/roster/{t}/current', tries=2))
             except Exception:
                 return {}
+            for grp in ('forwards', 'defensemen', 'goalies'):
+                for x in (j.get(grp) or []):
+                    if x.get('id'):
+                        ros[x['id']] = (f"{(x.get('firstName') or {}).get('default', '')} {(x.get('lastName') or {}).get('default', '')}".strip(), t, x.get('positionCode') or 'C')
             return {x['id']: x.get('sweaterNumber') for grp in ('forwards', 'defensemen', 'goalies') for x in (j.get(grp) or []) if x.get('id')}
         with ThreadPoolExecutor(8) as ex:
             for m in ex.map(fetch_ros, sorted({p['t'] for p in players if p.get('t')})):
@@ -776,6 +780,33 @@ def main():
             p['no'] = n
         elif p['id'] in prev_no:
             p['no'] = prev_no[p['id']]
+
+    # ---------- search index: every NHL player this season who isn't in `players` (3 games or fewer, depth players, call-ups, fresh roster adds) ----------
+    # idx = [{nhl, n, t, pos, sl, gp, s, no}] — same stat keys as players[] so the app can score them with the league's settings
+    idx = prev.get('idx') or []
+    try:
+        have = {p.get('nhl') for p in players}; ix = {}
+        for r in summ_all:
+            if r['playerId'] not in have:
+                q = build_skater(r); ix[r['playerId']] = {k: q[k] for k in ('nhl', 'n', 't', 'pos', 'sl', 'gp', 's')}
+        for r in gl:
+            if r['playerId'] not in have:
+                q = build_goalie(r); ix[r['playerId']] = {k: q[k] for k in ('nhl', 'n', 't', 'pos', 'sl', 'gp', 's')}
+        for i, (nm, t, sl) in ros.items():
+            if i in have:
+                continue
+            if i in ix:
+                ix[i]['t'] = t  # current team, after a trade or call-up
+            elif nm:
+                ix[i] = {'nhl': i, 'n': nm, 't': t, 'pos': sl if sl in ('D', 'G') else 'F', 'sl': sl, 'gp': 0, 's': {}}
+        for i, q in ix.items():
+            if nums.get(i) is not None:
+                q['no'] = nums[i]
+        if len(ix) >= 50:
+            idx = sorted(ix.values(), key=lambda q: -q['gp'])
+        log.append(f'Search index: {len(ix)} more NHL players')
+    except Exception as e:
+        log.append(f'Search index failed, keeping the last one: {e}')
 
     # ---------- career lines for the card back (NHL regular seasons; once a day, carried over otherwise) ----------
     # players[].car = [[season "2025-26", team, gp, g, a, pts, ppp, sog]] (goalies: [season, team, gp, w, sv%, gaa, so]), newest first, max 6
@@ -953,7 +984,7 @@ def main():
             del p[k]
 
     out = dict(prev)
-    out.update({'asof': T, 'updated': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'players': players, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report, 'injuries': injuries, 'moves': moves, 'ledger': ledger, 'draft': draft, 'edge_ts': edge_ts, 'car_ts': car_ts,
+    out.update({'asof': T, 'updated': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'players': players, 'idx': idx, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report, 'injuries': injuries, 'moves': moves, 'ledger': ledger, 'draft': draft, 'edge_ts': edge_ts, 'car_ts': car_ts,
                 'league': league if league else (prev.get('league') if prev.get('league_ts', '') >= (today - timedelta(days=2)).isoformat() else None),
                 'note': 'NHL stats API and MoneyPuck advanced stats, refreshed automatically each morning.'})
     if league:
