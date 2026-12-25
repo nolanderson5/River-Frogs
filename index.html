@@ -191,7 +191,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 .lr button.fr{text-decoration:underline;text-decoration-color:var(--good);text-underline-offset:3px}
 .rm .src{font-size:12.5px;color:var(--mute)}.rm .src a{color:var(--blue);font-weight:600}
 </style>
-<header class="top"><div class="in"><div class="logo" id="hlogo" aria-hidden="true">OTP</div><div class="tt"><h1>Ode to Pain Scout</h1><p id="asof">Loading stats…</p><select id="teamSel" aria-label="Viewing as team" hidden></select></div><span class="sp"></span><button id="srchB" aria-label="Search players"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
+<header class="top"><div class="in"><div class="lgw"><div class="logo" id="hlogo" aria-hidden="true">OTP</div><select id="teamSel" aria-label="Switch team" hidden></select></div><div class="tt"><h1>Ode to Pain Scout</h1><p id="asof">Loading stats…</p></div><div class="srw" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="srI" type="search" placeholder="Search any NHL player" aria-label="Search any NHL player" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button id="srX" aria-label="Clear search" hidden>✕</button></div><button id="srC">Cancel</button><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header><div id="srP" hidden><div class="in2"><div id="srF"></div><div id="srR"></div></div></div>
 
 <style>
 .lh{display:grid;grid-template-columns:40px minmax(0,1fr) 74px;gap:12px;padding:8px 14px;font-size:11.5px;font-weight:600;color:var(--mute);text-transform:none;border-bottom:1px solid var(--line);background:var(--soft)}
@@ -536,7 +536,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 <nav class="tabs" aria-label="Main"><div class="in">
  <a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</a>
  <a href="#trade"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Team</a>
- <a href="#players"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Players</a>
+ <a href="#players"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5c.5-3.6 3-5.5 6.500-5.500s6 1.900 6.500 5.500"/><path d="M15.500 4.900a3.300 3.300 0 0 1 0 6.200M17.800 14.500c2 .7 3.300 2.400 3.700 5"/></svg>Players</a>
  <a href="#league"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/></svg>League</a>
  <a href="#news"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>News</a>
 </div></nav>
@@ -1356,7 +1356,7 @@ function renderHi(){const mt=myTeam(),ti=mt&&linked()?TI(mt):null;$('hiS').hidde
  const hey=h<5?'Up late':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
  const st=seasonStory(mt),T=ymd(new Date()),tdy=WK.days?.[T],playing=tdy?myActive().filter(p=>tdy.has(p.t)&&!hurt(p)).length:0;
  const bits=[`${ti.w}–${ti.l}${ti.t?'–'+ti.t:''}`];if(st)bits.push(`${ordn(st.rank)} seed`);if(+ti.streak?.slice(1)>1)bits.push(`${ti.streak[0]==='W'?'won':'lost'} ${ti.streak.slice(1)} straight`);
- $('hi').innerHTML=`<div><h2>${hey}${nm?', '+esc(nm):''}.</h2><p>${bits.join(', ')}</p>${(()=>{let opp=null;for(const [a,b] of league.matchups||[]){if(a===mt)opp=b;if(b===mt)opp=a}const r=opp&&rivalry(mt,opp);return opp?`<p class="mute">This week: ${esc(opp)}${firstName(opp)?` (${esc(firstName(opp))})`:''}${r?` · series ${r.W}–${r.L}`:''}</p>`:''})()}</div>`}
+ $('hi').innerHTML=`<div><h2>${hey}${nm?', '+esc(nm):''}.</h2><p>${bits.join(', ')}</p>${(()=>{let opp=null;for(const [a,b] of league.matchups||[]){if(a===mt)opp=b;if(b===mt)opp=a}const r=opp&&rivalry(mt,opp);return opp?`<p class="mute">Facing ${firstName(opp)?`${esc(firstName(opp))}’s `:''}${esc(opp)}${r?`, series ${r.W}–${r.L}`:''}</p>`:''})()}</div>`}
 function renderSeason(){const mt=myTeam(),st=mt&&linked()?seasonStory(mt):null;$('ssS').hidden=!st;if(!st)return;const me=st.me;
  const luckTxt=st.luck==null?'':Math.abs(st.luck)<.75?`Your record matches how you’ve actually scored.`:st.luck>0?`You’ve been lucky: about <b>${f1(st.luck)}</b> more wins than your scoring deserves.`:`You’ve been unlucky: about <b>${f1(-st.luck)}</b> fewer wins than your scoring deserves. Better days ahead.`;
  const cells=[[`${me.w}–${me.l}${me.t?'–'+me.t:''}`,'Record'],[ordn(st.rank),`Seed of ${st.n}`],[ordn(st.pfR),'In points scored'],[`${st.apW}–${st.apL}`,'Vs everyone, every week']];
@@ -4250,10 +4250,10 @@ function renderMatchup(){
  const lead=a-b,rem=Math.max(1,a+b-a0-b0),sd=8+.2*rem,wp=Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-1.7*lead/sd)))));
  const lv=liveNow(),upd=lv?new Date(LIVE.ts):D.league_ts?new Date(D.league_ts):null,T=ymd(new Date()),td=(D.season?.days||[]).find(x=>x.d===T),inGame=td?.t0&&Date.now()>new Date(td.t0)&&todayLeft()>0;
  const tag=inGame&&lv?'<span class="lvtag"><i class="live"></i>Live</span>':'<span class="lvtag off">Score</span>';
- const side=(pts,pj,nm,cls)=>`<div>${league?.teams?tlogo(nm,'mu'):''}<b class="cnt ${cls}" data-to="${Math.round(pts*100)/100}" data-dec="${fxd(pts)}">${fx(pts)}</b><span>${esc(nm)}</span><em>Proj <b>${f1(pj)}</b></em></div>`;
- $('mu').innerHTML=`<i class="rink" aria-hidden="true"><b class="bl l"></b><b class="rl"></b><b class="bl r"></b><b class="fo"></b></i><div class="wp"><span>Week ${league.cur||''} matchup ${tag}</span><span class="wring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="bg"/><circle cx="18" cy="18" r="15.5" class="fg ${wp>=50?'lead':'trail'}" style="--p:${wp}"/></svg><span><b class="cnt ${wp>=50?'lead':'trail'}" data-to="${wp}" data-suf="%">${wp}%</b><small>win chance</small></span></span></div>
- <div class="sides${Math.max(a0,b0)>=100?' big':''}">${side(a0,a,mt,a0>=b0?'ahead':'')}<span class="vs"><svg viewBox="-20 -20 40 40" width="30" height="30" aria-hidden="true"><path d="M0-19 2.2-5.4 9-9 5.4-2.2 14 0 5.4 2.2 9 9 2.2 5.4 0 19-2.2 5.4-9 9-5.4 2.2-14 0-5.4-2.2-9-9-2.2-5.4Z" fill="var(--amber)"/></svg></span>${side(b0,b,opp,b0>a0?'ahead':'')}</div>
- <div class="bar"><i style="width:${a/tot*100}%;background:var(--amber)"></i><i style="width:${b/tot*100}%;background:var(--red)"></i></div>
+ const side=(pts,pj,nm,cls)=>`<div class="sbt ${cls}">${league?.teams?tlogo(nm):''}<span class="nm2">${esc(nm)}<small>Projected ${f1(pj)}</small></span><b class="cnt" data-to="${Math.round(pts*100)/100}" data-dec="${fxd(pts)}">${fx(pts)}</b></div>`;
+ $('mu').innerHTML=`<div class="sbh"><span>Week ${league.cur||''}</span>${inGame&&lv?tag:`<span>${upd?`Updated ${upd.toDateString()===new Date().toDateString()?'':upd.toLocaleDateString(undefined,{weekday:'short'})+' '}${upd.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`:''}</span>`}</div>
+ ${side(a0,a,mt,a0>=b0?'ahead':'')}${side(b0,b,opp,b0>a0?'ahead':'')}
+ <div class="bar"><i style="width:${wp}%"></i></div>
 `;
  MU_DET=`<div class="mu mudet">${(()=>{const wm=weekMap(),ch=wpChart(mt,opp,wm),md=mood(wp),gl=gamesLeft(mt),go=gamesLeft(opp),st=liveNow()&&LIVE.stars||{};
   const need=lead<0&&gl?`To win you need about <b>${Math.round(-lead)}</b> more points than projected: <b>+${f1(-lead/gl)}</b> a game across your ${gl} skater games left.`:lead>=0&&go?`${esc(opp)} needs about <b>${Math.round(lead)}</b> more than projected (<b>+${f1(lead/go)}</b> a game over their ${go} skater games left) to catch you.`:'';
@@ -4264,7 +4264,7 @@ function renderMatchup(){
   ${(()=>{let h='';try{h=ciwH(mt,opp,lead,wp,need)}catch(e){console.error(e)}return h||(need?`<p class="need">${need}</p>`:'')})()}
   ${hasSt?`<div class="stars"><div><h4>Tonight · ${esc(mt)}</h4><ul>${tn(st[mt])}</ul></div><div><h4>Tonight · ${esc(opp)}</h4><ul>${tn(st[opp])}</ul></div></div>`:''}`})()}
  ${(()=>{const r=rivalryLine(mt,opp);return r?`<p class="riv">⚔️ ${r}</p>`:''})()}</div>`;
- {const md=mood(wp);$('mu').insertAdjacentHTML('beforeend',`<div class="mus"><span class="me">${md[1]}</span><span class="mut"><b>${md[0]}</b><small>${lead>=0?`Projected to win by ${Math.round(lead)}`:`Projected to lose by ${Math.round(-lead)}`}</small></span><em>Details ›</em></div>${upd?` <span class="upd">Score updated ${upd.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}${ESPN_OK&&lv?' · live from ESPN':''}${lv?'':(upd.toDateString()===new Date().toDateString()?'':' '+upd.toLocaleDateString(undefined,{month:'short',day:'numeric'}))}.</span>`:''}`)}
+ $('mu').insertAdjacentHTML('beforeend',`<div class="sbf"><span><span class="wring"><b class="cnt" data-to="${wp}" data-suf="%">${wp}%</b></span> to win, ${lead>=0?`ahead by ${Math.round(lead)}`:`behind by ${Math.round(-lead)}`} in projections</span><em>Details ›</em></div>`)
 }
 // ---------- Can I still win? (Dec 21, Nolan picked it): night-by-night projected net for the rest of the week, games left each side, and which nights decide it ----------
 function ciwDays(mt,opp){const T=ymd(new Date()),out=[];const ro=t=>active(P.filter(p=>linked()&&league.owner[p.id]===t)).filter(p=>p.pos!=='G');
@@ -4758,7 +4758,7 @@ function verdictOf(p){const s=status(p),a=action(p),it=injTag(p),pw=protectedWhy
  if(a?.[0]==='buy')return ['Trade target','a-buy'];if(a?.[0]==='sell')return ['Sell-high candidate','a-watch'];return [`On ${linked()?league.owner[p.id]:'another team'}`,'a-drop']}
 // ---------- day / night theme ----------
 function toneNow(){const t=ui.tone||'auto';if(t!=='auto')return t;const h=new Date().getHours();return h>=7&&h<17?'day':'night'}
-function applyTone(){const t=toneNow();document.documentElement.dataset.tone=t;try{document.querySelector('meta[name=theme-color]')?.setAttribute('content','#17382f')}catch(e){};try{setP('toneSeg',ui.tone||'auto')}catch(e){}}
+function applyTone(){const t=toneNow();document.documentElement.dataset.tone=t;try{document.querySelector('meta[name=theme-color]')?.setAttribute('content',t==='day'?'#fcfcfa':'#121513')}catch(e){};try{setP('toneSeg',ui.tone||'auto')}catch(e){}}
 applyTone();setInterval(applyTone,5*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')applyTone()});
 $('toneSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.tone=b.dataset.tone;save();applyTone()});
 // ---------- skin + boot ----------
@@ -4882,7 +4882,7 @@ function espnOrder(k){const tk=x=>x.pid&&linked()&&league.owner[x.pid];
  return {live:0,ts:D.ts||D.league_ts,l}}
 function espnRow(x,i){const p=x.pid?byId[x.pid]:null,pos=p?p.pos:x.pos,ok=OURRK[x.pid];
  const bits=[];if(p){bits.push(esc(p.t),slotOf(p));if(WK.has)bits.push(p.gw?pl(p.gw,'game')+' this week':'no games this week')}else bits.push(x.sl||pos);
- if(x.wv)bits.push('<span class="wvr">Waivers</span>');const ot=ok?`<span class="ours">Our rank: #${ok} ${({F:'forward',D:'defenseman',G:'goalie'})[pos]||''}</span>`:'<span class="ours">Not ranked by us yet</span>';
+ if(x.wv)bits.push('<span class="wvr">Waivers</span>');const ot=ok?`<span class="ours">#${ok} ${({F:'forward',D:'defenseman',G:'goalie'})[pos]||''} in our rankings</span>`:'<span class="ours">Not ranked by us yet</span>';
  const inj=p?injTag(p):(x.inj&&x.inj!=='ACTIVE'?x.inj:'');const ch=x.chg>=.1?`<small class="up">▲ ${f1(x.chg)}</small>`:x.chg<=-.1?`<small class="down">▼ ${f1(-x.chg)}</small>`:'';
  const inner=`<span class="rk eo ${pos.toLowerCase()}"><b>${i+1}</b></span><span class="who"><span class="nm"><span class="t">${p&&watched(p.id)?'<i class="wst" aria-label="On your watch list">★</i>':''}${esc(x.n)}</span>${inj?`<span class="act a-ir">${esc(inj)}</span>`:''}</span><span class="meta">${bits.join(' · ')}</span><span class="note">${ot}</span></span><span class="val"><b>${f1(x.own)}%</b>${ch}</span>`;
  return p?`<button class="row" data-id="${esc(p.id)}">${inner}</button>`:`<div class="row">${inner}</div>`}
@@ -4916,30 +4916,60 @@ function renderWaivers(){renderPlanner();
 // ---------- player search (Dec 19, Nolan: "need a better player search… it won't show up"): accents, dots and small typos don't matter, and it searches everyone ----------
 const sFold=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'’`]/g,'').replace(/[^a-z0-9#]+/g,' ').trim();
 function sLev(a,b,m){if(Math.abs(a.length-b.length)>m)return m+1;let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));lo=Math.min(lo,c[j])}if(lo>m)return m+1;p=c}return p[b.length]}
-function sScore(name,team,no,q){const n=sFold(name),w=n.split(' '),qs=q.split(' ').filter(Boolean);if(!qs.length)return 0;
- if(n===q)return 100;
- if(/^#\d{1,2}$/.test(q))return String(no)===q.slice(1)?55:0;
- let s=0;if(qs.length===1&&team&&team.toLowerCase()===q)s=85;
- if(qs.every(x=>w.some(y=>y.startsWith(x))))return Math.max(s,w[w.length-1].startsWith(qs[qs.length-1])?90:80);
- if(q.length>=4&&n.replace(/ /g,'').includes(q.replace(/ /g,'')))return Math.max(s,70);
- const ok=x=>{if(x.length<4)return w.some(y=>y.startsWith(x));const m=x.length>=7?2:1;return w.some(y=>sLev(x,y,m)<=m||(y.length>x.length&&sLev(x,y.slice(0,x.length),m)<=m))};
- if(qs.every(ok))return Math.max(s,40);return s}
+// Search v2 (Dec 25, Nolan: "hard to find and doesn't work well"): lives in the header on every tab, knows every NHL player (P + D.idx from the stats bot), nicknames, typos and swapped letters
+const NICK=[['mitch','mitchell'],['matt','matthew','matty','mathew'],['alex','alexander','aleksander','alexandre','aleksandr','alexis'],['nick','nicholas','nicolas','nicklas','nicky'],['mike','michael','mikey'],['zach','zachary','zack','zac','zak'],['cam','cameron'],['sam','samuel','sammy'],['chris','christopher','kris','christian'],['jake','jacob','jakob','jakub'],['josh','joshua'],['will','william','bill','willy','billy'],['joe','joseph','joey'],['tim','timothy','timmy'],['dan','daniel','danny','daniil'],['max','maxim','maxime','maksim'],['evgeni','evgeny','evgenii','yevgeni','geno'],['tom','thomas','tommy','tomas'],['ben','benjamin'],['pat','patrick','patrik'],['jon','jonathan','john','johnny','jonny'],['greg','gregory'],['tony','anthony'],['andy','andrew','drew'],['steve','steven','stephen'],['artemi','artemy','artyom','artem'],['sergei','sergey'],['connor','conor','conner'],['brad','bradley'],['rob','robert','bobby','robbie'],['ollie','oliver'],['vinny','vincent'],['theo','teodor'],['gabe','gabriel'],['lucas','lukas','luke'],['eric','erik'],['mark','marc','marcus','markus'],['phil','philip','phillip','filip'],['dmitri','dmitry'],['vlad','vladislav','vladimir']];
+const NICKM={};for(const g of NICK)for(const x of g)NICKM[x]=[...new Set([...(NICKM[x]||[]),...g])];
+// edits between two words; a pair of swapped letters counts as one
+function sDist(a,b,m){if(Math.abs(a.length-b.length)>m)return m+1;const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];let lo=99;for(let j=1;j<=b.length;j++){let v=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j;if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,d[i-2][j-2]+1);d[i][j]=v;lo=Math.min(lo,v)}if(i&&lo>m&&d[i][0]>m)return m+1}return d[a.length][b.length]}
+function sScore(name,team,no,q){const n=sFold(name),w=n.split(' '),qs=q.split(' ').filter(Boolean),L=w[w.length-1];if(!qs.length)return 0;
+ if(n===q)return 100;if(/^#?\d{1,2}$/.test(q))return String(no)===q.replace('#','')?55:0;
+ // a team in the mix ("hughes njd", "edm") narrows, it doesn't have to be in the name
+ const tm=(team||'').toLowerCase(),rest=qs.filter(x=>x!==tm);if(tm&&rest.length<qs.length){if(!rest.length)return 92;qs.length=0;qs.push(...rest)}
+ const pre=x=>w.some(y=>y.startsWith(x));
+ if(qs.length===1&&L===qs[0])return 95;
+ if(qs.every(pre))return L.startsWith(qs[qs.length-1])?90:80;
+ const j=q.replace(/ /g,'');if(j.length>=3&&n.replace(/ /g,'').startsWith(j))return 78;
+ if(qs.every(x=>pre(x)||(NICKM[x]||[]).some(pre)))return 75;
+ if(j.length>=4&&w.some(y=>y.includes(j)))return 60;
+ let cost=0;for(const x of qs){if(pre(x)||(NICKM[x]||[]).some(pre))continue;if(x.length<4)return 0;const m=x.length>=9?3:x.length>=6?2:1;let c=9;for(const y of w)c=Math.min(c,sDist(x,y,m),y.length>x.length?sDist(x,y.slice(0,x.length),m)+.3:9);if(c>m+.3)return 0;cost+=c}
+ return 45-cost*5}
+let SIX=null,SIXD=null;const sIdx=()=>{const a=D?.idx||[];if(SIXD!==a){SIXD=a;SIX=a.map(p=>({...p,id:'ix-'+p.nhl,ix:1}));for(const p of SIX){try{p.ppg=p.gp?fpts(p)/(p.pos==='G'?Math.max(p.gp,p.s.GP||0):p.gp):0}catch(e){p.ppg=0}}}return SIX||[]};
 function pSearch(raw){const q=sFold(raw);if(!q)return [];
- return P.map(p=>({p,s:sScore(p.n,p.t,p.no,q)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||(status(b.p)==='mine')-(status(a.p)==='mine')||(b.p.proj||0)-(a.p.proj||0))}
-function srchRows(raw){const q=sFold(raw);
- if(!q){const mine=linked()?P.filter(p=>status(p)==='mine').sort((a,b)=>(b.proj||0)-(a.proj||0)):[];return `<p class="shsrc" style="margin:4px 0 8px">Type a first name, last name or both. Accents and small typos are fine (stutzle, mcdavd). A team (EDM) or a number (#97) works too.</p>`+(mine.length?`<div class="crs-t">Your team</div>`+mine.map(srchRow).join(''):'')}
- const r=pSearch(raw).slice(0,30);
- // free agents ESPN lists that our stats don't have yet (rookie call-ups, guys with few games)
- const have=new Set(P.map(p=>p.eid).filter(Boolean)),extra=(LIVEFA?.list||[]).filter(x=>!x.pid&&!have.has(x.eid)).map(x=>({x,s:sScore(x.n,'',null,q)})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s).slice(0,5);
- if(!r.length&&!extra.length)return `<div class="empty">No player matches “${esc(raw.trim())}”. Check the spelling, or try just his last name.</div>`;
- return r.map(o=>srchRow(o.p)).join('')+(extra.length?`<div class="crs-t">Available in ESPN, not in our stats yet</div>`+extra.map(o=>`<a class="shpl" href="${ESPN_ADD}" target="_blank" rel="noopener" data-eaddn="${esc(o.x.n)}"><span><b>${esc(o.x.n)}</b><small>${esc(o.x.sl)} · ${o.x.own}% rostered${o.x.wv?' · Waivers':''}${o.x.inj?' · '+esc(o.x.inj):''}</small></span><span class="go">›</span></a>`).join(''):'')}
-function srchRow(p){const st=status(p),o=linked()?league.owner[p.id]:null,inj=injTag(p);
- const who=st==='mine'?'<b style="display:inline;color:var(--green,#1a7f37)">Yours</b>':o?esc(o):linked()?'<b style="display:inline;color:var(--blue)">Available</b>':'';
- return `<button class="shpl" data-pid="${esc(p.id)}"><span><b>${esc(p.n)}${inj?` <small style="color:#c62828;font-weight:700">${esc(inj)}</small>`:''}</b><small>${esc(p.t)} · ${esc(p.sl||p.pos)}${p.no!=null?' · #'+esc(p.no):''} · ${f1(p.ppg||0)} pts/g${who?' · '+who:''}</small></span><span class="go">›</span></button>`}
-function openSearch(){if(!D)return;try{if(linked())pollFA()}catch(e){}
- openSheet(`<div class="sht"><span>Find a player</span></div><input class="search" id="gsq" type="search" placeholder="Search any player (e.g. Stützle, Hughes, EDM)" aria-label="Search any player" autocomplete="off" autocorrect="off" spellcheck="false" style="margin-top:6px"><div id="gsr">${srchRows('')}</div>`);
- const i=$('gsq');i.focus();i.addEventListener('input',()=>{$('gsr').innerHTML=srchRows(i.value)});
- i.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('gsr').querySelector('[data-pid]');if(b){$('sheet').close();openCard(b.dataset.pid)}}})}
+ return P.map(p=>({p,s:sScore(p.n,p.t,p.no,q)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||(b.p.proj||0)-(a.p.proj||0))}
+const srTm=t=>(TEAM[t]||t||'No team').replace(/^the /,'New York ');
+const srOwn=p=>p.ix?null:linked()?league.owner[p.id]:null;
+let SRF='all',SRQ='';
+const srFit=p=>SRF==='all'||(SRF==='free'?linked()&&!srOwn(p):SRF==='mine'?!p.ix&&status(p)==='mine':p.pos===SRF);
+function srMark(n,raw){const qs=sFold(raw).split(' ').filter(Boolean);return n.split(' ').map(w=>{const f=sFold(w),x=qs.find(x=>f.startsWith(x)&&f.replace(/ /g,'').length===w.length);return x?`<mark>${esc(w.slice(0,x.length))}</mark>${esc(w.slice(x.length))}`:esc(w)}).join(' ')}
+function srRow(p,raw){const o=srOwn(p),me=!p.ix&&status(p)==='mine',inj=p.ix?'':injTag(p);
+ const st=!linked()?'':me?'<span class="so me">Yours</span>':o?`<span class="so">${esc(o)}</span>`:'<span class="so free">Available</span>';
+ return `<button class="srr" data-sr="${esc(p.id)}"><span><b>${raw?srMark(p.n,raw):esc(p.n)}</b>${inj?`<span class="ij">${esc(inj)}</span>`:''}<small>${esc(srTm(p.t))}, ${p.pos==='G'?'G':p.pos==='D'?'D':({C:'C',L:'LW',R:'RW'}[p.sl]||'F')}${p.no!=null?' #'+esc(p.no):''}${p.gp?` · ${f1(p.ppg||0)} a game`:' · hasn’t played yet'}</small></span>${st}</button>`}
+function srRender(){const raw=SRQ,q=sFold(raw),box=$('srR');
+ $('srF').innerHTML=[['all','Everyone'],...(linked()?[['free','Available']]:[]),...(myTeam()?[['mine','My team']]:[]),['F','Forwards'],['D','Defense'],['G','Goalies']].map(([k,l])=>`<button data-srf="${k}" aria-pressed="${SRF===k}">${l}</button>`).join('');
+ $('srX').hidden=!raw;
+ if(!q){const find=id=>byId[id]||sIdx().find(p=>p.id===id),rec=SRF==='all'?(ui.srec||[]).map(find).filter(Boolean):[];
+  const top=P.filter(p=>srFit(p)&&!(rec.includes(p))).sort((a,b)=>SRF==='free'?(hurt(a)?1:0)-(hurt(b)?1:0)||(b.vor||0)-(a.vor||0):(b.proj||0)-(a.proj||0)).slice(0,SRF==='mine'?40:15);
+  box.innerHTML=(rec.length?`<p class="srh">Recent</p>${rec.map(p=>srRow(p)).join('')}`:'')+`<p class="srh">${SRF==='free'?'Best available':SRF==='mine'?'Your team':'Top players'}</p>${top.map(p=>srRow(p)).join('')}`;return}
+ let all=[...P,...sIdx()].map(p=>({p,s:sScore(p.n,p.t,p.no,q)})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s||(b.p.proj||b.p.ppg*.5||0)-(a.p.proj||a.p.ppg*.5||0));
+ const exact=all.some(o=>o.s>=55);if(exact)all=all.filter(o=>o.s>=55);
+ let r=all.filter(o=>srFit(o.p)),note=all.length&&!exact?'<p class="srh">Closest names</p>':'';
+ if(!r.length&&all.length){note='<p class="srh">Nobody with that filter. Showing everyone:</p>';r=all}
+ // anyone ESPN lists that neither list has yet
+ const have=new Set([...P,...sIdx()].map(p=>sFold(p.n))),ex=(LIVEFA?.list||[]).filter(x=>!x.pid&&!have.has(sFold(x.n))&&sScore(x.n,'',null,q)>=(exact?55:1)).slice(0,5);
+ box.innerHTML=r.length||ex.length?note+r.slice(0,40).map(o=>srRow(o.p,raw)).join('')+ex.map(x=>`<a class="srr" style="text-decoration:none" href="${ESPN_ADD}" target="_blank" rel="noopener" data-eaddn="${esc(x.n)}"><span><b>${esc(x.n)}</b><small>Only on ESPN so far. Tap to open Add Players.</small></span><span class="so free">Available</span></a>`).join(''):`<div class="empty" style="padding:28px 0;text-align:left">No NHL player matches “${esc(raw.trim())}”. Try just the last name.</div>`}
+function srOpen(){if(document.body.classList.contains('sron')||!D)return;document.documentElement.style.setProperty('--srt',document.querySelector('.top').getBoundingClientRect().height+'px');document.body.classList.add('sron');$('srP').hidden=false;$('srP').scrollTop=0;try{if(linked())pollFA()}catch(e){}srRender()}
+function srClose(){if(!document.body.classList.contains('sron'))return;document.body.classList.remove('sron');$('srP').hidden=true;SRQ='';SRF='all';$('srI').value='';$('srI').blur();$('srX').hidden=true}
+function srPick(id){ui.srec=[id,...(ui.srec||[]).filter(x=>x!==id)].slice(0,6);save();$('srI').blur();CNAV=null;if(byId[id])openCard(id);else{const p=sIdx().find(x=>x.id===id);if(p)ixSheet(p)}}
+// players outside our ranked list: the season line, last games from the game log, and the ESPN add link
+function ixSheet(p){const g=p.pos==='G',s=p.s||{},c=g?[['Starts',p.gp],['Wins',s.W],['Saves',s.SV],['Shutouts',s.SO]]:[['Games',p.gp],['Goals',s.G],['Assists',s.A],['Shots',s.SOG],['Hits',s.HIT],['Blocks',s.BLK]];
+ openSheet(`<h2 class="shh2" style="margin-top:0">${esc(p.n)}</h2><p class="shp" style="color:var(--ink2)">${esc(srTm(p.t))}, ${g?'goalie':p.pos==='D'?'defenseman':'forward'}${p.no!=null?' #'+esc(p.no):''}${linked()?'. Available in your league.':'.'}</p>${p.gp?`<div class="kn" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${c.map(([l,v])=>`<div style="padding:10px 12px"><b style="font-size:20px">${v??0}</b><span style="display:block;font-size:13px;color:var(--mute)">${l}</span></div>`).join('')}</div><p class="shp" style="margin-top:14px"><b>${f1(p.ppg)}</b> fantasy points a game. He’s outside our rankings, so there’s no full card for him.</p><div id="ixL"></div>`:'<p class="shp">On the NHL roster but hasn’t played a game this season.</p>'}<div class="eadd"><a href="${ESPN_ADD}" target="_blank" rel="noopener" data-eaddn="${esc(p.n)}"><b>Add in ESPN ›</b><small>Copies his name and opens your league’s Add Players page.</small></a></div>`);
+ if(p.gp)loadGL().then(()=>{const r=glRows(p),el=$('ixL');if(!r?.length||!el)return;el.innerHTML=`<p class="srh">Last ${Math.min(5,r.length)} games</p>${r.slice(-5).reverse().map(x=>`<div class="srr" style="cursor:default"><span>${gld(x[0])} ${x[2]?'vs':'at'} ${esc(x[1])}</span><span class="so me">${f1(glPts(p,x))}</span></div>`).join('')}`})}
+function srInit(){const i=$('srI');i.addEventListener('focus',srOpen);i.addEventListener('click',srOpen);i.addEventListener('input',()=>{srOpen();SRQ=i.value;$('srP').scrollTop=0;srRender()});
+ i.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('srR').querySelector('[data-sr]');if(b&&SRQ.trim())srPick(b.dataset.sr);else i.blur()}if(e.key==='Escape')srClose()});
+ $('srC').addEventListener('click',srClose);$('srX').addEventListener('click',()=>{i.value='';SRQ='';srRender();i.focus()});
+ $('srP').addEventListener('touchmove',()=>{if(document.activeElement===i)i.blur()},{passive:true});
+ $('srP').addEventListener('click',e=>{const f=e.target.closest('[data-srf]');if(f){SRF=f.dataset.srf;srRender();return}const b=e.target.closest('[data-sr]');if(b)srPick(b.dataset.sr)});
+ addEventListener('hashchange',srClose)}
 function renderPlayers(){
  const q=$('q').value.trim().toLowerCase(),f=ui.pf,so=ui.ps;
  if(q){const r=pSearch(q),fit=r.filter(x=>f==='all'||(f==='mine'||f==='free'?status(x.p)===f:x.p.pos===f)),use=fit.length?fit:r;
@@ -5633,7 +5663,7 @@ function staleCheck(){const el=$('staleB');if(!el||!D?.asof)return;const t=new D
 function setTeam(t){const first=!myTeam()&&t;ui.team=t;MYSLOT={};MYSLOT_D='';refresh();if(first)window.scrollTo(0,0);try{pollRosters(true)}catch(e){}}
 // first open: pick your team before anything else
 function renderWel(){const S=$('welS'),on=linked()&&!myTeam();if(!S)return;S.hidden=!on;$('v-home').classList.toggle('nt',on);if(!on)return;
- $('wel').innerHTML=`<h2>Welcome to Ode to Pain Scout</h2><p>Live matchups, pickups, trades and keepers for our league. Pick your team to start.</p><div class="welg">${teams().map(t=>`<button data-team="${esc(t)}">${tlogo(t)}<span><b>${esc(t)}</b><small>${esc(firstName(t)||'')}</small></span></button>`).join('')}</div><p class="welf">You can change it any time at the top of the screen.</p>`}
+ $('wel').innerHTML=`<h2>Welcome to Ode to Pain Scout</h2><p>Live matchups, pickups, trades and keepers for our league. Pick your team to start.</p><div class="welg">${teams().map(t=>`<button data-team="${esc(t)}">${tlogo(t)}<span><b>${esc(t)}</b><small>${esc(firstName(t)||'')}</small></span></button>`).join('')}</div><p class="welf">You can change it any time by tapping the logo at the top.</p>`}
 function refresh(){memoReset();compute();if(!D)return;try{staleCheck()}catch(e){}try{watchDiff()}catch(e){}$('asof').innerHTML=myTeam()?`<span class="vw">Viewing as <b>${esc(myTeam())}</b> ▾</span>${D.asof===ymd(new Date())?'':` · stats from ${ASOF}`}`:`updated ${ASOF}`;{const ts=$('teamSel'),tt=teams();ts.hidden=!tt.length||!myTeam();ts.classList.toggle('ov',!!myTeam());if(tt.length)ts.innerHTML=`<option value="">Pick your team</option>`+tt.map(t=>`<option value="${esc(t)}"${t===myTeam()?' selected':''}>${t===myTeam()?'Viewing as ':''}${esc(t)}</option>`).join('')}$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';rQueue();if($('v-league').classList.contains('on'))try{renderLeague()}catch(e){}save()}
 
 document.addEventListener('click',e=>{
@@ -5647,7 +5677,7 @@ document.addEventListener('click',e=>{
  if(e.target.id==='chg'){ui.team=null;refresh();go('home')}
 });
 $('gear').addEventListener('click',()=>go('settings'));
-$('srchB').addEventListener('click',openSearch);
+srInit();
 const chip=(id,k,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui[k]=b.dataset.v;ui.lim=40;fn();save()});
 chip('wPos','wpos',renderWaivers);chip('wOrd','word',renderWaivers);
 document.addEventListener('click',e=>{if(e.target.id!=='wMore')return;ui.lim=(ui.lim||40)+40;renderWaivers()});
@@ -5707,7 +5737,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798211909';
+const BUILD='1798213092';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -6460,111 +6490,186 @@ html.rbnoscroll,html.rbnoscroll body{overflow:hidden}
 .egp .ech:has(+.ewk){grid-template-columns:44px minmax(0,1fr) 36px}
 </style>
 <style>
-/* ================= Print skin (Dec 25): the app wears the Riverbank's colours — spruce, snow, mustard, brick, river teal. One loud thing: the scoreboard sign. ================= */
-:root[data-skin=hud]{--deep:#17382f;--bg:#12211d;--card:#1a2d27;--ink:#f1ebdb;--ink2:#c5ccba;--mute:#93a498;--line:rgba(224,228,204,.13);--soft:rgba(224,228,204,.07);--blue:#7cc4b8;--red:#ec7f66;--good:#93c884;--warn:#e2ac45;--amber:#e2ac45;--navy:#17382f;--ice:#1a2d27;--sh:none;--onb:#12211d}
-:root[data-skin=hud][data-tone=day]{--deep:#17382f;--bg:#e3e8df;--card:#fbfaf4;--ink:#18302a;--ink2:#3c5148;--mute:#5b6d64;--line:rgba(24,48,42,.14);--soft:rgba(24,48,42,.055);--blue:#17665f;--red:#b03c28;--good:#35703a;--warn:#8a5c06;--amber:#8a5c06;--onb:#fff}
-/* always-dark surfaces keep the evening inks in daylight */
-[data-skin=hud] .mu,[data-skin=hud][data-tone=day] .mu,[data-skin=hud] .top,[data-skin=hud] .tvb,[data-skin=hud] .swtoast{--ink:#f1ebdb;--ink2:#cfd6c4;--mute:#a3b5a6;--line:rgba(241,235,219,.16);--soft:rgba(241,235,219,.08);--blue:#8fd0c4;--red:#ec7f66;--good:#a5d394;--amber:#e8b44f;color:var(--ink)}
-[data-skin=hud] .ch{--good:#a5d394;--red:#ff9c86;--amber:#f0c262}
-[data-skin=hud] body,[data-skin=hud][data-tone=day] body{background:var(--bg);font-family:Barlow,system-ui,sans-serif}
+/* ================= House style v2 (Dec 25). Rules: one left edge, no boxes around lists (hairlines and space do the work), one accent (frog green), two shapes (underlined tabs to move around, pills to filter), one filled panel per screen (the scoreboard). ================= */
+:root[data-skin=hud]{--deep:#183c31;--bg:#121513;--card:#121513;--raise:#1d211f;--ink:#f3f1ea;--ink2:#c6cac3;--mute:#939a94;--line:#2a2f2c;--soft:#1d211f;--blue:#8ccaa6;--good:#8ccaa6;--red:#f0866e;--warn:#e3b45a;--amber:#e3b45a;--navy:#183c31;--ice:#1d211f;--sh:none;--onb:#121513}
+:root[data-skin=hud][data-tone=day]{--deep:#183c31;--bg:#fcfcfa;--card:#fcfcfa;--raise:#f1f2ee;--ink:#151917;--ink2:#434a46;--mute:#6a716c;--line:#e3e5e0;--soft:#f1f2ee;--blue:#1b6b49;--good:#1b6b49;--red:#b53a24;--warn:#8a5a06;--amber:#8a5a06;--onb:#fff}
+[data-skin=hud] .mu,[data-skin=hud][data-tone=day] .mu,[data-skin=hud] .gnsc,[data-skin=hud] .tvb,[data-skin=hud] .swtoast{--ink:#f6f4ec;--ink2:#cddad2;--mute:#a4bcb0;--line:rgba(255,255,255,.16);--soft:rgba(255,255,255,.07);--blue:#a5dcbc;--good:#a5dcbc;--red:#ffa08a;--amber:#f0c878;color:var(--ink)}
+[data-skin=hud] .ch{--good:#a5dcbc;--red:#ff9c86;--amber:#f0c262}
+[data-skin=hud] body,[data-skin=hud][data-tone=day] body{background:var(--bg);font-family:Barlow,system-ui,sans-serif;font-size:16px;font-variant-numeric:tabular-nums}
+[data-skin=hud] main{padding:20px 20px 110px}
+[data-skin=hud] .sec{margin-bottom:36px}
 #lr{font-family:inherit}
 
-/* type: Jost for names of things, Barlow to read, Barlow Condensed for figures */
-[data-skin=hud] .sh h2,[data-skin=hud] .top h1,[data-skin=hud] #hi h2,[data-skin=hud] .shh2,[data-skin=hud] #lr .ehd b,[data-skin=hud] #wel h2,[data-skin=hud] .brief h2 #bT,[data-skin=hud] .verdictp .vt{font-family:Jost,Barlow,sans-serif;font-weight:600;letter-spacing:-.01em;text-transform:none}
-[data-skin=hud] .sh h2{font-size:22px;line-height:1.15}
-[data-skin=hud] .top h1{font-size:20px;line-height:1.15;white-space:nowrap;color:#f1ebdb}
-[data-skin=hud] #hi h2{font-size:27px;line-height:1.1}
+/* type: Jost names things, Barlow says everything else; condensed figures only on the scoreboard and the player card */
+[data-skin=hud] .view h2,[data-skin=hud] dialog h2,[data-skin=hud] #lr .ehd b,[data-skin=hud] .brief h2 #bT,[data-skin=hud] .verdictp .vt,[data-skin=hud] .shh2{font-family:Jost,Barlow,sans-serif;font-weight:600;letter-spacing:-.012em;text-transform:none}
+[data-skin=hud] .sh{margin:0 0 6px;align-items:baseline}
+[data-skin=hud] .sh h2,[data-skin=hud] #wH,[data-skin=hud] .brief h2 #bT,[data-skin=hud] #lr .ehd b{font-size:22px;line-height:1.2}
+[data-skin=hud] .sh p,[data-skin=hud] #lr .ehd span{font-size:14px;line-height:1.4;color:var(--mute)}
+[data-skin=hud] .link{font-size:15px;color:var(--blue)}
+[data-skin=hud] .ch h2{font-family:"Barlow Condensed",sans-serif!important;font-weight:800!important}
 [data-skin=hud] .shh2{font-size:26px}
-[data-skin=hud] #lr .ehd b{font-size:22px}[data-skin=hud] #lr .ehs b{font:700 20px "Barlow Condensed",sans-serif}
-[data-skin=hud] #hi{padding:4px 0 0}[data-skin=hud] #hi p{font-size:15px}[data-skin=hud] #hi p.mute{font-size:14px}
-[data-skin=hud] .enum,[data-skin=hud] .lgr .rt b,[data-skin=hud] .raceh b{font-family:"Barlow Condensed",sans-serif}
-[data-skin=hud] .enum{font-size:18px}[data-skin=hud] .lgr .rt b{font-size:20px;line-height:1.1}[data-skin=hud] .raceh b{font-size:26px;line-height:1.05}
-[data-skin=hud] .ech{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600}
-[data-skin=hud] .wdh{text-transform:none}
+[data-skin=hud] #lr .ehd{margin:0 0 10px}
+#hi h2{font-size:28px;line-height:1.15;margin:0}#hi{padding:0}#hi p{font-size:15px;margin:4px 0 0;color:var(--ink2)}#hi p.mute{font-size:15px;margin:1px 0 0;color:var(--mute)}
+[data-skin=hud] #hiS{margin-bottom:18px}
+[data-skin=hud] .val b,[data-skin=hud] .enum,[data-skin=hud] .lgr .rt b,[data-skin=hud] .lgm b,[data-skin=hud] .kn b,[data-skin=hud] .raceh b,[data-skin=hud] .ssg b,[data-skin=hud] #lr .ehs b{font-family:Barlow,sans-serif!important;font-weight:600;letter-spacing:-.01em}
+[data-skin=hud] .val b{font-size:18px}[data-skin=hud] .enum{font-size:16px}[data-skin=hud] .lgr .rt b{font-size:17px}[data-skin=hud] .lgm b{font-size:17px}[data-skin=hud] .raceh b{font-size:21px}
+[data-skin=hud] .val small{font-size:12.5px}
 
-/* header + tab bar */
-[data-skin=hud] .top,[data-skin=hud][data-tone=day] .top{background:var(--deep);border-bottom:0}
-[data-skin=hud] .top button{border:0;background:rgba(241,235,219,.1);color:#f1ebdb;border-radius:50%}
-[data-skin=hud] .tabs{background:#152822;border-top:1px solid var(--line)}
-[data-skin=hud][data-tone=day] .tabs{background:#fbfaf4}
-[data-skin=hud] .tabs a,[data-skin=hud][data-tone=day] .tabs a{color:var(--mute);font-size:12px}
-[data-skin=hud] .tabs a[aria-current=page],[data-skin=hud][data-tone=day] .tabs a[aria-current=page]{color:var(--ink)}
-[data-skin=hud] .tabs a[aria-current=page]::before{background:#dca63f}
+/* header: you, the search, settings */
+[data-skin=hud] .top,[data-skin=hud][data-tone=day] .top{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line);z-index:20}
+[data-skin=hud] .top .in{flex-wrap:nowrap;gap:10px;padding:max(10px,env(safe-area-inset-top)) 20px 10px}
+.top .lgw{position:relative;flex:none!important;width:38px;height:38px}
+[data-skin=hud] .top .logo{width:38px;height:38px;border-radius:50%;box-shadow:none;background:var(--deep);color:#f6f4ec;overflow:hidden}
+.top .lgw::after{content:"";position:absolute;right:-3px;bottom:-1px;width:14px;height:14px;border-radius:50%;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.6 4 5 6.4 7.4 4' fill='none' stroke='%23889089' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/10px no-repeat;pointer-events:none}
+.top .lgw:has(select[hidden])::after{display:none}
+.top .lgw select,.top .lgw select.ov{position:absolute;inset:0;width:38px;height:38px;min-height:0;opacity:0;margin:0;cursor:pointer}
+.top .tt{display:none}
+.top .srw{position:relative;flex:1 1 auto!important;min-width:0}
+.top .srw svg{position:absolute;left:12px;top:50%;margin-top:-9px;width:18px;height:18px;color:var(--mute);pointer-events:none}
+.top .srw input{width:100%;height:42px;border:0;border-radius:21px;background:var(--raise);color:var(--ink);font:500 16px Barlow,sans-serif;padding:0 38px;outline:0;-webkit-appearance:none;appearance:none}
+.top .srw input::placeholder{color:var(--mute);opacity:1}.top .srw input::-webkit-search-cancel-button{display:none}
+.top .srw input:focus{box-shadow:inset 0 0 0 1.5px var(--blue)}
+[data-skin=hud] .top #srX{position:absolute;right:4px;top:4px;width:34px;height:34px;min-width:0;min-height:0;padding:0;background:none;border:0;color:var(--mute);font-size:18px}
+[data-skin=hud] .top #gear{width:38px;height:42px;min-width:0;min-height:0;padding:0;border:0;background:none;color:var(--ink2)}
+[data-skin=hud] .top #srC{border:0;background:none;color:var(--blue);font:600 16px Barlow,sans-serif;padding:0;min-width:0}
+body.sron .lgw,body.sron #gear,body:not(.sron) #srC{display:none!important}body.sron{overflow:hidden}
+/* search results: full page under the header */
+#srP{position:fixed;left:0;right:0;top:var(--srt,63px);bottom:0;z-index:19;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 40vh;overscroll-behavior:contain}
+#srP .in2{max-width:820px;margin:0 auto}
+#srF{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 20px;margin:0 -20px;position:sticky;top:0;background:var(--bg);z-index:1}#srF::-webkit-scrollbar{display:none}
+.srh{font-size:14px;color:var(--mute);margin:10px 0 2px}
+.srr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit}
+.srr:active{opacity:.6}.srr b{font-weight:600;font-size:17px}.srr b mark{background:none;color:var(--blue)}.srr small{display:block;font-size:14px;color:var(--mute);margin-top:1px}.srr .ij{color:var(--red);font-size:13px;font-weight:600;margin-left:6px}
+.srr .so{text-align:right;font-size:14px;color:var(--ink2);max-width:38vw}.srr .so.free{color:var(--good);font-weight:600}.srr .so.me{font-weight:600;color:var(--ink)}
 
-/* surfaces: crisp printed panels; pills stay for things you press */
-[data-skin=hud] .box,[data-skin=hud] .panel,[data-skin=hud] .puck,[data-skin=hud] .verdict,[data-skin=hud] .lc,[data-skin=hud] .ppt,[data-skin=hud] .tsc,[data-skin=hud] .egp,[data-skin=hud] .mdsc div{border-radius:8px;box-shadow:none!important}
-[data-skin=hud] .egp{border:1px solid var(--line)}
-[data-skin=hud] .rbsc{border-radius:8px}[data-skin=hud] #rb.rbfull .rbsc{border-radius:0}
+/* tab bar */
+[data-skin=hud] .tabs,[data-skin=hud][data-tone=day] .tabs{background:var(--bg);border-top:1px solid var(--line)}
+[data-skin=hud] .tabs a,[data-skin=hud][data-tone=day] .tabs a{color:var(--mute);font:500 12px Barlow,sans-serif}
+[data-skin=hud] .tabs a[aria-current=page],[data-skin=hud][data-tone=day] .tabs a[aria-current=page]{color:var(--blue);font-weight:600}
+[data-skin=hud] .tabs a[aria-current=page]::before{display:none}
 
-/* controls */
-[data-skin=hud] .chips button[aria-pressed=true],[data-skin=hud] .seg button[aria-pressed=true],[data-skin=hud][data-tone=day] .chips button[aria-pressed=true],[data-skin=hud][data-tone=day] .seg button[aria-pressed=true]{background:#f1ebdb;color:#17382f;border-color:#f1ebdb}
-[data-skin=hud][data-tone=day] .chips button[aria-pressed=true],[data-skin=hud][data-tone=day] .seg button[aria-pressed=true]{background:#17382f;color:#f1ebdb;border-color:#17382f}
-[data-skin=hud] .seg2,[data-skin=hud] .eseg,[data-skin=hud][data-tone=day] .seg2{background:var(--soft);border-radius:10px;box-shadow:inset 0 0 0 1px var(--line)}
-[data-skin=hud] .seg2 button,[data-skin=hud] .eseg button{color:var(--ink2);border-radius:8px}
-[data-skin=hud] .seg2 button[aria-pressed=true],[data-skin=hud] .eseg button[aria-pressed=true]{background:#f1ebdb;color:#17382f;box-shadow:none}
-[data-skin=hud][data-tone=day] .seg2 button[aria-pressed=true],[data-skin=hud][data-tone=day] .eseg button[aria-pressed=true]{background:#17382f;color:#f1ebdb;box-shadow:none}
-[data-skin=hud][data-tone=day] .search,[data-skin=hud][data-tone=day] .tadd,[data-skin=hud][data-tone=day] .set input,[data-skin=hud][data-tone=day] select,[data-skin=hud][data-tone=day] .mdsc div{background:#fbfaf4!important}
-[data-skin=hud][data-tone=day] .kn div,[data-skin=hud][data-tone=day] .cat div,[data-skin=hud][data-tone=day] .rc div,[data-skin=hud][data-tone=day] .vs div{background:var(--soft)}
-[data-skin=hud] .newb,[data-skin=hud] .eadd button,[data-skin=hud] .eadd a{color:var(--onb)}
+/* shape 1: underlined tabs = where you are */
+[data-skin=hud] #tTab,[data-skin=hud] #plTab,[data-skin=hud] #lgTab,[data-skin=hud] #nTab,[data-skin=hud] #cTab{display:flex;gap:22px;padding:0 20px;margin:-8px -20px 22px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+[data-skin=hud] #cTab{margin:0 0 16px;padding:0}
+#tTab::-webkit-scrollbar,#plTab::-webkit-scrollbar,#lgTab::-webkit-scrollbar,#nTab::-webkit-scrollbar{display:none}
+[data-skin=hud] :is(#tTab,#plTab,#lgTab,#nTab,#cTab) button,[data-skin=hud][data-tone=day] :is(#tTab,#plTab,#lgTab,#nTab,#cTab) button{flex:none;width:auto;border:0;border-radius:0;background:none;box-shadow:none;padding:12px 0 11px;min-height:0;font:500 16px Barlow,sans-serif;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+[data-skin=hud] :is(#tTab,#plTab,#lgTab,#nTab,#cTab) button[aria-pressed=true],[data-skin=hud][data-tone=day] :is(#tTab,#plTab,#lgTab,#nTab,#cTab) button[aria-pressed=true]{background:none;box-shadow:none;color:var(--ink);font-weight:600;border-bottom-color:var(--blue)}
+/* shape 2: pills = filter what you see */
+[data-skin=hud] .chips{gap:8px}
+[data-skin=hud] .chips:not(#lgTab):not(#nTab) button,[data-skin=hud] .seg button,[data-skin=hud] .eseg button,[data-skin=hud] #wOrd button,[data-skin=hud] .gday button,#srF button{border:0;border-radius:18px;height:36px;min-height:0;padding:0 14px;background:var(--raise);color:var(--ink2);font:500 15px Barlow,sans-serif;box-shadow:none;flex:none;white-space:nowrap}
+[data-skin=hud] .chips:not(#lgTab):not(#nTab) button[aria-pressed=true],[data-skin=hud] .seg button[aria-pressed=true],[data-skin=hud] .eseg button[aria-pressed=true],[data-skin=hud] #wOrd button[aria-pressed=true],[data-skin=hud] .gday button[aria-pressed=true],#srF button[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important;font-weight:600}
+[data-skin=hud] .eseg,[data-skin=hud] #wOrd,[data-skin=hud] .gday{display:flex;gap:8px;background:none;box-shadow:none;border:0;padding:0;margin:0 0 14px;width:auto}
+[data-skin=hud] #wOrd{margin:0}[data-skin=hud] .gday{padding:0}
+[data-skin=hud] .btn,[data-skin=hud] .btn2,[data-skin=hud] .bm,[data-skin=hud] .foldb,[data-skin=hud] .acts button,[data-skin=hud] .tp button{border:0;background:var(--raise);color:var(--ink);border-radius:20px;font-weight:600;box-shadow:none}
+[data-skin=hud] .foldb{margin:6px 0 34px;padding:9px 16px;font-size:15px}
+[data-skin=hud] .search,[data-skin=hud] .tadd,[data-skin=hud] .set input,[data-skin=hud] select,[data-skin=hud][data-tone=day] .search,[data-skin=hud][data-tone=day] .tadd,[data-skin=hud][data-tone=day] .set input,[data-skin=hud][data-tone=day] select{background:var(--raise)!important;border:0!important;border-radius:12px;color:var(--ink);font-family:Barlow,sans-serif}
+[data-skin=hud] .top .lgw select{background:none!important}
+#v-players #q{display:none}
+
+/* lists sit on the page: same left edge as the headings, hairline between rows, nothing around them */
+[data-skin=hud] .box:not(.mu),[data-skin=hud] .egp,[data-skin=hud] .puck,[data-skin=hud] .verdict,[data-skin=hud] .lc,[data-skin=hud] .ppt,[data-skin=hud][data-tone=day] .box:not(.mu){background:none;border:0;border-radius:0;box-shadow:none!important;margin-left:-14px;margin-right:-14px}
+[data-skin=hud] dialog .box:not(.mu){margin-left:-14px;margin-right:-14px}
+[data-skin=hud] .sh+.box,[data-skin=hud] .sh+div>.box{border:0}
+.box>*,.egp>*{border-color:var(--line)}
+.box:not(.mu) .lgr,.box:not(.mu) .row,.box:not(.mu) .gs,.box:not(.mu) .nw,.erw,.lgm,.sdw,.ap,.gsr,.sdq{border-color:var(--line)!important}
+[data-skin=hud] .row,[data-skin=hud] .lgr,[data-skin=hud] .lgm{padding-top:13px;padding-bottom:13px}
+[data-skin=hud] .erw,[data-skin=hud] .ech{padding-left:14px;padding-right:14px;grid-template-columns:30px minmax(0,1fr) 44px 44px}[data-skin=hud] .erw{padding-top:11px;padding-bottom:11px;border-top:1px solid var(--line)}
+[data-skin=hud] .erw.ewk{grid-template-columns:30px minmax(0,1fr) 30px}.ech:has(>span:nth-child(3):last-child){grid-template-columns:30px minmax(0,1fr) 30px!important}
+[data-skin=hud] .wdh{padding:0 0 6px;grid-template-columns:30px minmax(0,1fr) 30px;text-transform:none}
+[data-skin=hud] .ech,[data-skin=hud] .lh{background:none;text-transform:none;letter-spacing:0;font:500 13.5px Barlow,sans-serif;color:var(--mute);padding-top:6px;padding-bottom:6px;border-bottom:0}
+[data-skin=hud] .egp{margin-bottom:26px}
+[data-skin=hud] .lgr.me,[data-skin=hud] .lgm.me,[data-skin=hud] .racer.me{background:var(--soft)}
+[data-skin=hud] .sdc,[data-skin=hud] .crs-h{background:none}
+/* position and rank are quiet text, not badges */
+[data-skin=hud] .rk,[data-skin=hud] .rk.f,[data-skin=hud] .rk.d,[data-skin=hud] .rk.g{border:0;width:28px;height:auto;justify-items:start;justify-content:start;text-align:left}
+[data-skin=hud] .rk b,[data-skin=hud] .rk.f b,[data-skin=hud] .rk.d b,[data-skin=hud] .rk.g b,[data-skin=hud][data-tone=day] .rk b{font:500 14px Barlow,sans-serif!important;color:var(--mute)!important}
+[data-skin=hud] .esl{background:none!important;box-shadow:none!important;height:auto;place-items:center start;font:500 14px Barlow,sans-serif;color:var(--mute)}
+[data-skin=hud] .enm,[data-skin=hud] .nm .t,[data-skin=hud] .lgr .who b,[data-skin=hud] .nw .h b{font-size:16.5px;font-weight:600}
+[data-skin=hud] .meta,[data-skin=hud] .etm,[data-skin=hud] .lgr .who span,[data-skin=hud] .lgr .rt small{font-size:14px}
+.ours,.eown{background:none!important;padding:0!important;font:500 14px Barlow,sans-serif!important;color:var(--mute)!important}
+[data-skin=hud] .act{padding:0;background:none!important;font:600 13.5px Barlow,sans-serif;border-radius:0}
+[data-skin=hud] :is(.a-add,.a-buy,.a-start){color:var(--good)}[data-skin=hud] :is(.a-sell,.a-ir){color:var(--red)}[data-skin=hud] .a-watch{color:var(--amber)}[data-skin=hud] .a-drop{color:var(--mute)}
+[data-skin=hud] .up{color:var(--good)}[data-skin=hud] .down{color:var(--red)}
+.ekp{border:0;padding:0;font-size:12.5px;font-weight:500}.einj{font-size:13px;color:var(--red)}
+
+/* cards and sheets */
 [data-skin=hud] dialog,[data-skin=hud] #sheet,[data-skin=hud][data-tone=day] dialog,[data-skin=hud][data-tone=day] #sheet{background:var(--bg)}
-[data-skin=hud] dialog::backdrop,[data-skin=hud][data-tone=day] dialog::backdrop{background:rgba(9,20,17,.62)}
-[data-skin=hud] .rk.f b{color:var(--blue)}[data-skin=hud] .rk.d b{color:var(--good)}[data-skin=hud] .rk.g b{color:var(--amber)}
-[data-skin=hud] #boot.on,[data-skin=hud][data-tone=day] #boot.on{background:#17382f}
-@media (hover:hover){:focus-visible{outline:2px solid #dca63f;outline-offset:2px}}@media (hover:none){dialog button:focus-visible{outline:0}}
-
-/* the scoreboard: the sign from the riverbank, up close */
-#mu.mu{background:#17382f;border:3px solid #dca63f;border-radius:14px;box-shadow:inset 0 0 0 4px #17382f,inset 0 0 0 5px rgba(241,235,219,.32);padding:20px 18px 16px}
-[data-skin=hud] .mu.mudet{background:#17382f;border:0;border-radius:8px;box-shadow:none}
-[data-skin=hud] .mu .rink{display:none}
-[data-skin=hud] .mu .sides b{color:#a9bcae!important;font-weight:700}
-[data-skin=hud] .mu .sides b.ahead{color:#fbf5e4!important}
-[data-skin=hud] .mu .sides span{font:600 16px Jost,Barlow,sans-serif}
-[data-skin=hud] .mu .sides em{display:flex;justify-content:center;align-items:baseline;gap:5px;font-size:14px}
-[data-skin=hud] .mu .sides em b{color:#cfd6c4!important}
-[data-skin=hud] .mu .sides .vs{display:grid;place-items:center;align-self:center}
-[data-skin=hud] .mu .bar{border-radius:0;height:7px;background:rgba(241,235,219,.14)}[data-skin=hud] .mu .bar i{border-radius:0}
-[data-skin=hud] .mu .bar i:first-child{background:#dca63f!important}[data-skin=hud] .mu .bar i+i{background:#c4553c!important}
-
-/* week strip: only game days get a box */
-.wc:not(.on){box-shadow:none}.wc:not(.on)::after{content:"";width:3px;height:3px;border-radius:50%;background:var(--mute);opacity:.45}
-.wc{height:22px;font-size:10px}.wc.on{color:var(--onb);border-radius:4px}.wc.td{outline:0}.wdh .wkst i.td{box-shadow:0 2px 0 #dca63f;padding-bottom:2px}.wdh .wkst i.td b{color:var(--ink)}
-
-/* league: one table */
-.lgr.po .tlg{box-shadow:none}.lgr.pocut{border-bottom:2px dashed #dca63f}
-.lgr .rt small.podd{font-size:12.5px;color:var(--mute)}.lgr .rt small.podd.in{color:var(--good);font-weight:600}
-.lgr .who b{font-size:16px}.lgr .who span{font-size:13px}
-
-#nTab:has([data-v=news][aria-pressed=false])~#nUpd{display:none}
-/* schedule: full team names, round logos */
-.lgm{grid-template-columns:1fr;gap:6px;padding:12px 14px}.lgm .tlg{flex:none;width:28px;height:28px}.lgm span:not(.tlg){font-size:15px}.lgm b{font:700 20px/1 "Barlow Condensed",sans-serif}.lgm .lgst{display:none}
-/* matchup sheet: same sign as Today */
-.gnsc{background:#17382f;border:3px solid #dca63f;border-radius:12px 12px 0 0;margin:8px 0 0;padding:14px 14px 12px;border-bottom:0}
-.gnsc span,.gnsc .gnwp span{color:#a3b5a6!important}.gnsc .me b,.gnsc .opp b{font:700 42px/1 "Barlow Condensed",sans-serif;color:#fbf5e4!important}.gnsc .opp b{color:#a9bcae!important}.gnsc .gnwp b.up{color:#a5d394}.gnsc .gnwp b.down{color:#ec7f66}
-.gnmeter{border-radius:0 0 12px 12px;height:14px;border:3px solid #dca63f;border-top:0;background:#c4553c}.gnmeter i{background:#dca63f}
-.gnleft .me,.gnleft .opp{box-shadow:none}.gnleft>div{border-radius:8px}
-[data-skin=hud] .eadd button{color:var(--ink)}[data-skin=hud] .eadd a{color:var(--onb)}
-.lgm .tlg.ph{font-size:8.5px;letter-spacing:-.01em;text-align:center}
-[data-skin=hud] .wkd div.lt{background:color-mix(in srgb,var(--good) 16%,transparent)}[data-skin=hud] .wkd div.lt b{color:var(--good)}
-.brief h2 #bD{display:none}
-[data-skin=hud] .mu .sides{align-items:start}
-.sec:has(>#lr:not([hidden]))>.sh{display:none}
-[data-skin=hud] .mu .sides span:not(.tlg):not(.vs){white-space:normal;line-height:1.2;overflow:visible}
-[data-skin=hud] .top .logo:not(.has){background:#dca63f;color:#17382f;box-shadow:none}
-/* settings: buttons get their own row */
-[data-skin=hud] #fkB>span:first-child{flex:1 1 100%!important;font-weight:600}
-#po .sec{margin-top:26px}
-.pnh b{flex:1;min-width:0}.pnh span{flex:none}
+[data-skin=hud] dialog#sheet::backdrop,[data-skin=hud] dialog#card::backdrop,[data-skin=hud] dialog::backdrop{background:rgba(0,0,0,.55)}
+[data-skin=hud] .panel{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:18px 0;margin:0}
+[data-skin=hud] .panel h3{font:600 17px Jost,Barlow,sans-serif;color:var(--ink)}
+[data-skin=hud] #cTab~.panel:first-of-type,[data-skin=hud] .verdictp{border-top:0;padding-top:0}
+[data-skin=hud] :is(.kn,.cat,.rc,.vs) div,[data-skin=hud][data-tone=day] :is(.kn,.cat,.rc,.vs) div,[data-skin=hud] .mdsc div,[data-skin=hud][data-tone=day] .mdsc div{background:var(--soft)!important;border:0;border-radius:10px}
+[data-skin=hud] #shx{background:var(--raise);border:0}
+[data-skin=hud] .eadd a{background:var(--blue);color:var(--onb);border-radius:14px}[data-skin=hud] .eadd button{background:var(--raise);color:var(--ink);border-radius:14px}
+[data-skin=hud] .dfo2 a{border:0;background:var(--raise);color:var(--ink)!important;border-radius:20px}
+[data-skin=hud] .newb{color:var(--onb)}
+[data-skin=hud] .tsc{background:var(--soft);border:0;border-radius:14px}
+[data-skin=hud] .welg button{background:var(--soft);border:0}
+[data-skin=hud] .brief{padding:0}.brief h2 #bD{display:none}
+[data-skin=hud] .cnav button{border:0;background:var(--raise)}
+[data-skin=hud] #boot.on,[data-skin=hud][data-tone=day] #boot.on{background:#183c31}
+@media (hover:hover){:focus-visible{outline:2px solid var(--blue);outline-offset:2px}}@media (hover:none){dialog button:focus-visible{outline:0}}
 .view a:not([class]),dialog a:not([class]){color:var(--blue)}
-[data-skin=hud] select,[data-skin=hud] input{font-family:Barlow,sans-serif}
-.nwp{white-space:nowrap}
-[data-skin=hud] dialog#sheet::backdrop,[data-skin=hud] dialog#card::backdrop{background:rgba(9,20,17,.62)}
-/* news: headline, then two lines of story */
-.nw .nhd{font-size:15.5px;line-height:1.38;color:var(--ink);margin:4px 0 3px}
-.nw .nbd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.45;color:var(--ink2)}
-[data-skin=hud] .view h2,[data-skin=hud] dialog h2{font-family:Jost,Barlow,sans-serif;font-weight:600}
-[data-skin=hud] .mu .upd{opacity:1;color:var(--mute)}
-.nw .more{border:0;padding:0;background:none}
-.nw .h b{font-weight:700;font-size:15px}.nw a{text-decoration:none;font-size:13px}.nw.old{opacity:1}
+
+/* the scoreboard: two lines, one edge each side */
+#mu.mu{background:#183c31;border:0;border-radius:16px;box-shadow:none;padding:16px 18px 15px;overflow:hidden}
+[data-skin=hud] .mu.mudet{background:#183c31;border:0;border-radius:14px;box-shadow:none}
+.mu .rink{display:none!important}
+.sbh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin-bottom:8px}
+.sbh .lvtag{margin:0}
+.sbt{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0}
+#mu .sbt .tlg{width:36px;height:36px;margin:0;font-size:11px;box-shadow:none;display:inline-grid;line-height:1}
+.sbt .nm2{font:600 17px/1.2 Jost,Barlow,sans-serif;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbt small{display:block;font:500 13.5px Barlow,sans-serif;color:var(--mute);margin-top:1px}
+.sbt>b{font:700 42px/1 "Barlow Condensed",sans-serif;color:#a4bcb0;letter-spacing:0}
+.sbt.ahead .nm2,.sbt.ahead>b{color:#f6f4ec}
+[data-skin=hud] .mu .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.18);margin:10px 0 12px;overflow:hidden;display:flex}
+[data-skin=hud] .mu .bar i:first-child{background:#a5dcbc!important;border-radius:2px}[data-skin=hud] .mu .bar i+i{background:none!important}
+.sbf{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;color:var(--ink2)}.sbf b,.sbf .wring b{font:600 15px Barlow,sans-serif!important;color:var(--ink)!important}.sbf em{font-style:normal;font-weight:600;color:var(--blue);white-space:nowrap}.sbf .wring{display:inline}
+.gnsc{background:#183c31;border-radius:14px 14px 0 0;margin:8px 0 0;padding:16px 16px 14px}
+.gnsc span,.gnsc .gnwp span{color:#a4bcb0!important;font-size:14px}.gnsc .me b,.gnsc .opp b{font:700 38px/1.05 "Barlow Condensed",sans-serif;color:#f6f4ec!important}.gnsc .opp b{color:#a4bcb0!important}.gnsc .gnwp b{color:#f6f4ec!important;font-weight:600}
+.gnmeter{border-radius:0 0 14px 14px;height:5px;background:#3c5c51}.gnmeter i{background:#a5dcbc}
+.gnleft .me,.gnleft .opp{box-shadow:none}.gnleft>div{border-radius:10px}
+
+/* week strip */
+.wc:not(.on){box-shadow:none}.wc:not(.on)::after{content:"";width:3px;height:3px;border-radius:50%;background:var(--mute);opacity:.35}
+.wc{height:20px;font-size:11px;font-weight:600;letter-spacing:0;border-radius:4px;background:none}.wc.on{background:none;color:var(--ink);box-shadow:none}.wc.on.ps{background:none;color:var(--mute);opacity:.6}.wc.on.hu{background:none;color:var(--red)}.wc.td{outline:0}
+.wdh .wkst i b{font-weight:500;font-size:13px}.wdh .wkst i small{font-size:14px}.wdh .wkst i.td b,.wdh .wkst i.td small{color:var(--blue)}
+
+/* league */
+.lgr.po .tlg{box-shadow:none}.lgr.pocut{border-bottom:2px solid var(--ink)!important}
+.lgr .rt small.podd{color:var(--mute)}.lgr .rt small.podd.in{color:var(--good);font-weight:500}
+.lgm{grid-template-columns:1fr;gap:6px}.lgm .tlg{flex:none;width:28px;height:28px}.lgm span:not(.tlg){font-size:16px}.lgm .lgst{display:none}.lgm .tlg.ph{font-size:8.5px;letter-spacing:-.01em;text-align:center}
+
+/* news */
+[data-skin=hud] .nw{padding-top:15px;padding-bottom:15px}
+.nw .nhd{font-size:16px;line-height:1.4;color:var(--ink);margin:3px 0 3px}
+.nw .nbd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.45;color:var(--mute)}
+.nw a{text-decoration:none;font-size:14px}.nw .more{border:0;padding:0;background:none;font-size:14px}.nw time{font-size:14px}.nw.old{opacity:1}
+#nTab:has([data-v=news][aria-pressed=false])~#nUpd{display:none}
+
+/* one left edge: rules start and stop with the text */
+[data-skin=hud] .box:not(.mu),[data-skin=hud] .egp{clip-path:inset(0 14px)}
+[data-skin=hud] .lgr.me,[data-skin=hud] .lgm.me,[data-skin=hud] .racer.me{background:none}[data-skin=hud] .lgr.me .who b,[data-skin=hud] .lgm.me span:not(.tlg){color:var(--blue)}
+[data-skin=hud][data-tone] .act{background:none!important}
+[data-skin=hud] .wtop,[data-skin=hud] .wlk,[data-skin=hud] .chips,[data-skin=hud] .hint{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+[data-skin=hud] .row,[data-skin=hud] .lh{grid-template-columns:30px minmax(0,1fr) auto;column-gap:8px}
+[data-skin=hud] .box .hint{margin-left:14px!important;margin-right:14px!important}[data-skin=hud] .racew .hint{margin-left:2px!important}
+.top .logo.has{box-shadow:0 0 0 1px var(--line)!important}
+[data-skin=hud][data-tone] .panel{box-shadow:none!important;border-left:0;border-right:0;border-bottom:0}
+[data-skin=hud] .por,[data-skin=hud] .poh{padding-left:14px;padding-right:14px;grid-template-columns:28px minmax(0,1fr) var(--poc,repeat(4,26px)) 34px}
+[data-skin=hud][data-tone] .gday{background:none!important;margin:0 0 6px;padding:0 14px}
+[data-skin=hud] .lgm.me span:not(.tlg){color:inherit;font-weight:600}
+.who b a,.mcr a,.mcr b a,.agml b a{color:inherit!important;text-decoration:none}
+.sh>div{flex:1 1 auto;min-width:0}.sh>.link{flex:none}
+#shb>:is(.gs,.sdw,.ap,.gsr,.sdq,.crs-t,.crs-h,.lh,.row,.gsh){margin-left:-14px;margin-right:-14px;clip-path:inset(0 14px);width:auto}#shb>button.row{width:calc(100% + 28px)}
+#shb>.hint,#shb>p.hint{margin-left:0!important;margin-right:0!important}#shb>.nwg{margin-left:0;margin-right:0}
+[data-skin=hud] .panel .lgr{padding-left:0;padding-right:0}
+/* odds and ends */
+[data-skin=hud] #fkB{padding-left:14px!important}[data-skin=hud] #fkB>span:first-child{flex:1 1 100%!important;font-weight:600}
+#po .sec{margin-top:26px}.pnh b{flex:1;min-width:0}.pnh span{flex:none}.nwp{white-space:nowrap}
+[data-skin=hud] .wkd div.lt{background:color-mix(in srgb,var(--good) 16%,transparent)}[data-skin=hud] .wkd div.lt b{color:var(--good)}
+.sec:has(>#lr:not([hidden]))>.sh{display:none}
+[data-skin=hud] .rbsc{border-radius:16px;box-shadow:none}[data-skin=hud] #rb.rbfull .rbsc{border-radius:0}[data-skin=hud] #rb:not(.rbfull){box-shadow:none}
 </style>
 <style>[hidden]{display:none!important}</style>
 </body>
