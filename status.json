@@ -1,8 +1,8 @@
 {
  "ok": true,
- "ran": "2026-12-24T14:29:15+00:00",
+ "ran": "2026-12-25T10:54:12+00:00",
  "log": [
-  "NHL: 833 skaters, 84 goalies, 669 recent",
+  "NHL: 833 skaters, 84 goalies, 658 recent",
   "MoneyPuck: 833 skaters, 84 goalies",
   "Schedule: 11 days",
   "Season schedule: 185 game days from 2026-09-29",
@@ -12,20 +12,22 @@
   "ESPN teams: 12 with logos 12; results this season 72; past-season games 0",
   "player list returned 1737",
   "Activity names not in player list: ",
-  "ESPN activity: 88 unknown players, 88 resolved by lookup",
-  "ESPN activity: 164 transaction items, 164 matched to players",
+  "ESPN activity: 87 unknown players, 87 resolved by lookup",
+  "ESPN activity: 161 transaction items, 161 matched to players",
   "ESPN draft: 264 picks, 264 matched",
   "ESPN player pages: 1000 players, 1000 with stats",
   "ESPN projections/ownership: 533 players",
   "Playoffs: 6 teams, rounds of 1 week(s) after week 24; 0 matchup periods dated; 4 divisions, seeding rule H2H_RECORD",
   "ESPN: 12 teams, 279 rostered players",
-  "League moves logged: 223 in the last 30 days",
+  "League moves logged: 218 in the last 30 days",
   "Season ledger: 732 moves",
-  "Injury report: 60 players",
+  "Injury report: 57 players",
+  "Career lines: 450 players refreshed",
+  "NHL EDGE: 527 players refreshed",
   "Biggest scoring gaps vs ESPN: Sam Bennett ours 4.61 espn 4.78; Logan Cooley ours 5.52 espn 5.7; Adrian Kempe ours 5.45 espn 5.63; Brady Tkachuk ours 7.03 espn 7.28; Cutter Gauthier ours 7.18 espn 7.49",
   "Scoring check vs ESPN: median gap 0.00 pts/g, 90th pct 0.01 over 486 players",
   "Ages for 528 players",
-  "Wrote 529 players, 375 picks",
+  "Wrote 529 players, 399 picks",
   "Wrote puckdrop.ics"
  ]
 }
