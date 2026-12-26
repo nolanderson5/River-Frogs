@@ -240,7 +240,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div class="sec" id="hiS" hidden><div class="hi" id="hi"></div></div>
  <div class="sec" id="muS" hidden><div class="box mu" id="mu"></div></div>
  <div class="sec" id="puckS" hidden><div class="puck" id="puck"></div></div>
- <div class="sec" id="sdS" hidden><div class="sh"><div><h2>Streamer desk</h2></div><button class="link" data-go="players" data-wt="fit">All that fit ›</button></div><div class="box" id="sd"></div></div>
+ <div class="sec" id="sdS" hidden><div class="sh"><div><h2 id="sdH">Tonight’s pickups</h2></div><button class="link" data-go="players" data-wt="fit">All that fit ›</button></div><div class="box" id="sd"></div></div>
  <div class="sec" id="gsTS" hidden><div class="sh"><div><h2>Goalie starts</h2></div></div><div class="box" id="gsT"></div></div>
  <div class="sec" id="briefS" hidden><div class="brief" id="brief"><h2><span id="bT">Your edge today</span><span id="bD"></span></h2><ul id="myB" class="myb"></ul><div id="lgB"><button class="bm" id="bMore" hidden>Around the league</button><ul id="bL" class="lgl" hidden></ul></div></div></div>
  <div class="sec" id="tsS" hidden><div class="sh"><div><h2 id="tsH">Top stories</h2></div><button class="link" data-go="news">See all</button></div><div class="ts" id="ts"></div></div>
@@ -1516,6 +1516,7 @@ function renderSD(){
  const used=addsUsed(),left=Math.max(0,ADDS_WK-used);
  if(!tgt){$('sd').innerHTML=`<div class="empty">No NHL games coming up. Nothing to stream.</div>`;return}
  const D0=tgt.d,tms=new Set(tgt.g.flat()),newWeek=D0>sun;
+ $('sdH').textContent=(D0===T?'Tonight':D0===ymd(new Date(Date.now()+864e5))?'Tomorrow':dn(D0))+'’s pickups';
  // play-or-sit: morning research (ai.json gtd) first, then injury report
  const G=gtdFor(D0);
  const qs=P.filter(p=>status(p)==='mine'&&!isIR(p)&&tms.has(p.t)&&(G[p.id]||injTag(p))).map(p=>{const g=G[p.id];const call=g?.play||(hurt(p)&&sdBack(p,D0)===false?'out':'unsure');
@@ -4070,7 +4071,7 @@ function rbPier(){const T=ymd(new Date()),mine=P.filter(p=>status(p)==='mine'),s
  openSheet(`<div class="sht"><span>The pier · today’s lineup</span></div>
  <div class="panel"><h3>Lineup check</h3>${checks.length?`<ul class="myb">${checks.map(c=>`<li>${c}</li>`).join('')}</ul>`:`<p class="mute" style="margin:0">${slotsOk?'Looks set: everyone with a game is in your lineup and nobody without one is starting.':'Your lineup slots haven’t loaded from ESPN yet, so this can’t check the bench.'}</p>`}</div>
  <div class="panel"><h3>Today</h3>${sec('In the water now',sw,o=>row(o,`${esc(o.st.vs)} · ${esc(o.st.det||'live')}`,o.st.pts!=null?fx(o.st.pts):'–','pts'))}${sec('On the pier',wt,o=>row(o,`${esc(o.st.vs)}${o.st.t?' · '+tm_(o.st.t):''}`,f1(o.p.proj*(o.p.pos==='G'?(o.p.sp||.5):1)),'proj'))}${sec('Back on the bank',dn,o=>row(o,`${esc(o.st.vs)} · final ${esc(o.st.sc||'')}`,o.st.pts!=null?fx(o.st.pts):'–','pts'))}${!sw.length&&!wt.length&&!dn.length?'<p class="mute" style="margin:0">None of your players have a game today.</p>':''}</div>
- ${$('sd')?.innerHTML?`<div class="panel"><h3>Streamer desk</h3>${$('sd').innerHTML.replace(/data-id=/g,'data-pid=')}</div>`:''}`)}
+ ${$('sd')?.innerHTML?`<div class="panel"><h3>${esc($('sdH').textContent)}</h3>${$('sd').innerHTML.replace(/data-id=/g,'data-pid=')}</div>`:''}`)}
 // ---------- Frogs history from the game logs (Dec 21): who was a Frog on a given day (draft + season ledger), each Frog's points per day ----------
 function frogMv(){const L=ledgerMoves(),c=ledgerMoves.c;if(frogMv.c===c)return frogMv.v;frogMv.c=c;const k=L.length+'|'+(D.ledger?.length||0);const v={};for(const m of L)(v[m.id]=v[m.id]||[]).push(m);frogMv.k=k;frogMv.v=v;return v}
 function frogOwned(id,d){const mt=TT(myTeam()||'');if(!mt)return false;let own=TT(D.draft?.[id]?.team||'')===mt;
@@ -5777,7 +5778,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798293658';
+const BUILD='1798293996';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -6720,7 +6721,7 @@ body.sron .lgw,body.sron #gear,body:not(.sron) #srC{display:none!important}body.
 .erh{padding:8px 14px;font-size:12.5px;color:var(--mute);border-bottom:1px solid var(--line)}.erh>:last-child{text-align:right}
 .fitr .meta{white-space:normal}
 /* Dec 26 (Nolan): team logo on the player card, bigger */
-#card #cmo.logo{width:64px!important;height:64px!important;min-width:64px!important;flex:none!important;display:grid!important;place-items:center!important;padding:0!important;overflow:hidden}#card #cmo.logo img{width:76px!important;height:auto!important;max-width:none!important;max-height:none!important;display:block}
+#card #cmo.logo{width:64px!important;height:64px!important;min-width:64px!important;flex:none!important;display:grid!important;place-items:center!important;padding:0!important;overflow:hidden}#card #cmo.logo{position:relative}#card #cmo.logo img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px!important;height:auto!important;max-width:none!important;max-height:none!important;display:block}
 </style>
 </body>
 </html>
