@@ -158,7 +158,7 @@ def main():
         item(items, 'Speed', 'med' if size < 1300 else 'high', f'The app file is big ({size} KB)',
              f"index.html is {size} KB" + (f" (was {prev['stats']['size_kb']} KB last week)" if prev.get('stats', {}).get('size_kb') else '') + '. Phones parse all of it on every open.',
              'Remove code for features that were removed (see the unused-functions finding) and any duplicated helpers, then re-test every tab.')
-    dead = dead_functions(src)
+    dead = dead_functions(src + (ROOT / 'riverbank.js').read_text())
     stats['dead'] = len(dead)
     if dead:
         item(items, 'Code', 'low' if len(dead) < 15 else 'med', f'{len(dead)} functions nothing calls any more',

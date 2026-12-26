@@ -110,6 +110,11 @@ def main():
     print('big plays this week:', len(mv))
     out = {'ts': ts, 'cur': cur, 'scores': scores, 'matchups': matchups, 'stars': stars, 'ln': lns, 'sp': js.get('scoringPeriodId'), 'hist': hist[-500:],
            'mv': mv, 'dl': {k: [v[1], v[2]] for k, v in lines.items() if v[1] or v[2]}}
+    # last finished week, for Monday's recap: kept until the week after replaces it
+    if old.get('cur') and old['cur'] != cur:
+        out['last'] = {'cur': old['cur'], 'hist': old.get('hist') or [], 'mv': old.get('mv') or []}
+    elif old.get('last'):
+        out['last'] = old['last']
     json.dump(out, open('live.json', 'w'), separators=(',', ':'))
     print('Wrote live.json', out['ts'], len(scores), 'teams')
 
