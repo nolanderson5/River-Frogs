@@ -604,6 +604,7 @@ dialog::backdrop{background:rgba(5,15,25,.55)}
 .quip{margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--red);background:var(--soft);border-radius:0 8px 8px 0;font-size:13.5px;font-style:italic;color:var(--ink2)}
 .quip b{font-style:normal;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--red);display:block;margin-bottom:2px}
 </style>
+<dialog id="bgs" aria-label="Big scoreboard"><div id="bgsI"></div></dialog>
 <dialog id="sheet" aria-label="Story"><div class="shh"><button id="shx" aria-label="Close">✕</button></div><div id="shb"></div></dialog>
 <dialog id="card" aria-labelledby="cn"><div class="ch hc" id="chd"><span class="hcn" id="chn" aria-hidden="true"></span><span class="hcf" id="chf" aria-hidden="true"></span><div class="r1"><span class="mono" id="cmo"></span><div class="nmw"><h2 id="cn"></h2><p id="cm"></p></div><div class="cbt"><button id="cw" aria-pressed="false" aria-label="Add to watch list">☆</button><button id="cx" aria-label="Close">✕</button></div></div><div class="badges" id="cbd"></div><div class="hcset" id="chs"></div><div class="ss" id="css"></div></div><div class="cb" id="cb"></div></dialog>
 
@@ -1259,6 +1260,47 @@ function ptbHTML(eid){const sn=GN?.snap?.[String(eid)],p=byEid()[eid];if(!sn||!p
   <table class="ptbt"><thead><tr><th>Scoring category</th><th>Pts per</th><th>#</th><th>Score</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]==null?'':n(r[1])}</td><td>${r[2]==null?'':r[2]}</td><td><b>${n(r[3])}</b></td></tr>`).join(''):'<tr><td colspan="4" class="mute">No scoring plays yet.</td></tr>'}</tbody>
   <tfoot><tr><td colspan="3">Total</td><td><b>${n(tot)}</b></td></tr></tfoot></table>${sn.seed?'<p class="mute ptbm">From the backup feed, so the stat counts may be missing.</p>':''}<p class="mute ptbm">Updates every 30 seconds while games are on.</p></div>`}
 document.addEventListener('click',e=>{const t=e.target.closest?.('[data-ptb]');if(!t)return;e.stopPropagation();e.preventDefault();ptBreak(t.dataset.ptb)},true);
+// ---------- Big scoreboard (Dec 26, Nolan): turn the phone sideways on Today, or tap Full screen on the matchup card. Fills the screen, keeps it awake, follows the live poll ----------
+// Held upright, the stage is turned 90 degrees with CSS, so it also works with the iPhone rotation lock on.
+var BGS={on:0,auto:0,t:0,last:'',wl:null,seen:null,hot:null};
+function bgsData(){const {mt,opp}=gnSides();if(!mt||!opp||!D||!WK.has)return null;gnLoad();const T=ymd(new Date()),E=byEid(),sc=curScores(),a=+sc[mt]||0,b=+sc[opp]||0,pa=lineupProj(mt),pb=lineupProj(opp),td=allDays().find(x=>x.d===T),tms=new Set((td?.g||[]).flat());
+ const sn=Object.entries(GN.snap).map(([eid,x])=>({p:E[eid],who:x.who,slot:x.slot,pts:+x.tot||0})).filter(o=>o.p&&o.slot!==7&&o.slot!==8&&tms.has(o.p.t));
+ const fall=(n,who)=>active(P.filter(p=>league.owner[p.id]===n)).filter(p=>tms.has(p.t)&&!hurt(p)&&!gtdOut(p,T)).map(p=>({p,who,pts:0}));
+ const L=(sn.length?sn:[...fall(mt,'me'),...fall(opp,'opp')]).map(o=>{const g=gnGameOf(o.p.t);return {...o,g,st:g?.state||'pre',at:+new Date(g?.t||td?.t0||0)}});
+ const live=L.some(o=>o.st==='in'),done=L.length>0&&L.every(o=>o.st==='post'),next=L.filter(o=>o.st==='pre'&&o.at>Date.now()).sort((x,y)=>x.at-y.at)[0];
+ return {mt,opp,a,b,pa,pb,wp:winP(a,b,pa,pb),L,live,done,next,has:sn.length>0}}
+function bgsWait(ms){const m=Math.max(0,Math.ceil(ms/6e4)),h=Math.floor(m/60);return h?`${h}h ${m%60}m`:`${m}m`}
+function bgsH(){const d=bgsData();if(!d)return '<div class="bgsm">Your matchup isn’t loaded yet</div>';const {mt,opp,a,b,L}=d,tm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ const ng=new Set(L.filter(o=>o.st==='in').map(o=>[o.g.a.ab,o.g.h.ab].join())).size;
+ const stat=d.live?`<span class="bgsl"><i class="lvdot"></i>Live · ${pl(ng,'game')}</span>`:d.done?'Done for tonight':d.next?`Puck drop in <b>${bgsWait(d.next.at-Date.now())}</b>`:L.length?'Waiting for scores':'No games today';
+ const side=(n,who,s,ps,ahead)=>{const me=L.filter(o=>o.who===who),t=me.reduce((x,o)=>x+o.pts,0),l=me.filter(o=>o.st!=='post').length;
+  return `<div class="bgss ${who}${ahead?' ahead':''}"><div class="bgsn">${tlogo(n)}<span>${esc(TT(n))}</span></div><b class="bgsp">${fx(s)}</b><span class="bgsj">${d.has&&(d.live||d.done)?`${t>=0?'+':''}${fx(t)} today`:`Projected ${f1(s+ps)}`}${me.length&&!d.done?` · ${l} left to finish`:''}</span></div>`};
+ // each side's players: in a game now first, then next up, then finished (best first)
+ const O={in:0,pre:1,post:2},list=who=>{const l=L.filter(o=>o.who===who).sort((x,y)=>O[x.st]-O[y.st]||(x.st==='pre'?x.at-y.at||y.p.ppg-x.p.ppg:y.pts-x.pts)).slice(0,4);
+  return `<ul class="bgsu ${who}">${l.map(o=>`<li class="${o.st}"><span>${esc(o.p.n.split(' ').slice(1).join(' ')||o.p.n)}</span><small>${o.st==='in'?esc(o.g.det||'Live'):o.st==='post'?'Final':o.at?tm(o.at):''}</small><b>${o.st==='pre'?'':fx(o.pts)}</b></li>`).join('')||'<li class="none">Nobody playing today</li>'}</ul>`};
+ const ev=(GN.ev||[]).filter(e=>e.pts).slice(0,3),h=BGS.hot;
+ const mid=h?`<div class="bgsg ${h.who}"><b>${esc(h.word)}</b><span>${esc(h.n)}</span><em>${h.pts>0?'+':''}${fx(h.pts)}</em></div>`:ev.length?`<ol class="bgsf">${ev.map(e=>`<li class="${e.who}"><b>${e.pts>0?'+':''}${fx(e.pts)}</b><span>${esc(e.n.split(' ').slice(1).join(' ')||e.n)}<small>${esc(e.txt)}</small></span></li>`).join('')}</ol>`:`<div class="bgsm">${d.done||!L.length?'':'Plays show up here as they happen'}</div>`;
+ return `<div class="bgst"><span>Week ${esc(String(league.cur||''))}</span><span>${stat}</span><button class="bgsx" data-bgsx="1" aria-label="Close the big scoreboard">✕</button></div>
+ <div class="bgsr">${side(mt,'me',a,d.pa,a>=b)}<div class="bgsw"><b>${d.wp}%</b><span>Your win prob</span></div>${side(opp,'opp',b,d.pb,b>a)}</div>
+ <div class="bgsb" role="img" aria-label="Win prob ${d.wp}%"><i style="width:${d.wp}%"></i></div>
+ <div class="bgsd">${list('me')}${mid}${list('opp')}</div>`}
+function bgsDraw(){if(!BGS.on)return;const evs=GN?.ev||[],top=evs[0];
+ // a new goal, assist, win or shutout takes over the middle for 7 seconds
+ if(BGS.seen!==null){const fresh=[];for(const e of evs){if(e.t+e.n===BGS.seen)break;fresh.push(e)}const g=fresh.find(e=>e.pts>0&&/goal(?!s? against)|assist|\bwin\b|shutout/i.test(e.txt));if(g){const w=/goal(?!s? against)/i.test(g.txt)?'Goal':/shutout/i.test(g.txt)?'Shutout':/assist/i.test(g.txt)?'Assist':'Win';BGS.hot={who:g.who,n:g.n,pts:g.pts,word:w};clearTimeout(BGS.ht);BGS.ht=setTimeout(()=>{BGS.hot=null;bgsDraw()},7000)}}
+ BGS.seen=top?top.t+top.n:'';
+ const h=bgsH();if(h!==BGS.last){BGS.last=h;$('bgsI').innerHTML=h}}
+async function bgsAwake(){try{if(BGS.on&&document.visibilityState==='visible'&&!BGS.wl){const w=await navigator.wakeLock?.request('screen');if(!w)return;if(!BGS.on){w.release();return}BGS.wl=w;w.addEventListener('release',()=>{BGS.wl=null})}}catch(e){}}
+function bgsOpen(auto){if(BGS.on||!bgsData())return;BGS.on=1;BGS.auto=auto?1:0;BGS.last='';BGS.seen=null;BGS.hot=null;$('bgs').showModal();bgsDraw();bgsAwake();if(!GNSB||Date.now()-GNSB.ts>6e4)gnScoreboard();clearInterval(BGS.t);BGS.t=setInterval(()=>{if(document.visibilityState==='visible')bgsDraw()},3000)}
+function bgsClose(){if($('bgs').open)$('bgs').close()}
+$('bgs').addEventListener('close',()=>{BGS.on=0;clearInterval(BGS.t);clearTimeout(BGS.ht);try{BGS.wl?.release()}catch(e){}BGS.wl=null});
+document.addEventListener('click',e=>{const o=e.target.closest('[data-bgs]'),x=e.target.closest('[data-bgsx]');if(!o&&!x)return;e.preventDefault();e.stopPropagation();o?bgsOpen():bgsClose()},true);
+document.addEventListener('visibilitychange',()=>{if(BGS.on)bgsAwake()});
+// sideways = the phone itself (not a keyboard squeezing the page), only on Today with nothing else open
+const bgsSide=()=>{const t=screen.orientation?.type;return (t?t.startsWith('landscape'):Math.abs(window.orientation||0)===90)&&innerHeight<520&&matchMedia('(pointer:coarse)').matches};
+let bgsWas=bgsSide();
+function bgsTurn(){const s=bgsSide();if(s===bgsWas)return;bgsWas=s;if(!s){if(BGS.auto)bgsClose();return}
+ if(!BGS.on&&$('v-home').classList.contains('on')&&!document.querySelector('dialog[open]')&&!document.documentElement.classList.contains('rbnoscroll')&&!document.body.classList.contains('sron')&&!$('muS').hidden)bgsOpen(1)}
+addEventListener('resize',()=>setTimeout(bgsTurn,120));
 function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatchup();return}gnLoad();if(!ESPN_OK&&LIVEJ&&!Object.keys(GN.snap).length)gnSeed(LIVEJ);if((!GNSB||Date.now()-GNSB.ts>6e4)&&!re)gnScoreboard();
  const E=byEid(),sc=curScores(),a0=+sc[mt]||0,b0=+sc[opp]||0,T=ymd(new Date()),frogs=frogsOK();
  const a=a0+lineupProj(mt),b=b0+lineupProj(opp),lead=a-b,rem=Math.max(1,a+b-a0-b0),sd=sdRem(rem),wp=Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-1.7*lead/sd)))));
@@ -1785,16 +1827,40 @@ function lrRow(p,slot,W){const st=lrStat(p),dr=D.draft?.[p.id],kept=dr?.k&&TT(dr
  return `<button class="erw${slot===7||slot===8?' ebn':''}" data-lr="${esc(p.id)}"><span class="esl">${slot!=null?LR_SLOT[slot]:pos}</span>
  <span class="epl">${nm}<span class="etm">${esc(p.t)} · ${pos} · ${game}</span></span>
  <span class="enum">${proj!=null?f1(proj):'--'}</span><span class="enum b">${tod!=null?f1(tod):'--'}</span></button>`}
-function renderLR(){const on=lrOn(),wk=lrWk();$('rvT').hidden=true;$('lr').hidden=!on;$('hMine').hidden=on;if(!on)return;sbFresh();
+// ---------- Your lineup on the ice (Dec 26, Nolan): Team -> Roster -> On the ice. Who plays on the next game day, in the spots you can fill; empty circles = open spots (same count as sdOpen) ----------
+function lrIce(){const T=ymd(new Date()),day=allDays().find(x=>x.d>=T&&x.g?.length);if(!day)return {head:'<div class="ehd"><div><b>On the ice</b><span>No games on the schedule</span></div></div>',body:''};
+ const d=day.d,now=d===T,tms=new Set(day.g.flat()),act=myActive(),plays=act.filter(p=>tms.has(p.t)),out=plays.filter(p=>!sdBack(p,d)||gtdOut(p,d)),inn=plays.filter(p=>!out.includes(p)).sort((a,b)=>b.ppg-a.ppg);
+ const by=x=>inn.filter(p=>p.pos===x),F=by('F'),Df=by('D'),G=by('G').sort((a,b)=>b.ppg*(b.sp||.5)-a.ppg*(a.sp||.5)),U=[...F.slice(9),...Df.slice(5)].sort((a,b)=>b.ppg-a.ppg),fill=(l,n)=>Array.from({length:n},(_,i)=>l[i]||null);
+ // three forward lines, best players first, with left wings on the left and right wings on the right where that fits
+ const line=l=>{const s=[null,null,null],pref={L:0,C:1,R:2},rest=[];for(const p of l){const k=pref[p.sl];if(k!=null&&!s[k])s[k]=p;else rest.push(p)}for(const p of rest)s[s[1]===null?1:s[0]===null?0:2]=p;return s};
+ const f=F.slice(0,9),df=fill(Df,5),rows=[line(f.slice(0,3)),line(f.slice(3,6)),line(f.slice(6,9)),df.slice(0,3),[df[3],df[4],U[0]||null]],kind=['F','F','F','D','X'],extra=[...U.slice(1),...G.slice(2)],off=act.filter(p=>!tms.has(p.t));
+ CNAV=[...rows.flat(),...fill(G,2),...extra,...out,...off].filter(Boolean).map(p=>p.id);
+ const nm=p=>esc(p.n.split(' ').slice(1).join(' ')||p.n);
+ const tok=(p,lab)=>{if(!p)return `<button class="ick open" data-go="players"${frogsOK()?' data-wt="fit"':''} aria-label="Open ${lab} spot, see who's available"><i></i><b>Open</b><small>${lab}</small></button>`;
+  const g=day.g.find(x=>x.includes(p.t)),st=now?lrStat(p):{k:'on'},home=g[1]===p.t,op=(home?'':'@')+(home?g[0]:g[1]),tot=now&&GN?.d===T?GN.snap?.[String(p.eid)]?.tot:null,c=(TC[p.t]||['#444'])[0],at=day.tm?.[g[0]+'@'+g[1]];
+  const sub=st.k==='live'||st.k==='fin'?`${tot!=null?fx(tot)+' pts':st.k==='live'?'Live':'Final'}`:`${esc(op)}${at?' '+new Date(at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,''):''}`;
+  const bench=now&&st.k==='on'&&lrSlot(p)===7;
+  return `<button class="ick${st.k==='live'?' onl':''}" data-lr="${esc(p.id)}"><i style="background:${c};color:${icInk(c)}">${p.no??esc(p.t)}</i><b>${nm(p)}</b><small>${st.k==='live'?'<span class="lvdot"></span>':''}${bench?'<em>On ESPN bench</em>':sub}</small></button>`};
+ const n=inn.length-extra.length,so={F:9-Math.min(9,F.length),D:5-Math.min(5,Df.length),U:U.length?0:1,G:2-Math.min(2,G.length)},op=[so.F&&so.F+' F',so.D&&so.D+' D',so.U&&'1 UTIL',so.G&&so.G+' G'].filter(Boolean).join(' · ');
+ const strip=(h,l,t)=>l.length?`<div class="icb"><h4>${h}</h4>${l.map(p=>`<button data-lr="${esc(p.id)}">${esc(p.n)}<small>${t(p)}</small></button>`).join('')}</div>`:'';
+ const lab=now?'Today':pdate(d).toLocaleDateString(undefined,{weekday:'long'});
+ return {head:`<div class="ehd"><div><b>${lab}</b><span>${n} of 17 spots filled${op?` · ${op} open`:''}</span></div></div>`,
+ body:`<div class="icr"><svg viewBox="0 0 350 540" preserveAspectRatio="none" aria-hidden="true"><path class="bl" d="M0 271H350"/><path class="rl" d="M0 4H350M14 506H336"/><path class="cr" d="M125 506V478A50 40 0 0 1 225 478V506Z"/></svg>
+ ${rows.map((r,i)=>`<div class="icl">${r.map((p,j)=>tok(p,kind[i]==='X'?(j===2?'UTIL':'D'):kind[i])).join('')}</div>`).join('')}<div class="icl g">${fill(G,2).map(p=>tok(p,'G')).join('')}</div></div>
+ ${strip('Playing, but no room',extra,p=>esc(p.t))}${strip('Out',out,p=>injTag(p)?esc(injTag(p)):'Expected out')}${strip(now?'No game today':'No game '+lab,off,p=>hurt(p)?esc(injTag(p)):esc(p.t))}
+ <p class="lfoot">This is the best lineup you can fill ${now?'today':'on '+lab}. Set the real one in ESPN. Tap a player for his card, or an open spot to see who’s available.</p>`}}
+const icInk=c=>{const n=parseInt(c.slice(1),16),l=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255);return l>150?'#111':'#fff'};
+function renderLR(){const on=lrOn(),wk=lrWk(),ice=ui.lrm==='ice';$('rvT').hidden=true;$('lr').hidden=!on;$('hMine').hidden=on;if(!on)return;sbFresh();
  const mine=P.filter(p=>status(p)==='mine'),T=ymd(new Date()),haveSlots=mine.some(p=>{const s=lrSlot(p);return s!=null&&s!==8});
  const withSlot=mine.map(p=>({p,s:lrSlot(p)}));let groups;
  if(haveSlots){const by=k=>withSlot.filter(x=>k(x.s)).sort((a,b)=>(LR_ORD[a.s]??9)-(LR_ORD[b.s]??9)||b.p.ppg-a.p.ppg);groups=[['Starters',by(s=>s!=null&&s<7)],['Bench',by(s=>s===7||s==null)],['Injured reserve',by(s=>s===8)]]}
  else{const ir=withSlot.filter(x=>x.s===8),rest=withSlot.filter(x=>x.s!==8),po=k=>rest.filter(x=>x.p.pos===k).sort((a,b)=>b.p.ppg-a.p.ppg);groups=[['Forwards',po('F')],['Defense',po('D')],['Goalies',po('G')],['Injured reserve',ir]]}
  groups=groups.filter(g=>g[1].length);CNAV=groups.flatMap(g=>g[1]).map(x=>x.p.id);
  const sum=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0),dstr=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
- const seg=`<div class="eseg" role="group" aria-label="View"><button data-lrm="today" aria-pressed="${!wk}">Today</button><button data-lrm="week" aria-pressed="${wk}">This week</button></div>`;
+ const seg=`<div class="eseg" role="group" aria-label="View"><button data-lrm="today" aria-pressed="${!wk&&!ice}">Today</button><button data-lrm="ice" aria-pressed="${ice}">On the ice</button><button data-lrm="week" aria-pressed="${wk}">This week</button></div>`;
  let head,body;
- if(wk){const W=lrWeek(),act=mine.filter(p=>!isIR(p)),dl='MTWTFSS';
+ if(ice){const I=lrIce();head=I.head+seg;body=I.body}
+ else if(wk){const W=lrWeek(),act=mine.filter(p=>!isIR(p)),dl='MTWTFSS';
   // how many of your active, healthy guys play each day — the streaming gaps jump out
   const per=W.map(w=>{const ts=new Set(w.g.flat());return act.filter(p=>ts.has(p.t)&&!(hurt(p)&&!(injOf(p)?.ret&&w.d>=injOf(p).ret))).length});
   const left=act.reduce((s,p)=>s+W.filter(w=>!w.past&&w.g.some(g=>g.includes(p.t))&&!(w.today&&lrStat(p).k==='fin')).length,0);
@@ -1957,7 +2023,7 @@ function renderMatchup(){
  const lead=a-b,rem=Math.max(1,a+b-a0-b0),sd=sdRem(rem),wp=Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-1.7*lead/sd)))));
  const lv=liveNow(),upd=lv?new Date(LIVE.ts):D.league_ts?new Date(D.league_ts):null,T=ymd(new Date()),td=(D.season?.days||[]).find(x=>x.d===T),inGame=td?.t0&&Date.now()>new Date(td.t0)&&todayLeft()>0;
  const tag=inGame&&lv?'<span class="lvtag"><i class="live"></i>Live</span>':'<span class="lvtag off">Score</span>';
- $('mu').innerHTML=`<div class="sbh"><span>Week ${league.cur||''}</span>${inGame&&lv?tag:`<span>${upd?`Updated ${upd.toDateString()===new Date().toDateString()?'':upd.toLocaleDateString(undefined,{weekday:'short'})+' '}${upd.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`:''}</span>`}</div>
+ $('mu').innerHTML=`<div class="sbh"><span>Week ${league.cur||''}</span><span class="sbr">${inGame&&lv?tag:`<span>${upd?`Updated ${upd.toDateString()===new Date().toDateString()?'':upd.toLocaleDateString(undefined,{weekday:'short'})+' '}${upd.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`:''}</span>`}<button class="bgso" data-bgs="1" aria-label="Full-screen scoreboard"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2H14v4.5M14 2 9.5 6.5M6.5 14H2V9.5M2 14l4.5-4.5"/></svg></button></span></div>
  ${emTop(mt,opp,a0,b0,a,b,wp,1)}
 `;
  MU_DET=`<div class="mu mudet">${(()=>{const wm=weekMap(),ch=wpChart(mt,opp,wm),md=mood(wp),gl=gamesLeft(mt),go=gamesLeft(opp),st=liveNow()&&LIVE.stars||{};
@@ -3495,7 +3561,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798300498';
+const BUILD='1798305980';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -4491,6 +4557,45 @@ body.sron .lgw,body.sron #gear,body:not(.sron) #srC{display:none!important}body.
 .tri{padding:14px;border-bottom:1px solid var(--line)}.tri .h{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}.tri .h em{margin-left:auto;font-style:normal;font-weight:600}.tri .h .tlg,.tri .h span.tlg.ph{width:24px!important;height:24px!important;margin:0!important;flex:none}.tri .d{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 6px}.tri .d small{display:block;font-size:12.5px;color:var(--mute);margin-bottom:1px}.tri .d a{font-weight:600;font-size:16px;color:var(--ink);cursor:pointer}.tri p{margin:0 0 10px;font-size:14.5px;line-height:1.4;color:var(--ink2)}.tri .b{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--mute)}.tri .b button{flex:none;border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;min-height:40px;padding:0 14px;font-weight:600;font-size:14px}.trm{display:block;margin:10px 14px;min-height:36px}
 #trC{margin-top:26px;scroll-margin-top:76px}#tSeg{margin-bottom:14px}#tSeg[hidden]{display:none}
 .rcw{padding:2px 14px 0}.rcs b{display:block;font:600 18px "Space Grotesk",Barlow,sans-serif}.rcs span{color:var(--mute);font-size:14px}.rcc{margin:14px 0 4px}.rch{font-size:15px;margin:14px 0 2px}.rcp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:10px 0;font:inherit;cursor:pointer}.rcp:last-of-type{border:0}.rcp i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 12px Barlow,sans-serif;background:var(--blue);color:var(--bg)}.rcp i.opp{background:var(--ink2)}.rcp span{flex:1;min-width:0}.rcp b{display:block;font-weight:600}.rcp small{font-size:13px;color:var(--mute)}.rcp em{font:600 16px "JetBrains Mono",ui-monospace,monospace;font-style:normal}.rcn{margin:10px 0 0;color:var(--mute);font-size:14px}
+</style>
+<style>
+/* Big scoreboard + lineup on the ice (Dec 26) */
+.bgso{border:0;background:none;color:var(--ink2);font:600 13.5px Barlow,sans-serif;padding:12px 0 12px 12px;margin:-12px 0;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.bgso svg{width:15px;height:15px}
+.sbh .sbr{display:flex;align-items:center;gap:8px}
+#bgs{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#0b1f23;color:#f6f1e6;animation:none;transform:none}
+#bgs::backdrop{background:#0b1f23}
+#bgsI{--or:#ff9a52;--mu:#a3b5b3;position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;container-type:size;font-family:Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums;background:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/32px 100%,#10282c;padding:max(14px,env(safe-area-inset-top)) max(26px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left));display:flex;flex-direction:column;--lgo:clamp(26px,9cqh,60px)}
+@media (orientation:portrait) and (max-width:600px){#bgsI{width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);padding:14px max(26px,env(safe-area-inset-bottom)) 14px max(26px,env(safe-area-inset-top))}}
+#bgs b{font-weight:600}
+.bgst{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:clamp(14px,4.4cqh,24px);color:var(--mu)}.bgst b{color:#f6f1e6}.bgsl{display:inline-flex;align-items:center;gap:8px;color:#f6f1e6}
+#bgs .lvdot{background:#ff5c6c}
+.bgsx{justify-self:end;width:44px;height:44px;margin:-8px -10px -8px 0;border:0;background:none;color:var(--mu);font-size:18px;cursor:pointer}
+.bgsr{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:2cqw}
+.bgss{min-width:0;display:flex;flex-direction:column}.bgss.opp{align-items:flex-end;text-align:right}
+.bgsn{display:flex;align-items:center;gap:10px;font:600 clamp(15px,5cqh,30px)/1.15 "Space Grotesk",Barlow,sans-serif;max-width:100%}.bgsn span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bgss.opp .bgsn{flex-direction:row-reverse}
+#bgs .bgsn .tlg{flex:none;width:var(--lgo);height:var(--lgo);margin:0;font-size:calc(var(--lgo)*.3);border-radius:50%;object-fit:cover}
+#bgs .bgsp{font:700 min(28cqh,11.2cqw)/1.05 "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.05em;color:#f6f1e6}#bgs .ahead .bgsp{color:var(--or)}
+.bgsj{font-size:clamp(13px,4.2cqh,24px);color:var(--mu)}
+.bgsw{text-align:center;padding:0 1cqw}#bgs .bgsw b{display:block;font:700 clamp(24px,10cqh,60px)/1.1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.04em}.bgsw span{font-size:clamp(13px,3.8cqh,22px);color:var(--mu)}
+.bgsb{flex:none;height:clamp(8px,2.6cqh,16px);background:rgba(255,255,255,.2);margin:1.5cqh 0 3cqh;-webkit-mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 11px);mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 11px)}.bgsb i{display:block;height:100%;background:var(--or);transition:width .6s}
+.bgsd{flex:none;height:32cqh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr);gap:3.4cqw;font-size:clamp(13px,4.2cqh,24px);line-height:1.25}
+.bgsd ul,.bgsd ol{list-style:none;margin:0;padding:0;min-width:0}
+.bgsu li{display:flex;align-items:baseline;gap:8px;height:8cqh;color:#cfd8d6}.bgsu li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.bgsu li small{font-size:.86em;color:var(--mu);white-space:nowrap}.bgsu li b{margin-left:auto}
+.bgsu li.in span,.bgsu li.in b{color:#fff}.bgsu.me li.in b{color:var(--or)}.bgsu li.none{color:var(--mu)}
+.bgsf li{display:flex;gap:10px;align-items:baseline;height:10.6cqh;overflow:hidden}.bgsf li b{flex:none;min-width:2.9em;text-align:right}.bgsf li.me b{color:var(--or)}.bgsf li span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bgsf li small{color:var(--mu);margin-left:7px;font-size:.88em}
+.bgsm{color:var(--mu);text-align:center;font-size:clamp(13px,4cqh,22px);align-self:center}
+.bgsg{align-self:stretch;display:grid;place-content:center;text-align:center;background:rgba(255,255,255,.1);border-radius:10px;animation:bgsin .35s ease-out}.bgsg.me{background:var(--or);color:#10282c}#bgs .bgsg b{font:700 clamp(20px,8cqh,48px)/1.1 "Space Grotesk",Barlow,sans-serif}.bgsg em{font:700 1.15em "JetBrains Mono",ui-monospace,monospace;font-style:normal}
+@keyframes bgsin{from{transform:scale(.94);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bgsg{animation:none}.bgsb i{transition:none}}
+.icr{--rk:#eef4f5;--rb:#9db8cf;--rr:#d9a3a3;position:relative;background:var(--rk);border:1px solid var(--line);border-radius:34px;overflow:hidden;padding:16px 6px 14px;margin:0 0 18px}
+[data-tone=night] .icr{--rk:#12292e;--rb:#34566a;--rr:#6d3b40}
+.icr svg{position:absolute;inset:0;width:100%;height:100%}.icr svg *{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}.icr .bl{stroke:var(--rb);stroke-width:5}.icr .rl{stroke:var(--rr)}.icr .cr{stroke:var(--rr);fill:color-mix(in srgb,var(--rb) 32%,transparent)}
+.icl{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.icl.g{grid-template-columns:repeat(2,minmax(0,110px));justify-content:center}
+.ick{border:0;background:none;color:var(--ink);font:inherit;padding:5px 2px 8px;min-width:0;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.ick i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 17px Barlow,sans-serif;font-style:normal;box-shadow:0 0 0 2px var(--rk),0 0 0 3px color-mix(in srgb,var(--ink) 22%,transparent)}
+.ick.onl i{box-shadow:0 0 0 2px var(--rk),0 0 0 4.5px var(--blue)}.ick.open i{background:none;box-shadow:none;border:2px dashed var(--mute);box-sizing:border-box}
+.ick b{max-width:100%;font-size:14px;line-height:1.2;font-weight:600;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ick small{font-size:12.5px;line-height:1.25;color:var(--ink2);white-space:nowrap;display:flex;align-items:center;gap:5px}.ick small em{font-style:normal;color:var(--warn)}.ick.open b{color:var(--blue)}
+.icb{margin:0 0 18px}.icb h4{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 2px}.icb button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:42px;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink2);font:inherit;font-size:15px;padding:0;text-align:left;cursor:pointer}.icb small{color:var(--mute);font-size:14px}
 </style>
 </body>
 </html>
