@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ran": "2026-12-26T15:33:12+00:00",
+ "ran": "2026-12-26T15:45:14+00:00",
  "log": [
   "NHL: 833 skaters, 84 goalies, 654 recent",
   "MoneyPuck: 833 skaters, 84 goalies",
@@ -21,8 +21,8 @@
   "ESPN: 12 teams, 279 rostered players",
   "League moves logged: 211 in the last 30 days",
   "Season ledger: 732 moves",
-  "Injury report: 61 players",
-  "Search index: 406 more NHL players",
+  "Injury report: 62 players",
+  "Search index: 407 more NHL players",
   "Biggest scoring gaps vs ESPN: Sam Bennett ours 4.61 espn 4.78; Logan Cooley ours 5.52 espn 5.7; Adrian Kempe ours 5.45 espn 5.63; Brady Tkachuk ours 7.03 espn 7.28; Cutter Gauthier ours 7.18 espn 7.49",
   "Scoring check vs ESPN: median gap 0.00 pts/g, 90th pct 0.01 over 486 players",
   "Ages for 528 players",
