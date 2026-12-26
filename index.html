@@ -3567,7 +3567,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798306307';
+const BUILD='1798315267';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -3577,10 +3577,21 @@ const BOOTC='otp-data',BOOTK=['data','ai','lines'];let BOOTED=0,BOOTSIG='';
 const bootSig=v=>JSON.stringify([v[0]?.updated||v[0]?.asof,v[0]?.league_ts,v[1]?.ts,v[2]?.ts]);
 async function bootCacheGet(){try{if(!('caches' in window))return null;const c=await caches.open(BOOTC),r=await Promise.all(BOOTK.map(k=>c.match('/boot/'+k)));if(!r[0])return null;return await Promise.all(r.map(x=>x?x.json().catch(()=>null):null))}catch(e){return null}}
 async function bootCachePut(v){try{if(!('caches' in window))return;const c=await caches.open(BOOTC);await Promise.all(BOOTK.map((k,i)=>v[i]?c.put('/boot/'+k,new Response(JSON.stringify(v[i]),{headers:{'Content-Type':'application/json'}})):null))}catch(e){}}
-const bootNet=Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('ai.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('lines.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]);
+// One dropped request used to leave "Could not load player data" until the app was reopened (Dec 26, Nolan on LTE). Now each file is tried again,
+// and if data.json still fails the app keeps trying: every 12 s, when the signal comes back, when the app is reopened, or on Try again.
+const bootGet=async(u,tries)=>{for(let i=1;;i++){const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+ try{const r=await fetch(u+'?'+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){if(i>=tries)throw e}finally{clearTimeout(t)}
+ await new Promise(r=>setTimeout(r,i*1200))}};
 let bootNetDone=0;
 bootCacheGet().then(v=>{if(v&&v[0]&&!bootNetDone&&!BOOTED){try{BOOTSIG=bootSig(v);bootData(v,1);lst('boot',1)}catch(e){console.error('cache boot',e);BOOTED=0}}});
-bootNet.then(v=>{bootNetDone=1;bootCachePut(v);const sg=bootSig(v);if(BOOTED&&sg===BOOTSIG)return;const re=BOOTED;BOOTSIG=sg;try{RB.calmT=Date.now()+8000}catch(e){}bootData(v,0);if(re){try{if(PULSE)applyPulse(PULSE)}catch(e){}try{pollRosters(true)}catch(e){}refresh()}}).catch(()=>{if(BOOTED)return;$('asof').textContent='Couldn’t load stats — reopen to retry';$('hAdds').innerHTML='<div class="empty">Could not load player data.</div>'});
+const bootFresh=v=>{bootNetDone=1;bootCachePut(v);const sg=bootSig(v);if(BOOTED&&sg===BOOTSIG)return;const re=BOOTED;BOOTSIG=sg;try{RB.calmT=Date.now()+8000}catch(e){}bootData(v,0);if(re){try{if(PULSE)applyPulse(PULSE)}catch(e){}try{pollRosters(true)}catch(e){}refresh()}};
+let bootBusy=0,bootT=0;
+function bootLoad(){if(bootBusy||bootNetDone)return;bootBusy=1;clearTimeout(bootT);
+ Promise.all([bootGet('data.json',3),bootGet('ai.json',2).catch(()=>null),bootGet('lines.json',2).catch(()=>null)]).then(bootFresh).catch(e=>{if(bootNetDone){console.error(e);return}
+  bootT=setTimeout(bootLoad,12000);if(BOOTED)return;$('asof').textContent='Couldn’t load stats, trying again';
+  $('hAdds').innerHTML='<div class="empty">Couldn’t reach the player data. Trying again on its own.<br><button id="bootRe" class="link" style="margin-top:10px;min-height:44px">Try again now</button></div>';
+  $('bootRe').onclick=()=>{$('bootRe').textContent='Loading…';bootLoad()}}).finally(()=>{bootBusy=0})}
+bootLoad();window.addEventListener('online',bootLoad);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')bootLoad()});
 function bootData([d,ai,lb],fromCache){BOOTED=1;
  // AI-written keys (news, lines, goalies, rumors, briefing, experts, write-ups) live in ai.json so they never collide with the stats bot
  AI_TS=ai?.ts||'';if(ai)for(const k of ['lines','linechg','news','goalies','rumors','briefing','experts','pnotes','injx','gtd'])if(ai[k]!=null)d[k]=ai[k];
