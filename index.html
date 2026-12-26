@@ -2702,8 +2702,9 @@ function rbHelmH(p,j1,j2){const g=gearOf(p),wh=g.w&&j1.toLowerCase()!=='#ffffff'
   ()=>`<path d="M-7.4 -5.4 Q-7.8 -11 -4.8 -12 L-3.2 -7 H-5.4Z M7.4 -5.4 Q7.8 -11 4.8 -12 L3.2 -7 H5.4Z" fill="${a}" stroke="${dk}" stroke-width=".4"/><path d="M-3.6 -12.4 Q0 -14 3.6 -12.4 L2.6 -7 H-2.6Z" fill="${b}" stroke="${dk}" stroke-width=".4"/><path d="M-7.6 -7.4 Q0 -9.4 7.6 -7.4" stroke="${a}" stroke-width="1.3" fill="none"/>`,
   ()=>sh+`<path d="M0 -13 Q7.9 -12.8 7.6 -4.6 L5.8 -4.6 Q5.2 -6.6 3.9 -6.8 H0Z" fill="${b}"/><path d="M0 -13.3 V-6.9" stroke="${dk}" stroke-width=".5"/>`+ear,
   ()=>sh+`<path d="M-6.6 -10 Q0 -12.4 6.6 -10" stroke="${b}" stroke-width="1.4" fill="none"/>`+ear+`<path d="M-5.8 -6.6 H5.8 M-6 -4.6 H6 M-5.4 -2.6 H5.4 M-4 -7 Q-4.4 -3 -3.2 -1.4 M-1.4 -7 V-1 M1.4 -7 V-1 M4 -7 Q4.4 -3 3.2 -1.4 M-6 -5 Q-5.6 -1.4 0 -1 Q5.6 -1.4 6 -5" stroke="#d9dcd6" stroke-width=".5" fill="none"/>`,
-  ()=>sh+`<path d="M-5 -11.8 Q0 -13 5 -11.8 L4.2 -9.8 Q0 -10.8 -4.2 -9.8Z" fill="${b}"/>`+ear+'<path d="M-6 -7 H6 Q6.4 -2.6 3.6 -1.2 Q0 -.4 -3.6 -1.2 Q-6.4 -2.6 -6 -7Z" fill="#cfe6ee" opacity=".42" stroke="#7f98a6" stroke-width=".4"/><path d="M-4.6 -6.2 L-3 -2" stroke="#fff" stroke-width=".7" opacity=".6" stroke-linecap="round"/>'];
- const vis=g.h<4&&g.v<3?`<path d="M-5.8 -6.9 H5.8 L5.2 -4.5 H-5.2Z" fill="${['#d6ecff','#3b4148','#d9a93c'][g.v]}" opacity="${[.42,.55,.6][g.v]}" stroke="#6d7f8b" stroke-width=".35"/>`:'';
+  ()=>sh+`<path d="M-5 -11.8 Q0 -13 5 -11.8 L4.2 -9.8 Q0 -10.8 -4.2 -9.8Z" fill="${b}"/>`+ear+'<path d="M-6 -7 H6 Q6.4 -2.6 3.6 -1.2 Q0 -.4 -3.6 -1.2 Q-6.4 -2.6 -6 -7Z" fill="#cfe6ee" fill-opacity=".08" stroke="#7f98a6" stroke-opacity=".75" stroke-width=".4"/><path d="M-4.6 -6.2 L-3 -2" stroke="#fff" stroke-width=".45" opacity=".5" stroke-linecap="round"/>'];
+ // visors stay see-through: a milky fill made the faces look white at phone size (Nolan, Dec 26)
+ const vis=g.h<4&&g.v<3?`<path d="M-5.8 -6.9 H5.8 L5.2 -4.5 H-5.2Z" fill="${['#d6ecff','#3b4148','#d9a93c'][g.v]}" fill-opacity="${[.08,.4,.4][g.v]}" stroke="#6d7f8b" stroke-width=".35"/>`:'';
  const ink=g.h===3?"none":g.h===2?rbInk(b):rbInk(a);return T[g.h]()+vis+`<g data-hn="${ink}"></g>`}
 // off the ice: what he wears on his head
 function rbHatH(p,j1,j2){const g=gearOf(p),dk=rbShade(j1,-.35);return [`<circle cx="0" cy="-14.4" r="1.7" fill="${j2}"/><path d="M-6 -8.2 Q-6.2 -13.8 0 -14 Q6.2 -13.8 6 -8.2Z" fill="${j1}" stroke="${dk}" stroke-width=".4"/><path d="M-3 -13 V-9 M0 -13.6 V-9 M3 -13 V-9" stroke="${dk}" stroke-width=".35" opacity=".6"/><rect x="-6.8" y="-9.4" width="13.6" height="2.2" rx="1" fill="${j2}" stroke="${rbShade(j2,-.35)}" stroke-width=".3"/>`,
@@ -3850,9 +3851,9 @@ function rbCritMask(G,m){const [cx,cy,r,side]=RBM_HEAD[m]||RBM_HEAD.owl,f=n=>(+n
 function rbCritHelm(p,m){const [cx,cy,r,side]=RBM_HEAD[m]||RBM_HEAD.owl,f=n=>(+n).toFixed(2),P=(a,R)=>[cx+Math.cos(a*Math.PI/180)*R,cy+Math.sin(a*Math.PI/180)*R],tc=TC[p?.t]||['#2b3a47','#8a98a5'],wh=gearNum(p?.id)%5<2,c1=wh?'#eeeadd':tc[0],c2=wh?tc[0]:tc[1],dk=rbShade(c1,-.35),sw=f(r*.06);
  if(!side){const R=r*1.1,[ax,ay]=P(192,R),[bx,by]=P(-12,R),lo=cy+r*.2,ii=r*.8;
   const shell=`M${f(ax)} ${f(ay)} A${f(R)} ${f(R)} 0 0 1 ${f(bx)} ${f(by)} L${f(cx+r*1.06)} ${f(lo)} L${f(cx+ii)} ${f(lo)} L${f(cx+ii)} ${f(cy-r*.2)} Q${f(cx)} ${f(cy-r*(rbPainted()?.52:.8))} ${f(cx-ii)} ${f(cy-r*.2)} L${f(cx-ii)} ${f(lo)} L${f(cx-r*1.06)} ${f(lo)}Z`;
-  return `<g pointer-events="none"><path d="${shell}" fill="${c1}" stroke="${dk}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M${f(P(198,R*.86)[0])} ${f(P(198,R*.86)[1])} A${f(R*.86)} ${f(R*.86)} 0 0 1 ${f(P(-18,R*.86)[0])} ${f(P(-18,R*.86)[1])}" stroke="${c2}" stroke-width="${f(r*.13)}" fill="none"/><path d="M${f(cx-ii)} ${f(cy-r*.24)} Q${f(cx)} ${f(cy-r*.56)} ${f(cx+ii)} ${f(cy-r*.24)} L${f(cx+ii*.92)} ${f(cy+r*.02)} Q${f(cx)} ${f(cy-r*.24)} ${f(cx-ii*.92)} ${f(cy+r*.02)}Z" fill="#d6ecff" opacity=".45" stroke="#8fa6b8" stroke-width="${f(r*.04)}"/></g>`}
+  return `<g pointer-events="none"><path d="${shell}" fill="${c1}" stroke="${dk}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M${f(P(198,R*.86)[0])} ${f(P(198,R*.86)[1])} A${f(R*.86)} ${f(R*.86)} 0 0 1 ${f(P(-18,R*.86)[0])} ${f(P(-18,R*.86)[1])}" stroke="${c2}" stroke-width="${f(r*.13)}" fill="none"/><path d="M${f(cx-ii)} ${f(cy-r*.24)} Q${f(cx)} ${f(cy-r*.56)} ${f(cx+ii)} ${f(cy-r*.24)} L${f(cx+ii*.92)} ${f(cy+r*.02)} Q${f(cx)} ${f(cy-r*.24)} ${f(cx-ii*.92)} ${f(cy+r*.02)}Z" fill="#d6ecff" fill-opacity=".1" stroke="#8fa6b8" stroke-width="${f(r*.04)}"/></g>`}
  const R=r*1.14,[ax,ay]=P(-168,R),[bx,by]=P(52,R),[ex,ey]=P(52,r*.62);
- return `<g pointer-events="none"><path d="M${f(ax)} ${f(ay)} A${f(R)} ${f(R)} 0 0 1 ${f(bx)} ${f(by)} L${f(ex)} ${f(ey)} Q${f(cx)} ${f(cy-r*.42)} ${f(cx-r*.82)} ${f(cy-r*.1)}Z" fill="${c1}" stroke="${dk}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M${f(P(-150,R*.84)[0])} ${f(P(-150,R*.84)[1])} A${f(R*.84)} ${f(R*.84)} 0 0 1 ${f(P(40,R*.84)[0])} ${f(P(40,R*.84)[1])}" stroke="${c2}" stroke-width="${f(r*.14)}" fill="none"/><path d="M${f(ax)} ${f(ay)} L${f(ax-r*.55)} ${f(ay+r*.18)} L${f(cx-r*.82)} ${f(cy-r*.02)}" fill="#d6ecff" opacity=".5" stroke="#8fa6b8" stroke-width="${f(r*.04)}"/></g>`}
+ return `<g pointer-events="none"><path d="M${f(ax)} ${f(ay)} A${f(R)} ${f(R)} 0 0 1 ${f(bx)} ${f(by)} L${f(ex)} ${f(ey)} Q${f(cx)} ${f(cy-r*.42)} ${f(cx-r*.82)} ${f(cy-r*.1)}Z" fill="${c1}" stroke="${dk}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M${f(P(-150,R*.84)[0])} ${f(P(-150,R*.84)[1])} A${f(R*.84)} ${f(R*.84)} 0 0 1 ${f(P(40,R*.84)[0])} ${f(P(40,R*.84)[1])}" stroke="${c2}" stroke-width="${f(r*.14)}" fill="none"/><path d="M${f(ax)} ${f(ay)} L${f(ax-r*.55)} ${f(ay+r*.18)} L${f(cx-r*.82)} ${f(cy-r*.02)}" fill="#d6ecff" fill-opacity=".12" stroke="#8fa6b8" stroke-width="${f(r*.04)}"/></g>`}
 function rbOppGk(x,m){const tc=TC[x.p.t]||['#2b3a47','#8a98a5'],G=gkGear(x.p,tc[0],tc[1]);
  return {pads:`<g transform="translate(0,1.2) scale(.82)">${G.pads}</g>`,mask:`${rbCritMask(G,m)}${rbStick('lean',1,1,'#2f3436',RB_STICKS[gearNum(x.p.id)%8])}`}}
 function rbToadSVG(...a){return rbMute(rbToadSVG0(...a),.8)}
@@ -5776,7 +5777,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798293306';
+const BUILD='1798293658';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -6718,6 +6719,8 @@ body.sron .lgw,body.sron #gear,body:not(.sron) #srC{display:none!important}body.
 .erow .ergm{font-size:14px;line-height:1.3}.erow .ergm b{display:block;font-weight:600}.erow .ergm small{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap}.erow .val{min-width:0;text-align:right}
 .erh{padding:8px 14px;font-size:12.5px;color:var(--mute);border-bottom:1px solid var(--line)}.erh>:last-child{text-align:right}
 .fitr .meta{white-space:normal}
+/* Dec 26 (Nolan): team logo on the player card, bigger */
+#card #cmo.logo{width:64px!important;height:64px!important;min-width:64px!important;flex:none!important;display:grid!important;place-items:center!important;padding:0!important;overflow:hidden}#card #cmo.logo img{width:76px!important;height:auto!important;max-width:none!important;max-height:none!important;display:block}
 </style>
 </body>
 </html>
