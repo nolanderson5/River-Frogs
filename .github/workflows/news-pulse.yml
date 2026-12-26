@@ -35,6 +35,9 @@ jobs:
             python3 scripts/weather_bot.py || echo "weather failed this round"
             # live scores too (noon – midnight Central): GitHub runs the separate live-scores job only about once an hour
             if [ "$h" -ge 12 ]; then python3 scripts/live_scores.py || echo "live scores failed this round"; git add live.json; fi
+            # line combos every ~30 min, 9 AM - 9 PM Central (the separate 2-hourly job often starts late)
+            m=$(date +%-M)
+            if [ "$h" -ge 9 ] && [ "$h" -lt 21 ] && [ $(( m % 30 )) -lt 10 ]; then python3 scripts/lines_bot.py || echo "lines failed this round"; git add lines.json; fi
             git add pulse.json weather.json; git add alerts_state.json 2>/dev/null || true
             if ! git diff --cached --quiet; then
               git commit -q -m "News pulse $(date -u +%H:%M)"
