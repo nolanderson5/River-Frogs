@@ -33,6 +33,8 @@ jobs:
             python3 scripts/news_pulse.py || echo "pulse failed this round"
             python3 scripts/alerts.py || echo "alerts failed this round"
             python3 scripts/weather_bot.py || echo "weather failed this round"
+            # live scores too (noon – midnight Central): GitHub runs the separate live-scores job only about once an hour
+            if [ "$h" -ge 12 ]; then python3 scripts/live_scores.py || echo "live scores failed this round"; git add live.json; fi
             git add pulse.json weather.json; git add alerts_state.json 2>/dev/null || true
             if ! git diff --cached --quiet; then
               git commit -q -m "News pulse $(date -u +%H:%M)"
