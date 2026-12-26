@@ -348,3 +348,4 @@
   - Fits tonight (renderFit, Frogs HQ only like the streamer desk): healthy free agents playing on the next night you can add for, in a spot you have open. Switches to the next game day after puck drop. The app always reopens in ESPN order / Ours.
   - League: Standings = playoff race + standings; Rankings tab = power rankings, records, team of the week. "This week" scores were a copy of Schedule, so removed there.
   - News opens on Your players | Whole league (not saved). Keeper planner "Keep" tag is green, not red.
+  - Pier sign: rbFitTxt() shrinks the matchup score and week line to fit inside the sign (Nolan: the score hung off the side).

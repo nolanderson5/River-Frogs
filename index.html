@@ -3934,9 +3934,12 @@ function rbJumboFill(){const L=$('rbJb');if(!L)return;const G=(GNSB?.d===ymd(new
  const tm=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,''):'';
  const line=(g,i)=>{const y=12+i*8.2,st=g.state==='in'?(g.det||'').replace(/ - /,' ').slice(0,9):g.state==='post'?'FINAL':tm(g.t);return `<text x="5" y="${y}" style="font:800 4.6px ui-monospace,monospace" fill="${g.state==='in'?'#fff':'#c8d2dc'}">${esc(g.a.ab.padEnd(3))} ${g.state==='pre'?' ':g.a.sc}</text><text x="31" y="${y}" style="font:800 4.6px ui-monospace,monospace" fill="${g.state==='in'?'#fff':'#c8d2dc'}">${esc(g.h.ab.padEnd(3))} ${g.state==='pre'?' ':g.h.sc}</text><text x="69" y="${y}" text-anchor="end" style="font:700 3.6px ui-monospace,monospace" fill="${g.state==='in'?'#ff6b6b':'#ffd166'}">${esc(st)}</text>`};
  L.innerHTML=`<text x="37" y="5.4" text-anchor="middle" style="font:900 3.6px -apple-system,sans-serif;letter-spacing:.6px" fill="#ffd166">${lv?`NHL TONIGHT · FROGS ${lv.tot>=0?'+':''}${f1(lv.tot)}`:'NHL TONIGHT'}</text>${gs.length?gs.map(line).join(''):`<text x="37" y="18" text-anchor="middle" style="font:700 4.4px -apple-system,sans-serif" fill="#c8d2dc">No games today</text>`}`}
+// shrink pier-sign text until it sits inside the cream panel (three-digit scores like 115.55 – 96.55 used to run off the edge)
+function rbFitTxt(t,max){if(!t)return;t.style.fontSize='';const fs=parseFloat(getComputedStyle(t).fontSize)||7;let w=0;try{w=t.getComputedTextLength()}catch(e){}w=w||t.textContent.length*fs*.6;if(w>max)t.style.fontSize=(fs*max/w).toFixed(2)+'px'}
 function rbDyn(){const {mt,opp}=gnSides(),sc=curScores(),a=+sc[mt]||0,b=+sc[opp]||0,v=$('rbScV'),w=$('rbScW');
  if(v){v.textContent=opp?`${fx(a)} – ${fx(b)}`:'No matchup';v.style.fill=!opp||a===b?'#2a1d10':a>b?'#1d5e2f':'#8a2f2f'}
  if(w)w.textContent=opp?`WEEK ${league.cur||''} · VS ${rbAb(opp)}`:'';
+ rbFitTxt(v,46);rbFitTxt(w,46);
  const hn=Object.values(RB.frogs).filter(F=>F.k==='hurt').length,hm=$('rbHutM');if(hm)hm.innerHTML=hn?`<g class="rbx" data-rbx="hut"><circle cx="372" cy="178" r="5.5" fill="#e5484d" stroke="#fff" stroke-width="1"/><text x="372" y="180.3" text-anchor="middle" class="rbhn">${hn}</text></g>`:'';
  rbCabinDyn();rbOpp();try{rbJumboFill()}catch(x){}rbFxPanel()}
 // ---------- heads-up display (Explore): scoreboard pill with win chance, live play ticker from Game Night ----------
@@ -5773,7 +5776,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798293231';
+const BUILD='1798293306';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
