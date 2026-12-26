@@ -1028,14 +1028,15 @@ function renderBrief(){try{renderAGM()}catch(e){}
 // share of a team's game still to play at a moment, from its own start time (Dec 26: it used to run every game off the night's first puck drop, so late games counted as over)
 function gLeft(t,d,at){const day=(D?.season?.days||[]).find(x=>x.d===d),g=day?.g?.find(x=>x.includes(t));if(!g)return 0;const st=day.tm?.[g[0]+'@'+g[1]]||day.t0;return st?Math.max(0,Math.min(1,1-(at-Date.parse(st))/36e5/2.7)):1}
 function todayLeft(){const T=ymd(new Date()),td=(D?.season?.days||[]).find(x=>x.d===T);if(!td?.t0||!td.g?.length)return 1;return td.g.reduce((a,g)=>a+gLeft(g[0],T,Date.now()),0)/td.g.length}
-function lineupProj(team,days,wts,at){days=days||WK.days;const live=at?ymd(at):liveNow()?ymd(new Date()):'';at=+(at||Date.now()); // on the live day each player counts for the part of his own game that's left
+function lineupProj(team,days,wts,at,out){days=days||WK.days;const live=at?ymd(at):liveNow()?ymd(new Date()):'';at=+(at||Date.now()); // on the live day each player counts for the part of his own game that's left
  const roster=active(P.filter(p=>linked()&&league.owner[p.id]===team));let tot=0;
  for(const d of Object.keys(days).sort()){const w=wts?(wts[d]??0):1,L=d===live&&!(wts&&wts.full)?t=>gLeft(t,d,at):()=>1;if(!w)continue;const t0=tot;
   const play=roster.filter(p=>days[d].has(p.t)&&!gtdOut(p,d)&&!(hurt(p)&&!(injOf(p)?.ret&&d>=injOf(p).ret)));
-  const best=(pos,n)=>play.filter(p=>p.pos===pos).map(p=>[p.ppg*(pos==='G'?p.sp:1),p.t]).sort((a,b)=>b[0]-a[0]).slice(0,n).map(x=>x[0]*L(x[1]));
+  const best=(pos,n)=>play.filter(p=>p.pos===pos).map(p=>[p.ppg*(pos==='G'?p.sp:1),p.t,p]).sort((a,b)=>b[0]-a[0]).slice(0,n).map(x=>{const v=x[0]*L(x[1]);if(out)out.push({p:x[2],v});return v});
   const F=play.filter(p=>p.pos==='F').sort((a,b)=>b.ppg-a.ppg),Dd=play.filter(p=>p.pos==='D').sort((a,b)=>b.ppg-a.ppg);
   const util=[...F.slice(9),...Dd.slice(5)].sort((a,b)=>b.ppg-a.ppg).slice(0,1);
   tot+=F.slice(0,9).reduce((a,p)=>a+p.ppg*L(p.t),0)+Dd.slice(0,5).reduce((a,p)=>a+p.ppg*L(p.t),0)+util.reduce((a,p)=>a+p.ppg*L(p.t),0)+best('G',2).reduce((a,x)=>a+x,0);
+  if(out)for(const p of [...F.slice(0,9),...Dd.slice(0,5),...util])out.push({p,v:p.ppg*L(p.t)});
   tot=t0+(tot-t0)*w;
  }
  return tot;
@@ -1345,7 +1346,9 @@ function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatc
  <div class="mu emx">${emTop(mt,opp,a0,b0,a,b,wp,0)}</div>
  <div class="gnleft"><div class="me">${cnt(L1)}<span>${esc(mt)} today</span></div><div class="opp">${cnt(L2)}<span>${esc(opp)} today</span></div></div>
  ${!ESPN_OK&&LIVE?.ts?`<p class="mute" style="margin:0 2px 8px;font-size:12px">⚠️ Couldn’t reach ESPN directly, so this is the backup feed from ${new Date(LIVE.ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. It catches up every few minutes.</p>`:''}
+ <button class="htgj" data-gn="htg"><span>How you get to <b>${f1(a)}</b>, day by day</span><i>›</i></button>
  ${lineupsH()}
+ ${htgH(mt,opp,a0,b0,a,b)}
  ${recap}
  ${feed||gnTonight()?`<div class="panel"><h3>Live feed</h3>${feed?`<ol class="gnfeed">${feed}</ol>`:`<p class="mute" style="margin:0">${tonight.length?'Waiting for the first scoring play. Leave this open: it updates every 30 seconds.':'None of your players or theirs play today.'}</p>`}</div>`:''}
  ${board?`<div class="panel"><h3>Games tonight</h3>${board}</div>`:''}
@@ -1353,23 +1356,36 @@ function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatc
  <div class="gnmo"><span>Last 30 min</span><b class="me">+${f1(m30('me'))}</b><b class="opp">+${f1(m30('opp'))}</b></div>${spark}${swing?`<p class="gnsw">${swing}</p>`:''}
  ${MU_DET||''}
  ${frogs&&$('rbS')?`<button class="rbwatch" data-rbwatch><span><b>Watch it on the pond</b><small>${tonight.some(o=>st(o.p)==='in')?'Live now: pond hockey on the Riverbank':'Your frogs and their crew on the Riverbank'}</small></span><i>›</i></button>`:''}
- <div class="acts2"><button data-gn="days">Day-by-day breakdown</button></div>`);
+ <div class="acts2"><button data-gn="days">Scouting and rivalry</button></div>`);
  $('shb').dataset.gn='1';if(re)$('shb').scrollTop=scrollY}
+// ---------- How you get to the projected total (Dec 26, John's idea, for everyone): scored so far + each day left = the projection on the scoreboard; tap a row for the players behind it ----------
+var HTG=new Set();
+function htgDays(mt,opp){const T=ymd(new Date()),one=(t,d)=>{const l=[],pts=lineupProj(t,null,{[d]:1},undefined,l);return {pts,l:l.filter(x=>x.v>=.05).sort((x,y)=>y.v-x.v)}};
+ return Object.keys(WK.days||{}).filter(d=>d>=T).sort().map(d=>({d,today:d===T,me:one(mt,d),op:one(opp,d)})).filter(x=>x.me.l.length||x.op.l.length)}
+function htgPast(mt,opp){const wm=weekMap(),T=ymd(new Date()),A=dayActuals(mt,wm),B=dayActuals(opp,wm),ks=Object.keys(wm.days).filter(k=>k<=T).sort(),dn=k=>pdate(k).toLocaleDateString(undefined,{weekday:'long'}),out=[];
+ if(A._before&&B._before&&A._before.k<=T)out.push([A._before.k===ks[0]?dn(ks[0]):`Through ${dn(A._before.k)}`,A._before.v,B._before.v]);
+ for(const k of ks)if(A[k]!=null&&B[k]!=null)out.push([k===T?'Today so far':dn(k),A[k],B[k]]);return out}
+function htgH(mt,opp,a0,b0,a,b){const L=htgDays(mt,opp),past=htgPast(mt,opp),started=t=>gLeft(t,ymd(new Date()),Date.now())<1;
+ const row=(k,name,sub,x,y,body)=>`<details class="htgr" data-htg="${k}"${HTG.has(k)?' open':''}><summary><span class="htgn"><b>${name}</b><small>${sub}</small></span><b class="me">${x}</b><b class="op">${y}</b><i aria-hidden="true">›</i></summary><div class="htgb">${body}</div></details>`;
+ const list=(o,x,c)=>`<div class="${c}">${o.l.length?o.l.map(({p,v})=>`<button data-id="${esc(p.id)}"><span>${esc(p.n.replace(/^(\S)\S*\s/,'$1. '))}<small>${p.pos==='G'?`G · starts ~${Math.round((p.sp||0)*100)}% of games`:x.today&&started(p.t)?`${p.pos} · playing now`:p.pos+' · '+esc(p.t)}</small></span><em>${f1(v)}</em></button>`).join(''):'<p class="mute">Nobody left to play</p>'}</div>`;
+ return `<div class="panel htg" id="htg"><h3>How you get to ${f1(a)}</h3>
+ <div class="htgh"><span></span><b class="me">${esc(tAb(mt))}</b><b class="op">${esc(tAb(opp))}</b><i></i></div>
+ ${row('so-far','Scored so far','This week, by day',fx(a0),fx(b0),past.length?`<div class="htgp">${past.map(([n,x,y])=>`<div><span>${n}</span><b class="me">${fx(x)}</b><b class="op">${fx(y)}</b></div>`).join('')}</div>`:'<p class="mute">No daily history yet this week.</p>')}
+ ${L.map(x=>{const live=x.today&&[...x.me.l,...x.op.l].some(o=>started(o.p.t));return row(x.d,x.today?(live?'Rest of today':'Today'):pdate(x.d).toLocaleDateString(undefined,{weekday:'long'}),`${x.me.l.length} vs ${x.op.l.length} players`,'+'+f1(x.me.pts),'+'+f1(x.op.pts),`<div class="htgl">${list(x.me,x,'me')}${list(x.op,x,'op')}</div>`)}).join('')}
+ <div class="htgt"><span>Projected total</span><b class="me">${f1(a)}</b><b class="op">${f1(b)}</b><i></i></div>
+ <p class="mute">Expected points from the best lineup each team can start. Tap a day to see who they come from.</p></div>`}
+document.addEventListener('click',e=>{const d=e.target.closest?.('.htgr>summary')?.parentNode;if(d)d.open?HTG.delete(d.dataset.htg):HTG.add(d.dataset.htg)},true);
 function openMatchup(){$('shb').dataset.gn='';const mt=myTeam();if(!mt||!linked())return;let opp=null;for(const [a,b] of league.matchups||[]){if(a===mt)opp=b;if(b===mt)opp=a}if(!opp)return;
  const wm=weekMap(),keys=Object.keys(wm.days).sort(),T=ymd(new Date()),sc=curScores();
- const am=dayActuals(mt,wm),ao=dayActuals(opp,wm);
  const rows=keys.map(k=>{const a=dayPlan(mt,k,wm),b=dayPlan(opp,k,wm),past=k<T,today=k===T;return {k,a,b,past,today}});
- const max=Math.max(1,...rows.map(r=>Math.max(r.a.proj,r.b.proj,am[r.k]||0,ao[r.k]||0)));
- const dn=k=>pdate(k).toLocaleDateString(undefined,{weekday:'short'}),dd=k=>pdate(k).toLocaleDateString(undefined,{month:'numeric',day:'numeric'});
+ const dn=k=>pdate(k).toLocaleDateString(undefined,{weekday:'short'});
  // insights
  const fut=rows.filter(r=>!r.past);const ins=[];
  const streamDays=fut.filter(r=>r.a.open>=3).sort((x,y)=>y.a.open-x.a.open);if(streamDays.length)ins.push(`<b>Best stream days:</b> ${streamDays.slice(0,3).map(r=>`${dn(r.k)} (${r.a.open} open spots)`).join(', ')}.`);
  const lostD=fut.filter(r=>r.a.lost>0);if(lostD.length)ins.push(`<b>Full lineup:</b> ${lostD.map(r=>`${dn(r.k)} ${r.a.lost} game${r.a.lost>1?'s':''} on your bench`).join(', ')}. Those points don’t count.`);
  const edge=fut.map(r=>({r,e:r.a.proj-r.b.proj})).sort((x,y)=>Math.abs(y.e)-Math.abs(x.e))[0];if(edge&&Math.abs(edge.e)>=4)ins.push(edge.e>0?`<b>Your big day:</b> ${dn(edge.r.k)}, about +${Math.round(edge.e)} projected over ${esc(opp)}.`:`<b>Their big day:</b> ${dn(edge.r.k)}, ${esc(opp)} projects about ${Math.round(-edge.e)} more than you.`);
  const gA=fut.reduce((s,r)=>s+r.a.games,0),gB=fut.reduce((s,r)=>s+r.b.games,0);ins.push(`<b>Games left:</b> ${gA} skater games for you, ${gB} for ${esc(opp)}.`);
- const gameOn=inGameWindow(),pastKeys=rows.filter(r=>r.past).map(r=>r.k);
- const soFarA=(+sc[mt]||0)-(gameOn?(am[T]||0):0),soFarB=(+sc[opp]||0)-(gameOn?(ao[T]||0):0);
- const before=pastKeys.length?`<div class="mdb"><span>${dn(pastKeys[0])}–${dn(pastKeys[pastKeys.length-1])} total</span><b>${fx(soFarA)} – ${fx(soFarB)}</b></div>`:'';
+ const gameOn=inGameWindow();
  const tonight=rows.find(r=>r.today);
  openSheet(`<div class="sht"><span>Week ${league.cur||''} matchup</span></div><h2 class="shh2">${esc(mt)} <span class="mute">vs</span> ${esc(opp)}</h2>
  <div class="mdsc"><div><b>${fx(+sc[mt]||0)}</b><small>Proj ${f1((+sc[mt]||0)+lineupProj(mt))}</small></div><div><b>${fx(+sc[opp]||0)}</b><small>Proj ${f1((+sc[opp]||0)+lineupProj(opp))}</small></div></div>
@@ -1380,13 +1396,6 @@ function openMatchup(){$('shb').dataset.gn='';const mt=myTeam();if(!mt||!linked(
   ${r.bigL?`<li><b>Worst loss:</b> ${fx(r.bigL.me)}–${fx(r.bigL.them)} (${gtag(r.bigL)}).</li>`:''}
   ${r.po?`<li><b>Playoffs:</b> you’ve met ${pl(r.po,'time')} in the postseason.</li>`:''}
   <li><b>Last meeting:</b> ${r.last.me>r.last.them?'won':r.last.me<r.last.them?'lost':'tied'} ${fx(r.last.me)}–${fx(r.last.them)} (${gtag(r.last)}).</li></ul></div>`})()}
- <div class="panel"><h3>Day by day</h3><p class="mute" style="margin:0 0 8px;font-size:12.5px">Bars show points: solid = scored, faded = projected. Blue is you, red is ${esc(opp)}.</p>${before}
- ${rows.map(r=>{const va=r.past?(am[r.k]??null):r.today&&gameOn?(am[r.k]??null):null,vb=r.past?(ao[r.k]??null):r.today&&gameOn?(ao[r.k]??null):null;
-  if(r.past&&va==null)return `<div class="mdr past"><div class="mdd"><b>${dn(r.k)}</b><small>${dd(r.k)}</small></div><div class="mdg" style="grid-area:bars"><small>${r.a.games} vs ${r.b.games} games played</small></div></div>`;
-  const sa=va??r.a.proj,sb=vb??r.b.proj;
-  return `<div class="mdr ${r.today?'today':''} ${r.past?'past':''}"><div class="mdd"><b>${dn(r.k)}</b><small>${dd(r.k)}${r.today?' · today':''}</small></div>
-  <div class="mdbars"><div class="mbar a ${va!=null?'act':''}"><i style="width:${sa/max*100}%"></i><span>${Math.round(sa)}${va==null&&!r.past?'':''}</span></div><div class="mbar b ${vb!=null?'act':''}"><i style="width:${sb/max*100}%"></i><span>${Math.round(sb)}</span></div></div>
-  <div class="mdg"><small>${r.a.games} vs ${r.b.games} games${!r.past&&r.a.open>=3?` · ${r.a.open} open`:''}${!r.past&&r.a.lost?` · ${r.a.lost} benched`:''}</small></div></div>`}).join('')}</div>
  ${tonight&&tonight.a.players.length?`<div class="panel"><h3>Your players ${gameOn?'tonight (live)':'tonight'}</h3>${tonight.a.players.slice(0,12).map(p=>{const live=gameOn?(LIVE?.stars?.[mt]||[]).find(x=>x[0]===p.n):null;return `<button class="shpl" data-pid="${esc(p.id)}">${badge(p)}<span><b>${esc(p.n)}</b><small>${esc(p.t)} · proj ${f1(p.proj)}${injTag(p)?' · '+esc(injTag(p)):''}</small></span><span class="go">${live?`<b class="mdlive">${f1(live[1])}</b>`:'›'}</span></button>`}).join('')}</div>`:''}`)}
 // ---------- personalization: logos, greeting, season story, rivalry, opponent intel ----------
 const TI=n=>league?.teams?.[n]||null;
@@ -2936,7 +2945,7 @@ function renderStories(){const all=storyCards(),mn=new Set(P.filter(p=>status(p)
   const head=k==='pn'?(x.head||'Scout report'):x.text,sub=k==='pn'?x.text:'';
   return `<button class="tsc ${k}" ${p?`data-id="${esc(p.id)}"`:''}><span class="tsk">${p&&status(p)==='mine'?'Your player':k==='pn'?'Scout report':'News'}${newTag(x.date)}</span><b>${esc(n||'')}</b><p>${esc(head)}</p>${sub?`<small>${esc(sub.slice(0,110))}…</small>`:''}</button>`}).join('')}
 document.addEventListener('click',e=>{if(e.target.closest('#mu')&&!e.target.closest('a,button,[data-id]')){openGN();return}
- const g=e.target.closest('[data-gn]');if(g&&g.id!=='shb'){if(g.dataset.gn==='days')openMatchup();else openGN();}},false);
+ const g=e.target.closest('[data-gn]');if(g&&g.id!=='shb'){if(g.dataset.gn==='days')openMatchup();else if(g.dataset.gn==='htg')$('htg')?.scrollIntoView({behavior:'smooth',block:'start'});else openGN();}},false);
 document.addEventListener('click',e=>{const r=e.target.closest('[data-rmi]');if(r){const x=freshRumors()[+r.dataset.rmi];if(x)rumorSheet(x)}},true);
 function renderRumors(){
  const all=freshRumors(),f=ui.rmf||'all';
@@ -3568,7 +3577,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798315630';
+const BUILD='1798329220';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -4003,13 +4012,11 @@ dialog.dlgout::backdrop{transition:opacity .22s;opacity:0}
 [data-skin=hud] .mdopen{color:var(--blue)}
 .mdsc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}.mdsc div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
 .mdsc b{display:block;font:800 40px/1 "Barlow Condensed",sans-serif}.mdsc div:first-child b{color:var(--blue)}.mdsc div:last-child b{color:var(--red)}.mdsc small{color:var(--mute);font-weight:600}
-.mdb{display:flex;justify-content:space-between;padding:6px 0 10px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
-.mdr{display:grid;grid-template-columns:56px 1fr;grid-template-areas:"d bars" "d g";gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
-.mdr:last-child{border-bottom:0}.mdr.today{background:var(--soft);border-radius:10px;padding:9px 8px;margin:0 -8px}
-.mdd{grid-area:d}.mdd b{display:block;font-size:15px}.mdd small{color:var(--mute);font-size:12px}
-.mdbars{grid-area:bars;display:flex;flex-direction:column;gap:4px}.mdg{grid-area:g}.mdg small{color:var(--mute);font-size:12px}
-.mbar{display:flex;align-items:center;gap:8px}.mbar i{display:block;height:9px;border-radius:5px;min-width:3px;opacity:.45}.mbar.act i{opacity:1}
-.mbar.a i{background:var(--blue)}.mbar.b i{background:var(--red)}.mbar span{font:700 14px "Barlow Condensed",sans-serif;color:var(--ink2);min-width:22px}
+.htgj{display:flex;justify-content:space-between;align-items:center;width:100%;margin:8px 0 10px;padding:11px 14px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font-size:14px;text-align:left}.htgj i{font-style:normal;font-size:18px;color:var(--mute);transform:rotate(90deg)}
+.htgh,.htgt,.htgr summary{display:grid;grid-template-columns:1fr 62px 62px 14px;gap:6px;align-items:center;font-variant-numeric:tabular-nums}.htgh>b,.htgt>b,.htgr summary>b,.htgp b{text-align:right}.htg .me{color:var(--blue)}.htg .op{color:var(--red)}
+.htgh{font-size:12px;padding-bottom:4px}.htgr{border-top:1px solid var(--line)}.htgr summary{padding:11px 0;min-height:44px;cursor:pointer;list-style:none;font-size:16px}.htgr summary::-webkit-details-marker{display:none}.htgn b{display:block;font-size:15px;color:var(--ink)}.htgn small{color:var(--mute);font-size:12px}.htgr summary>i{font-style:normal;color:var(--mute);text-align:right;transition:transform .2s}.htgr[open] summary>i{transform:rotate(90deg)}
+.htgt{border-top:2px solid var(--line);padding:12px 0 4px;font-weight:700;font-size:17px}.htgt span{font-size:15px}.htg>p{margin:6px 0 0;font-size:12px}.htgb{padding:0 0 12px}.htgp div{display:grid;grid-template-columns:1fr 62px 62px 14px;gap:6px;padding:5px 0;font-size:14px;color:var(--ink2)}
+.htgl{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.htgl>div{min-width:0}.htgl button{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;min-height:42px;padding:5px 0;border:0;background:none;color:var(--ink);font-size:13.5px;text-align:left}.htgl button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.htgl small{display:block;font-size:11px;color:var(--mute)}.htgl em{font-style:normal;font-weight:700}.htgl .me em{color:var(--blue)}.htgl .op em{color:var(--red)}
 .mdlive{color:var(--amber);font:700 17px "Barlow Condensed",sans-serif}
 /* ================= Day game (light) ================= */
 :root[data-skin=hud][data-tone=day]{color-scheme:light;--bg:#eef3f7;--card:#ffffff;--ink:#0b1b2c;--ink2:#3a4f64;--mute:#6b8095;--line:rgba(24,48,42,.1);--soft:rgba(24,48,42,.045);--blue:#1f6fd6;--red:#d7263d;--good:#138a52;--warn:#b7791f;--amber:#b8730a}
@@ -4043,7 +4050,6 @@ dialog.dlgout::backdrop{transition:opacity .22s;opacity:0}
 [data-skin=hud][data-tone=day] .search,[data-skin=hud][data-tone=day] .tadd,[data-skin=hud][data-tone=day] .set input,[data-skin=hud][data-tone=day] select{background:#fff!important;color:var(--ink)}
 [data-skin=hud][data-tone=day] .top select{color:#000}
 [data-skin=hud][data-tone=day] .mdsc div{background:#fff}
-[data-skin=hud][data-tone=day] .mbar span{color:var(--ink2)}
 [data-skin=hud][data-tone=day] .kn div,[data-skin=hud][data-tone=day] .cat div,[data-skin=hud][data-tone=day] .rc div,[data-skin=hud][data-tone=day] .vs div{background:#f3f6f9}
 [data-skin=hud][data-tone=day] .um .g i{background:rgba(24,48,42,.1)}
 [data-skin=hud][data-tone=day] #boot.on{background:radial-gradient(120% 70% at 50% 0%,#16304f 0%,var(--deep) 55%,#070f1b 100%)}
