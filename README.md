@@ -17,7 +17,7 @@ My league ("Ode to Pain") runs on ESPN. ESPN tells you *what happened*, but it d
 
 ## What it does
 
-- **Today:** one "Today's call" line (like *"Add a D before 6:00 PM"*), a compact live matchup card with win chance, a streamer desk that counts open lineup spots against adds left, starting goalies with start odds, and the news that matters.
+- **Today:** one "Today's call" line (like *"Add a D before 6:00 PM"*), a compact live matchup card with win probability, a streamer desk that counts open lineup spots against adds left, starting goalies with start odds, and the news that matters.
 - **Matchup screen:** live scoring from ESPN every 30 seconds, side-by-side lineups by slot, a night-by-night "Can I still win?" breakdown, and the opponent's moves this week.
 - **Players:** free agents in ESPN's own order next to our ranking, a week-by-week streaming plan, and a watch list that notices line changes, injuries and drops.
 - **Team:** an ESPN-style roster, a trade checker plus trade ideas that are realistic for both sides, keeper planning under our league's rules, a playoff planner, and a report card for every add/drop.

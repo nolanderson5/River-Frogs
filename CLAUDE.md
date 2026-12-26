@@ -364,3 +364,4 @@
   - Matchup lineups show each player's projection today under his points, like ESPN.
   - Tab strips and chip rows: overflow-y hidden, tabs touch-action pan-x. They had 1px of vertical overflow (button margin-bottom −1px), so they could be dragged up and down.
   - Live projections (Dec 26): gLeft(team, day, at) = share of that team's own game still to play, from season.days[].tm start times (2.7 h per game). lineupProj/projAt/todayLeft use it. Before, the whole night counted down from the first puck drop over 3.2 h, so late games were worth nothing and phone score polling stopped early.
+  - Wording (Dec 26, Nolan): the app says "Win prob", never "Win chance".

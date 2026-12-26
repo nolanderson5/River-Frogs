@@ -1131,8 +1131,8 @@ function wpChart(mt,opp,wm){
  let sw=null;for(let i=1;i<pts.length;i++){const d=pts[i][1]-pts[i-1][1];if(!sw||Math.abs(d)>Math.abs(sw.d))sw={d,t:pts[i][0]}}
  const days=['M','T','W','T','F','S','S'].map((l,i)=>`<text x="${(i+.5)*W/7}" y="${H+13}" text-anchor="middle">${l}</text>`).join('');
  const [lx,ly]=[X(now),Y(pts[pts.length-1][1])];
- return {svg:`<svg class="wpc" viewBox="0 -4 ${W} ${H+20}" preserveAspectRatio="none" aria-label="Win chance through the week"><defs><linearGradient id="wpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--good)" stop-opacity=".45"/><stop offset=".5" stop-color="var(--good)" stop-opacity="0"/><stop offset=".5" stop-color="var(--red)" stop-opacity="0"/><stop offset="1" stop-color="var(--red)" stop-opacity=".45"/></linearGradient></defs>${[1,2,3,4,5,6].map(i=>`<line class="dl" x1="${i*W/7}" x2="${i*W/7}" y1="0" y2="${H}"/>`).join('')}<line class="mid" x1="0" x2="${W}" y1="${H/2}" y2="${H/2}"/><path d="${area}" fill="url(#wpg)"/><path class="wl" d="${line}"/><circle class="now" cx="${lx}" cy="${ly}" r="4"/>${days}</svg>`,sw,pts}}
-// ---------- Win chance breakdown (Dec 26, Nolan sent ESPN fantasy football's): chart of the week, a puck on every big play, swipe the plays or drag the chart ----------
+ return {svg:`<svg class="wpc" viewBox="0 -4 ${W} ${H+20}" preserveAspectRatio="none" aria-label="Win prob through the week"><defs><linearGradient id="wpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--good)" stop-opacity=".45"/><stop offset=".5" stop-color="var(--good)" stop-opacity="0"/><stop offset=".5" stop-color="var(--red)" stop-opacity="0"/><stop offset="1" stop-color="var(--red)" stop-opacity=".45"/></linearGradient></defs>${[1,2,3,4,5,6].map(i=>`<line class="dl" x1="${i*W/7}" x2="${i*W/7}" y1="0" y2="${H}"/>`).join('')}<line class="mid" x1="0" x2="${W}" y1="${H/2}" y2="${H/2}"/><path d="${area}" fill="url(#wpg)"/><path class="wl" d="${line}"/><circle class="now" cx="${lx}" cy="${ly}" r="4"/>${days}</svg>`,sw,pts}}
+// ---------- Win prob breakdown (Dec 26, Nolan sent ESPN fantasy football's): chart of the week, a puck on every big play, swipe the plays or drag the chart ----------
 // live.json: hist = both scores at every bot read, mv = big plays [time, team, ESPN id, points, his total that day, {stat: +n}, name] (scripts/live_scores.py). On game nights this phone's own feed (GN.ev) is used when it saw more.
 const wpHist=()=>{const j=LIVEJ&&league&&String(LIVEJ.cur)===String(league.cur)?LIVEJ:LIVE&&league&&String(LIVE.cur)===String(league.cur)?LIVE:null;return j?.hist||[]};
 const wpNight=t=>ymd(new Date(+new Date(t)-6*36e5)); // a game that ends after midnight still belongs to the night before
@@ -1168,7 +1168,7 @@ const WPW=350,WPH=190,WPR=34;
 function wpxDraw(first){const {X}=WPX,N=X.nights.length,W=WPW-WPR,px=x=>+(x/N*W).toFixed(1),py=w=>+(8+(100-w)/100*(WPH-16)).toFixed(1),mid=py(50),top=$('shb').scrollTop;
  const line='M'+X.pts.map(p=>`${px(p.x)},${py(p.w)}`).join('L'),lx=px(X.cur.x);
  const day=k=>pdate(k).toLocaleDateString(undefined,{weekday:'short'});
- const ch=`<svg class="wpx-svg" viewBox="0 0 ${WPW} ${WPH+20}" role="img" aria-label="Your win chance through the week, now ${Math.round(X.cur.w)}%"><defs><linearGradient id="wpxS" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${WPH}"><stop offset="${mid/WPH}" stop-color="var(--blue)"/><stop offset="${mid/WPH}" stop-color="var(--wpo)"/></linearGradient></defs>
+ const ch=`<svg class="wpx-svg" viewBox="0 0 ${WPW} ${WPH+20}" role="img" aria-label="Your win prob through the week, now ${Math.round(X.cur.w)}%"><defs><linearGradient id="wpxS" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${WPH}"><stop offset="${mid/WPH}" stop-color="var(--blue)"/><stop offset="${mid/WPH}" stop-color="var(--wpo)"/></linearGradient></defs>
   ${[0,25,50,75,100].map(v=>`<line x1="0" x2="${W}" y1="${py(v)}" y2="${py(v)}" class="g${v===50?' m':''}"/>`).join('')}${X.nights.slice(1).map((k,i)=>`<line x1="${px(i+1)}" x2="${px(i+1)}" y1="8" y2="${WPH-8}" class="g"/>`).join('')}
   ${X.nights.map((k,i)=>`<text x="${px(i+.5)}" y="${WPH+13}" text-anchor="middle">${day(k)}</text>`).join('')}<text x="${WPW}" y="13" text-anchor="end">100</text><text x="${WPW}" y="${mid+4}" text-anchor="end">50</text><text x="${WPW}" y="${WPH-4}" text-anchor="end">100</text>
   <path d="${line}L${lx},${mid}L0,${mid}Z" fill="url(#wpxS)" opacity=".2"/><path d="${line}" class="l" stroke="url(#wpxS)"/><line id="wpxV" y1="8" y2="${WPH-8}" class="v"/><circle id="wpxR" r="12" class="r"/><circle cx="${lx}" cy="${py(X.cur.w)}" r="4" fill="var(${X.cur.w>=50?'--blue':'--wpo'})"/>
@@ -1181,9 +1181,9 @@ function wpxDraw(first){const {X}=WPX,N=X.nights.length,W=WPW-WPR,px=x=>+(x/N*W)
  const lead=X.cur.a+X.cur.pa-X.cur.b-X.cur.pb,L=Math.abs(Math.round(lead));
  const nowC=`<div class="wpx-c now" data-i="${X.ev.length}"><div class="h"><div><b>Right now</b><small>${L?`On pace to ${lead>0?'win':'lose'} by ${L}`:'On pace to tie'}</small></div></div><p>${gamesLeft(X.mt)} skater games left for you, ${gamesLeft(X.opp)} for ${esc(TT(X.opp))}.</p><small>${X.ev.length?'Swipe back through the big plays, or drag the chart.':'Big plays show up here once games start.'}</small></div>`;
  const tb=X.rows.map(r=>`<tr class="${r.done?'':'f'}"><td>${day(r.k)}${r.live?' <i>live</i>':r.done?'':' <i>projected</i>'}</td><td class="${r.a>=r.b?'w':''}">${r.done?fx(Math.round(r.a*100)/100):f1(r.a)}</td><td class="${r.b>r.a?'w':''}">${r.done?fx(Math.round(r.b*100)/100):f1(r.b)}</td></tr>`).join('');
- const html=`<div id="wpx"><h2 class="wpx-h">Win chance</h2>${team(X.mt,'me')}<div class="wpx-ch">${ch}</div>${team(X.opp,'op')}<div class="wpx-cards">${X.ev.map(card).join('')}${nowC}</div>
+ const html=`<div id="wpx"><h2 class="wpx-h">Win prob</h2>${team(X.mt,'me')}<div class="wpx-ch">${ch}</div>${team(X.opp,'op')}<div class="wpx-cards">${X.ev.map(card).join('')}${nowC}</div>
   <h3 class="wpx-h3">Points by night</h3><table class="wpx-tb"><tr><th></th><th>${esc(tAb(X.mt))}</th><th>${esc(tAb(X.opp))}</th></tr>${tb}<tr class="t"><td>On pace for</td><td>${f1(X.cur.a+X.cur.pa)}</td><td>${f1(X.cur.b+X.cur.pb)}</td></tr></table>
-  <p class="hint">Each swing is how much that one play moved your chances. Win chance uses how much scores really swing in our league this season.</p></div>`;
+  <p class="hint">Each swing is how much that one play moved your win prob. Win prob uses how much scores really swing in our league this season.</p></div>`;
  if(first)openSheet(html);else{$('shb').innerHTML=html;$('shb').scrollTop=top}
  const C=$('wpx').querySelector('.wpx-cards');WPX.px=px;WPX.py=py;wpxPick(WPX.i,'jump');
  C.addEventListener('scroll',()=>{WPX.hold=Date.now()+4000;if(Date.now()<WPX.lock)return;const m=C.scrollLeft+C.clientWidth/2;let b=0,bd=1e9;[...C.children].forEach((c,i)=>{const d=Math.abs(c.offsetLeft-C.offsetLeft+c.offsetWidth/2-m);if(d<bd){bd=d;b=i}});if(b!==WPX.i)wpxPick(b)},{passive:true});
@@ -1326,7 +1326,7 @@ function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatc
  let swing='';if(GN.wp.length>=2){let best=null;for(let i=1;i<GN.wp.length;i++){const d=GN.wp[i][1]-GN.wp[i-1][1];if(!best||Math.abs(d)>Math.abs(best.d))best={d,t:GN.wp[i][0]}}if(best&&Math.abs(best.d)>=5)swing=`Biggest swing tonight: <b class="${best.d>0?'up':'down'}">${best.d>0?'+':''}${best.d}%</b> at ${new Date(best.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`}
  const spark=GN.wp.length>=2?(()=>{const W_=300,H=44,xs=GN.wp.map((_,i)=>i/(GN.wp.length-1)*W_),ys=GN.wp.map(x=>H-x[1]/100*H);return `<svg viewBox="0 0 ${W_} ${H}" class="gnsp" preserveAspectRatio="none"><line x1="0" x2="${W_}" y1="${H/2}" y2="${H/2}" class="mid"/><polyline points="${xs.map((x,i)=>x.toFixed(1)+','+ys[i].toFixed(1)).join(' ')}"/></svg>`})():'';
  const recap=allDone?(()=>{const mine=tonight.filter(o=>o.x.who==='me').sort((x,y)=>y.x.tot-x.x.tot),mvp=mine[0],dud=mine[mine.length-1],me=todayPts('me'),them=todayPts('opp');
-  return `<div class="panel gnrc"><h3>🔔 Final buzzer</h3><p><b>Tonight: you ${fx(me)}, ${esc(opp)} ${fx(them)}.</b> ${me>=them?`You gained ${fx(me-them)} on them.`:`They gained ${fx(them-me)} on you.`}</p>${mvp?`<p>🏆 <b>Frogs MVP:</b> <a data-id="${esc(mvp.p.id)}">${esc(mvp.p.n)}</a>, ${fx(mvp.x.tot)} pts.</p>`:''}${dud&&dud!==mvp?`<p>🥶 <b>Quiet night:</b> ${esc(dud.p.n)}, ${fx(dud.x.tot)} pts.</p>`:''}<p class="mute">Win chance now ${wp}%.</p></div>`})():'';
+  return `<div class="panel gnrc"><h3>🔔 Final buzzer</h3><p><b>Tonight: you ${fx(me)}, ${esc(opp)} ${fx(them)}.</b> ${me>=them?`You gained ${fx(me-them)} on them.`:`They gained ${fx(them-me)} on you.`}</p>${mvp?`<p>🏆 <b>Frogs MVP:</b> <a data-id="${esc(mvp.p.id)}">${esc(mvp.p.n)}</a>, ${fx(mvp.x.tot)} pts.</p>`:''}${dud&&dud!==mvp?`<p>🥶 <b>Quiet night:</b> ${esc(dud.p.n)}, ${fx(dud.x.tot)} pts.</p>`:''}<p class="mute">Win prob now ${wp}%.</p></div>`})():'';
  const board=games.filter(g=>tonight.some(o=>o.p.t===g.h.ab||o.p.t===g.a.ab)).sort((x,y)=>({in:0,pre:1,post:2}[x.state]-{in:0,pre:1,post:2}[y.state])||x.t.localeCompare(y.t)).map(g=>{const ps=tonight.filter(o=>o.p.t===g.h.ab||o.p.t===g.a.ab).sort((x,y)=>(y.x.tot||0)-(x.x.tot||0));
   const chip=o=>`<span class="gnp ${o.x.who}" data-id="${esc(o.p.id)}">${esc(o.p.n.split(' ').slice(-1)[0])} <b>${fx(o.x.tot||0)}</b></span>`;
   return `<div class="gng ${g.state}"><div class="gngh"><b>${esc(g.a.ab)} ${g.state==='pre'?'':g.a.sc??''}</b><span>@</span><b>${esc(g.h.ab)} ${g.state==='pre'?'':g.h.sc??''}</b><em>${g.state==='in'?'<i class="live"></i>':''}${esc(g.state==='pre'?new Date(g.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):g.det)}</em></div><div class="gnps">${ps.map(chip).join('')}</div></div>`}).join('');
@@ -4335,7 +4335,7 @@ function emTop(mt,opp,a0,b0,a,b,wp,card){const from=card?EMW:wp;if(card)EMW=wp;c
  const sub=n=>{const t=T[n]||{},k=t.streak||'';return `${esc(((t.mgr||[])[0]||'').replace(/^./,c=>c.toUpperCase()))}${t.w!=null?` · ${t.w}–${t.l}${t.t?'–'+t.t:''}`:''}${k?` <i class="${k[0]==='W'?'w':'l'}">(${esc(k)})</i>`:''}`};
  const side=(n,p,pj,me)=>`<div class="ems ${me?'me':'op'} ${me?(a0>=b0?'ahead':''):(b0>a0?'ahead':'')}"><div class="emr">${T[n]?tlogo(n):''}<div><b class="${card?'cnt':''}" data-to="${Math.round(p*100)/100}" data-dec="${fxd(p)}">${fx(p)}</b><small aria-label="Projected ${f1(pj)}">${f1(pj)}</small></div></div><span class="emn">${esc(TT(n))}</span><span class="emm">${sub(n)}</span></div>`;
  return `<div class="em">${side(mt,a0,a,1)}${side(opp,b0,b,0)}</div>
- <div class="emw"><span class="wring"><b class="${card?'cnt':''}" data-to="${wp}" data-suf="%">${wp}%</b></span><span class="emb me"><i style="width:${wp}%;--f:${from}%"></i></span><button class="emp" data-wpx="1">Win chance ›</button><span class="emb op"><i style="width:${100-wp}%;--f:${from?100-from:0}%"></i></span><b class="op">${100-wp}%</b></div>`}
+ <div class="emw"><span class="wring"><b class="${card?'cnt':''}" data-to="${wp}" data-suf="%">${wp}%</b></span><span class="emb me"><i style="width:${wp}%;--f:${from}%"></i></span><button class="emp" data-wpx="1">Win prob ›</button><span class="emb op"><i style="width:${100-wp}%;--f:${from?100-from:0}%"></i></span><b class="op">${100-wp}%</b></div>`}
 function renderMatchup(){
  const mt=myTeam(),ms=linked()&&league.matchups;let opp=null;
  if(mt&&ms)for(const [a,b] of ms){if(a===mt)opp=b;if(b===mt)opp=a}
@@ -4386,7 +4386,7 @@ function oppMovesH(opp){const mon=ymd(mondayOf(new Date())),T=ymd(new Date()),se
  return `<div class="ciwm"><b>Their moves this week</b> <span class="mute">${pl(adds.length,'add')} of ${ADDS_WK}${tot>=1?` · pickups worth about ${f1(tot)} pts the rest of the way`:''}</span><ul>${al}${dl}</ul></div>`}
 function wpEffects(){const el=$('mu');if(!el||$('muS').hidden)return;const ring=el.querySelector('.wring b[data-to]');if(!ring)return;const wp=+ring.dataset.to,prev=wpMemory(wp);
  if(prev&&prev.wp!=null){const d=wp-prev.wp;
-  if(Math.abs(d)>=5){const t=document.createElement('div');t.className='swtoast '+(d>0?'up':'down');t.innerHTML=`${d>0?'📈':'📉'} Win chance ${d>0?'up':'down'} ${Math.abs(d)} since ${new Date(prev.t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`;el.appendChild(t);setTimeout(()=>t.remove(),5200)}
+  if(Math.abs(d)>=5){const t=document.createElement('div');t.className='swtoast '+(d>0?'up':'down');t.innerHTML=`${d>0?'📈':'📉'} Win prob ${d>0?'up':'down'} ${Math.abs(d)} since ${new Date(prev.t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`;el.appendChild(t);setTimeout(()=>t.remove(),5200)}
   if(prev.wp<50&&wp>=50)setTimeout(()=>confetti(el),700)}}
 function renderReport(){if(!window._wpE&&!$('muS').hidden){window._wpE=1;setTimeout(wpEffects,1000)}
  const r=D.report||{},by=r.by||{},pc=(h,n)=>n?Math.round(h/n*100)+'%':'—',n=(D.picks||[]).length;
@@ -5853,7 +5853,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798297917';
+const BUILD='1798298389';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -6820,7 +6820,7 @@ body.sron .lgw,body.sron #gear,body:not(.sron) #srC{display:none!important}body.
 .emp{font:600 13px Barlow,sans-serif;color:var(--ink);padding:5px 11px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);white-space:nowrap}
 .mu.emx{background:linear-gradient(rgba(47,83,88,.27) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(47,83,88,.27) 1px,transparent 1px) 0 0/22px 22px,#10282c!important;border:1px solid #2f5358!important;border-radius:14px!important;padding:14px 14px 13px!important;margin:8px 0 12px;box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){.emb i{animation:none}}
-/* Win chance breakdown (Dec 26) */
+/* Win prob breakdown (Dec 26) */
 .emw .emp{appearance:none;border:0;background:none;cursor:pointer;min-height:32px}.emw .emp:active{background:rgba(255,255,255,.1)}
 #wpx{--wpo:#5f7f83}.wpx-h{text-align:center;margin:2px 44px 14px!important;font-size:21px!important}
 .wpx-t{display:flex;align-items:center;gap:11px}.wpx-t .tlg,.wpx-t span.tlg.ph{width:42px!important;height:42px!important;margin:0!important;flex:none}.wpx-t>b{font:600 16.5px/1.2 "Space Grotesk",Barlow,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wpx-t>i{flex:none;width:20px;height:4px;background:var(--blue)}.wpx-t.op>i{background:var(--wpo)}.wpx-t>span{margin-left:auto;text-align:right}.wpx-t em{display:block;font:600 22px/1.1 "JetBrains Mono",ui-monospace,monospace;font-style:normal;letter-spacing:-.05em}.wpx-t small{font-size:13.5px;color:var(--mute);font-variant-numeric:tabular-nums}
