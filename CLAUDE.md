@@ -351,3 +351,4 @@
   - Pier sign: rbFitTxt() shrinks the matchup score and week line to fit inside the sign (Nolan: the score hung off the side).
   - Frog visors and shields: fill-opacity about .08 (was .42, and faces looked white on a phone). Keep them see-through.
   - Player card: team logo circle 64px with the logo filling it (was a 20px logo).
+  - "Streamer desk" is now titled "Tonight’s pickups" (Tomorrow’s / Monday’s once games start; #sdH). Nolan found the old name unclear. Code names (sdS, renderSD) unchanged. Card logo is centred with absolute positioning because it is wider than its circle.
