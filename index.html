@@ -1274,7 +1274,7 @@ function bgsH(){const d=bgsData();if(!d)return '<div class="bgsm">Your matchup i
  const ng=new Set(L.filter(o=>o.st==='in').map(o=>[o.g.a.ab,o.g.h.ab].join())).size;
  const stat=d.live?`<span class="bgsl"><i class="lvdot"></i>Live · ${pl(ng,'game')}</span>`:d.done?'Done for tonight':d.next?`Puck drop in <b>${bgsWait(d.next.at-Date.now())}</b>`:L.length?'Waiting for scores':'No games today';
  const side=(n,who,s,ps,ahead)=>{const me=L.filter(o=>o.who===who),t=me.reduce((x,o)=>x+o.pts,0),l=me.filter(o=>o.st!=='post').length;
-  return `<div class="bgss ${who}${ahead?' ahead':''}"><div class="bgsn">${tlogo(n)}<span>${esc(TT(n))}</span></div><b class="bgsp">${fx(s)}</b><span class="bgsj">${d.has&&(d.live||d.done)?`${t>=0?'+':''}${fx(t)} today`:`Projected ${f1(s+ps)}`}${me.length&&!d.done?` · ${l} left to finish`:''}</span></div>`};
+  return `<div${who==='opp'?` style="--or:${(teamCol(n)||TEAMC[0])[2]}"`:''} class="bgss ${who}${ahead?' ahead':''}"><div class="bgsn">${tlogo(n)}<span>${esc(TT(n))}</span></div><b class="bgsp">${fx(s)}</b><span class="bgsj">${d.has&&(d.live||d.done)?`${t>=0?'+':''}${fx(t)} today`:`Projected ${f1(s+ps)}`}${me.length&&!d.done?` · ${l} left to finish`:''}</span></div>`};
  // each side's players: in a game now first, then next up, then finished (best first)
  const O={in:0,pre:1,post:2},list=who=>{const l=L.filter(o=>o.who===who).sort((x,y)=>O[x.st]-O[y.st]||(x.st==='pre'?x.at-y.at||y.p.ppg-x.p.ppg:y.pts-x.pts)).slice(0,4);
   return `<ul class="bgsu ${who}">${l.map(o=>`<li class="${o.st}"><span>${esc(o.p.n.split(' ').slice(1).join(' ')||o.p.n)}</span><small>${o.st==='in'?esc(o.g.det||'Live'):o.st==='post'?'Final':o.at?tm(o.at):''}</small><b>${o.st==='pre'?'':fx(o.pts)}</b></li>`).join('')||'<li class="none">Nobody playing today</li>'}</ul>`};
@@ -1397,7 +1397,13 @@ const firstName=n=>{const f=(TI(n)?.mgr||[])[0]||'';return f&&f===f.toLowerCase(
 // River Frogs: Nolan's own logo (the GM frog, Dec 21) is built in for everyone; a logo set on a phone in Settings still wins on that phone
 const LOGO_OWN={RiverFrogs:'rf-logo.jpg'};
 const logoUrl=n=>{const m=(ui.mylogo||{})[n];if(m)return m;if(LOGO_OWN[n])return LOGO_OWN[n];const u=TI(n)?.logo||'';return /mystique-api\.fantasy\.espn\.com/.test(u)?'':u};
-const tHue=n=>{const L=Object.keys(league?.teams||{}).sort(),i=L.indexOf(n);if(i>=0&&L.length>1)return Math.round((i*5%L.length)*360/L.length+200)%360;let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return h};
+// ---------- Team colors (Dec 26, Nolan): the app's accent follows the team you picked. [name, accent on light, accent on dark]. No plain green, red or amber: those mean good, bad and watch ----------
+var TEAMC=[[/frog/i,'#a8481a','#ff9a52'],[/seal/i,'#0b6b70','#54d3d0'],[/yeti/i,'#3a6488','#b5dcf5'],[/miracle/i,'#2451b8','#8aaeff'],[/imperial/i,'#6b3fa8','#c4a1ff'],[/puck/i,'#4a5a70','#b8c8dc'],[/whoop/i,'#a02c82','#f79ade'],[/star/i,'#4b48b5','#aaa8ff'],[/chomp/i,'#566400','#c8dc5c'],[/aero/i,'#00698c','#3fc8ff'],[/ldj/i,'#7d5138','#e0b294'],[/bucket/i,'#86406a','#e8a9c9']];
+// a renamed team takes a color nobody in the league is using
+function teamCol(n){if(!n)return TEAMC[0];const L=Object.keys(league?.teams||{}).sort(),k=L.join('|');if(teamCol.k!==k){const m={},used=new Set();for(const t of L){const c=TEAMC.find(c=>c[0].test(t)&&!used.has(c));if(c){m[t]=c;used.add(c)}}const free=TEAMC.slice(1).filter(c=>!used.has(c));for(const t of L)if(!m[t])m[t]=free.shift()||TEAMC[1];teamCol.k=k;teamCol.m=m}return teamCol.m[n]||TEAMC.find(c=>c[0].test(n))||null}
+function applyTeam(){const c=teamCol(myTeam()||ui.team)||TEAMC[0],r=document.documentElement.style;r.setProperty('--tl',c[1]);r.setProperty('--td',c[2])}
+const hexHue=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=Math.max(r,g,b),d=x-Math.min(r,g,b)||1;return Math.round(((x===r?(g-b)/d+6:x===g?(b-r)/d+2:(r-g)/d+4)%6)*60)};
+const tHue=n=>{const c=teamCol(n);if(c)return hexHue(c[1]);const L=Object.keys(league?.teams||{}).sort(),i=L.indexOf(n);if(i>=0&&L.length>1)return Math.round((i*5%L.length)*360/L.length+200)%360;let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return h};
 function tlogo(n,cls){const t=TI(n),ab=tAb(n)||'?',u=logoUrl(n),hue=tHue(n);
  if(!u)return `<span class="tlg ph ${cls||''}" style="--h:${hue}">${esc(ab)}</span>`;
  return u?`<img class="tlg ${cls||''}" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;tlg ph ${cls||''}&quot; style=&quot;--h:${hue}&quot;>${ab}</span>'">`:`<span class="tlg ph ${cls||''}">${esc(ab)}</span>`}
@@ -1432,7 +1438,7 @@ function oppIntel(opp){const out=[],T0=Date.now();
  const ti=TI(opp);if(ti)out.unshift(`<b>${esc(opp)}</b>${ti.mgr?.length?` (${esc(ti.mgr.join(' & '))})`:''} is ${ti.w}–${ti.l}${ti.t?'–'+ti.t:''}${+ti.streak?.slice(1)>1?`, ${ti.streak[0]==='W'?'won':'lost'} ${ti.streak.slice(1)} straight`:''}.`);
  return out}
 function renderHi(){const mt=myTeam(),ti=mt&&linked()?TI(mt):null;$('hiS').hidden=!ti;
- {const L=$('hlogo'),lu=ti?logoUrl(mt):'';if(lu){if(L.dataset.src!==lu){L.dataset.src=lu;L.innerHTML=`<img src="${esc(lu)}" alt="" referrerpolicy="no-referrer" onerror="const L=this.parentNode;L.textContent='OTP';L.classList.remove('has')">`;L.classList.add('has')}}else if(L.dataset.src){L.dataset.src='';L.textContent='OTP';L.classList.remove('has')}}
+ {const L=$('hlogo'),lu=ti?logoUrl(mt):'';if(lu){if(L.dataset.src!==lu){L.dataset.src=lu;L.innerHTML=`<img src="${esc(lu)}" alt="" referrerpolicy="no-referrer" onerror="const L=this.parentNode;L.textContent=tAb(myTeam())||'OTP';L.classList.remove('has')">`;L.classList.add('has')}}else{L.dataset.src='';L.textContent=mt?tAb(mt):'OTP';L.classList.remove('has')}}
  if(!ti)return;const h=new Date().getHours(),nm=firstName(mt);
  const hey=h<5?'Up late':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
  const st=seasonStory(mt),T=ymd(new Date()),tdy=WK.days?.[T],playing=tdy?myActive().filter(p=>tdy.has(p.t)&&!hurt(p)).length:0;
@@ -2012,7 +2018,7 @@ var MU_DET='',EMW=0;
 // Used by the Today card (card=1: numbers count up, bars glide from their last width) and the top of the matchup sheet.
 function emTop(mt,opp,a0,b0,a,b,wp,card){const from=card?EMW:wp;if(card)EMW=wp;const T=league?.teams||{};
  const sub=n=>{const t=T[n]||{},k=t.streak||'';return `${esc(((t.mgr||[])[0]||'').replace(/^./,c=>c.toUpperCase()))}${t.w!=null?` · ${t.w}–${t.l}${t.t?'–'+t.t:''}`:''}${k?` <i class="${k[0]==='W'?'w':'l'}">(${esc(k)})</i>`:''}`};
- const side=(n,p,pj,me)=>`<div class="ems ${me?'me':'op'} ${me?(a0>=b0?'ahead':''):(b0>a0?'ahead':'')}"><div class="emr">${T[n]?tlogo(n):''}<div><b class="${card?'cnt':''}" data-to="${Math.round(p*100)/100}" data-dec="${fxd(p)}">${fx(p)}</b><small aria-label="Projected ${f1(pj)}">${f1(pj)}</small></div></div><span class="emn">${esc(TT(n))}</span><span class="emm">${sub(n)}</span></div>`;
+ const side=(n,p,pj,me)=>`<div${me?'':` style="--td:${(teamCol(n)||TEAMC[0])[2]}"`} class="ems ${me?'me':'op'} ${me?(a0>=b0?'ahead':''):(b0>a0?'ahead':'')}"><div class="emr">${T[n]?tlogo(n):''}<div><b class="${card?'cnt':''}" data-to="${Math.round(p*100)/100}" data-dec="${fxd(p)}">${fx(p)}</b><small aria-label="Projected ${f1(pj)}">${f1(pj)}</small></div></div><span class="emn">${esc(TT(n))}</span><span class="emm">${sub(n)}</span></div>`;
  return `<div class="em">${side(mt,a0,a,1)}${side(opp,b0,b,0)}</div>
  <div class="emw"><span class="wring"><b class="${card?'cnt':''}" data-to="${wp}" data-suf="%">${wp}%</b></span><span class="emb me"><i style="width:${wp}%;--f:${from}%"></i></span><button class="emp" data-wpx="1">Win prob ›</button><span class="emb op"><i style="width:${100-wp}%;--f:${from?100-from:0}%"></i></span><b class="op">${100-wp}%</b></div>`}
 function renderMatchup(){
@@ -2526,7 +2532,7 @@ function verdictOf(p){const s=status(p),a=action(p),it=injTag(p),pw=protectedWhy
 // ---------- day / night theme ----------
 if(ui.toneV!==2){if(ui.tone!=='night')ui.tone='auto';ui.toneV=2} // Dec 26: Nolan wants it to switch by itself again (light 7 AM–5 PM, dark after); anyone who picked Dark keeps it
 function toneNow(){const t=ui.tone||'auto';if(t!=='auto')return t;const h=new Date().getHours();return h>=7&&h<17?'day':'night'}
-function applyTone(){const t=toneNow();document.documentElement.dataset.tone=t;try{document.querySelector('meta[name=theme-color]')?.setAttribute('content',t==='day'?'#fbf8f2':'#0b1a1d')}catch(e){};try{[...$('toneSeg').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===(ui.tone||'auto'))))}catch(e){}}
+function applyTone(){try{applyTeam()}catch(e){}const t=toneNow();document.documentElement.dataset.tone=t;try{document.querySelector('meta[name=theme-color]')?.setAttribute('content',t==='day'?'#fbf8f2':'#0b1a1d')}catch(e){};try{[...$('toneSeg').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===(ui.tone||'auto'))))}catch(e){}}
 applyTone();setInterval(applyTone,5*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')applyTone()});
 $('toneSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.tone=b.dataset.tone;save();applyTone()});
 // ---------- skin + boot ----------
@@ -3454,7 +3460,7 @@ function setTeam(t){const first=!myTeam()&&t;ui.team=t;MYSLOT={};MYSLOT_D='';ref
 // first open: pick your team before anything else
 function renderWel(){const S=$('welS'),on=linked()&&!myTeam();if(!S)return;S.hidden=!on;$('v-home').classList.toggle('nt',on);if(!on)return;
  $('wel').innerHTML=`<h2>Welcome to Ode to Pain Scout</h2><p>Live matchups, pickups, trades and keepers for our league. Pick your team to start.</p><div class="welg">${teams().map(t=>`<button data-team="${esc(t)}">${tlogo(t)}<span><b>${esc(t)}</b><small>${esc(firstName(t)||'')}</small></span></button>`).join('')}</div><p class="welf">You can change it any time by tapping the logo at the top.</p>`}
-function refresh(){memoReset();compute();if(!D)return;try{staleCheck()}catch(e){}try{watchDiff()}catch(e){}$('asof').innerHTML=myTeam()?`<span class="vw">Viewing as <b>${esc(myTeam())}</b> ▾</span>${D.asof===ymd(new Date())?'':` · stats from ${ASOF}`}`:`updated ${ASOF}`;{const ts=$('teamSel'),tt=teams();ts.hidden=!tt.length||!myTeam();ts.classList.toggle('ov',!!myTeam());if(tt.length)ts.innerHTML=`<option value="">Pick your team</option>`+tt.map(t=>`<option value="${esc(t)}"${t===myTeam()?' selected':''}>${t===myTeam()?'Viewing as ':''}${esc(t)}</option>`).join('')}$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';rQueue();if($('v-league').classList.contains('on'))try{renderLeague()}catch(e){}save()}
+function refresh(){memoReset();compute();if(!D)return;try{applyTeam()}catch(e){}try{staleCheck()}catch(e){}try{watchDiff()}catch(e){}$('asof').innerHTML=myTeam()?`<span class="vw">Viewing as <b>${esc(myTeam())}</b> ▾</span>${D.asof===ymd(new Date())?'':` · stats from ${ASOF}`}`:`updated ${ASOF}`;{const ts=$('teamSel'),tt=teams();ts.hidden=!tt.length||!myTeam();ts.classList.toggle('ov',!!myTeam());if(tt.length)ts.innerHTML=`<option value="">Pick your team</option>`+tt.map(t=>`<option value="${esc(t)}"${t===myTeam()?' selected':''}>${t===myTeam()?'Viewing as ':''}${esc(t)}</option>`).join('')}$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';rQueue();if($('v-league').classList.contains('on'))try{renderLeague()}catch(e){}save()}
 
 document.addEventListener('click',e=>{
  if(e.target.closest('a[href]'))return;
@@ -3561,7 +3567,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798305980';
+const BUILD='1798306307';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -4315,9 +4321,9 @@ html.rbnoscroll,html.rbnoscroll body{overflow:hidden}
 </style>
 <style>
 /* ================= House style v2 (Dec 25). Rules: one left edge, no boxes around lists (hairlines and space do the work), one accent (frog green), two shapes (underlined tabs to move around, pills to filter), one filled panel per screen (the scoreboard). ================= */
-:root[data-skin=hud]{--deep:#10282c;--edge:#2f5358;--glow:#ff9a52;--bg:#0b1a1d;--card:#0b1a1d;--raise:#142a2e;--ink:#f6ecd9;--ink2:#d3cdbd;--mute:#96a5a2;--line:#21393d;--soft:#142a2e;--blue:#ff9a52;--good:#6fd6a0;--red:#ff7a86;--warn:#f2c14e;--amber:#f2c14e;--navy:#10282c;--ice:#142a2e;--sh:none;--onb:#0b1a1d}
-:root[data-skin=hud][data-tone=day]{--deep:#10282c;--bg:#fbf8f2;--card:#fbf8f2;--raise:#eee8dc;--ink:#182326;--ink2:#3f4c4e;--mute:#626d6c;--line:#e0dacd;--soft:#eee8dc;--blue:#a8481a;--good:#1f6b45;--red:#b3203f;--warn:#875a06;--amber:#875a06;--onb:#fff}
-[data-skin=hud] .mu,[data-skin=hud][data-tone=day] .mu,[data-skin=hud] .gnsc,[data-skin=hud] .tvb,[data-skin=hud] .swtoast{--ink:#f6f1e6;--ink2:#cfd8d6;--mute:#a3b5b3;--line:rgba(255,255,255,.16);--soft:rgba(255,255,255,.07);--blue:#ff9a52;--good:#7fdcab;--red:#ff97a2;--amber:#f2c878;color:var(--ink)}
+:root[data-skin=hud]{--deep:#10282c;--edge:#2f5358;--glow:var(--td,#ff9a52);--bg:#0b1a1d;--card:#0b1a1d;--raise:#142a2e;--ink:#f6ecd9;--ink2:#d3cdbd;--mute:#96a5a2;--line:#21393d;--soft:#142a2e;--blue:var(--td,#ff9a52);--good:#6fd6a0;--red:#ff7a86;--warn:#f2c14e;--amber:#f2c14e;--navy:#10282c;--ice:#142a2e;--sh:none;--onb:#0b1a1d}
+:root[data-skin=hud][data-tone=day]{--deep:#10282c;--bg:#fbf8f2;--card:#fbf8f2;--raise:#eee8dc;--ink:#182326;--ink2:#3f4c4e;--mute:#626d6c;--line:#e0dacd;--soft:#eee8dc;--blue:var(--tl,#a8481a);--good:#1f6b45;--red:#b3203f;--warn:#875a06;--amber:#875a06;--onb:#fff}
+[data-skin=hud] .mu,[data-skin=hud][data-tone=day] .mu,[data-skin=hud] .gnsc,[data-skin=hud] .tvb,[data-skin=hud] .swtoast{--ink:#f6f1e6;--ink2:#cfd8d6;--mute:#a3b5b3;--line:rgba(255,255,255,.16);--soft:rgba(255,255,255,.07);--blue:var(--td,#ff9a52);--good:#7fdcab;--red:#ff97a2;--amber:#f2c878;color:var(--ink)}
 [data-skin=hud] .ch{--good:#a5dcbc;--red:#ff9c86;--amber:#f0c262}
 [data-skin=hud] body,[data-skin=hud][data-tone=day] body{background:var(--bg);font-family:Barlow,system-ui,sans-serif;font-size:16px;font-variant-numeric:tabular-nums}
 [data-skin=hud] main{padding:20px 20px 110px}
@@ -4445,13 +4451,13 @@ body.sron .lgw,body.sron #gear,body:not(.sron) #srC{display:none!important}body.
 #mu .sbt .tlg{width:36px;height:36px;margin:0;font-size:11px;box-shadow:none;display:inline-grid;line-height:1}
 .sbt .nm2{font:600 16.5px/1.2 "Space Grotesk",Jost,Barlow,sans-serif;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbt small{display:block;font:500 13.5px Barlow,sans-serif;color:var(--mute);margin-top:1px}
 .sbt>b{font:600 40px/1.05 "JetBrains Mono",ui-monospace,Menlo,monospace;color:#a9b9b7;letter-spacing:-.06em}
-.sbt.ahead .nm2{color:#f6f1e6}.sbt.ahead>b{color:#ff9a52}
+.sbt.ahead .nm2{color:#f6f1e6}.sbt.ahead>b{color:var(--td,#ff9a52)}
 [data-skin=hud] .mu .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.18);margin:10px 0 12px;overflow:hidden;display:flex}
-#mu .bar{height:8px;border-radius:0;-webkit-mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 9px);mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 9px)}[data-skin=hud] .mu .bar i:first-child{background:#ff9a52!important;border-radius:0}[data-skin=hud] .mu .bar i+i{background:none!important}
+#mu .bar{height:8px;border-radius:0;-webkit-mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 9px);mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 9px)}[data-skin=hud] .mu .bar i:first-child{background:var(--td,#ff9a52)!important;border-radius:0}[data-skin=hud] .mu .bar i+i{background:none!important}
 .sbf{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;color:var(--ink2)}.sbf b,.sbf .wring b{font:600 15px Barlow,sans-serif!important;color:var(--ink)!important}.sbf em{font-style:normal;font-weight:600;color:var(--blue);white-space:nowrap}.sbf .wring{display:inline}
 .gnsc{background:linear-gradient(rgba(47,83,88,.27) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(47,83,88,.27) 1px,transparent 1px) 0 0/22px 22px,#10282c;border-radius:14px 14px 0 0;margin:8px 0 0;padding:16px 16px 14px}
-.gnsc span,.gnsc .gnwp span{color:#a3b5b3!important;font-size:14px}.gnsc .me b,.gnsc .opp b{font:600 32px/1.1 "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:-.06em;color:#ff9a52!important}.gnsc .opp b{color:#a9b9b7!important}.gnsc .gnwp b{color:#f6f1e6!important;font-weight:600}
-.gnmeter{border-radius:0 0 14px 14px;height:5px;background:#2f5358}.gnmeter i{background:#ff9a52}
+.gnsc span,.gnsc .gnwp span{color:#a3b5b3!important;font-size:14px}.gnsc .me b,.gnsc .opp b{font:600 32px/1.1 "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:-.06em;color:var(--td,#ff9a52)!important}.gnsc .opp b{color:#a9b9b7!important}.gnsc .gnwp b{color:#f6f1e6!important;font-weight:600}
+.gnmeter{border-radius:0 0 14px 14px;height:5px;background:#2f5358}.gnmeter i{background:var(--td,#ff9a52)}
 .gnleft .me,.gnleft .opp{box-shadow:none}.gnleft>div{border-radius:10px}
 
 /* week strip */
@@ -4517,14 +4523,14 @@ body.sron .lgw,body.sron #gear,body:not(.sron) #srC{display:none!important}body.
 .em{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:4px}.ems{min-width:0;display:flex;flex-direction:column}.ems.op{align-items:flex-end;text-align:right}
 .emr{display:flex;align-items:center;gap:10px;margin-bottom:9px}.ems.op .emr{flex-direction:row-reverse}
 .mu .ems .tlg,.mu .ems span.tlg.ph{width:46px!important;height:46px!important;margin:0!important;font-size:12px!important;line-height:1!important;display:grid!important;place-items:center;box-shadow:none!important;flex:none}
-.ems .emr b{display:block;font:600 clamp(21px,7.1vw,30px)/1.05 "JetBrains Mono",ui-monospace,Menlo,monospace!important;letter-spacing:-.07em!important;color:#c3cfcd}.ems.ahead .emr b{color:#ff9a52}
+.ems .emr b{display:block;font:600 clamp(21px,7.1vw,30px)/1.05 "JetBrains Mono",ui-monospace,Menlo,monospace!important;letter-spacing:-.07em!important;color:#c3cfcd}.ems.ahead .emr b{color:var(--td,#ff9a52)}
 .ems .emr small{display:block;font:500 14px/1.2 Barlow,sans-serif;color:var(--mute);margin-top:3px;font-variant-numeric:tabular-nums}
 .emn{max-width:100%;font:600 16px/1.25 "Space Grotesk",Jost,Barlow,sans-serif;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .emm{font:500 13px/1.35 Barlow,sans-serif;color:var(--mute);white-space:nowrap}.emm i{font-style:normal}.emm .w{color:var(--good)}.emm .l{color:var(--red)}
 .emw{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:14px}
 .emw .wring{display:inline}.emw .wring b,.emw>b{font:600 15px Barlow,sans-serif!important;color:var(--ink)!important;font-variant-numeric:tabular-nums}.emw>b.op{color:var(--ink2)!important}
 .emb{height:8px;background:rgba(255,255,255,.13);display:flex;-webkit-mask:repeating-linear-gradient(90deg,#000 0 5px,transparent 5px 7px);mask:repeating-linear-gradient(90deg,#000 0 5px,transparent 5px 7px)}.emb.op{justify-content:flex-end}
-.emb i{display:block;height:100%;background:#ff9a52;animation:emf .8s cubic-bezier(.2,.8,.2,1)}.emb.op i{background:#a9b9b7}@keyframes emf{from{width:var(--f)}}
+.emb i{display:block;height:100%;background:var(--td,#ff9a52);animation:emf .8s cubic-bezier(.2,.8,.2,1)}.emb.op i{background:#a9b9b7}@keyframes emf{from{width:var(--f)}}
 .emp{font:600 13px Barlow,sans-serif;color:var(--ink);padding:5px 11px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);white-space:nowrap}
 .mu.emx{background:linear-gradient(rgba(47,83,88,.27) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(47,83,88,.27) 1px,transparent 1px) 0 0/22px 22px,#10282c!important;border:1px solid #2f5358!important;border-radius:14px!important;padding:14px 14px 13px!important;margin:8px 0 12px;box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){.emb i{animation:none}}
@@ -4564,7 +4570,8 @@ body.sron .lgw,body.sron #gear,body:not(.sron) #srC{display:none!important}body.
 .sbh .sbr{display:flex;align-items:center;gap:8px}
 #bgs{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#0b1f23;color:#f6f1e6;animation:none;transform:none}
 #bgs::backdrop{background:#0b1f23}
-#bgsI{--or:#ff9a52;--mu:#a3b5b3;position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;container-type:size;font-family:Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums;background:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/32px 100%,#10282c;padding:max(14px,env(safe-area-inset-top)) max(26px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left));display:flex;flex-direction:column;--lgo:clamp(26px,9cqh,60px)}
+#hlogo:not(.has){background:var(--tl,#10282c);color:#fff;font-size:10.5px;letter-spacing:0}
+#bgsI{--or:var(--td,#ff9a52);--mu:#a3b5b3;position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;container-type:size;font-family:Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums;background:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/32px 100%,#10282c;padding:max(14px,env(safe-area-inset-top)) max(26px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left));display:flex;flex-direction:column;--lgo:clamp(26px,9cqh,60px)}
 @media (orientation:portrait) and (max-width:600px){#bgsI{width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);padding:14px max(26px,env(safe-area-inset-bottom)) 14px max(26px,env(safe-area-inset-top))}}
 #bgs b{font-weight:600}
 .bgst{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:clamp(14px,4.4cqh,24px);color:var(--mu)}.bgst b{color:#f6f1e6}.bgsl{display:inline-flex;align-items:center;gap:8px;color:#f6f1e6}
