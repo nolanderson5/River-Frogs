@@ -353,7 +353,8 @@
   - Player card: team logo circle 64px with the logo filling it (was a 20px logo).
   - "Streamer desk" is now titled "Tonight’s pickups" (Tomorrow’s / Monday’s once games start; #sdH). Nolan found the old name unclear. Code names (sdS, renderSD) unchanged. Card logo is centred with absolute positioning because it is wider than its circle.
 - 🚀 Space age look (Dec 26; Nolan: not sure he loves the colors, then "a little more futuristic… high tech", doesn't love dark, picked mockup D). Restore point: branch `before-space-age`. House style v2 layout rules still apply; colors and type changed:
-  - Light: warm white #fbf8f2, ink #182326, --blue = burnt orange (links, active tab), --good = green ONLY for good things, --red = crimson so it doesn't read as the orange. Dark (Settings only): midnight teal + cream + orange.
+  - Light: warm white #fbf8f2, ink #182326, --blue = burnt orange (links, active tab), --good = green ONLY for good things, --red = crimson so it doesn't read as the orange. Dark (after 5 PM, or Settings): midnight teal + cream + orange.
   - Scoreboard (#mu, .gnsc) is midnight teal with a faint grid; the score that's ahead is orange in JetBrains Mono; the win bar is segmented. Keep the tech effects on the scoreboard only.
   - Headings = Space Grotesk, body = Barlow. Filter pills are outlined, 10px corners.
-  - Light is the default for everyone (ui.toneV migration); Auto no longer is.
+  - Auto is the default (light 7 AM–5 PM, dark after). It was light-only for about 20 minutes on Dec 26 until Nolan asked for the switch back (ui.toneV = 2).
+  - Matchup line reads "53% win chance · projected +4" (was "53% to win, ahead by 4 in projections", which Nolan found weird).

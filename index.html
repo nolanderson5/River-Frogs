@@ -495,7 +495,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 <div class="sh"><div><h2>Settings</h2></div><button class="link" data-go="home">Done</button></div>
  <div class="sec" id="fkS" hidden><div class="sh"><div><h2>Frogs HQ</h2><p id="fkP"></p></div></div><div class="box" style="padding:12px 14px;display:flex;gap:8px;align-items:center" id="fkB"></div></div>
  <div class="sec" id="lgSet" hidden><div class="sh"><div><h2>Team logo</h2><p id="lgP">Pick a logo for your team on this phone.</p></div></div><div class="box" style="padding:12px 14px;display:flex;gap:14px;align-items:center"><span id="lgPrev"></span><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn2" for="lgFile">Choose from Photos</label><input id="lgFile" type="file" accept="image/*" class="vh"><button class="btn2" id="lgClr" hidden>Remove</button></div></div></div>
- <div class="sec"><div class="sh"><div><h2>Look</h2><p>Light all the time, or Auto for dark at night.</p></div></div><div class="box" style="padding:12px 14px"><div class="seg" id="toneSeg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-tone="day">Light</button><button data-tone="auto">Auto</button><button data-tone="night">Dark</button></div><div class="seg" id="skinSeg" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px"><button data-skin="hud">Arena</button><button data-skin="classic">Classic</button></div></div></div></div>
+ <div class="sec"><div class="sh"><div><h2>Look</h2><p>Auto is light during the day and dark from 5 PM to 7 AM.</p></div></div><div class="box" style="padding:12px 14px"><div class="seg" id="toneSeg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-tone="auto">Auto</button><button data-tone="day">Light</button><button data-tone="night">Dark</button></div><div class="seg" id="skinSeg" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px"><button data-skin="hud">Arena</button><button data-skin="classic">Classic</button></div></div></div></div>
  <div class="sec"><div class="sh"><div><h2>Trash talk</h2><p>A rare roast when the numbers earn it. Never more than a few a day.</p></div></div><div class="box" style="padding:12px 14px"><div class="seg" id="funSeg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-fun="1">On</button><button data-fun="0">Off</button></div></div></div>
  <div class="sec"><div class="sh"><div><h2>First puck drop reminders</h2><p>A calendar with each day's first NHL game and a heads-up 30 minutes before, so you set streamers in time</p></div></div><div class="box" style="padding:12px 14px;font-size:14px;color:var(--ink2)"><a class="btn" id="calLink" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="#">Add to my phone's calendar</a><p class="hint" style="margin-top:10px">On iPhone, tap Subscribe, then turn off <b>Remove Alerts</b> so the 30-minute heads-up actually buzzes. It updates itself with schedule changes.</p></div></div>
  <div class="sec"><div class="sh"><div><h2>Scout track record</h2><p>Every pick is logged and graded two weeks later, and the model re-weights itself from the results</p></div></div><div class="box" id="rcard"></div></div>
@@ -4282,7 +4282,7 @@ function renderMatchup(){
   ${(()=>{let h='';try{h=ciwH(mt,opp,lead,wp,need)}catch(e){console.error(e)}return h||(need?`<p class="need">${need}</p>`:'')})()}
   ${hasSt?`<div class="stars"><div><h4>Tonight · ${esc(mt)}</h4><ul>${tn(st[mt])}</ul></div><div><h4>Tonight · ${esc(opp)}</h4><ul>${tn(st[opp])}</ul></div></div>`:''}`})()}
  ${(()=>{const r=rivalryLine(mt,opp);return r?`<p class="riv">⚔️ ${r}</p>`:''})()}</div>`;
- $('mu').insertAdjacentHTML('beforeend',`<div class="sbf"><span><span class="wring"><b class="cnt" data-to="${wp}" data-suf="%">${wp}%</b></span> to win, ${lead>=0?`ahead by ${Math.round(lead)}`:`behind by ${Math.round(-lead)}`} in projections</span><em>Details ›</em></div>`)
+ $('mu').insertAdjacentHTML('beforeend',`<div class="sbf"><span><span class="wring"><b class="cnt" data-to="${wp}" data-suf="%">${wp}%</b></span> win chance · projected ${Math.round(lead)===0?'even':(lead>0?'+':'−')+Math.abs(Math.round(lead))}</span><em>Details ›</em></div>`)
 }
 // ---------- Can I still win? (Dec 21, Nolan picked it): night-by-night projected net for the rest of the week, games left each side, and which nights decide it ----------
 function ciwDays(mt,opp){const T=ymd(new Date()),out=[];const ro=t=>active(P.filter(p=>linked()&&league.owner[p.id]===t)).filter(p=>p.pos!=='G');
@@ -4775,9 +4775,9 @@ function verdictOf(p){const s=status(p),a=action(p),it=injTag(p),pw=protectedWhy
  if(s==='free'){if(hurt(p))return ['Wait, he’s hurt','a-ir'];if(linked()&&myTeam()){const w=myActive().filter(x=>x.pos===p.pos&&droppable(x)).sort((a,b)=>a.form-b.form)[0];if(w){const g=p.form-w.form;if(g>=.45)return [`Add him, drop ${w.n.split(' ').slice(-1)[0]}`,'a-add'];if(g>=.15)return ['Worth a look','a-watch'];if(WK.has&&p.gw>=3&&g>-.3)return ['Stream him','a-buy'];return ['Pass for now','a-drop']}}if(a?.[0]==='add')return ['Add him','a-add'];if(WK.has&&p.gw>=3&&p.form>-.2)return ['Stream him','a-buy'];if(a?.[0]==='watch')return ['Watch list','a-watch'];return ['Pass for now','a-drop']}
  if(a?.[0]==='buy')return ['Trade target','a-buy'];if(a?.[0]==='sell')return ['Sell-high candidate','a-watch'];return [`On ${linked()?league.owner[p.id]:'another team'}`,'a-drop']}
 // ---------- day / night theme ----------
-if(!ui.toneV){if(ui.tone!=='night')ui.tone='day';ui.toneV=1} // Dec 26: Nolan doesn't like dark, so everyone starts on light; Auto and Dark stay in Settings
-function toneNow(){const t=ui.tone||'day';if(t!=='auto')return t;const h=new Date().getHours();return h>=7&&h<17?'day':'night'}
-function applyTone(){const t=toneNow();document.documentElement.dataset.tone=t;try{document.querySelector('meta[name=theme-color]')?.setAttribute('content',t==='day'?'#fbf8f2':'#0b1a1d')}catch(e){};try{[...$('toneSeg').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===(ui.tone||'day'))))}catch(e){}}
+if(ui.toneV!==2){if(ui.tone!=='night')ui.tone='auto';ui.toneV=2} // Dec 26: Nolan wants it to switch by itself again (light 7 AM–5 PM, dark after); anyone who picked Dark keeps it
+function toneNow(){const t=ui.tone||'auto';if(t!=='auto')return t;const h=new Date().getHours();return h>=7&&h<17?'day':'night'}
+function applyTone(){const t=toneNow();document.documentElement.dataset.tone=t;try{document.querySelector('meta[name=theme-color]')?.setAttribute('content',t==='day'?'#fbf8f2':'#0b1a1d')}catch(e){};try{[...$('toneSeg').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===(ui.tone||'auto'))))}catch(e){}}
 applyTone();setInterval(applyTone,5*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')applyTone()});
 $('toneSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.tone=b.dataset.tone;save();applyTone()});
 // ---------- skin + boot ----------
@@ -5231,7 +5231,7 @@ $('lgFile').addEventListener('change',e=>{const f=e.target.files?.[0],mt=myTeam(
   img.src=rd.result};
  rd.readAsDataURL(f);e.target.value=''});
 $('lgClr').addEventListener('click',()=>{const mt=myTeam();if(ui.mylogo)delete ui.mylogo[mt];save();refresh();renderLogoSet()});
-function renderSet(){try{renderLogoSet()}catch(e){}try{renderFK()}catch(e){}try{[...$('toneSeg').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===(ui.tone||'day'))))}catch(e){}$('kFA').value=+ui.kfa||22;$('kPen').value=+ui.kpen||2;
+function renderSet(){try{renderLogoSet()}catch(e){}try{renderFK()}catch(e){}try{[...$('toneSeg').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===(ui.tone||'auto'))))}catch(e){}$('kFA').value=+ui.kfa||22;$('kPen').value=+ui.kpen||2;
  const inp=(g,k,l,v)=>`<label>${l}<input id="w-${g}-${k}" data-g="${g}" data-k="${k}" type="number" inputmode="decimal" step="0.05" value="${esc(v)}"></label>`;
  $('setS').innerHTML=SK.map(([k,l])=>inp('sk',k,l,ui.sc.sk[k])).join('');
  $('setG').innerHTML=GO.map(([k,l])=>inp('go',k,l,ui.sc.go[k])).join('');
@@ -5780,7 +5780,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798294673';
+const BUILD='1798295876';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -6724,6 +6724,7 @@ body.sron .lgw,body.sron #gear,body:not(.sron) #srC{display:none!important}body.
 .fitr .meta{white-space:normal}
 /* Dec 26 (Nolan): team logo on the player card, bigger */
 #card #cmo.logo{width:64px!important;height:64px!important;min-width:64px!important;flex:none!important;display:grid!important;place-items:center!important;padding:0!important;overflow:hidden}#card #cmo.logo{position:relative}#card #cmo.logo img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px!important;height:auto!important;max-width:none!important;max-height:none!important;display:block}
+#mu .sbf{font-size:14.5px}
 /* Dec 26: Space age look (Nolan picked "D"): warm white page, midnight-teal scoreboard, orange = links + the score that's ahead, green only = good */
 [data-skin=hud] .chips:not(#lgTab):not(#nTab) button:not([aria-pressed=true]),[data-skin=hud] #wOrd button:not([aria-pressed=true]),[data-skin=hud] .gday button:not([aria-pressed=true]),#srF button:not([aria-pressed=true]){background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mute) 32%,transparent)}
 [data-skin=hud] .chips:not(#lgTab):not(#nTab) button,[data-skin=hud] #wOrd button,[data-skin=hud] .gday button,#srF button{border-radius:10px}
