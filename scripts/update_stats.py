@@ -238,7 +238,7 @@ def main():
         q = pp.get(pid)
         if q and f(q.get('ppTimeOnIcePerGame')) > 0:
             pct = round(f(q.get('ppTimeOnIcePctPerGame')) * 100)
-            p['pp'] = {'toi': round(f(q.get('ppTimeOnIcePerGame'))), 'pct': pct, 'u': 'PP1' if pct >= 60 else 'PP2'}
+            p['pp'] = {'toi': round(f(q.get('ppTimeOnIcePerGame'))), 'pct': pct, 'u': 'PP1' if pct >= 60 else 'PP2' if pct >= 20 else None}
         q = rec.get(pid)
         if q and q.get('gamesPlayed', 0) >= 1:
             p['rec'] = {'gp': q['gamesPlayed'], 'g': q.get('goals', 0), 'a': q.get('assists', 0), 'ppp': q.get('ppPoints', 0),
@@ -654,6 +654,7 @@ def main():
     lines = _lb.get('lines') or _ai.get('lines') or prev.get('lines') or {}
     pp1 = {slug(n) for x in lines.values() for n in (x.get('pp1') or [])}
     pp2 = {slug(n) for x in lines.values() for n in (x.get('pp2') or [])}
+    inlu = {slug(n) for x in lines.values() if x.get('pp1') for l in (x.get('f') or []) + (x.get('d') or []) for n in l}  # in tonight's lineup, so the posted PP units decide
     for p in players:
         if p['pos'] == 'G':
             p['_ppg'] = sum(p['s'].get(k, 0) * w for k, w in GS.items()) / max(1, p['gp']); continue
@@ -666,7 +667,7 @@ def main():
         if xg is None:
             xg = s['SOG'] * (.05 if p['pos'] == 'D' else .11)
         due = (xg - s['G']) * 4 / gp
-        isp1 = p['id'] in pp1 or (p['id'] not in pp2 and p.get('pp', {}).get('u') == 'PP1')
+        isp1 = p['id'] in pp1 or (p['id'] not in pp2 and p['id'] not in inlu and p.get('pp', {}).get('u') == 'PP1')
         sc60 = p.get('adv', {}).get('sc60')
         p['_sig'] = {'trend': round(trend, 3), 'due': round(due, 3), 'pp': 1 if isp1 else 0, 'shots': round(s['SOG'] / gp - 2, 3),
                      'chances': round((sc60 - (2.5 if p['pos'] == 'F' else 1.2)) / 2, 3) if sc60 is not None else 0}
