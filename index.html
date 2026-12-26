@@ -234,8 +234,9 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
 </style>
 
 <main>
-<section class="view" id="v-home">
+<section class="view bt" id="v-home">
  <div class="stale" id="staleB" role="status" hidden></div>
+ <div class="sec" id="bootS" role="status" aria-live="polite"><h2 id="bootH">Loading your league</h2><p id="bootMsg">Getting the latest stats…</p><button id="bootRe" hidden>Try again</button><p id="bootNote" hidden></p></div>
  <div class="sec" id="welS" hidden><div id="wel"></div></div>
  <div class="sec" id="hiS" hidden><div class="hi" id="hi"></div></div>
  <div class="sec" id="muS" hidden><div class="box mu" id="mu"></div></div>
@@ -2142,7 +2143,7 @@ function renderRC(){const S=$('rcS');if(!S)return;const mt=myTeam(),dw=new Date(
  if(!GL&&!renderRC.gl){renderRC.gl=1;loadGL().then(()=>{if(GL)try{renderRC()}catch(e){}})}
  let nt='';if(GL&&frogsOK()){const per=days.map(d=>({d,tot:frogDay(d).reduce((a,x)=>a+x.pts,0)})).filter(x=>x.tot).sort((a,b)=>b.tot-a.tot);if(per[0]&&!pl3)nt=`<p class="rcn">Best night: ${wl(per[0].d)}, ${f1(per[0].tot)} points, bench included.</p>`}
  $('rc').innerHTML=`<div class="rcw"><div class="rcs"><b>${won?'Won':me===them?'Tied':'Lost'} ${fx(me)} to ${fx(them)}</b><span>${won?`Beat ${esc(opp)} by`:`${esc(opp)} won by`} ${fx(Math.abs(me-them))}</span></div>${ch}${pl3}${nt}</div>`;S.hidden=false}
-function renderHome(){try{renderWel()}catch(e){console.error(e)}if(!HIST&&!HISTp)loadHist().then(h=>{if(h?.seasons?.length)refresh()});try{renderHi()}catch(e){}renderPuck();renderBrief();renderMatchup();try{renderLC()}catch(e){console.error(e)}try{renderRC()}catch(e){console.error(e)}renderReport();try{renderSD()}catch(e){console.error(e)}try{renderNW()}catch(e){console.error(e)}try{homeFold()}catch(e){console.error(e)}try{renderCW()}catch(e){console.error(e)}
+function renderHome(){try{renderWel()}catch(e){console.error(e)}if(!HIST&&!HISTp)loadHist().then(h=>{if(h?.seasons?.length)refresh()});try{renderHi()}catch(e){}for(const f of [renderPuck,renderBrief,renderMatchup])try{f()}catch(e){bootErr(f.name,e)}try{renderLC()}catch(e){console.error(e)}try{renderRC()}catch(e){console.error(e)}try{renderReport()}catch(e){bootErr("renderReport",e)}try{renderSD()}catch(e){console.error(e)}try{renderNW()}catch(e){console.error(e)}try{homeFold()}catch(e){console.error(e)}try{renderCW()}catch(e){console.error(e)}
  $('mineH').textContent=myTeam()||'Your team';$('mineH').closest('.sh').hidden=frogsOK();$('mineP').hidden=lrOn();
  const pri=p=>(action(p)?.[0]==='add'?2:0)+p.form,pick=(k,n)=>P.filter(p=>p.pos===k&&status(p)==='free'&&!hurt(p)&&p.gp>=6).sort((a,b)=>pri(b)-pri(a)).slice(0,n);
  $('hAdds').innerHTML=listH([...pick('F',2),...pick('D',1),...pick('G',1)],true)||'<div class="empty">No available players found.</div>';
@@ -3431,7 +3432,7 @@ function rbSlotMove(){} // Dec 26: the Riverbank lives on Today only
 // you open with a pending render is built before it shows.
 const RVIEW={home:['renderHome'],players:['renderWaivers','renderPlayers','renderWatch'],trade:['renderTrade','renderSeason','renderTough'],news:['renderNews'],settings:['renderFK']};
 const RQ=new Set();let RQT=0;
-function rCall(n){try{({renderHome,renderWaivers,renderPlayers,renderWatch,renderTrade,renderSeason,renderTough,renderNews,renderFK})[n]()}catch(e){console.error(n,e)}}
+function rCall(n){try{({renderHome,renderWaivers,renderPlayers,renderWatch,renderTrade,renderSeason,renderTough,renderNews,renderFK})[n]()}catch(e){bootErr(n,e)}}
 function rNowView(){return Object.keys(RVIEW).find(v=>$('v-'+v)?.classList.contains('on'))||'home'}
 function rFlush(v){for(const n of RVIEW[v]||[])if(RQ.has(n)){RQ.delete(n);rCall(n)}}
 function rQueue(){const v=rNowView();for(const k in RVIEW)for(const n of RVIEW[k])RQ.add(n);rFlush(v);if(!RQT)RQT=setTimeout(rDrain,700)}
@@ -3460,7 +3461,7 @@ function setTeam(t){const first=!myTeam()&&t;ui.team=t;MYSLOT={};MYSLOT_D='';ref
 // first open: pick your team before anything else
 function renderWel(){const S=$('welS'),on=linked()&&!myTeam();if(!S)return;S.hidden=!on;$('v-home').classList.toggle('nt',on);if(!on)return;
  $('wel').innerHTML=`<h2>Welcome to Ode to Pain Scout</h2><p>Live matchups, pickups, trades and keepers for our league. Pick your team to start.</p><div class="welg">${teams().map(t=>`<button data-team="${esc(t)}">${tlogo(t)}<span><b>${esc(t)}</b><small>${esc(firstName(t)||'')}</small></span></button>`).join('')}</div><p class="welf">You can change it any time by tapping the logo at the top.</p>`}
-function refresh(){memoReset();compute();if(!D)return;try{applyTeam()}catch(e){}try{staleCheck()}catch(e){}try{watchDiff()}catch(e){}$('asof').innerHTML=myTeam()?`<span class="vw">Viewing as <b>${esc(myTeam())}</b> ▾</span>${D.asof===ymd(new Date())?'':` · stats from ${ASOF}`}`:`updated ${ASOF}`;{const ts=$('teamSel'),tt=teams();ts.hidden=!tt.length||!myTeam();ts.classList.toggle('ov',!!myTeam());if(tt.length)ts.innerHTML=`<option value="">Pick your team</option>`+tt.map(t=>`<option value="${esc(t)}"${t===myTeam()?' selected':''}>${t===myTeam()?'Viewing as ':''}${esc(t)}</option>`).join('')}$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';rQueue();if($('v-league').classList.contains('on'))try{renderLeague()}catch(e){}save()}
+function refresh(){memoReset();try{compute()}catch(e){bootErr("compute",e)}if(!D)return;try{applyTeam()}catch(e){}try{staleCheck()}catch(e){}try{watchDiff()}catch(e){}$('asof').innerHTML=myTeam()?`<span class="vw">Viewing as <b>${esc(myTeam())}</b> ▾</span>${D.asof===ymd(new Date())?'':` · stats from ${ASOF}`}`:`updated ${ASOF}`;{const ts=$('teamSel'),tt=teams();ts.hidden=!tt.length||!myTeam();ts.classList.toggle('ov',!!myTeam());if(tt.length)ts.innerHTML=`<option value="">Pick your team</option>`+tt.map(t=>`<option value="${esc(t)}"${t===myTeam()?' selected':''}>${t===myTeam()?'Viewing as ':''}${esc(t)}</option>`).join('')}$('teamSec').hidden=!linked();$('teamNow').textContent=myTeam()?`Showing ${myTeam()} as your team on this phone.`:'Not picked yet.';rQueue();if($('v-league').classList.contains('on'))try{renderLeague()}catch(e){}save()}
 
 document.addEventListener('click',e=>{
  if(e.target.closest('a[href]'))return;
@@ -3567,7 +3568,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798315267';
+const BUILD='1798315630';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -3579,18 +3580,29 @@ async function bootCacheGet(){try{if(!('caches' in window))return null;const c=a
 async function bootCachePut(v){try{if(!('caches' in window))return;const c=await caches.open(BOOTC);await Promise.all(BOOTK.map((k,i)=>v[i]?c.put('/boot/'+k,new Response(JSON.stringify(v[i]),{headers:{'Content-Type':'application/json'}})):null))}catch(e){}}
 // One dropped request used to leave "Could not load player data" until the app was reopened (Dec 26, Nolan on LTE). Now each file is tried again,
 // and if data.json still fails the app keeps trying: every 12 s, when the signal comes back, when the app is reopened, or on Try again.
-const bootGet=async(u,tries)=>{for(let i=1;;i++){const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
- try{const r=await fetch(u+'?'+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){if(i>=tries)throw e}finally{clearTimeout(t)}
- await new Promise(r=>setTimeout(r,i*1200))}};
+// The app never shows an empty Today: #bootS says what is going on until data is in, and names the error if something breaks.
+var BOOTERR=[];function bootErr(n,e){console.error(n,e);const t=n+': '+(e?.message||e);if(!BOOTERR.includes(t)&&BOOTERR.length<5)BOOTERR.push(t)}
+function bootShow(h,m,btn,note){const S=$('bootS');if(!S)return;S.hidden=false;$('bootH').textContent=h;$('bootMsg').textContent=m;$('bootRe').hidden=!btn;$('bootNote').hidden=!note;$('bootNote').textContent=note||''}
+function bootDone(){$('bootS').hidden=true;$('v-home').classList.remove('bt')}
+const BOOTRAW='https://raw.githubusercontent.com/nolanderson5/River-Frogs/main/';
+// Gives up on a try only when nothing has arrived for 12 s, so a slow download that is still moving is left alone. The last try uses GitHub's other server.
+const bootGet=async(u,tries,say)=>{for(let i=1;;i++){const c=new AbortController();let t=0;const wait=()=>{clearTimeout(t);t=setTimeout(()=>c.abort(),12000)};wait();
+ try{const r=await fetch((i>1&&i===tries?BOOTRAW:'')+u+'?'+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);
+  if(!r.body?.getReader)return await r.json();
+  const rd=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;wait();say?.(n)}
+  return JSON.parse(await new Blob(parts).text())}catch(e){if(i>=tries)throw e;say?.(0)}finally{clearTimeout(t)}
+ await new Promise(r=>setTimeout(r,i*1000))}};
 let bootNetDone=0;
 bootCacheGet().then(v=>{if(v&&v[0]&&!bootNetDone&&!BOOTED){try{BOOTSIG=bootSig(v);bootData(v,1);lst('boot',1)}catch(e){console.error('cache boot',e);BOOTED=0}}});
 const bootFresh=v=>{bootNetDone=1;bootCachePut(v);const sg=bootSig(v);if(BOOTED&&sg===BOOTSIG)return;const re=BOOTED;BOOTSIG=sg;try{RB.calmT=Date.now()+8000}catch(e){}bootData(v,0);if(re){try{if(PULSE)applyPulse(PULSE)}catch(e){}try{pollRosters(true)}catch(e){}refresh()}};
 let bootBusy=0,bootT=0;
-function bootLoad(){if(bootBusy||bootNetDone)return;bootBusy=1;clearTimeout(bootT);
- Promise.all([bootGet('data.json',3),bootGet('ai.json',2).catch(()=>null),bootGet('lines.json',2).catch(()=>null)]).then(bootFresh).catch(e=>{if(bootNetDone){console.error(e);return}
-  bootT=setTimeout(bootLoad,12000);if(BOOTED)return;$('asof').textContent='Couldn’t load stats, trying again';
-  $('hAdds').innerHTML='<div class="empty">Couldn’t reach the player data. Trying again on its own.<br><button id="bootRe" class="link" style="margin-top:10px;min-height:44px">Try again now</button></div>';
-  $('bootRe').onclick=()=>{$('bootRe').textContent='Loading…';bootLoad()}}).finally(()=>{bootBusy=0})}
+function bootLoad(){if(bootBusy||bootNetDone)return;bootBusy=1;clearTimeout(bootT);const t0=Date.now();
+ const say=n=>{if(BOOTED)return;const slow=Date.now()-t0>4000;bootShow('Loading your league',n?`Downloading player data, ${Math.round(n/1024)} KB so far…`:slow?'Your connection dropped. Trying again…':'Getting the latest stats…')};
+ if(!BOOTED)bootShow('Loading your league','Getting the latest stats…');const sl=setTimeout(()=>{if(!BOOTED&&/latest/.test($('bootMsg').textContent))$('bootMsg').textContent='Still waiting on your connection…'},5000);
+ Promise.all([bootGet('data.json',3,say),bootGet('ai.json',2).catch(()=>null),bootGet('lines.json',2).catch(()=>null)]).then(v=>{try{bootFresh(v)}catch(e){bootErr('start',e);bootNetDone=0;BOOTED=0;
+   bootShow('The app hit a problem','The data arrived, but the app couldn’t open it. A screenshot of this will help fix it.',1,BOOTERR.join(' · ')+' · build '+BUILD)}})
+  .catch(e=>{bootT=setTimeout(bootLoad,8000);if(!BOOTED)bootShow('Can’t reach the player data','Your signal may be weak. Trying again on its own.',1,'Reason: '+(e?.name==='AbortError'?'no response':e?.message||e)+' · build '+BUILD)}).finally(()=>{bootBusy=0;clearTimeout(sl)})}
+$('bootRe').onclick=()=>{BOOTERR=[];bootLoad()};
 bootLoad();window.addEventListener('online',bootLoad);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')bootLoad()});
 function bootData([d,ai,lb],fromCache){BOOTED=1;
  // AI-written keys (news, lines, goalies, rumors, briefing, experts, write-ups) live in ai.json so they never collide with the stats bot
@@ -3602,7 +3614,8 @@ function bootData([d,ai,lb],fromCache){BOOTED=1;
  ASOF=new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'});
  $('names').innerHTML=P.map(p=>`<option value="${esc(p.n)}">`).join('');
  $('src').textContent=`Data: ${d.note||'NHL stats.'} Hat tricks aren't counted. Ranks use fantasy points per game; players with very few games are ranked lower.`;
- refresh();
+ refresh();bootDone();
+ if(BOOTERR.length&&myTeam()&&$('muS').hidden)bootShow('Part of the app hit a problem','The rest should still work. A screenshot of this will help fix it.',0,BOOTERR.join(' · ')+' · build '+BUILD);
 }
 
 </script>
@@ -3891,7 +3904,8 @@ dialog.dlgout::backdrop{transition:opacity .22s;opacity:0}
 [data-skin=hud] .mu .sides b{font:800 64px/0.95 "Barlow Condensed",sans-serif;color:#b5c6d6!important;text-shadow:none;letter-spacing:-.01em}
 [data-skin=hud] .mu .sides b.ahead{color:#fff!important}
 [data-skin=hud] .mu .sides.big b:not(em b){font-size:50px;line-height:64px}
-#v-home.nt>:not(#welS):not(#staleB){display:none!important}
+#v-home.nt>:not(#welS):not(#staleB):not(#bootS){display:none!important}
+#v-home.bt>:not(#bootS){display:none!important}#bootS h2{font-size:26px;line-height:1.15;margin:8px 0}#bootS p{margin:0 0 14px;font-size:15px;line-height:1.45;color:var(--ink2)}#bootS #bootNote{font-size:13px;color:var(--mute);overflow-wrap:anywhere}#bootS button{min-height:44px;padding:0 18px;margin:0 0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--blue);font:600 15px Barlow,sans-serif}
 #wel h2{font-size:26px;line-height:1.15;margin:8px 0 8px}#wel p{margin:0 0 16px;font-size:15px;line-height:1.45;color:var(--ink2)}#wel .welf{font-size:13px;color:var(--mute);margin:14px 0 0}
 .welg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.welg button{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-align:left;font:inherit}.welg button:active{transform:scale(.98)}.welg button>:first-child{flex:none}.welg button>span:last-child{min-width:0}.welg b{display:block;font-size:14px;line-height:1.2;overflow-wrap:anywhere}.welg small{font-size:12.5px;color:var(--mute)}
 [data-skin=hud] .mu .sides span{font:600 15px Barlow,sans-serif;color:var(--ink)}
