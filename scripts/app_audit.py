@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REPO = os.environ.get('GITHUB_REPOSITORY', 'nolanderson5/River-Frogs')
 TOKEN = os.environ.get('GITHUB_TOKEN', '')
-FKH = '623558250ddd81be6ac7b135b323484c7ea37477feb4d5b6808bf14dd1736d20'  # public hash already in index.html; unlocks Frogs-only screens for the audit browser
+FKH = '4356b05ad57b60de7751a7a0c38af7f9628ac4346b4fe7dc2d23b952f763c530'  # public hash already in index.html; unlocks Frogs-only screens for the audit browser
 VIEWS = ['home', 'trade', 'players', 'league', 'news', 'settings']
 NAMES = {'home': 'Today', 'trade': 'Team', 'players': 'Players', 'league': 'League', 'news': 'News', 'settings': 'Settings'}
 ROLL = "GM's app audit"
