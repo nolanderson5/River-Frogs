@@ -1771,20 +1771,27 @@ const apBack=(p,d)=>!gtdOut(p,d)&&!(hurt(p)&&!(injOf(p)?.ret&&d>=injOf(p).ret));
 function apDay(ros,d,tms){const pl=ros.filter(p=>tms.has(p.t)&&apBack(p,d));const F=pl.filter(p=>p.pos==='F').map(p=>apVal(p,d)).sort((a,b)=>b-a),Dd=pl.filter(p=>p.pos==='D').map(p=>apVal(p,d)).sort((a,b)=>b-a),G=pl.filter(p=>p.pos==='G').map(p=>apVal(p,d)).sort((a,b)=>b-a);
  const s=a=>a.reduce((x,y)=>x+y,0),u=[...F.slice(9),...Dd.slice(5)].sort((a,b)=>b-a).slice(0,1);return s(F.slice(0,9))+s(Dd.slice(0,5))+s(u)+s(G.slice(0,2))}
 function apSim(base,plan,dl,days){let t=0,ros=base.slice();for(const d of dl){for(const st of plan)if(st.d===d){ros=ros.filter(p=>p.id!==st.drop.id);ros.push(st.add)}t+=apDay(ros,d,days[d])}return t}
+// ---------- Who's OK to drop for a streamer (Dec 27, Nolan: "streaming shouldn't ruin your rest of season outlook") ----------
+// Only someone waivers can replace for the rest of the season: not protected, not a player most leagues roster (he'd be claimed and gone),
+// and no better per game than the 3rd-best healthy free agent at his position. A swap to another position must still leave 9 F, 5 D and 2 G.
+const STREAM_OWN=60,seasonV=p=>Math.max(p.proj||0,((p.proj||0)+(p.gp>=10?p.ppg||0:p.proj||0))/2);
+function waiverLvl(pos){const l=P.filter(p=>p.pos===pos&&status(p)==='free'&&!hurt(p)&&p.gp>=(pos==='G'?5:6)).map(seasonV).sort((a,b)=>b-a);return l[Math.min(2,l.length-1)]||0}
+function streamDropWhy(p,lv){const w=protectedWhy(p);if(w)return w;if((p.espn?.own||0)>=STREAM_OWN)return `Rostered in ${Math.round(p.espn.own)}% of leagues`;return seasonV(p)>(lv??waiverLvl(p.pos))+.1?'Better than anyone on waivers':null}
+function streamDrops(ros){const lv={F:waiverLvl('F'),D:waiverLvl('D'),G:waiverLvl('G')};return ros.filter(p=>!streamDropWhy(p,lv[p.pos])).sort((a,b)=>(seasonV(a)-lv[a.pos])-(seasonV(b)-lv[b.pos]))}
 function addPlan(days,from,adds){APM.clear();const dl=Object.keys(days).filter(d=>d>=from).sort();if(!dl.length||adds<=0)return {steps:[],base:0,tot:0,dl};
- const base=myActive(),un=base.filter(p=>!protectedWhy(p)).sort((a,b)=>(a.proj||0)-(b.proj||0)),pool0=un.slice(0,4);
+ const base=myActive(),pool0=streamDrops(base).slice(0,5),need={F:9,D:5,G:2};
  const wk=p=>dl.reduce((a,d)=>a+(days[d].has(p.t)&&apBack(p,d)?apVal(p,d):0),0);
  const fa=P.filter(p=>status(p)==='free'&&!hurt(p)&&p.gp>=(p.pos==='G'?5:6)).map(p=>({p,v:wk(p)})).filter(x=>x.v>0);
  const cand=[...fa.filter(x=>x.p.pos!=='G').sort((a,b)=>b.v-a.v).slice(0,24),...fa.filter(x=>x.p.pos==='G').sort((a,b)=>b.v-a.v).slice(0,6)].map(x=>x.p);
  const plan=[],b0=apSim(base,[],dl,days);let cur=b0;
- for(let k=0;k<adds;k++){let best=null;const used=new Set(plan.map(s=>s.add.id)),gone=new Set(plan.map(s=>s.drop.id));
+ for(let k=0;k<adds;k++){let best=null;const used=new Set(plan.map(s=>s.add.id)),gone=new Set(plan.map(s=>s.drop.id)),endN={F:0,D:0,G:0};for(const p of [...base.filter(p=>!gone.has(p.id)),...plan.map(s=>s.add).filter(p=>!gone.has(p.id))])endN[p.pos]++; // roster at the end of the week
   for(const d of dl){const onR=new Set(base.map(p=>p.id));for(const s of plan)if(s.d<=d){onR.delete(s.drop.id);onR.add(s.add.id)}
    const drops=[...pool0.filter(p=>onR.has(p.id)),...plan.filter(s=>s.d<=d&&onR.has(s.add.id)).map(s=>s.add)];
    for(const f of cand){if(used.has(f.id)||gone.has(f.id)||!days[d].has(f.t))continue;
-    for(const x of drops){if(x.id===f.id||gone.has(x.id)||plan.some(s=>s.add.id===x.id&&s.d>=d))continue;const own=plan.some(s=>s.add.id===x.id);if(!own&&(x.proj||0)>(f.proj||0)+.4)continue;const t=apSim(base,[...plan,{d,add:f,drop:x}],dl,days),g=t-cur;if(g>0.9&&(!best||g>best.g+1e-6||(Math.abs(g-best.g)<1e-6&&d>best.d)))best={d,add:f,drop:x,g}}}}
+    for(const x of drops){if(x.id===f.id||gone.has(x.id)||x.pos!==f.pos&&endN[x.pos]<=need[x.pos]||plan.some(s=>s.add.id===x.id&&s.d>=d))continue;const own=plan.some(s=>s.add.id===x.id);const t=apSim(base,[...plan,{d,add:f,drop:x}],dl,days),g=t-cur;if(g>0.9&&(!best||g>best.g+1e-6||(Math.abs(g-best.g)<1e-6&&d>best.d)))best={d,add:f,drop:x,g}}}}
   if(!best)break;plan.push(best);plan.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);cur=apSim(base,plan,dl,days)}
  // goalie tandems: two goalies from one NHL team only help when the starter is unknown
- return {steps:plan,base:b0,tot:cur,dl}}
+ return {steps:plan,base:b0,tot:cur,dl,drops:pool0}}
 function goalieAdvice(days,from){const dl=Object.keys(days).filter(d=>d>=from).sort(),mine=myActive().filter(p=>p.pos==='G');
  const open=dl.map(d=>({d,n:Math.max(0,2-mine.filter(p=>days[d].has(p.t)&&apBack(p,d)).length)})).filter(x=>x.n>0);
  const byT={};for(const p of mine)(byT[p.t]??=[]).push(p);const tand=Object.entries(byT).filter(([,a])=>a.length>1);
@@ -1797,11 +1804,11 @@ function goalieH(g,dn){const L=[];
   if(g.mate){const m=g.mate.p;L.push(`Don’t add both ${esc(p.n)} and <a data-pid="${esc(m.id)}">${esc(m.n)}</a>: they split ${esc(p.t)}’s net, so only one can start each night. Two adds for one start. ${g.best.fit.some((o,i)=>{const nx=g.best.fit[i+1];return nx&&(pdate(nx.d)-pdate(o.d))===864e5})?`${esc(p.t)} has a back-to-back, which usually means one each.`:''}`)}}
  for(const [t,a] of g.tand)L.push(`You already roster two ${esc(t)} goalies (${a.map(p=>esc(p.n)).join(', ')}). On nights both are in your lineup, only one can start.`);
  return `<ul class="myb" style="padding:6px 14px 4px">${L.map(l=>`<li>${l}</li>`).join('')}</ul>`}
-function planH(pn,dn,adds){if(!pn.steps.length)return `<p class="sdw">No swap adds at least a point for you${adds?'':' (no adds left)'}. Holding is the call.</p>`;
+function planH(pn,dn,adds){if(!pn.steps.length)return `<p class="sdw">No swap adds at least a point for you without costing you later${adds?'':' (no adds left)'}. Holding is the call.</p>`;
  const used=pn.steps.length,gain=pn.tot-pn.base;
  return `<p class="sdw"><b>${pl(used,'add')}</b> for about <b>+${f1(gain)} pts</b> over the rest of the week${used<adds?`, and ${pl(adds-used,'add')} to spare for injuries or late scratches`:''}.</p>
  ${pn.steps.map((s,i)=>`<div class="ap"><span class="apd">${dn(s.d)}</span><span class="apb">Add <a data-pid="${esc(s.add.id)}">${esc(s.add.n)}</a> <span class="mute">${esc(s.add.t)} ${esc(s.add.pos)}</span><br><small>Drop <a data-pid="${esc(s.drop.id)}">${esc(s.drop.n)}</a>${pn.steps.some((t,j)=>j<i&&t.add.id===s.drop.id)?' (the streamer you added earlier)':''}</small></span><span class="apg">+${f1(s.g)}</span></div>`).join('')}
- <p class="hint" style="margin:6px 14px 8px">Make each add before that day’s first puck drop. Drops only come from your lowest-value players who aren’t protected (keepers, stars and young risers are never suggested) or from streamers added earlier in this plan. Points assume the player is in your lineup on nights he fits.</p>`}
+ <p class="hint" style="margin:6px 14px 8px">Make each add before that day’s first puck drop. Drops are only players waivers can replace for the rest of the season, or streamers added earlier in this plan. Points assume the player is in your lineup on nights he fits.</p>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-apnow]')){e.preventDefault();openPlanNow()}});
 function openPlanNow(){const days=allDays(),now=Date.now(),T=ymd(new Date()),mon=ymd(mondayOf(new Date())),sun=ymd(new Date(mondayOf(new Date()).getTime()+6*864e5));
  const today=days.find(x=>x.d===T),started=today?.t0&&now>=new Date(today.t0).getTime(),from=days.find(x=>x.d>=T&&x.d<=sun&&x.g?.length&&!(x.d===T&&started))?.d;
@@ -2651,8 +2658,8 @@ function renderPlanner(){
  // your adds, day by day (same simulation as the scouting report); only while the tab shows
  const planS=()=>{if($('wPlan').hidden)return '';const from=Object.keys(pd).sort()[0],left=isCur?Math.max(0,ADDS_WK-addsUsed()):ADDS_WK;if(!from||!left)return `<div class="empty">${from?`You’ve used all ${ADDS_WK} adds this week.`:'No games left to add for this week.'}</div>`;
   const key=[wk.mon,from,left,mt,ROSTER_TS,D.updated,mine.map(p=>p.id).join()].join('|');let pn=WPC?.k===key&&Date.now()-WPC.t<3e5?WPC.pn:null;if(!pn){try{pn=addPlan(pd,from,left)}catch(e){console.error(e);return ''}WPC={k:key,t:Date.now(),pn}}
-  if(!pn.steps.length)return `<div class="empty">You have ${pl(left,'add')}, but no swap gains you more than a point.</div>`;
-  const early=new Set();return `<p class="wpi">One way to use ${pn.steps.length===left?`your ${pl(left,'add')}`:`${pn.steps.length} of your ${pl(left,'add')}`}: about <strong>+${f1(pn.tot-pn.base)} pts</strong> this week.</p>${pn.steps.map(s=>{const own=early.has(s.drop.id);early.add(s.add.id);return `<div class="wps"><span class="wpd">${sh(s.d)}</span><span class="wpn"><button data-id="${esc(s.add.id)}"><b>${esc(s.add.n)}</b> <span>${esc(s.add.t)} ${esc(s.add.pos)}, ${f1(s.add.proj)} a game</span></button><button data-id="${esc(s.drop.id)}"><span>for ${esc(s.drop.n)}, ${own?'your earlier pickup':f1(s.drop.proj)+' a game'}</span></button></span><span class="wpg">+${f1(s.g)}</span></div>`}).join('')}<p class="wpi">Make each add before that day’s first game. ${pn.steps.some(s=>!pn.steps.some(t=>t.add.id===s.drop.id)&&(s.drop.proj||0)>(s.add.proj||0))?'Some of these drops score more per game over the season, so weigh that too.':''}</p>`};
+  if(!pn.steps.length)return `<div class="empty">You have ${pl(left,'add')}, but no swap is worth it. ${pn.drops.length?'Nothing adds more than a point this week.':'Everyone you could drop is worth keeping for the season.'}</div>`;
+  const early=new Set(),pg=p=>p.pos==='G'?`${f1(p.proj)} a start, starts ${Math.round((p.sp??.5)*100)}%`:`${f1(p.proj)} a game`;return `<p class="wpi">One way to use ${pn.steps.length===left?`your ${pl(left,'add')}`:`${pn.steps.length} of your ${pl(left,'add')}`}: about <strong>+${f1(pn.tot-pn.base)} pts</strong> this week.</p>${pn.steps.map(s=>{const own=early.has(s.drop.id);early.add(s.add.id);return `<div class="wps"><span class="wpd">${sh(s.d)}</span><span class="wpn"><button data-id="${esc(s.add.id)}"><b>${esc(s.add.n)}</b> <span>${esc(s.add.t)} ${esc(s.add.pos)}, ${pg(s.add)}</span></button><button data-id="${esc(s.drop.id)}"><span>for ${esc(s.drop.n)}, ${own?'your earlier pickup':pg(s.drop)}</span></button></span><span class="wpg">+${f1(s.g)}</span></div>`}).join('')}<p class="wpi">Make each add before that day’s first game. Every drop is someone waivers can replace the rest of the season.</p>`};
  $('wpTop').innerHTML=mu+(hasR?nightsH():`<div class="wkd">${all7.map((d,i)=>`<div class="${days[d]?'':'past'} ${quiet(d)?'lt':''}"${pd[d]?` role="button" tabindex="0" data-wpd="${d}" aria-pressed="${WPD===d}" aria-label="${lg(d)}"`:''}>${DN[i]}<b>${gpd[d]||0}</b>${hasR&&days[d]?`<em>${opn(d)?opn(d)+' open':'full'}</em>`:'<em>games</em>'}</div>`).join('')}</div>`);
  const canP=hasR&&linked();$('wpV').querySelector('[data-v=plan]').hidden=!canP;let v=ui.wpv||'plan';if(v==='plan'&&!canP)v='players';if(WPD)v='players';setP('wpV',v);$('wpPos').hidden=v==='plan';
  $('wpBox').innerHTML=v==='plan'?planS():v==='teams'?tsH||'<div class="empty">No games left to add for this week.</div>':WPD?nightH(WPD):cand.length?`<p class="wpi">${hasR?'Total points on your open nights only. Filled days are nights he fits.':'Projected points for the week.'}</p>`+cand.slice(0,12).map(strow).join(''):'<div class="empty">Nobody available fits your open nights.</div>';
@@ -3697,7 +3704,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798383271';
+const BUILD='1798383611';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
