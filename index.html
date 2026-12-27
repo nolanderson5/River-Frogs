@@ -1841,17 +1841,22 @@ function lrSlot(p){const T=ymd(new Date());if(MYSLOT_D===T&&MYSLOT[p.id]!=null)r
  if(isIR(p))return 8;return null}
 function lrInj(p){const i=injOf(p),t=injTag(p);if(isIR(p))return 'IR';if(!i&&!t)return '';const st=String(i?.st||t||'');return /out/i.test(st)?'O':/day/i.test(st)?'DTD':/injured reserve|^ir/i.test(st)?'IR':/not playing/i.test(st)?'':'Q'}
 function lrWeek(){const mon=mondayOf(new Date()),T=ymd(new Date()),out=[];for(let k=0;k<7;k++){const d=ymd(new Date(mon.getTime()+k*864e5)),x=allDays().find(y=>y.d===d);out.push({d,past:d<T,today:d===T,g:x?.g||[]})}return out}
+// Your goalies' start odds on the roster (Dec 27, Nolan): Daily Faceoff's listing when there is one (same % as Goalie starts), otherwise his share of starts that day (startP)
+function gPct(p,d){const z=dpDay(d).net[p.t];return !z?Math.round(startP(p,d)*100):z.id===p.id?(z.st==='confirmed'?100:gsOdds(z,p)):z.st==='confirmed'?0:100-gsOdds(z,byId[z.id])}
+function lrGo(p){if(p.pos!=='G')return '';const T=ymd(new Date()),E=ymd(new Date(Date.now()+7*864e5)),x=allDays().find(x=>{const g=x.d>=T&&x.d<=E&&x.g?.find(g=>g.includes(p.t));if(!g||!apBack(p,x.d))return false;const t=x.tm?.[g[0]+'@'+g[1]]||x.t0;return x.d>T||!t||Date.now()<Date.parse(t)});if(!x)return '';
+ const z=dpDay(x.d).net[p.t],n=gPct(p,x.d),me=z?.id===p.id,sure=z?.st==='confirmed',like=z?.st==='likely'||z?.st==='expected',o=z&&esc(z.n.split(' ').slice(1).join(' ')||z.n);
+ return `<span class="gsl"><b>${x.d===T?'Today':pdate(x.d).toLocaleDateString(undefined,{weekday:'short'})}:</b> ${me?`<em class="${sure||like?'ok':''}">${sure?'confirmed starter':`${n}% to start`}</em>`:!z?`<em>${n}% to start</em>`:sure?`backup, ${o} starts`:`<em>${n}% to start</em>${like?'':', not set'}`}</span>`}
 function lrRow(p,slot,W){const st=lrStat(p),dr=D.draft?.[p.id],kept=dr?.k&&TT(dr.team)===TT(myTeam()),T=ymd(new Date()),plays=st.k==='on'||st.k==='live'||st.k==='fin';
  const proj=plays&&!hurt(p)?dayProj(p,T):null,tod=GN?.d===T?GN.snap?.[String(p.eid)]?.tot:null,inj=lrInj(p);
  const pos=p.pos==='G'?'G':p.pos==='D'?'D':({C:'C',L:'LW',R:'RW'}[p.sl]||'F');
  const nm=`<span class="enm">${esc(p.n)}${inj?`<i class="einj">${inj}</i>`:''}${kept?'<i class="ekp">K</i>':''}</span>`;
  if(W){const ret=injOf(p)?.ret,out=d=>hurt(p)&&!(ret&&d>=ret);let left=0;
   const cells=W.map(w=>{const g=w.g.find(x=>x.includes(p.t));if(!g)return `<i class="wc${w.past?' ps':''}${w.today?' td':''}"></i>`;const home=g[1]===p.t,o=home?g[0]:g[1],ok=!out(w.d);if(!w.past&&ok&&!(w.today&&st.k==='fin'))left++;
-   return `<i class="wc on${w.past?' ps':''}${w.today?' td':''}${ok?'':' hu'}" title="${home?'vs':'@'} ${esc(o)}">${home?'':'@'}${esc(o)}</i>`}).join('');
+   return `<i class="wc on${w.past?' ps':''}${w.today?' td':''}${ok?'':' hu'}" title="${home?'vs':'@'} ${esc(o)}">${home?'':'@'}${esc(o)}${p.pos==='G'&&ok&&!w.past&&!(w.today&&st.k!=='on')?`<small>${gPct(p,w.d)}%</small>`:''}</i>`}).join('');
   return `<button class="erw ewk${slot===7||slot===8?' ebn':''}" data-lr="${esc(p.id)}"><span class="esl">${slot!=null?LR_SLOT[slot]:pos}</span><span class="epl">${nm}<span class="wkst">${cells}</span></span><span class="enum b">${left}</span></button>`}
  const game=st.k==='hurt'?`<span class="eg hurt">${esc(st.t)}</span>`:st.k==='off'?'<span class="eg mute">No game</span>':`<span class="eg ${st.k==='live'?'lv':st.k}">${st.k==='live'?'<i class="lvdot"></i>':''}${esc(st.t)}</span>`;
  return `<button class="erw${slot===7||slot===8?' ebn':''}" data-lr="${esc(p.id)}"><span class="esl">${slot!=null?LR_SLOT[slot]:pos}</span>
- <span class="epl">${nm}<span class="etm">${esc(p.t)} · ${pos} · ${game}</span></span>
+ <span class="epl">${nm}<span class="etm">${esc(p.t)} · ${pos} · ${game}</span>${lrGo(p)}</span>
  <span class="enum">${proj!=null?f1(proj):'--'}</span><span class="enum b">${tod!=null?f1(tod):'--'}</span></button>`}
 // ---------- Your lineup on the ice (Dec 26, Nolan): Team -> Roster -> On the ice. Who plays on the next game day, in the spots you can fill; empty circles = open spots (same count as sdOpen) ----------
 function lrIce(){const T=ymd(new Date()),day=allDays().find(x=>x.d>=T&&x.g?.length);if(!day)return {head:'<div class="ehd"><div><b>On the ice</b><span>No games on the schedule</span></div></div>',body:''};
@@ -1864,7 +1869,7 @@ function lrIce(){const T=ymd(new Date()),day=allDays().find(x=>x.d>=T&&x.g?.leng
  const nm=p=>esc(p.n.split(' ').slice(1).join(' ')||p.n);
  const tok=(p,lab)=>{if(!p)return `<button class="ick open" data-go="players"${frogsOK()?' data-wt="fit"':''} aria-label="Open ${lab} spot, see who's available"><i></i><b>Open</b><small>${lab}</small></button>`;
   const g=day.g.find(x=>x.includes(p.t)),st=now?lrStat(p):{k:'on'},home=g[1]===p.t,op=(home?'':'@')+(home?g[0]:g[1]),tot=now&&GN?.d===T?GN.snap?.[String(p.eid)]?.tot:null,c=(TC[p.t]||['#444'])[0],at=day.tm?.[g[0]+'@'+g[1]];
-  const sub=st.k==='live'||st.k==='fin'?`${tot!=null?fx(tot)+' pts':st.k==='live'?'Live':'Final'}`:`${esc(op)}${at?' '+new Date(at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,''):''}`;
+  const sub=p.pos==='G'&&st.k==='on'?`${esc(op)}, ${gPct(p,d)}% to start`:st.k==='live'||st.k==='fin'?`${tot!=null?fx(tot)+' pts':st.k==='live'?'Live':'Final'}`:`${esc(op)}${at?' '+new Date(at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,''):''}`;
   const bench=now&&st.k==='on'&&lrSlot(p)===7;
   return `<button class="ick${st.k==='live'?' onl':''}" data-lr="${esc(p.id)}"><i style="background:${c};color:${icInk(c)}">${p.no??esc(p.t)}</i><b>${nm(p)}</b><small>${st.k==='live'?'<span class="lvdot"></span>':''}${bench?'<em>On ESPN bench</em>':sub}</small></button>`};
  const n=inn.length-extra.length,so={F:9-Math.min(9,F.length),D:5-Math.min(5,Df.length),U:U.length?0:1,G:2-Math.min(2,G.length)},op=[so.F&&so.F+' F',so.D&&so.D+' D',so.U&&'1 UTIL',so.G&&so.G+' G'].filter(Boolean).join(' · ');
@@ -1893,7 +1898,7 @@ function renderLR(){const on=lrOn(),wk=lrWk(),ice=ui.lrm==='ice';$('rvT').hidden
   head=`<div class="ehd"><div><b>This week</b><span>${esc(W[0].d.slice(5).replace('-','/'))}–${esc(W[6].d.slice(5).replace('-','/'))} · ${left} games left on your active roster</span></div></div>${seg}
   <div class="wdh"><span></span><span class="wkst">${W.map((w,k)=>`<i class="${w.past?'ps':''}${w.today?' td':''}"><b>${dl[k]}</b><small>${per[k]}</small></i>`).join('')}</span><span></span></div>`;
   body=groups.map(([h,xs])=>`<div class="egp"><div class="ech"><span>${haveSlots?'Slot':'Pos'}</span><span>${h}</span><span>Left</span></div>${xs.map(x=>lrRow(x.p,haveSlots?x.s:(x.s===8?8:null),W)).join('')}</div>`).join('')
-  +`<p class="lfoot">Each box is a game this week (@ = on the road). The number under each day is how many of your active players play that day — low days are your streaming spots. Faded = already played, red = he's out that day. Left = games he has left this week.</p>`}
+  +`<p class="lfoot">Each box is a game this week (@ = on the road). The number under each day is how many of your active players play that day — low days are your streaming spots. Faded = already played, red = he's out that day. Left = games he has left this week. For goalies, the % is his chance to start.</p>`}
  else{const stt=haveSlots?groups[0][1]:[];const sp=sum(stt,x=>{const s=lrStat(x.p);return (s.k==='on'||s.k==='live'||s.k==='fin')&&!hurt(x.p)?dayProj(x.p,T):0}),sf=sum(stt,x=>GN?.d===T?GN.snap?.[String(x.p.eid)]?.tot:0);
   head=`<div class="ehd"><div><b>Today</b><span>${esc(dstr)}</span></div>${haveSlots?`<div class="ehs"><span><b>${f1(sp)}</b>Proj</span><span><b>${fx(sf)}</b>Pts</span></div>`:''}</div>${seg}`;
   body=groups.map(([h,xs])=>`<div class="egp"><div class="ech"><span>${haveSlots?'Slot':'Pos'}</span><span>${h}</span><span>Proj</span><span>Pts</span></div>${xs.map(x=>lrRow(x.p,haveSlots?x.s:(x.s===8?8:null))).join('')}</div>`).join('')
@@ -3753,7 +3758,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798388639';
+const BUILD='1798389907';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -4514,7 +4519,7 @@ html.rbnoscroll,html.rbnoscroll body{overflow:hidden}
 .eseg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 </style>
 <style>
-.wkst{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px}
+.wkst{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px}.wc small{display:block;font-size:11px;font-weight:600;line-height:1.2}
 .wc{display:grid;place-items:center;height:20px;border-radius:5px;font-style:normal;font-size:8.6px;font-weight:700;letter-spacing:-.02em;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute)}
 .wc.on{background:var(--blue);color:#fff;box-shadow:none}.wc.on.ps{background:var(--soft);color:var(--mute)}.wc.on.hu{background:rgba(211,58,47,.14);color:var(--red)}
 .wc.td{outline:1.5px solid var(--ink);outline-offset:1px}.wc.ps:not(.on){opacity:.5}
