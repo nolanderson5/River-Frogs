@@ -172,6 +172,14 @@ def main():
     pp = {r['playerId']: r for r in stats('skater/powerplay', base, 'ppTimeOnIcePerGame')}
     since = (today - timedelta(days=14)).isoformat()
     rec = {r['playerId']: r for r in stats('skater/summary', f'gameDate>="{since}" and gameTypeId=2', extra='isAggregate=true&isGame=true')}
+    # hat tricks: the NHL's season totals don't list them, so count 3+ goal games in our own game logs
+    hats = {}
+    try:
+        for _id, rows in (json.load(open('gamelog.json')).get('s') or {}).items():
+            hats[int(_id)] = sum(1 for x in rows if x[3] >= 3)
+        log.append(f'Hat tricks: {sum(hats.values())}')
+    except Exception as e:
+        log.append(f'Hat tricks failed (season points will be low): {e}')
     # backup for the last-14-days line: the NHL's aggregate query sometimes leaves out or undercounts players who did play (e.g. Josh Doan, Dec 14),
     # and a missing line made the app call them "not playing". Fill the gaps from our own game logs.
     try:
@@ -233,7 +241,7 @@ def main():
              'pos': 'D' if r.get('positionCode') == 'D' else 'F', 'sl': r.get('positionCode'), 'gp': gp,
              'rem': round((82 - Tg) * min(1, gp / Tg)), 'toi': round(f(r.get('timeOnIcePerGame'))),
              's': {'G': r.get('goals', 0), 'A': r.get('assists', 0), 'PIM': r.get('penaltyMinutes', 0), 'PPP': r.get('ppPoints', 0),
-                   'SHP': r.get('shPoints', 0), 'HAT': 0, 'SOG': r.get('shots', 0), 'HIT': int(f(rl.get('hits'))),
+                   'SHP': r.get('shPoints', 0), 'HAT': hats.get(pid, 0), 'SOG': r.get('shots', 0), 'HIT': int(f(rl.get('hits'))),
                    'BLK': int(f(rl.get('blockedShots'))), 'PM': r.get('plusMinus', 0)}, 'est': pid not in real}
         q = pp.get(pid)
         if q and f(q.get('ppTimeOnIcePerGame')) > 0:

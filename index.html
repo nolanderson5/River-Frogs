@@ -2750,8 +2750,8 @@ const tdKey=()=>JSON.stringify([GNSB?.games?.map(g=>[g.state,g.det]),TDX&&Object
 function tdTick(){if(!D||!tdOn()||TDB)return;const L=GNSB?.d===ymd(new Date())?GNSB.games:null;if(L&&TDX?.ts&&L.length&&L.every(g=>g.state==='post'&&TDX.g[g.id]?.fin))return;
  tdPull().then(()=>{const k=tdKey();if(!tdOn()||k===TDK||document.querySelector('#wList :active'))return;TDK=k;renderWaivers()})}
 // a player's line once his game has started: "@CHI: 1 G, 4 SOG, 2 HIT, 14:32"
-function tdStat(p){const x=tdOf(p);if(!x)return '';const L=x.go?[[x.SV,'SV'],[x.GA,'GA',1],[x.W,'W'],[x.OTL,'OTL'],[x.SO,'SO']]:['G','A','PPP','SHP','SOG','HIT','BLK','PIM'].map(k=>[x[k],k]);
- return [...L.filter(([n,,z])=>n||z).map(([n,k])=>/^(W|SO|OTL)$/.test(k)?k:n+' '+k),x.TOI?x.TOI+' TOI':''].filter(Boolean).join(', ')}
+function tdStat(p){const x=tdOf(p);if(!x)return '';const L=x.go?[[x.SV,'SV'],[x.GA,'GA',1],[x.W,'W'],[x.OTL,'OTL'],[x.SO,'SO']]:['G','A','PPP','SHP','SOG','HIT','BLK','PIM'].map(k=>[x[k],k]);if(!x.go&&x.G>=3)L.splice(1,0,[1,'HAT']);
+ return [...L.filter(([n,,z])=>n||z).map(([n,k])=>k==='HAT'?'hat trick':/^(W|SO|OTL)$/.test(k)?k:n+' '+k),x.TOI?x.TOI+' TOI':''].filter(Boolean).join(', ')}
 const tdG=p=>GNSB?.d===ymd(new Date())?GNSB.games.find(g=>g.state!=='pre'&&(g.h.ab===p.t||g.a.ab===p.t)):null;
 // the Today cell and the stat line under a row: opponent + time before the game, points + clock once it starts
 function tdRow(p){const g=tdG(p);if(!g)return null;const o=gameOf(p.t,ymd(new Date()))?.opp||'',x=tdOf(p),rd=!!TDX?.g[g.id],clk=g.state==='post'?'Final':g.det.replace(/ - /,' ').replace(/^End of /,'End ');
@@ -2775,11 +2775,11 @@ function wvCols(v,G){const n0=x=>String(Math.round(x)),n1=x=>f1(x),sv=x=>x>=1?'1
  if(v==='res')return [{k:'ROST',h:'% ROST',v:(p,x)=>x.own,f:x=>f1(x)+'%'},{k:'CHG',h:'+/-',v:(p,x)=>x.chg,f:x=>(x>0?'+':x<0?'−':'')+f1(Math.abs(x)),c:(p,x)=>x.chg>=.1?'wu':x.chg<=-.1?'wd':''},{k:'OURS',h:'OURS',v:p=>OURRK[p.id]??null,f:x=>'#'+x},
   ...(G?[{k:'SHARE',h:'STARTS',v:p=>p.sp,f:x=>Math.round(x*100)+'%'}]:[{k:'2WK',h:'2 WK',v:p=>p.trend,f:x=>(x>0?'+':x<0?'−':'')+f1(Math.abs(x)),c:p=>p.trend>.3?'wu':p.trend<-.3?'wd':''},{k:'TOI',h:'TOI',v:p=>p.toi,f:mm},{k:'PP',h:'PP',v:p=>p.pp?.u||null,f:x=>x,sort:p=>p.pp?.u==='PP1'?2:p.pp?.u?1:0}])];
  const M=new Map(),st=p=>{let a=M.get(p.id);if(a!==undefined)return a;a=null;const S=p.s||{};
-  if(v==='cur'){if(p.gp)a=G?{FPTS:p.tot,GP:S.GP||p.gp,W:S.W,SVP:p.svp,GAA:S.GP?S.GA/S.GP:null,SV:S.SV,SO:S.SO}:{FPTS:p.tot,GP:p.gp,G:S.G,A:S.A,PPP:S.PPP,SOG:S.SOG,HIT:S.HIT,BLK:S.BLK,PIM:S.PIM,TOI:p.toi}}
+  if(v==='cur'){if(p.gp)a=G?{FPTS:p.tot,GP:S.GP||p.gp,W:S.W,SVP:p.svp,GAA:S.GP?S.GA/S.GP:null,SV:S.SV,SO:S.SO}:{FPTS:p.tot,GP:p.gp,G:S.G,A:S.A,PPP:S.PPP,HAT:S.HAT,SOG:S.SOG,HIT:S.HIT,BLK:S.BLK,PIM:S.PIM,TOI:p.toi}}
   else if(v==='last'){const y=seasonY()-2,q=(p.car||[]).find(c=>c[0]===y+'-'+String(y+1).slice(2));if(q)a=G?{GP:q[2],W:q[3],SVP:q[4],GAA:q[5],SO:q[6]}:{GP:q[2],G:q[3],A:q[4],PTS:q[5],PPP:q[6],SOG:q[7]}}
-  else{const from=ymd(new Date(Date.now()-(+v)*864e5)),R=(glRows(p)||[]).filter(x=>x[0]>=from),z=i=>R.reduce((t,x)=>t+(+x[i]||0),0);if(R.length)a=G?{FPTS:R.reduce((t,x)=>t+glPts(p,x),0),GP:R.length,W:R.filter(x=>x[3]==='W').length,SVP:z(4)?z(5)/z(4):null,GAA:z(8)?z(6)*3600/z(8):null,SV:z(5),SO:z(7)}:{FPTS:R.reduce((t,x)=>t+glPts(p,x),0),GP:R.length,G:z(3),A:z(4),PPP:z(5),SOG:z(7),HIT:z(9),BLK:z(10),PIM:z(8),TOI:z(11)/R.length}}
+  else{const from=ymd(new Date(Date.now()-(+v)*864e5)),R=(glRows(p)||[]).filter(x=>x[0]>=from),z=i=>R.reduce((t,x)=>t+(+x[i]||0),0);if(R.length)a=G?{FPTS:R.reduce((t,x)=>t+glPts(p,x),0),GP:R.length,W:R.filter(x=>x[3]==='W').length,SVP:z(4)?z(5)/z(4):null,GAA:z(8)?z(6)*3600/z(8):null,SV:z(5),SO:z(7)}:{FPTS:R.reduce((t,x)=>t+glPts(p,x),0),GP:R.length,G:z(3),A:z(4),PPP:z(5),HAT:R.filter(x=>x[3]>=3).length,SOG:z(7),HIT:z(9),BLK:z(10),PIM:z(8),TOI:z(11)/R.length}}
   if(a&&a.FPTS!=null)a.AVG=a.GP?a.FPTS/a.GP:null;M.set(p.id,a);return a};
- const K=v==='last'?(G?['GP','W','SVP','GAA','SO']:['GP','G','A','PTS','PPP','SOG']):G?['AVG','FPTS','GP','W','SVP','GAA','SV','SO']:['AVG','FPTS','GP','G','A','PPP','SOG','HIT','BLK','PIM','TOI'],F={AVG:n1,FPTS:n1,SVP:sv,GAA:n2,TOI:mm};
+ const K=v==='last'?(G?['GP','W','SVP','GAA','SO']:['GP','G','A','PTS','PPP','SOG']):G?['AVG','FPTS','GP','W','SVP','GAA','SV','SO']:['AVG','FPTS','GP','G','A','PPP','HAT','SOG','HIT','BLK','PIM','TOI'],F={AVG:n1,FPTS:n1,SVP:sv,GAA:n2,TOI:mm};
  return K.map(k=>({k,h:k==='SVP'?'SV%':k,v:p=>st(p)?.[k]??null,f:F[k]||n0}))}
 function wvTable(l,k){const v=wView(),G=k==='G'; if(['7','15','30'].includes(v)&&!GL){if(Date.now()-GLFAIL>2e4){loadGL().then(j=>{if(!j){GLFAIL=Date.now();GLp=null}if(wView()===v)renderWaivers()});return '<div class="empty">Loading game logs…</div>'}return '<div class="empty">The game logs didn’t load. Check your signal and pick the view again.</div>'}
  const C=wvCols(v,G),so=WVS&&C.find(c=>c.k===WVS.k);if(so){const val=x=>{const p=x.pid?byId[x.pid]:null;if(!p)return null;const q=so.sort?so.sort(p,x):so.v(p,x);return q==null||Number.isNaN(q)?null:q};l=l.map(x=>[x,val(x)]).sort((a,b)=>a[1]==null?(b[1]==null?0:1):b[1]==null?-1:(a[1]-b[1])*WVS.d).map(x=>x[0])}
@@ -3113,11 +3113,11 @@ const setP=(id,v)=>[...$(id).children].forEach(b=>b.setAttribute('aria-pressed',
 
 function gauge(x,cls){const n=Math.max(1,Math.round(x*5));return `<span class="g ${cls||''}">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`}
 function um(l,v,e,x,cls){return `<div class="um"><span class="l">${l}</span><span class="v">${v}</span>${x!=null?gauge(x,cls):''}<span class="e">${e}</span></div>`}
-const COL={g:'#c8102e',a:'#e36a3d',pp:'#f0a03a',sog:'var(--blue)',hb:'#5b8fd6',pim:'#97a6b4',w:'#0e7a48',sv:'var(--blue)',so:'#5b8fd6',otl:'#97a6b4'};
+const COL={g:'#c8102e',hat:'#8c5a9c',a:'#e36a3d',pp:'#f0a03a',sog:'var(--blue)',hb:'#5b8fd6',pim:'#97a6b4',w:'#0e7a48',sv:'var(--blue)',so:'#5b8fd6',otl:'#97a6b4'};
 function mixH(p){
  const w=p.pos==='G'?ui.sc.go:ui.sc.sk,s=p.s;
  const parts=p.pos==='G'?[['Wins',s.W*w.W,COL.w],['Saves',s.SV*w.SV,COL.sv],['Shutouts',s.SO*w.SO,COL.so],['OT losses',s.OTL*w.OTL,COL.otl]]
-  :[['Goals',s.G*w.G+s.HAT*w.HAT,COL.g],['Assists',s.A*w.A,COL.a],['PP & SH points',s.PPP*w.PPP+s.SHP*w.SHP,COL.pp],['Shots',s.SOG*w.SOG,COL.sog],['Hits & blocks',s.HIT*w.HIT+s.BLK*w.BLK,COL.hb],['Penalty min',s.PIM*w.PIM,COL.pim]];
+  :[['Goals',s.G*w.G,COL.g],['Hat tricks',(s.HAT||0)*(w.HAT||0),COL.hat],['Assists',s.A*w.A,COL.a],['PP & SH points',s.PPP*w.PPP+s.SHP*w.SHP,COL.pp],['Shots',s.SOG*w.SOG,COL.sog],['Hits & blocks',s.HIT*w.HIT+s.BLK*w.BLK,COL.hb],['Penalty min',s.PIM*w.PIM,COL.pim]];
  const pos=parts.filter(x=>x[1]>0),tot=pos.reduce((a,x)=>a+x[1],0)||1;
  const neg=p.pos==='G'?s.GA*w.GA:0;
  return `<div class="mix">${pos.map(x=>`<i style="width:${x[1]/tot*100}%;background:${x[2]}"></i>`).join('')}</div><div class="mixl">${pos.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]}<b>${Math.round(x[1])}</b></span>`).join('')}${neg?`<span><i style="background:var(--line)"></i>Goals against<b class="down">−${Math.round(-neg)}</b></span>`:''}</div>`;
@@ -3705,7 +3705,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798384324';
+const BUILD='1798384630';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
