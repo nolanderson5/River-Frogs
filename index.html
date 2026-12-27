@@ -665,7 +665,19 @@ function weeks(){
  if(gl){for(const x of gl.games||[])for(const [k,tm] of [['ag',x.a],['hg',x.h]]){const z=x[k];if(z&&z.id){GST[z.id]=z.st;GTEAM[tm]={id:z.id,st:z.st}}}}
  else{const g=D.goalies;if(g&&g.date===ymd(t))for(const x of g.starts||[]){const st=x.status==='confirmed'?'confirmed':'likely',id=slug(x.name);GST[id]=st;GTEAM[x.team]={id,st}}}
 }
-function compute(){KVAL=null;MYK=null;
+// ---------- one game's projection (Dec 26, tested on this season's games): dayProj = p.proj × who he plays (skaters) or his chance to start (goalies). Every per-day number goes through it ----------
+var DPM={};
+function lastYr(p){const y=+(D?.season?.w1||'').slice(0,4);if(!y||!p.car)return null;const k=(y-1)+'-'+String(y).slice(2),c=p.car.find(x=>x[0]===k);return c&&c[2]>=20?offW({g:c[3],a:c[4],ppp:c[6],sog:c[7]})/c[2]:null}
+function dpDay(d){if(DPM.D!==D||DPM.gl!==D.gl)DPM={D,gl:D.gl,m:{},st:{},k:(D.season?.days||[]).map(x=>x.d)};if(DPM.m[d])return DPM.m[d];const o={},net={};for(const g of ((D.season?.days||[]).find(x=>x.d===d)||{}).g||[]){o[g[0]]=g[1];o[g[1]]=g[0]}
+ const gl=D.gl?.date===d?D.gl:D.gl?.next?.date===d?D.gl.next:null;for(const x of gl?.games||[]){if(x.ag?.id)net[x.a]=x.ag;if(x.hg?.id)net[x.h]=x.hg}return DPM.m[d]={o,net}}
+// chance he starts: Daily Faceoff when it lists his team that day; otherwise his share of starts, and last night's starter rarely goes again the next day
+function startP(p,d){const x=dpDay(d),k=p.id+d;if(k in DPM.st)return DPM.st[k];const z=x.net[p.t],sp=p.sp??.5;let v=sp;
+ if(z){const o=gsOdds(z,byId[z.id])/100;v=z.id===p.id?(z.st==='confirmed'?1:o):z.st==='confirmed'?0:Math.min(1-o,sp)}
+ else{const e=ymd(new Date(+pdate(d)-432e5));if(e>=ymd(new Date())&&dpDay(e).o[p.t]&&sp>=.15){const q=startP(p,e);v=q*.3*sp+(1-q)*(1-(1-sp)*.3)}}
+ return DPM.st[k]=v}
+function oppAdj(p,d){const v=D.oppf?.[dpDay(d).o[p.t]];return v==null?1:1+.5*v}
+const dayProj=(p,d)=>(p.proj||0)*(p.pos==='G'?startP(p,d):oppAdj(p,d));
+function compute(){KVAL=null;MYK=null;DPM={};
  for(const p of P){
   p.tot=fpts(p);{const den=p.pos==='G'?Math.max(p.gp,p.s.GP||0):p.gp;p.ppg=den?p.tot/den:0}p.pc={};
   if(p.pos==='G'){p.share=p.s.GP?p.gp/Math.max(p.gp,p.gp+p.rem>0?(p.gp+p.rem):1):0}
@@ -688,18 +700,21 @@ function compute(){KVAL=null;MYK=null;
   p.vor=p.ppg-repl[p.pos];p.ros=p.ppg*p.rem;p.rosv=p.vor*p.rem;
   const t=TIER[p.pos];p.tier=p.rank<=t[0]?'Elite':p.rank<=t[1]?'Starter':p.rank<=t[2]?'Bench':'Waiver';
   // projection: goals regressed toward expected goals, a little recent form, shrunk for small samples, nudged by role
-  if(p.pos==='G'){const n=p.s.GP||p.gp||0;p.proj=(p.ppg*n+repl.G*8)/(n+8)}
+  if(p.pos==='G'){const n=p.s.GP||p.gp||0;p.proj=(p.ppg*n+repl.G*30)/(n+30)}
   else{const s=p.s,gw=ui.sc.sk.G,rg=p.hasXG?.5*s.G+.5*p.xg:.6*s.G+.4*s.SOG*p.norm;let x=p.gp?p.ppg-Math.max(-.4,Math.min(.4,(s.G-rg)*gw/p.gp)):0;
    if(p.recPpg!=null)x=.8*x+.2*Math.max(0,p.recPpg);x=(x*p.gp+repl[p.pos]*6)/(p.gp+6);
+   const ly=lastYr(p);if(ly!=null)x=(x*(p.gp+6)+(ly+p.ppg-p.offS)*20)/(p.gp+26); // last season counts like 20 more games
+   if(p.toiTr!=null&&p.toi)x*=1+.5*Math.max(-.25,Math.min(.25,p.toiTr/p.toi)); // more or less ice time lately
    const top=p.pp?.u==='PP1'||(p.line&&(p.line.k==='F'?p.line.i===0:p.line.i===0)),depth=!top&&p.line&&(p.line.k==='F'?p.line.i>=2:p.line.i>=2);
    p.proj=x*(top?1.03:depth?.94:1)}
   // blend with ESPN's own projection in this league's scoring (independent second opinion)
   p.model=p.proj;{const ej=p.espn?.pj??(p.gp>=10?Math.min(p.proj,repl[p.pos]):null);if(ej!=null){const lag=p.espn?.pj&&p.gp>=15&&Math.abs(p.espn.pj-p.ppg)>1.2;p.ewt=lag?.25:.45;p.proj=(1-p.ewt)*p.proj+p.ewt*ej}}
   p.form=p.proj-repl[p.pos];
-  p.gw=WK.cur[p.t]||0;p.gn=WK.next[p.t]||0;p.sp=p.pos==='G'?Math.min(1,p.gp/Math.max(1,TGP[p.t]||p.gp)):1;p.wk=p.proj*p.gw*p.sp;
+  p.gw=WK.cur[p.t]||0;p.gn=WK.next[p.t]||0;p.sp=p.pos==='G'?Math.min(1,p.gp/Math.max(1,TGP[p.t]||p.gp)):1;
   if(p.pos==='G'){p.brk=(p.svp-.905)*30;p.sell=(p.svp-.915)*30}
   else{const due=p.gp?p.gap*ui.sc.sk.G/p.gp:0;p.due=due;p.sig={trend:p.trend??0,due,pp:p.pp?.u==='PP1'?1:0,shots:p.spg-2,chances:p.A.sc60!=null?(p.A.sc60-(p.pos==='F'?2.5:1.2))/2:0};p.brk=W.trend*p.sig.trend+W.due*due+W.pp*p.sig.pp+W.shots*p.sig.shots+(W.chances||0)*p.sig.chances+(p.edge?.ozP!=null?.5*(p.edge.ozP-.5)+.4*((p.edge.hdP??.5)-.5):0);p.sell=-due*.9-(p.trend??0)*.4}
  }
+ for(const p of P){p.wk=0;for(const d in WK.days)if(WK.days[d].has(p.t))p.wk+=dayProj(p,d)} // after the loop: goalie odds need every goalie's share of starts first
 }
 const linked=()=>!!(league&&league.owner);
 // cached briefly: status() → myTeam() → teams() runs for every player on every render, and rebuilding this list each time made the app freeze for seconds
@@ -1032,11 +1047,8 @@ function lineupProj(team,days,wts,at,out){days=days||WK.days;const live=at?ymd(a
  const roster=active(P.filter(p=>linked()&&league.owner[p.id]===team));let tot=0;
  for(const d of Object.keys(days).sort()){const w=wts?(wts[d]??0):1,L=d===live&&!(wts&&wts.full)?t=>gLeft(t,d,at):()=>1;if(!w)continue;const t0=tot;
   const play=roster.filter(p=>days[d].has(p.t)&&!gtdOut(p,d)&&!(hurt(p)&&!(injOf(p)?.ret&&d>=injOf(p).ret)));
-  const best=(pos,n)=>play.filter(p=>p.pos===pos).map(p=>[p.ppg*(pos==='G'?p.sp:1),p.t,p]).sort((a,b)=>b[0]-a[0]).slice(0,n).map(x=>{const v=x[0]*L(x[1]);if(out)out.push({p:x[2],v});return v});
-  const F=play.filter(p=>p.pos==='F').sort((a,b)=>b.ppg-a.ppg),Dd=play.filter(p=>p.pos==='D').sort((a,b)=>b.ppg-a.ppg);
-  const util=[...F.slice(9),...Dd.slice(5)].sort((a,b)=>b.ppg-a.ppg).slice(0,1);
-  tot+=F.slice(0,9).reduce((a,p)=>a+p.ppg*L(p.t),0)+Dd.slice(0,5).reduce((a,p)=>a+p.ppg*L(p.t),0)+util.reduce((a,p)=>a+p.ppg*L(p.t),0)+best('G',2).reduce((a,x)=>a+x,0);
-  if(out)for(const p of [...F.slice(0,9),...Dd.slice(0,5),...util])out.push({p,v:p.ppg*L(p.t)});
+  const by=x=>play.filter(p=>p.pos===x).map(p=>({p,v:dayProj(p,d)})).sort((a,b)=>b.v-a.v),F=by('F'),Dd=by('D');
+  for(const x of [...F.slice(0,9),...Dd.slice(0,5),...[...F.slice(9),...Dd.slice(5)].sort((a,b)=>b.v-a.v).slice(0,1),...by('G').slice(0,2)]){const v=x.v*L(x.p.t);if(out)out.push({p:x.p,v});tot+=v}
   tot=t0+(tot-t0)*w;
  }
  return tot;
@@ -1323,7 +1335,7 @@ function openGN(re){if(!D)return;const {mt,opp}=gnSides();if(!mt||!opp){openMatc
   if(!l.length){const ro=P.filter(p=>league.owner[p.id]===team),act=new Set(active(ro).map(p=>p.id));l=ro.map(p=>({p,slot:isIR(p)?8:!act.has(p.id)?7:{C:0,L:1,R:2,LW:1,RW:2,D:4,G:5}[p.sl]??(p.pos==='D'?4:p.pos==='G'?5:3),tot:0}))}
   return l.sort((a,b)=>(ORD[a.slot]??9)-(ORD[b.slot]??9)||b.p.proj-a.p.proj)}
  function lineupsH(){const A_=lineup('me'),B_=lineup('opp'),groups=[...new Set([...A_,...B_].map(o=>o.slot))].sort((a,b)=>(ORD[a]??9)-(ORD[b]??9));let h='';
-  const cell=(o,side)=>{if(!o)return `<div class="lu ${side} empty"></div>`;const s_=gStat(o.p);return `<div class="lu ${side} ${s_.k}" data-id="${esc(o.p.id)}"><div><b>${esc(o.p.n.replace(/^(\S)\S*\s/,'$1. '))}</b><small>${s_.k==='in'?'<i class="live"></i>':''}${s_.t}</small></div><em${o.p.eid&&GN.snap?.[String(o.p.eid)]&&!(s_.k==='none'||s_.k==='pre'&&!o.tot)?` class="ptb" data-ptb="${o.p.eid}"`:''}>${s_.k==='none'||s_.k==='pre'&&!o.tot?'–':fx(o.tot)}${s_.k==='none'?'':`<i>${f1(o.p.proj*(o.p.pos==='G'?(o.p.sp||.5):1))}</i>`}</em></div>`};
+  const cell=(o,side)=>{if(!o)return `<div class="lu ${side} empty"></div>`;const s_=gStat(o.p);return `<div class="lu ${side} ${s_.k}" data-id="${esc(o.p.id)}"><div><b>${esc(o.p.n.replace(/^(\S)\S*\s/,'$1. '))}</b><small>${s_.k==='in'?'<i class="live"></i>':''}${s_.t}</small></div><em${o.p.eid&&GN.snap?.[String(o.p.eid)]&&!(s_.k==='none'||s_.k==='pre'&&!o.tot)?` class="ptb" data-ptb="${o.p.eid}"`:''}>${s_.k==='none'||s_.k==='pre'&&!o.tot?'–':fx(o.tot)}${s_.k==='none'?'':`<i>${f1(dayProj(o.p,T))}</i>`}</em></div>`};
   for(const sl of groups){const a=A_.filter(o=>o.slot===sl),b=B_.filter(o=>o.slot===sl),n=Math.max(a.length,b.length);if(sl===7||sl===8)h+=`<div class="luh">${sl===7?'Bench':'Injured reserve'}</div>`;
    for(let i=0;i<n;i++)h+=`<div class="lur ${sl>=7?'bn':''}">${cell(a[i],'me')}<span class="lus">${SLOT[sl]||''}</span>${cell(b[i],'opp')}</div>`}
   return `<div class="panel lup"><h3>Lineups today <span class="mute" style="font-weight:500;font-size:12.5px">projected below</span></h3>${h}</div>`}
@@ -1367,13 +1379,13 @@ function htgPast(mt,opp){const wm=weekMap(),T=ymd(new Date()),A=dayActuals(mt,wm
  for(const k of ks)if(A[k]!=null&&B[k]!=null)out.push([k===T?'Today so far':dn(k),A[k],B[k]]);return out}
 function htgH(mt,opp,a0,b0,a,b){const L=htgDays(mt,opp),past=htgPast(mt,opp),started=t=>gLeft(t,ymd(new Date()),Date.now())<1;
  const row=(k,name,sub,x,y,body)=>`<details class="htgr" data-htg="${k}"${HTG.has(k)?' open':''}><summary><span class="htgn"><b>${name}</b><small>${sub}</small></span><b class="me">${x}</b><b class="op">${y}</b><i aria-hidden="true">›</i></summary><div class="htgb">${body}</div></details>`;
- const list=(o,x,c)=>`<div class="${c}">${o.l.length?o.l.map(({p,v})=>`<button data-id="${esc(p.id)}"><span>${esc(p.n.replace(/^(\S)\S*\s/,'$1. '))}<small>${p.pos==='G'?`G · starts ~${Math.round((p.sp||0)*100)}% of games`:x.today&&started(p.t)?`${p.pos} · playing now`:p.pos+' · '+esc(p.t)}</small></span><em>${f1(v)}</em></button>`).join(''):'<p class="mute">Nobody left to play</p>'}</div>`;
+ const list=(o,x,c)=>`<div class="${c}">${o.l.length?o.l.map(({p,v})=>`<button data-id="${esc(p.id)}"><span>${esc(p.n.replace(/^(\S)\S*\s/,'$1. '))}<small>${p.pos==='G'?`G · ${startP(p,x.d)>=1?(x.today&&started(p.t)?'playing now':'confirmed'):Math.round(startP(p,x.d)*100)+'% to start'}`:x.today&&started(p.t)?`${p.pos} · playing now`:p.pos+' · '+esc(p.t)}</small></span><em>${f1(v)}</em></button>`).join(''):'<p class="mute">Nobody left to play</p>'}</div>`;
  return `<div class="panel htg" id="htg"><h3>How you get to ${f1(a)}</h3>
  <div class="htgh"><span></span><b class="me">${esc(tAb(mt))}</b><b class="op">${esc(tAb(opp))}</b><i></i></div>
  ${row('so-far','Scored so far','This week, by day',fx(a0),fx(b0),past.length?`<div class="htgp">${past.map(([n,x,y])=>`<div><span>${n}</span><b class="me">${fx(x)}</b><b class="op">${fx(y)}</b></div>`).join('')}</div>`:'<p class="mute">No daily history yet this week.</p>')}
  ${L.map(x=>{const live=x.today&&[...x.me.l,...x.op.l].some(o=>started(o.p.t));return row(x.d,x.today?(live?'Rest of today':'Today'):pdate(x.d).toLocaleDateString(undefined,{weekday:'long'}),`${x.me.l.length} vs ${x.op.l.length} players`,'+'+f1(x.me.pts),'+'+f1(x.op.pts),`<div class="htgl">${list(x.me,x,'me')}${list(x.op,x,'op')}</div>`)}).join('')}
  <div class="htgt"><span>Projected total</span><b class="me">${f1(a)}</b><b class="op">${f1(b)}</b><i></i></div>
- <p class="mute">Expected points from the best lineup each team can start. Tap a day to see who they come from.</p></div>`}
+ <p class="mute">Expected points from the best lineup each team can start, adjusted for opponents and goalie starts. Tap a day to see who they come from.</p></div>`}
 document.addEventListener('click',e=>{const d=e.target.closest?.('.htgr>summary')?.parentNode;if(d)d.open?HTG.delete(d.dataset.htg):HTG.add(d.dataset.htg)},true);
 function openMatchup(){$('shb').dataset.gn='';const mt=myTeam();if(!mt||!linked())return;let opp=null;for(const [a,b] of league.matchups||[]){if(a===mt)opp=b;if(b===mt)opp=a}if(!opp)return;
  const wm=weekMap(),keys=Object.keys(wm.days).sort(),T=ymd(new Date()),sc=curScores();
@@ -1619,7 +1631,7 @@ function renderSD(){
  const openNights=wk.filter(x=>sdN(x.o)>0);
  const lf=newWeek?ADDS_WK:left;
  // candidates: available, healthy, playing on the target day in a spot you can fill; value = rest of the week in open spots
- const cand0=P.filter(p=>status(p)==='free'&&!hurt(p)&&tms.has(p.t)&&p.gp>=(p.pos==='G'?5:6)&&sdFits(o,p.pos)).map(p=>{const per=p.proj*(p.pos==='G'?(p.sp||.5):1);let v=0,g=0;for(const x of wk)if(x.s.has(p.t)&&sdFits(x.o,p.pos)){v+=per;g++}return {p,per,v,g}}).sort((a,b)=>b.v-a.v||b.per-a.per);
+ const cand0=P.filter(p=>status(p)==='free'&&!hurt(p)&&tms.has(p.t)&&p.gp>=(p.pos==='G'?5:6)&&sdFits(o,p.pos)).map(p=>{const per=p.proj*(p.pos==='G'?(p.sp||.5):1);let v=0,g=0;for(const x of wk)if(x.s.has(p.t)&&sdFits(x.o,p.pos)){v+=dayProj(p,x.d);g++}return {p,per,v,g}}).sort((a,b)=>b.v-a.v||b.per-a.per);
  // picks that can all play together (2 open D + 1 UTIL = not three wingers); spare slots in the list go to the next best
  const cand=(()=>{const q={...o},yes=[],no=[];for(const x of cand0){const k=x.p.pos;if(q[k]>0){q[k]--;yes.push(x)}else if(k!=='G'&&q.U>0){q.U--;yes.push(x)}else no.push(x);if(yes.length===3)break}return yes.length<3?yes.concat(no.slice(0,3-yes.length)):yes})();
  // the call
@@ -1673,7 +1685,7 @@ function nwData(){const mt=myTeam();if(!mt||!linked()||!league.weeks)return null
  const side=t=>{const r=ros(t),per={};let filled=0,openT=0;
   for(const d of Object.keys(days)){const pf=r.filter(p=>days[d].has(p.t)&&back(p,d));const nF=pf.filter(p=>p.pos==='F').length,nD=pf.filter(p=>p.pos==='D').length,nG=pf.filter(p=>p.pos==='G').length;
    const o={F:Math.max(0,9-nF),D:Math.max(0,5-nD),U:Math.max(0,1-Math.max(0,nF-9)-Math.max(0,nD-5)),G:Math.max(0,2-nG)};per[d]={o,play:pf.length};filled+=17-sdN(o);openT+=sdN(o)}
-  const pp=r.map(p=>{const g=Object.keys(days).filter(d=>days[d].has(p.t)&&back(p,d)).length,per1=p.proj*(p.pos==='G'?(p.sp||.5):1);return {p,g,per:per1,wk:g*per1}});
+  const pp=r.map(p=>{const gd=Object.keys(days).filter(d=>days[d].has(p.t)&&back(p,d)),g=gd.length,wk=gd.reduce((a,d)=>a+dayProj(p,d),0);return {p,g,per:g?wk/g:0,wk}});
   return {t,r,per,filled,openT,pp,proj:lineupProj(t,days)}};
  const me=side(mt),th=side(opp);
  // their add habits this season (matchup weeks, Mon–Sun)
@@ -1683,7 +1695,7 @@ function nwData(){const mt=myTeam();if(!mt||!linked()||!league.weeks)return null
  const hab={avg:done.reduce((a,[,v])=>a+v,0)/nW,last:byW[lastMon]||0,now:byW[m0]||0,maxed:done.filter(([,v])=>v>=ADDS_WK).length,nW};
  // our streamers for that week: value only in our open spots
  const fits=(pos,d)=>me.r.length<8||sdFits(me.per[d].o,pos);
- const cand=P.filter(p=>status(p)==='free'&&!hurt(p)&&p.gp>=(p.pos==='G'?5:6)).map(p=>{const per1=p.proj*(p.pos==='G'?(p.sp||.5):1);let v=0;const dl=[];for(const d of all7){if(!days[d]?.has(p.t))continue;const f=fits(p.pos,d);if(f)v+=per1;dl.push([d,f])}return {p,v,per:per1,dl,g:dl.filter(x=>x[1]).length}}).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||b.per-a.per);
+ const cand=P.filter(p=>status(p)==='free'&&!hurt(p)&&p.gp>=(p.pos==='G'?5:6)).map(p=>{const per1=p.proj*(p.pos==='G'?(p.sp||.5):1);let v=0;const dl=[];for(const d of all7){if(!days[d]?.has(p.t))continue;const f=fits(p.pos,d);if(f)v+=dayProj(p,d);dl.push([d,f])}return {p,v,per:per1,dl,g:dl.filter(x=>x[1]).length}}).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||b.per-a.per);
  const sk=cand.filter(x=>x.p.pos!=='G').slice(0,6),gl=cand.filter(x=>x.p.pos==='G').slice(0,2);
  const tg={};for(const d in days)for(const t of days[d])tg[t]=(tg[t]||0)+1;
  return {mt,opp,n,mon:M,all7,days,sd,me,th,hab,sk,gl,tg,dark:all7.filter(d=>!days[d])}}
@@ -1832,7 +1844,7 @@ function lrSlot(p){const T=ymd(new Date());if(MYSLOT_D===T&&MYSLOT[p.id]!=null)r
 function lrInj(p){const i=injOf(p),t=injTag(p);if(isIR(p))return 'IR';if(!i&&!t)return '';const st=String(i?.st||t||'');return /out/i.test(st)?'O':/day/i.test(st)?'DTD':/injured reserve|^ir/i.test(st)?'IR':/not playing/i.test(st)?'':'Q'}
 function lrWeek(){const mon=mondayOf(new Date()),T=ymd(new Date()),out=[];for(let k=0;k<7;k++){const d=ymd(new Date(mon.getTime()+k*864e5)),x=allDays().find(y=>y.d===d);out.push({d,past:d<T,today:d===T,g:x?.g||[]})}return out}
 function lrRow(p,slot,W){const st=lrStat(p),dr=D.draft?.[p.id],kept=dr?.k&&TT(dr.team)===TT(myTeam()),T=ymd(new Date()),plays=st.k==='on'||st.k==='live'||st.k==='fin';
- const proj=plays&&!hurt(p)?p.proj*(p.pos==='G'?(p.sp||.5):1):null,tod=GN?.d===T?GN.snap?.[String(p.eid)]?.tot:null,inj=lrInj(p);
+ const proj=plays&&!hurt(p)?dayProj(p,T):null,tod=GN?.d===T?GN.snap?.[String(p.eid)]?.tot:null,inj=lrInj(p);
  const pos=p.pos==='G'?'G':p.pos==='D'?'D':({C:'C',L:'LW',R:'RW'}[p.sl]||'F');
  const nm=`<span class="enm">${esc(p.n)}${inj?`<i class="einj">${inj}</i>`:''}${kept?'<i class="ekp">K</i>':''}</span>`;
  if(W){const ret=injOf(p)?.ret,out=d=>hurt(p)&&!(ret&&d>=ret);let left=0;
@@ -1884,7 +1896,7 @@ function renderLR(){const on=lrOn(),wk=lrWk(),ice=ui.lrm==='ice';$('rvT').hidden
   <div class="wdh"><span></span><span class="wkst">${W.map((w,k)=>`<i class="${w.past?'ps':''}${w.today?' td':''}"><b>${dl[k]}</b><small>${per[k]}</small></i>`).join('')}</span><span></span></div>`;
   body=groups.map(([h,xs])=>`<div class="egp"><div class="ech"><span>${haveSlots?'Slot':'Pos'}</span><span>${h}</span><span>Left</span></div>${xs.map(x=>lrRow(x.p,haveSlots?x.s:(x.s===8?8:null),W)).join('')}</div>`).join('')
   +`<p class="lfoot">Each box is a game this week (@ = on the road). The number under each day is how many of your active players play that day — low days are your streaming spots. Faded = already played, red = he's out that day. Left = games he has left this week.</p>`}
- else{const stt=haveSlots?groups[0][1]:[];const sp=sum(stt,x=>{const s=lrStat(x.p);return (s.k==='on'||s.k==='live'||s.k==='fin')&&!hurt(x.p)?x.p.proj*(x.p.pos==='G'?(x.p.sp||.5):1):0}),sf=sum(stt,x=>GN?.d===T?GN.snap?.[String(x.p.eid)]?.tot:0);
+ else{const stt=haveSlots?groups[0][1]:[];const sp=sum(stt,x=>{const s=lrStat(x.p);return (s.k==='on'||s.k==='live'||s.k==='fin')&&!hurt(x.p)?dayProj(x.p,T):0}),sf=sum(stt,x=>GN?.d===T?GN.snap?.[String(x.p.eid)]?.tot:0);
   head=`<div class="ehd"><div><b>Today</b><span>${esc(dstr)}</span></div>${haveSlots?`<div class="ehs"><span><b>${f1(sp)}</b>Proj</span><span><b>${fx(sf)}</b>Pts</span></div>`:''}</div>${seg}`;
   body=groups.map(([h,xs])=>`<div class="egp"><div class="ech"><span>${haveSlots?'Slot':'Pos'}</span><span>${h}</span><span>Proj</span><span>Pts</span></div>${xs.map(x=>lrRow(x.p,haveSlots?x.s:(x.s===8?8:null))).join('')}</div>`).join('')
   +`<p class="lfoot">${haveSlots?'Lineup slots are live from ESPN. ':''}Proj = what he’s expected to score today. Pts = what he has scored today. K = one of your keepers this season. Tap a player, then swipe to move through your roster.</p>`}
@@ -2073,7 +2085,7 @@ function ciwH(mt,opp,lead,wp,need){const L=ciwDays(mt,opp);if(!L.length)return '
 // their adds and drops this week, with what each pickup should still score for them (Dec 21, in-app only; Nolan doesn't want phone alerts)
 function oppMovesH(opp){const mon=ymd(mondayOf(new Date())),T=ymd(new Date()),seen=new Set();
  const mv=allMoves().filter(m=>TT(m.team)===TT(opp)&&(m.type==='add'||m.type==='drop')&&m.d>=mon).filter(m=>{const k=m.id+m.type;if(seen.has(k))return false;seen.add(k);return true});if(!mv.length)return '';
- const left=p=>{let g=0;for(const d of Object.keys(WK.days||{}))if(d>=T&&WK.days[d].has(p.t)&&!(hurt(p)&&!(injOf(p)?.ret&&d>=injOf(p).ret)))g++;return {g,pts:g*(p.ppg||0)*(p.pos==='G'?(p.sp||.5):1)}};
+ const left=p=>{let g=0,pts=0;for(const d of Object.keys(WK.days||{}))if(d>=T&&WK.days[d].has(p.t)&&!(hurt(p)&&!(injOf(p)?.ret&&d>=injOf(p).ret))){g++;pts+=dayProj(p,d)}return {g,pts}};
  const adds=mv.filter(m=>m.type==='add'),drops=mv.filter(m=>m.type==='drop'),nm=m=>byId[m.id]?`<a data-id="${esc(m.id)}">${esc(byId[m.id].n)}</a>`:esc(m.n||'a player');
  const al=adds.map(m=>{const p=byId[m.id],x=p?left(p):null;return `<li><span class="mvi add">+</span>${nm(m)}${p?` <span class="mute">${esc(p.pos)} · ${esc(p.t)}</span>`:''}${x&&x.g?` · <b>~${f1(x.pts)}</b> pts in ${pl(x.g,'game')} left`:x?' · no games left':''}</li>`}).join('');
  const dl=drops.map(m=>`<li><span class="mvi drop">−</span>${nm(m)}</li>`).join('');
@@ -2610,7 +2622,7 @@ function renderPlanner(){
  let mu='';const n=weekNum(wk.mon),mt=myTeam();
  if(mt&&league?.weeks&&n&&league.weeks[String(n)]){const pr=league.weeks[String(n)].find(x=>x.includes(mt));if(pr){const opp=pr[0]===mt?pr[1]:pr[0],sc=isCur?curScores():{},a1=lineupProj(mt,days),b1=lineupProj(opp,days),a=a1+(+sc[mt]||0),b=b1+(+sc[opp]||0);mu=`<div class="gs"><span><b>vs ${esc(opp)}</b> <span class="mute">projected ${Math.round(a)}–${Math.round(b)}${isCur?`, ${Math.round(a1)}–${Math.round(b1)} of it still to play`:''}</span></span><span class="act ${a>=b?'a-add':'a-sell'}">${a>=b?'Favored':'Underdog'}</span></div>`}}
  // streamers
- const cand=P.filter(p=>inPos(p.pos,k)&&status(p)==='free'&&!hurt(p)&&p.gp>=(k==='G'?5:6)).map(p=>{let v=0,raw=0;const dl=[];for(const d of all7){if(!days[d]||!days[d].has(p.t))continue;const pts=p.proj*(k==='G'?p.sp:1);raw+=pts;const f=fits(p.pos,d);if(f)v+=pts;dl.push([d,f])}return {p,v,raw,dl}}).filter(x=>x.dl.length).sort((a,b)=>b.v-a.v||b.raw-a.raw).slice(0,8);
+ const cand=P.filter(p=>inPos(p.pos,k)&&status(p)==='free'&&!hurt(p)&&p.gp>=(k==='G'?5:6)).map(p=>{let v=0,raw=0;const dl=[];for(const d of all7){if(!days[d]||!days[d].has(p.t))continue;const pts=dayProj(p,d);raw+=pts;const f=fits(p.pos,d);if(f)v+=pts;dl.push([d,f])}return {p,v,raw,dl}}).filter(x=>x.dl.length).sort((a,b)=>b.v-a.v||b.raw-a.raw).slice(0,8);
  $('wpP').textContent=hasR?'Projected total points for the rest of this matchup week, counting only nights you have an open lineup spot. Projections adjust for shooting luck.':'Projected total points for the rest of this matchup week. Projections adjust for shooting luck.';
  $('wpBox').innerHTML=`${mu}<div class="wkd">${all7.map((d,i)=>`<div class="${days[d]?'':'past'} ${days[d]&&gpd[d]===light&&light<8?'lt':''}">${DN[i]}<b>${gpd[d]||0}</b>${hasR&&days[d]?`<em>${k==='G'?open[d].G:k==='A'?open[d].F+open[d].D+open[d].U:open[d][k]+open[d].U} open</em>`:'<em>games</em>'}</div>`).join('')}</div>
  <p class="hint" style="margin:0 14px 10px">${ts.length?`Most games: ${ts.filter(x=>x[1]===mx).map(x=>x[0]).join(', ')} (${mx}). Fewest: ${ts.filter(x=>x[1]===mn).slice(0,6).map(x=>x[0]).join(', ')} (${mn}). Green nights have few NHL games, so pickups for those nights are easiest to fit in.`:'No games left this week.'}</p>
@@ -2684,7 +2696,7 @@ function renderFit(k){const g=sdTgt();$('wSub').hidden=true;$('wAvail').textCont
  const gl=D.gl?.date===D0?D.gl:D.gl?.next?.date===D0?D.gl.next:null,net={};if(gl)for(const x of gl.games){net[x.a]={...x.ag,t:x.t};net[x.h]={...x.hg,t:x.t}}
  const wkEnd=ymd(new Date(mondayOf(pdate(D0)).getTime()+6*864e5)),rest=allDays().filter(x=>x.d>=D0&&x.d<=wkEnd&&x.g?.length).map(x=>new Set(x.g.flat())),G=gtdFor(D0);
  const opp=p=>{const m=t.g.find(m=>m.includes(p.t));return m?(m[0]===p.t?'@ '+m[1]:'vs '+m[0]):''};
- const val=p=>p.pos!=='G'?p.proj:net[p.t]?(net[p.t].id===p.id?p.proj*gsOdds(net[p.t],p)/100:0):p.proj*(p.sp||.5);
+ const val=p=>dayProj(p,D0);
  const list=pos=>P.filter(p=>p.pos===pos&&status(p)==='free'&&tms.has(p.t)&&p.gp>=(pos==='G'?5:6)&&(!injTag(p)||G[p.id]?.play==='in')&&!gtdOut(p,D0)).map(p=>({p,v:val(p)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
  const row=({p,v})=>{const n=rest.filter(s=>s.has(p.t)).length,tm=net[p.t]?.t;return `<button class="row fitr" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${esc(p.n)}</span></span><span class="meta">${[esc(p.t)+' '+esc(opp(p)),tm?gsTm({t:tm}):'',p.pos==='G'&&net[p.t]?`${gsOdds(net[p.t],p)}% to start`:p.pp?.u?esc(p.pp.u):'',n>1?n+' gms':''].filter(Boolean).join(' · ')}</span></span><span class="val"><b>${f1(v)}</b><small class="mute">proj pts</small></span></button>`};
  const NM={D:'Defense',F:'Forwards',G:'Goalies'},ps=(k==='A'?['D','F']:[k]).filter(q=>sdFits(o,q)).sort((a,b)=>(o[b]>0)-(o[a]>0));
@@ -3362,7 +3374,7 @@ function hcBack(p){const g=p.pos==='G',cur=hcSeason(),S=p.s||{};
 function cGameH(p){const T=ymd(new Date()),d=(D.season?.days||[]).find(x=>x.d>=T&&x.g.some(g=>g.includes(p.t)));if(!d)return '';const g=d.g.find(x=>x.includes(p.t)),home=g[1]===p.t,tm=d.tm?.[g[0]+'@'+g[1]],G=p.pos==='G',td=d.d===T,lv=td?gnGameOf(p.t):null,sn=td?GN?.snap?.[String(p.eid)]:null;
  const t=tm?new Date(tm).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'',day=td?(tm&&new Date(tm).getHours()<16?'Today':'Tonight'):pdate(d.d).toLocaleDateString(undefined,{weekday:'long'});
  const inj=injOf(p),out=gtdOut(p,d.d)||hurt(p)&&!(inj?.ret&&d.d>=inj.ret),on=lv?.state==='in',fin=lv?.state==='post';let st=G&&td?(GST[p.id]?cap(gsLine(GST[p.id])):GTEAM[p.t]?'Backup today':'Starter not set'):'',v='',l='';
- if((on||fin)&&sn){v=fx(sn.tot||0);l=on?'points so far':'points'}else if(out){v=td&&gtdOut(p,d.d)&&injTag(p)!=='Out'?'Expected out':'Out';l=''}else if(!fin){v=f1(p.proj*(G?(GST[p.id]&&td?1:p.sp||.5):1));l='projected'}
+ if((on||fin)&&sn){v=fx(sn.tot||0);l=on?'points so far':'points'}else if(out){v=td&&gtdOut(p,d.d)&&injTag(p)!=='Out'?'Expected out':'Out';l=''}else if(!fin){v=f1(dayProj(p,d.d));l='projected'}
  return `<div class="cgm"><div><b>${day} ${home?'vs':'at'} ${esc(TEAM[home?g[0]:g[1]]?TEAM[home?g[0]:g[1]].replace(/^the /,''):home?g[0]:g[1])}</b><span>${[on||fin?esc(lv.det):t,st,WK.has&&p.gw?`${pl(p.gw,'game')} left this week`:''].filter(Boolean).join(' · ')}</span></div>${v?`<div class="${out&&!on&&!fin?'o':''}"><b>${v}</b>${l?`<span>${l}</span>`:''}</div>`:''}</div>`}
 function cActH(p,s){const id=esc(p.id),mt=linked()&&myTeam(),more=[];let m='';
  if(s==='free'&&linked())m=`<a class="cmain" href="${ESPN_ADD}" target="_blank" rel="noopener" data-eadd="${id}">Add in ESPN ›</a><p class="cnote">Copies his name so you can paste it in ESPN’s search${ESPNRK[p.id]?`. He’s #${ESPNRK[p.id]} on their list`:''}.</p>`;
@@ -3577,7 +3589,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798329220';
+const BUILD='1798330303';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
