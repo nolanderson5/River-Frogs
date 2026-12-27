@@ -859,7 +859,7 @@ function row(p,withNote,right){
 const WKR={h:'Proj. total',f:p=>`<b>${f1(p.wk)}</b><small class="mute">pts · ${pl(p.gw,'game')} left</small>`};
 const listH=(arr,withNote,right)=>arr.length?HEAD.replace('Pts/G · 2 wk',right?right.h:'Pts/game')+arr.map(p=>row(p,withNote,right&&right.f(p))).join(''):'';
 const teamPick=()=>`<div class="empty" style="color:var(--ink)"><b>Which team is yours?</b><div class="chips" style="flex-wrap:wrap;padding-top:8px">${teams().map(t=>`<button data-team="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
-const availNote=()=>linked()?(ROSTER_TS?`Rosters checked with ESPN ${ago(ROSTER_TS)} and every 2 minutes while the app is open.`:'Availability comes from your ESPN league.'):'Availability is a best guess until your ESPN league is public. If a player is on someone’s roster, open him and tap Taken.';
+const availNote=()=>linked()?(ROSTER_TS?`Rosters checked with ESPN ${ago(ROSTER_TS)} and every minute while you’re on Players.`:'Availability comes from your ESPN league.'):'Availability is a best guess until your ESPN league is public. If a player is on someone’s roster, open him and tap Taken.';
 
 // ---------- briefing: tailored to the selected team, ranked by how many points each insight can swing ----------
 function myBriefing(){const mt=myTeam();if(!mt||!linked())return [];const out=[],add=(sc,h)=>out.push({sc,h}),ln=n=>n.split(' ').slice(-1)[0],T=ymd(new Date());
@@ -2427,6 +2427,7 @@ function applyPulse(j){if(!j||!D)return;PULSE=j;memoReset();try{pulseBots(j)}cat
   for(const id in league.owner)if(!known.has(id)&&byId[id]?.eid)delete league.owner[id];Object.assign(league.owner,o);
   league.inj=league.inj||{};for(const id in o){const x=league.inj[id];if(ir.has(id))league.inj[id]={...(x||{}),ir:1};else if(x?.ir){delete x.ir;if(!Object.keys(x).length)delete league.inj[id]}}
   ROSTER_TS=j.roster.ts}
+ else if(j.roster?.owner&&league?.owner&&Date.now()-Date.parse(j.roster.ts)<30*6e4)for(const id in j.roster.owner)if(byId[id]&&!byId[id].eid&&!league.owner[id])league.owner[id]=j.roster.owner[id]; // players the live read can't match yet
  if(j.goalies?.games){const old=D.gl&&D.gl.date===j.goalies.date?D.gl:null;D.gl=j.goalies;
   if(old){const was={};for(const x of old.games)for(const k of ['ag','hg'])if(x[k]?.id)was[x[k].id]=x[k].st;
    const news=[];for(const x of j.goalies.games)for(const k of ['ag','hg']){const z=x[k],p=z&&byId[z.id];if(!p||z.st!=='confirmed'||was[z.id]==='confirmed')continue;const st=status(p);if(st==='mine'||st==='free')news.push(`<b>${esc(p.n)}</b> confirmed to start${st==='free'?' (available)':''}`)}
@@ -2442,14 +2443,19 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 // ---------- rosters straight from ESPN (GitHub's scheduler only runs the pulse every 1–2 hours, so pickups went stale) ----------
 const ESPN_ROS=ESPN_LIVE.split('?')[0]+'?view=mRoster&view=mTeam&view=mStatus';let ROS_T=0;var LIVEMV=[],MYSLOT={},MYSLOT_D='',ESPN_ADDS=null;
-function pollRosters(force){if(!D||!league?.owner)return;const n=Date.now();if(!force&&n-ROS_T<90e3)return;ROS_T=n;
+// ESPN id → our player. Many players have no ESPN id in our data (Aspirot, Dec 27: he stayed "available" after he was added), so those are matched by name
+// (nicknames too) and position, and the id is kept. l = [[espn id, name, 'F'|'D'|'G']]. Two players with the same name are only matched when the position settles it.
+function eidMap(l){const m={},no={};for(const p of P){if(p.eid)m[p.eid]=p.id;else(no[sFold(p.n).split(' ').slice(1).join(' ')]??=[]).push(p)}
+ for(const [id,n,pos] of l){if(!id||!n||m[id])continue;const [a,...b]=sFold(n).split(' ');const c=(no[b.join(' ')]||[]).filter(p=>{const x=sFold(p.n).split(' ')[0];return !p.eid&&(x===a||(NICKM[a]||[]).includes(x))&&(p.pos==='G')===(pos==='G')}),q=c.length>1?c.filter(p=>p.pos===pos):c,twin=P.some(p=>p.eid&&sFold(p.n)===sFold(n)&&p.pos===pos);if(q.length===1&&!twin){q[0].eid=id;m[id]=q[0].id}}
+ return m}
+function pollRosters(force){if(!D||!league?.owner)return;const n=Date.now();if(!force&&n-ROS_T<45e3)return;ROS_T=n;
  fetch(ESPN_ROS,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(js=>{if(!js?.teams?.length){lst('ros',0);return}lst('ros',1,js.teams.length+' teams');
   const tn={};for(const t of js.teams)tn[t.id]=t.name||`${t.location||''} ${t.nickname||''}`.trim();
-  const e2p={};for(const p of P)if(p.eid)e2p[p.eid]=p.id;const own={},ir=new Set();
-  const ms={},mt0=TT(myTeam()||''),enm={};for(const t of js.teams)for(const e of t.roster?.entries||[]){const ep=e.playerPoolEntry?.player;if(ep?.id&&ep.fullName)enm[ep.id]=ep.fullName;const pid=e2p[ep?.id];if(!pid)continue;own[pid]=tn[t.id];if(e.lineupSlotId===8)ir.add(pid);if(mt0&&TT(tn[t.id])===mt0)ms[pid]=e.lineupSlotId}MYSLOT=ms;MYSLOT_D=ymd(new Date());
+  const e2p=eidMap(js.teams.flatMap(t=>(t.roster?.entries||[]).map(e=>{const x=e.playerPoolEntry?.player||{};return [x.id,x.fullName,ESPN_POSID[x.defaultPositionId]||'F']}))),own={},ir=new Set(),odd=new Set();
+  const ms={},mt0=TT(myTeam()||''),enm={};for(const t of js.teams)for(const e of t.roster?.entries||[]){const ep=e.playerPoolEntry?.player;if(ep?.id&&ep.fullName)enm[ep.id]=ep.fullName;const pid=e2p[ep?.id];if(!pid){odd.add(tn[t.id]);continue}own[pid]=tn[t.id];if(e.lineupSlotId===8)ir.add(pid);if(mt0&&TT(tn[t.id])===mt0)ms[pid]=e.lineupSlotId}MYSLOT=ms;MYSLOT_D=ymd(new Date());
   try{const mp=+js.status?.currentMatchupPeriod||0,me=js.teams.find(t=>mt0&&TT(tn[t.id])===mt0),c=me?.transactionCounter?.matchupAcquisitionTotals;if(mp&&c)ESPN_ADDS={mp,n:+(c[mp]||0),d:ymd(new Date())}}catch(e){}
   if(Object.keys(own).length<100)return;const known=new Set(Object.keys(own));let ch=0;
-  for(const id in league.owner)if(!known.has(id)&&byId[id]?.eid){delete league.owner[id];ch++}
+  for(const id in league.owner)if(!known.has(id)&&byId[id]&&(byId[id].eid||!odd.has(league.owner[id]))){delete league.owner[id];ch++} // no id and everyone on that roster was matched = he's gone too
   for(const id in own)if(league.owner[id]!==own[id]){league.owner[id]=own[id];ch++}
   league.inj=league.inj||{};for(const id in own){const x=league.inj[id];if(ir.has(id)){if(!x?.ir){league.inj[id]={...(x||{}),ir:1};ch++}}else if(x?.ir){delete x.ir;if(!Object.keys(x).length)delete league.inj[id];ch++}}
   ROSTER_TS=new Date().toISOString();memoReset();if(ch)refresh();else{try{renderSD()}catch(e){}try{renderLR()}catch(e){}}
@@ -2465,7 +2471,7 @@ function pollMoves(sp,tn,e2p,enm){if(!sp)return;const base=ESPN_LIVE.split('?')[
     const m={t:ts,d:ymd(new Date(ms)),id:pid,type:typ,team};if(!e2p[it.playerId]&&enm?.[it.playerId])m.n=enm[it.playerId];if(typ==='trade'&&to)m.to=to;mv.push(m)}}
   if(!mv.length&&!arr.some(Boolean))return;const sig=JSON.stringify(mv.map(m=>m.t+m.id+m.type));if(sig===LIVEMV.sig)return;
   LIVEMV=mv.sort((a,b)=>a.t<b.t?1:-1);LIVEMV.sig=sig;memoReset();refresh()})}
-setInterval(()=>{if(document.visibilityState==='visible')pollRosters()},2*60000);
+setInterval(()=>{if(document.visibilityState==='visible'&&($('v-players').classList.contains('on')||Date.now()-ROS_T>115e3))pollRosters()},60000); // every minute on Players, every 2 elsewhere
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollRosters(true)});
 const JUNK=/^(which|who has|who is|what|how many|ranking|quiz)\b|most consecutive|career points|in (nhl |league )?history|\b(MLB|NFL|NBA|NBA's)\b|board of governors|highlights|preview|betting|NHL Tonight|matchup against|into matchup|come into|bring .* streak into| vs\.? | takes on |game recap|odds|how to watch/i;
 const wire=()=>(PULSE?.news||[]).filter(n=>!/media|video|preview/i.test(n.type||'')&&!JUNK.test(n.head||''));
@@ -2695,7 +2701,7 @@ const ESPN_POSID={1:'F',2:'F',3:'F',4:'D',5:'G'},ESPN_SLOTW={1:'C',2:'LW',3:'RW'
 function pollFA(force){if(!D)return;const n=Date.now();if(!force&&n-FA_T<110e3)return;FA_T=n;
  const flt={players:{filterStatus:{value:['FREEAGENT','WAIVERS']},limit:200,sortPercOwned:{sortPriority:1,sortAsc:false},sortDraftRanks:{sortPriority:100,sortAsc:true,value:'STANDARD'}}};
  fetch(ESPN_LIVE.split('?')[0]+'?view=kona_player_info',{cache:'no-store',headers:{'X-Fantasy-Filter':JSON.stringify(flt)}}).then(r=>r.ok?r.json():null).then(j=>{const a=j?.players;if(!a?.length){lst('fa',0,'empty answer');return}lst('fa',1,a.length+' players');
-  const e2p={};for(const p of P)if(p.eid)e2p[p.eid]=p.id;
+  const e2p=eidMap(a.map(e=>[e.player?.id,e.player?.fullName,ESPN_POSID[e.player?.defaultPositionId]||'F']));
   LIVEFA={ts:new Date().toISOString(),list:a.map(e=>{const pl=e.player||{},o=pl.ownership||{};return {eid:pl.id,pid:e2p[pl.id]||null,n:pl.fullName||'',pos:ESPN_POSID[pl.defaultPositionId]||'F',sl:ESPN_SLOTW[pl.defaultPositionId]||'F',own:Math.round((o.percentOwned||0)*10)/10,chg:Math.round((o.percentChange||0)*10)/10,wv:e.status==='WAIVERS',inj:pl.injured?(pl.injuryStatus||'').replace('_',' '):''}}).filter(x=>x.n)};
   if(ui.pl==='fa'&&$('v-players').classList.contains('on'))renderWaivers()}).catch(()=>{lst('fa',0);})}
 const inPos=(pos,k)=>k==='A'?pos!=='G':pos===k; // 'A' = All Skaters, like ESPN's Add Players page
@@ -3663,7 +3669,7 @@ $('wkSel').addEventListener('change',e=>{ui.wk=e.target.value;WPK=true;WPD=WPT=n
 $('teamSel').addEventListener('change',e=>{setTeam(e.target.value||null)});chip('wFil','wfil',renderWaivers);chip('pF','pf',renderPlayers);chip('pS','ps',renderPlayers);
 const ntab=v=>{setP('nTab',v);$('nNews').hidden=v!=='news';$('nPP').hidden=v!=='pp';$('nGS').hidden=v!=='gs';$('nRM').hidden=v!=='rm'};
 const ttab=v=>{if(['report','po','moves'].includes(v)){ui.sst=v;v='season'}if(ui.sst==='po'&&D&&league&&!(frogsOK()&&linked()))ui.sst='report';const ss=v==='season'?ui.sst||'report':'';ui.tt=v;setP('tTab',v);$('tSeg').hidden=!ss;if(ss)setP('tSeg',ss);$('tRoster').hidden=v!=='roster';$('tDec').hidden=v!=='dec';$('tReport').hidden=ss!=='report';$('tTrades').hidden=v!=='trades';$('tMoves').hidden=ss!=='moves';$('tPO').hidden=ss!=='po';save();if(ss==='po')try{renderPO()}catch(e){console.error(e)}if(v==='trades')try{renderTR()}catch(e){console.error(e)}};
-const pltab=v=>{ui.pl=v;if(v==='fa'&&ui.word!=='ours')pollFA();setP('plTab',v);$('wWire').hidden=v!=='fa';$('plAll').hidden=v!=='all';$('wPlan').hidden=v!=='st';if(v==='st'&&D)renderPlanner();$('wWatch').hidden=v!=='wl';if(v==='wl')renderWatch();save()};
+const pltab=v=>{ui.pl=v;if(D)pollRosters();if(v==='fa'&&ui.word!=='ours')pollFA();setP('plTab',v);$('wWire').hidden=v!=='fa';$('plAll').hidden=v!=='all';$('wPlan').hidden=v!=='st';if(v==='st'&&D)renderPlanner();$('wWatch').hidden=v!=='wl';if(v==='wl')renderWatch();save()};
 const wtab=v=>{if(v==='fit'){if(frogsOK()){ui.word='fit';ui.wpos='A';ui.lim=40;renderWaivers()}v='wire'}pltab(v==='plan'?'st':'fa')};
 if(!ui.wposV){ui.wpos='A';ui.wposV=2} // Dec 26: opens on All Skaters like ESPN
 if(ui.word==='fit')ui.word=ui.wordP||'espn'; // always opens in his usual order
@@ -3747,7 +3753,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798388504';
+const BUILD='1798388639';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
