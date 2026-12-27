@@ -265,7 +265,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div class="wbar"><div class="chips posr" id="wPos" role="group" aria-label="Position"><button data-v="A" aria-pressed="true">All Skaters</button><button data-v="F" aria-label="Forwards">F</button><button data-v="D" aria-label="Defense">D</button><button data-v="G" aria-label="Goalies">G</button></div><button id="wVw" aria-haspopup="dialog"></button></div>
  <div class="seg2" id="wOrd" role="group" aria-label="List order"><button data-v="espn" aria-pressed="true">ESPN order</button><button data-v="ours">Ours</button><button data-v="fit" id="wOrdF" hidden>Fits tonight</button></div>
  <p id="wSub" class="wsub" hidden></p>
- <div class="chips" id="wFil"><button data-v="all" aria-pressed="true">Best value</button><button data-v="hot">Trending up</button><button data-v="pp">On top power play</button><button data-v="brk">Breakout signs</button><button data-v="wk">This week</button><button data-v="young">Young guns</button></div>
+ <div class="chips" id="wFil"><button data-v="all" aria-pressed="true">Best value</button><button data-v="hot">Trending up</button><button data-v="pp">On top power play</button><button data-v="brk">Breakout signs</button><button data-v="young">Young guns</button></div>
  <div class="box" id="wList"></div>
  <p class="hint" id="wAvail"></p>
  </div>
@@ -2687,7 +2687,8 @@ function creaseH(){
  return h+`<div class="crs-t">Best available goalies this season</div>`;
 }
 // ---------- Pickups: ESPN's own free-agent order (to match the ESPN app) + our ranking, each showing the other's rank ----------
-function ourOrder(k){const l=P.filter(p=>p.pos===k&&status(p)==='free'&&p.gp>=(k==='G'?5:6));l.sort((a,b)=>((action(b)?.[0]==='add'?2:0)+b.form)-((action(a)?.[0]==='add'?2:0)+a.form));l.sort((a,b)=>(hurt(a)?1:0)-(hurt(b)?1:0));return l}
+function ourSort(l){const V=p=>(action(p)?.[0]==='add'?2:0)+p.form;l=l.map(p=>[p,V(p),hurt(p)?1:0]).sort((a,b)=>a[2]-b[2]||b[1]-a[1]).map(x=>x[0]);const T=FAG&&fagOn()&&FAG.k===fagKey()?FAG.m:null;return T?[...l.filter(p=>T[p.id]).sort((a,b)=>T[b.id].t-T[a.id].t),...l.filter(p=>!T[p.id])]:l}
+function ourOrder(k){return ourSort(P.filter(p=>p.pos===k&&status(p)==='free'&&p.gp>=(k==='G'?5:6)))}
 var LIVEFA=null,FA_T=0,ESPNRK={},OURRK={};
 const ESPN_POSID={1:'F',2:'F',3:'F',4:'D',5:'G'},ESPN_SLOTW={1:'C',2:'LW',3:'RW',4:'D',5:'G'};
 // asks ESPN directly (same league API the phone already reads for rosters); any failure just falls back to the bots' ownership numbers
@@ -2721,7 +2722,7 @@ function renderEspnFA(k){pollFA();if(!TDX||TDX.d!==ymd(new Date()))setTimeout(td
  if(wView()==='today')o.l=o.l.map((x,i)=>[x,i]);if(so)o.l.sort((a,b)=>{const m=tdv(a[0]),n=tdv(b[0]);return m==null?(n==null?0:1):n==null?-1:(m-n)*WVS.d});
  const l=o.l.slice(0,ui.lim||40);
  $('wSub').hidden=true;
- $('wList').innerHTML=wView()!=='today'?wvTable(o.l,k):l.length?'<div class="erow erh"><span>#</span><span class="who">Player</span>'+(td?`<button data-wvs="TD" aria-label="Sort by points today">Today${so?(WVS.d<0?' ↓':' ↑'):''}</button>`:'<span>Today</span>')+'<span>% Rost</span></div>'+l.map(([x,i])=>espnRow(x,i)).join('')+(o.l.length>l.length?'<button class="more" id="wMore">Show more</button>':''):'<div class="empty">Nobody fits right now.</div>';
+ fag();$('wList').innerHTML=justH(k)+(wView()!=='today'?wvTable(o.l,k):l.length?'<div class="erow erh"><span>#</span><span class="who">Player</span>'+(td?`<button data-wvs="TD" aria-label="Sort by points today">Today${so?(WVS.d<0?' ↓':' ↑'):''}</button>`:'<span>Today</span>')+'<span>% Rost</span></div>'+l.map(([x,i])=>espnRow(x,i)).join('')+(o.l.length>l.length?'<button class="more" id="wMore">Show more</button>':''):'<div class="empty">Nobody fits right now.</div>');
  $('wAvail').innerHTML=wvNote()+(o.live?`Order read straight from ESPN ${ago(o.ts)}. `:`ESPN's live list didn't load, so this uses ESPN's ownership numbers from ${o.ts?ago(o.ts):'this morning'}. `)+esc(availNote());}
 // ---------- Today's stats for EVERY player (Dec 27): the phone reads ESPN's box score for each of today's games. Finals are read once, live games every 2 min while someone's looking ----------
 var TDX=null,TDB=null; // {d, ts, g:{game id:{ts,fin,p:{player id: line}}}}, running pull
@@ -2812,22 +2813,20 @@ function renderWaivers(){renderPlanner();
  const kk=ui.wpos||'A';OURRK={};for(const q of (kk==='A'?['F','D']:[kk]))ourOrder(q).forEach((p,i)=>OURRK[p.id]=i+1);
  ESPNRK={};espnOrder(kk==='A'?'A':kk).l.forEach((x,i)=>{if(x.pid)ESPNRK[x.pid]=i+1});
  if(om){renderEspnFA(kk);setP('wPos',kk);setP('wpPos',kk);return}
- const k=kk,f=k==='G'?'all':ui.wfil;
+ const k=kk,f=k==='G'||ui.wfil==='wk'?'all':ui.wfil;$('wFil').querySelector('[data-v=all]').textContent=fagOn()?'Best for you':'Best value';
  let l=P.filter(p=>inPos(p.pos,k)&&status(p)==='free'&&p.gp>=(k==='G'?5:6));
  if(f==='hot')l=l.filter(p=>p.trend!=null).sort((a,b)=>b.trend-a.trend);
  else if(f==='pp')l=l.filter(p=>p.pp?.u==='PP1').sort((a,b)=>b.form-a.form);
  else if(f==='brk')l=l.filter(p=>p.brk>.3).sort((a,b)=>b.brk-a.brk);
- else if(f==='wk')l=l.filter(p=>p.gw>0).sort((a,b)=>b.wk-a.wk);
  else if(f==='young')l=l.filter(p=>p.age&&p.age<=23).sort((a,b)=>b.proj*ageAdj(b.age)-a.proj*ageAdj(a.age));
- else l.sort((a,b)=>((action(b)?.[0]==='add'?2:0)+b.form)-((action(a)?.[0]==='add'?2:0)+a.form));
- l.sort((a,b)=>(hurt(a)?1:0)-(hurt(b)?1:0));
- $('wSub').textContent=k==='G'&&D.gl?'Who\u2019s in net, tracked live. Tap any goalie for his card.':{all:'Best available, by fantasy points per game with recent form mixed in',hot:'Biggest jump in scoring rate over the last two weeks',young:'Available players 23 and under, ranked for this year and keeper value',pp:'Available players getting top power-play time',brk:'Shooting below normal, rising usage or heating up',wk:'Most projected fantasy points for the rest of this week — best for streaming'}[f]||'';
- $('wSub').hidden=!$('wSub').textContent||f==='all'&&k!=='G';SHOWK=f==='young';SHOWT=vw==='today';if(SHOWT&&(!TDX||TDX.d!==ymd(new Date())))setTimeout(tdTick,0);const wsum=(()=>{if(!linked()||!myTeam()||!['F','D','G'].includes(k))return '';const w=myActive().filter(x=>x.pos===k&&droppable(x)).sort((a,b)=>a.form-b.form)[0];if(!w)return '';const top=[...l].filter(x=>!hurt(x)).sort((a,b)=>b.form-a.form)[0];if(!top)return '';const g=top.form-w.form,nm=k==='F'?'forward':k==='D'?'defenseman':'goalie';
-  return g>=.45?`<div class="wsum ok"><b>Upgrade available.</b> ${esc(top.n)} beats your weakest droppable ${nm}, ${esc(w.n)}.</div>`:g>=.15?`<div class="wsum"><b>Close call.</b> ${esc(top.n)} is only slightly better than ${esc(w.n)}. Worth it if you need games this week.</div>`:`<div class="wsum"><b>No upgrades right now.</b> None of these beat your weakest droppable ${nm} (${esc(w.n)}). Use them to stream games.</div>`})();
+ if(f==='all')l=ourSort(l);else l.sort((a,b)=>(hurt(a)?1:0)-(hurt(b)?1:0));
+ const mine=f==='all'&&fagOn(),T=mine?fag():null,J=T?justDr():{};
+ $('wSub').textContent=k==='G'&&D.gl?'Who\u2019s in net, tracked live. Tap any goalie for his card.':{all:mine?'Points added to your lineup, rest of season':'Best available, by fantasy points per game with recent form mixed in',hot:'Biggest jump in scoring rate over the last two weeks',young:'Available players 23 and under, ranked for this year and keeper value',pp:'Available players getting top power-play time',brk:'Shooting below normal, rising usage or heating up'}[f]||'';
+ $('wSub').hidden=!$('wSub').textContent||f==='all'&&k!=='G'&&!mine;SHOWK=f==='young';SHOWT=vw==='today';if(SHOWT&&(!TDX||TDX.d!==ymd(new Date())))setTimeout(tdTick,0);
  if(vw!=='today'){$('wSub').hidden=true;$('wList').innerHTML=wvTable(l.map(p=>({pid:p.id,n:p.n,pos:p.pos,own:p.espn?.own,chg:p.espn?.chg||0})),k)}
- else $('wList').innerHTML=(k==='G'&&D.gl?creaseH()+listH(l.slice(0,25),true):wsum+listH(l.slice(0,25),true,f==='wk'?WKR:null))||'<div class="empty">Nobody fits right now.</div>';
+ else $('wList').innerHTML=(k==='G'&&D.gl?creaseH():'')+(mine?(T?l.filter(p=>T.m[p.id]?.t>0).slice(0,25).map(p=>gRow(p,J[p.id]?`dropped ${ago(new Date(J[p.id].ts).toISOString())}`:'')).join('')||'<div class="empty">Nobody available would help your lineup right now.</div>':'<div class="empty">Working out who helps you most…</div>'):listH(l.slice(0,25),true))||'<div class="empty">Nobody fits right now.</div>';
  SHOWK=SHOWT=false;$('wAvail').textContent=wvNote()+availNote();
- setP('wPos',k);setP('wpPos',k);setP('wFil',ui.wfil);$('wFil').style.display=k==='G'?'none':'';
+ setP('wPos',k);setP('wpPos',k);setP('wFil',f);$('wFil').style.display=k==='G'?'none':'';
  ESPNRK={};espnOrder(k).l.forEach((x,i)=>{if(x.pid)ESPNRK[x.pid]=i+1});
 }
 // ---------- player search (Dec 19, Nolan: "need a better player search… it won't show up"): accents, dots and small typos don't matter, and it searches everyone ----------
@@ -3494,24 +3493,41 @@ function pWeekH(p){const wl=weekList().slice(0,2),T=ymd(new Date()),has=w=>w?.da
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cwk]');if(!b)return;CWK=+b.dataset.cwk;const p=byId[$('card').dataset.id];if(p){$('cWk').innerHTML=pWeekH(p);$('cAd').innerHTML=pAddH(p)}});
 // ---------- If you add him (Dec 27, Nolan: pick your own drop, "take into account if it helps me rest of season too"): your lineup with the swap minus your lineup without it,
 // day by day (apDay), for the matchup and for every day left in the fantasy season. So a game he'd sit on your bench counts for nothing in both numbers ----------
-var CDR=null,ADK={}; // the drop he picked on this card; cached rest-of-season gains of the 40 best free agents for that drop
-// where this gain ranks among everyone available (same drop, same math)
-function addRank(p,o,ros,all,b0,t){const k=[ros.map(x=>x.id).join(),o.id,all[0].d,all.length,D.updated].join('|');if(ADK.k!==k){const w=x=>{let v=0;for(const d of all)if(d.s.has(x.t)&&apBack(x,d.d))v+=apVal(x,d.d);return v},R=ros.filter(x=>x.id!==o.id);
-  ADK={k,l:P.filter(x=>status(x)==='free'&&x.gp>=(x.pos==='G'?5:6)).map(x=>[x,w(x)]).sort((a,b)=>b[1]-a[1]).slice(0,40).map(([x])=>[x.id,all.reduce((a,d)=>a+apDay([...R,x],d.d,d.s),0)-b0])}}
- return 1+ADK.l.filter(x=>x[0]!==p.id&&status(byId[x[0]])==='free'&&x[1]>t+.01).length}
+var CDR=null; // the drop he picked on this card
+// ---------- Best adds for your team (Dec 27): for every good free agent, the same two numbers as "If you add him" with his best OK drop. One table (FAG) feeds the Ours order,
+// "ours #N", Just dropped and the card's rank, so they can't disagree ----------
+var FAG=null,FAGT=0;
+const dropsFor=(p,ros,ok,cnt,need)=>{const l=ok.filter(x=>x.pos===p.pos||cnt[x.pos]>need[x.pos]);return l.length?l.slice(0,6):ros.filter(x=>!l.includes(x)).sort((a,b)=>seasonV(a)-seasonV(b)).slice(0,1)};
+const fagOn=()=>linked()&&!!myTeam()&&!!D?.season?.days&&myActive().length>=8;
+const fagKey=()=>[myTeam(),myActive().map(x=>x.id).join(),D.updated,ymd(new Date()),Object.keys(league.owner).join()].join('|');
+function fagBuild(){const k=fagKey();if(FAG?.k===k)return FAG;const wl=weekList(),i=new Date().getDay()===0&&wl[1]?1:0,{all,last}=swapDays(null,i),ros=myActive(),ok=streamDrops(ros),need={F:9,D:5,G:2},cnt={F:0,D:0,G:0},m={};for(const x of ros)cnt[x.pos]++;APM.clear();
+ const b=all.map(x=>apDay(ros,x.d,x.s)),base={},bs=o=>base[o.id]??=(()=>{const R=ros.filter(y=>y.id!==o.id);return {R,v:all.map(x=>apDay(R,x.d,x.s))}})(),raw=x=>{let v=0;for(const d of all)if(d.s.has(x.t)&&apBack(x,d.d))v+=apVal(x,d.d);return v};
+ for(const [q,n] of [['F',28],['D',28],['G',10]])for(const [p] of P.filter(x=>x.pos===q&&status(x)==='free'&&x.gp>=(q==='G'?5:6)).map(x=>[x,raw(x)]).filter(x=>x[1]>0).sort((a,c)=>c[1]-a[1]).slice(0,n)){let best=null;
+  for(const o of dropsFor(p,ros,ok,cnt,need)){const B=bs(o);let w=0,t=0;all.forEach((x,j)=>{const g=(x.s.has(p.t)?apDay([...B.R,p],x.d,x.s):B.v[j])-b[j];t+=g;if(x.d<=last)w+=g});if(!best||t>best.t||t===best.t&&w>best.w)best={o,w,t}}
+  if(best)m[p.id]=best}
+ return FAG={k,m,i}}
+// the table if it's ready; otherwise builds it right after this paint and redraws the list
+function fag(){if(!fagOn())return null;if(FAG?.k===fagKey())return FAG;if(!FAGT)FAGT=setTimeout(()=>{FAGT=0;try{if(!fagOn())return;fagBuild();if($('v-players').classList.contains('on')&&ui.pl==='fa')renderWaivers()}catch(e){console.error(e);FAG={k:fagKey(),m:{},i:0};renderWaivers()}},120);return null}
+const fagRank=t=>1+Object.entries(FAG?.m||{}).filter(([id,x])=>status(byId[id])==='free'&&x.t>t+.01).length;
+const sgn=(v,n)=>(v>=0?'+':'−')+(n?Math.round(Math.abs(v)):f1(Math.abs(v))),lnm=p=>p.n.split(' ').slice(1).join(' ')||p.n;
+function gRow(p,sub){const g=FAG.m[p.id],wv=LIVEFA?.list?.find(x=>x.pid===p.id)?.wv;return `<button class="row gnr" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${watched(p.id)?'<i class="wst" aria-label="On your watch list">★</i>':''}${esc(p.n)}</span>${injTag(p)?`<span class="act a-ir">${esc(injTag(p))}</span>`:''}</span><span class="meta">${[esc(p.t),ESPNRK[p.id]&&!/him/.test(sub||'')?`ESPN #${ESPNRK[p.id]}`:'',wv?'<span class="wvr">Waivers</span>':'',sub||''].filter(Boolean).join(' · ')}</span><span class="note">${sgn(g.w)} ${FAG.i?'next week':'this week'}, dropping ${esc(lnm(g.o))}</span></span><span class="val"><b>${sgn(g.t,1)}</b><small class="mute">season</small></span>${SHOWT?tdSub(p,1):''}</button>`}
+// ---------- Just dropped (Dec 27): other teams' drops from the last 3 days that rank among the best adds for you ----------
+function justDr(){const c=Date.now()-3*864e5,seen=new Set(),mt=myTeam(),out={};for(const m of allMoves()){const ts=Date.parse(m.t||m.d+'T12:00');if(ts<c)continue;if(seen.has(m.id))continue;seen.add(m.id);if(m.type==='drop'&&TT(m.team)!==mt)out[m.id]={ts,team:TT(m.team)}}return out}
+function justH(k){if(!FAG||FAG.k!==fagKey())return '';const J=justDr(),l=Object.keys(J).map(id=>byId[id]).filter(p=>p&&inPos(p.pos,k)&&status(p)==='free'&&FAG.m[p.id]?.t>0&&fagRank(FAG.m[p.id].t)<=15).sort((a,b)=>FAG.m[b.id].t-FAG.m[a.id].t).slice(0,3);
+ return l.length?`<div class="crs-t">Just dropped</div>${l.map(p=>gRow(p,`${esc(tAb(J[p.id].team))} dropped him ${ago(new Date(J[p.id].ts).toISOString())}`)).join('')}<div class="crs-t">All free agents</div>`:''}
 function swapDays(p,i){const T=ymd(new Date()),wk=weekList()[i],N=league.po?.n,w1=D.season?.w1,end=N&&w1?ymd(new Date(pdate(w1).getTime()+(N*7-1)*864e5+432e5)):fEnd()||'9999',ok=d=>d.d>T||d.d===T&&!(d.t0&&Date.now()>=new Date(d.t0).getTime()),from=wk.mon>T?wk.mon:T;
  const all=(D.season?.days||[]).filter(d=>d.d>=from&&d.d<=end&&d.g?.length&&ok(d)).map(d=>({d:d.d,s:new Set(d.g.flat())})),last=ymd(new Date(pdate(wk.mon).getTime()+6*864e5+432e5));return {wk,all,last}}
 function pAddH(p){if(status(p)!=='free'||!linked()||!myTeam()||!D.season?.days)return '';const ros=myActive();if(ros.length<8)return '';const i=cwkPick(p);if(i==null)return '';
  const {wk,all,last}=swapDays(p,i);if(!all.length)return '';APM.clear();
  const sim=R=>{let w=0,t=0;for(const x of all){const v=apDay(R,x.d,x.s);t+=v;if(x.d<=last)w+=v}return {w,t}},b0=sim(ros),need={F:9,D:5,G:2},cnt={F:0,D:0,G:0};for(const x of ros)cnt[x.pos]++;
  const run=x=>{const q=sim([...ros.filter(y=>y.id!==x.id),p]);return {x,w:q.w-b0.w,t:q.t-b0.t}},lv={F:waiverLvl('F'),D:waiverLvl('D'),G:waiverLvl('G')};
- const ok=streamDrops(ros).filter(x=>x.pos===p.pos||cnt[x.pos]>need[x.pos]),rest=ros.filter(x=>!ok.includes(x)).sort((a,b)=>seasonV(a)-seasonV(b));
- let S=CDR&&ros.find(x=>x.id===CDR);S=S?run(S):(ok.length?ok.slice(0,6):rest.slice(0,1)).map(run).sort((a,b)=>b.t-a.t||b.w-a.w)[0];
+ const okA=streamDrops(ros),ok=okA.filter(x=>x.pos===p.pos||cnt[x.pos]>need[x.pos]),rest=ros.filter(x=>!ok.includes(x)).sort((a,b)=>seasonV(a)-seasonV(b));
+ let S=CDR&&ros.find(x=>x.id===CDR);S=S?run(S):dropsFor(p,ros,okA,cnt,need).map(run).sort((a,b)=>b.t-a.t||b.w-a.w)[0];
  const o=S.x,why=streamDropWhy(o,lv[o.pos]),short=o.pos!==p.pos&&cnt[o.pos]<=need[o.pos],ln=esc(o.n.split(' ').slice(1).join(' ')||o.n),wn=Math.max(1,all.length?(pdate(all[all.length-1].d)-pdate(all[0].d))/6048e5:1),r=S.t/wn;
  // the matchup's projection now, same as Week plan
  const T=ymd(new Date()),mt=myTeam(),days={};for(const d of wk.days)if(d.d>=T)days[d.d]=new Set(d.g.flat());const now=lineupProj(mt,days)+(i===0?+curScores()[mt]||0:0),sg=v=>(v>=0?'+':'−')+f1(Math.abs(v)),cl=(v,m)=>v>=m?'up':v<=-m?'dn':'';
  const none=i===0&&ADDS_WK-addsUsed()<=0,w=i?'next week':'this week',W=S.w>=2?1:S.w<=-1?-1:0,L=r>=1?1:r<=-1?-1:0;
- const back=hurt(p)?injOf(p)?.ret:null,rk=S.t>0?addRank(p,o,ros,all,b0.t,S.t):99,top=rk<=10,v=hurt(p)&&!back?'He’s out with no return date, so there’s nothing to count yet.':L>0?(W>0?(top?`Helps ${w}, and he’s one of the best long-term adds out there.`:`Helps ${w} and long term.`):`${W<0?`Costs you${S.w>-4?' a little':''} ${w}`:`Not much help ${w}`}, but he’s a ${top?'strong':'decent'} long-term add${back?` once he’s back around ${mdShort(back)}`:''}.`):L<0?(W>0?`Helps ${w}, but costs you more over the season.`:`You’re better off keeping ${ln}.`):W>0?`A short-term boost. About even with ${ln} over the season.`:W<0?`Costs you ${w} and doesn’t gain much later.`:'Wouldn’t change much, now or later.';
+ const back=hurt(p)?injOf(p)?.ret:null,rk=S.t>0?(fagBuild(),fagRank(S.t)):99,top=rk<=10,v=hurt(p)&&!back?'He’s out with no return date, so there’s nothing to count yet.':L>0?(W>0?(top?`Helps ${w}, and he’s one of the best long-term adds out there.`:`Helps ${w} and long term.`):`${W<0?`Costs you${S.w>-4?' a little':''} ${w}`:`Not much help ${w}`}, but he’s a ${top?'strong':'decent'} long-term add${back?` once he’s back around ${mdShort(back)}`:''}.`):L<0?(W>0?`Helps ${w}, but costs you more over the season.`:`You’re better off keeping ${ln}.`):W>0?`A short-term boost. About even with ${ln} over the season.`:W<0?`Costs you ${w} and doesn’t gain much later.`:'Wouldn’t change much, now or later.';
  const warn=why?`Think twice about dropping ${ln}: ${esc(why[0].toLowerCase()+why.slice(1))}.`:short?`That would leave you short at ${({F:'forward',D:'defense',G:'goalie'})[o.pos]}.`:'',xr=hurt(o)&&!injOf(o)?.ret?` ${ln} has no return date, so these numbers leave out what he’d give you when he’s back.`:'';
  const op=(l,t)=>l.length?`<optgroup label="${t}">${l.map(x=>`<option value="${esc(x.id)}"${x===o?' selected':''}>${esc(x.n)} (${x.pos})</option>`).join('')}</optgroup>`:'';
  return `<div class="wks wka"><h3>If you add him</h3><label><span>and drop</span><select id="cDr">${op(ok,'OK to drop')}${op(rest,'Think twice')}</select></label><div class="wkr"><span>${i?'Next week’s':'This week’s'} matchup<small>${Math.round(now)} → ${Math.round(now+S.w)} projected</small></span><b class="${cl(S.w,.95)}">${sg(S.w)}</b></div><div class="wkr"><span>Rest of season<small>${rk<=25?`#${rk} among free agents`:'points in your lineup'}, ${pl(Math.round(wn),'week')} left</small></span><b class="${cl(r,.95)}">${(S.t>=0?'+':'−')+Math.round(Math.abs(S.t))}</b></div><p><b>${v}</b>${none?` You’ve used all ${ADDS_WK} adds this week.`:''}</p>${warn||xr?`<p class="wkw">${warn}${xr}</p>`:''}</div>`}
@@ -3731,7 +3747,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798385032';
+const BUILD='1798388504';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
