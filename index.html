@@ -3412,6 +3412,21 @@ function cGameH(p){const T=ymd(new Date()),d=(D.season?.days||[]).find(x=>x.d>=T
  const inj=injOf(p),out=gtdOut(p,d.d)||hurt(p)&&!(inj?.ret&&d.d>=inj.ret),on=lv?.state==='in',fin=lv?.state==='post';let st=G&&td?(GST[p.id]?cap(gsLine(GST[p.id])):GTEAM[p.t]?'Backup today':'Starter not set'):'',v='',l='';
  if((on||fin)&&sn){v=fx(sn.tot||0);l=on?'points so far':'points'}else if(out){v=td&&gtdOut(p,d.d)&&injTag(p)!=='Out'?'Expected out':'Out';l=''}else if(!fin){v=f1(dayProj(p,d.d));l='projected'}
  return `<div class="cgm"><div><b>${day} ${home?'vs':'at'} ${esc(TEAM[home?g[0]:g[1]]?TEAM[home?g[0]:g[1]].replace(/^the /,''):home?g[0]:g[1])}</b><span>${[on||fin?esc(lv.det):t,st,WK.has&&p.gw?`${pl(p.gw,'game')} left this week`:''].filter(Boolean).join(' · ')}</span></div>${v?`<div class="${out&&!on&&!fin?'o':''}"><b>${v}</b>${l?`<span>${l}</span>`:''}</div>`:''}</div>`}
+// ---------- His week (Dec 27): the week plan on one player. Same open spots (sdOpen) and per-game number (dayProj) as Players → Week plan ----------
+var CWK=null; // 0 = this week, 1 = next week, null = pick for him
+function pWeekH(p){const wl=weekList().slice(0,2),T=ymd(new Date()),has=w=>w?.days.some(d=>d.d>=T&&d.g.some(g=>g.includes(p.t)));if(!wl.some(has))return '';
+ let i=CWK??(new Date().getDay()===0?1:0);if(!has(wl[i]))i=1-i;const wk=wl[i];if(!has(wk))return '';
+ const mine=status(p)==='mine',free=status(p)==='free',ros=myActive(),fit=linked()&&!!myTeam()&&ros.length>=8&&(mine||free),started=d=>d.d===T&&d.t0&&Date.now()>=new Date(d.t0).getTime();
+ const pos=p.pos==='G'?'goalie':p.pos==='D'?'defense':'forward',nm=d=>pdate(d).toLocaleDateString(undefined,{weekday:'short'}),by=Object.fromEntries(wk.days.map(d=>[d.d,d]));APM.clear();
+ const L=Array.from({length:7},(_,k)=>{const d=ymd(new Date(pdate(wk.mon).getTime()+k*864e5+432e5)),D1=by[d],g=D1?.g.find(g=>g.includes(p.t));if(!g||d<T||started(D1)&&!mine)return {d,past:d<T};
+  const tms=new Set(D1.g.flat()),o={d,opp:g[1]===p.t?g[0]:'@'+g[1],out:!apBack(p,d),v:dayProj(p,d)};
+  if(o.out)o.k='out';else if(!fit)o.k='on';else if(mine)o.k=apDay(ros,d,tms)-apDay(ros.filter(x=>x.id!==p.id),d,tms)>.01?'on':'no';else{const q=sdOpen(d,tms,sdOut(d));o.k=sdFits(q,p.pos)?'on':'no'}return o});
+ const G=L.filter(x=>x.opp),on=G.filter(x=>x.k==='on'),no=G.filter(x=>x.k==='no'),out=G.filter(x=>x.k==='out'),tot=on.reduce((a,x)=>a+x.v,0),days=a=>a.map(x=>nm(x.d)).join(', '),pts=`<b>${f1(tot)} pts</b>`;
+ const t=!on.length?(no.length?(mine?`He’d sit all ${pl(no.length,'game')}. You have better options those nights.`:`He wouldn’t play for you. Your ${pos} spots are full every night he plays.`):`Expected out for ${pl(out.length,'game')}.`)
+  :`${!fit?`${pl(on.length,'game')}, about ${pts}.`:mine?`In your lineup for ${no.length||out.length?`${on.length} of ${pl(G.length,'game')}`:on.length===1?'his only game':`all ${on.length} games`}, about ${pts}.`:`${no.length||out.length?`${on.length} of ${G.length} games fit`:on.length===1?'His only game fits':`All ${on.length} games fit`} your open spots, about ${pts}.`}${no.length?` ${mine?`Sits ${days(no)}.`:`${days(no)}: your ${pos} spots are full.`}`:''}${out.length?` Out ${days(out)}.`:''}`;
+ const both=wl.length>1&&wl.every(has);
+ return `<div class="wks"><div class="wkh"><h3>${i?'Next week':'This week'}</h3>${both?`<button data-cwk="${1-i}">${i?'This week':'Next week'} ›</button>`:''}</div><div class="wkc">${L.map(x=>`<div class="${x.k||(x.past?'pa':'')}"><small>${nm(x.d)}</small><span>${x.opp?`<b>${x.opp}</b><i>${x.k==='out'?'Out':x.k==='no'?'Sits':f1(x.v)}</i>`:''}</span></div>`).join('')}</div><p>${t}${p.pos==='G'&&on.length?' Counts his odds of starting.':''}</p></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cwk]');if(!b)return;CWK=+b.dataset.cwk;const p=byId[$('card').dataset.id];if(p)$('cWk').innerHTML=pWeekH(p)});
 function cActH(p,s){const id=esc(p.id),mt=linked()&&myTeam(),more=[];let m='';
  if(s==='free'&&linked())m=`<a class="cmain" href="${ESPN_ADD}" target="_blank" rel="noopener" data-eadd="${id}">Add in ESPN ›</a><p class="cnote">Copies his name so you can paste it in ESPN’s search${ESPNRK[p.id]?`. He’s #${ESPNRK[p.id]} on their list`:''}.</p>`;
  else if(s==='mine'&&mt&&!protectedWhy(p))m='<button class="cmain" data-tr="give">Shop him in a trade ›</button>';
@@ -3422,7 +3437,7 @@ function cActH(p,s){const id=esc(p.id),mt=linked()&&myTeam(),more=[];let m='';
  if(DFO_SLUG[p.t])more.push(p.pos==='G'?'<a href="https://www.dailyfaceoff.com/starting-goalies/" target="_blank" rel="noopener">Starters ↗</a>':`<a href="https://www.dailyfaceoff.com/teams/${DFO_SLUG[p.t]}/line-combinations" target="_blank" rel="noopener">${esc(p.t)} lines ↗</a>`);
  return `<div class="cact">${m}${more.length?`<div class="cmore">${more.join('')}</div>`:''}</div>`}
 function openCard(id){
- const p=byId[id];if(!p)return;const g=p.pos==='G',s=status(p),a=action(p);
+ const p=byId[id];if(!p)return;if($('card').dataset.id!==id)CWK=null;const g=p.pos==='G',s=status(p),a=action(p);
  const tc=TC[p.t]||['#0b1f33','#174a7c'],posN=g?'Goalie':p.pos==='D'?'Defenseman':({C:'Center',L:'Left wing',R:'Right wing'}[p.sl]||'Forward');
  $('chd').style.background=`linear-gradient(135deg,${tc[0]} 0%,${tc[0]} 45%,${tc[1]} 140%)`;
  $('cmo').textContent=p.t;$('cn').textContent=p.n;$('cw').dataset.id=p.id;cardStar(p);try{hcFront(p,tc)}catch(e){console.error(e)}
@@ -3459,6 +3474,7 @@ function openCard(id){
  <div id="cLog" ${ct==='log'?'':'hidden'}><div class="panel"><p class="mute" style="margin:0">Loading game log…</p></div></div>
  <div id="cOver" ${ct==='over'?'':'hidden'}>
  ${cGameH(p)}
+ <div id="cWk">${(()=>{try{return pWeekH(p)}catch(e){console.error(e);return ''}})()}</div>
  ${(()=>{const [vt,vc]=verdictOf(p);return `<div class="panel verdictp" data-v="${vc}"><div class="vt">${esc(vt)}</div><div class="take">${esc(note(p))}</div>${protectedWhy(p)?`<p class="vwhy">${esc(protectedWhy(p))}</p>`:''}</div>`})()}
  ${cActH(p,s)}
  ${doctorH(p)||injP}
@@ -3625,7 +3641,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798382525';
+const BUILD='1798382803';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -4705,6 +4721,12 @@ body.sron .lgw,body.sron #gear,body:not(.sron) #srC{display:none!important}body.
 .wps{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 14px;border-bottom:1px solid var(--line)}
 .wpd{font-size:14px;font-weight:600;color:var(--ink2);line-height:28px}.wpg{font-size:16px;font-weight:600;color:var(--good);line-height:28px}
 .wpn button{display:block;width:100%;text-align:left;background:none;border:0;padding:3px 0;color:var(--ink);font-size:16px;line-height:22px}.wpn b{font-weight:600}.wpn span{font-size:13.5px;color:var(--mute)}
+/* Player card: his week (Dec 27) */
+.wks{padding:12px 0 14px;border-bottom:1px solid var(--line);margin-bottom:14px}.wkh{display:flex;justify-content:space-between;align-items:center;min-height:32px}.wkh h3{margin:0;font:600 17px/1.25 "Space Grotesk",Barlow,sans-serif}.wkh button{min-height:44px;margin:-6px 0;padding:0;background:none;border:0;font-size:15px;font-weight:600;color:var(--blue)}
+.wkc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0 8px;text-align:center}.wkc small{display:block;font-size:12.5px;color:var(--mute);margin-bottom:3px}.wkc span{display:flex;flex-direction:column;justify-content:center;height:46px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute)}
+.wkc b{font:600 13px/1.2 "Barlow Condensed",Barlow,sans-serif;white-space:nowrap}.wkc i{font-style:normal;font-size:13px;line-height:1.3}
+.wkc .on span{background:color-mix(in srgb,var(--blue) 18%,transparent);box-shadow:none;color:var(--ink)}.wkc .on i{font-weight:600}.wkc .no span{background:var(--soft);box-shadow:none}.wkc .out span{background:var(--soft);box-shadow:none}.wkc .out i{color:var(--red)}.wkc .pa{opacity:.45}
+.wks p{margin:0;font-size:14.5px;line-height:1.45;color:var(--ink2)}.wks p b{color:var(--ink);font-weight:600}
 </style>
 </body>
 </html>
