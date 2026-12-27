@@ -108,6 +108,69 @@
    "status": "done",
    "why": "The rink side has benches, poles, lamps and string lights spread around with no anchor.",
    "how": "A small butterfly-roof pavilion with floor-to-ceiling glass behind the home bench where players wait; fold the string lights into its roof line."
+  },
+  {
+   "id": "mcm-floating-stair",
+   "title": "Open walnut floating stair instead of the zigzag shaft",
+   "by": "Design desk",
+   "added": "2026-12-27",
+   "status": "open",
+   "why": "The stair hall reads as grey scaffolding: lattice railings zigzag through every floor and cut the great room in half.",
+   "how": "Replace the switchback lattice with cantilevered walnut treads off a pale stone spine and one thin brass rail; keep the same route (lgRoute/lgClimb) and door positions so walking still works. Lets the eye travel up the castle like a real atrium."
+  },
+  {
+   "id": "mcm-gallery-hall",
+   "title": "Turn the empty roof hall into a clerestory gallery",
+   "by": "Design desk",
+   "added": "2026-12-27",
+   "status": "open",
+   "why": "The long hall right of the GM study is mostly blank wood: two windows, one banner, two torches.",
+   "how": "A ribbon of clerestory windows along the top, a long low walnut bench, and framed team photos (one per past season from history.json, or the current roster card) on a picture rail. Swap the torches for brass sconces. Fills dead space without adding clutter."
+  },
+  {
+   "id": "mcm-room-variety",
+   "title": "Four room palettes so the tower doesn't look cloned",
+   "by": "Design desk",
+   "added": "2026-12-27",
+   "status": "open",
+   "why": "Every player room is the same warm white + walnut + bed + desk, so 24 rooms read as one copied cell.",
+   "how": "Give each tier its own accent and one signature piece: teak + mustard with a Nelson bubble lamp, olive with a George Nelson bench, teal with a swag lamp, burnt orange with a Womb-style chair. Same layout and quirk spots, so it stays calm."
+  },
+  {
+   "id": "mcm-aframe-inside",
+   "title": "Opponent's cottage inside matches the A-frame",
+   "by": "Design desk",
+   "added": "2026-12-27",
+   "status": "open",
+   "why": "Outside it's a glass A-frame; tap it and the inside is a square log cabin with a stone fireplace.",
+   "how": "Draw the interior as a triangle: tall glass front looking back at the rink, a hanging cone fireplace in their team colour, two sling chairs and a sheepskin rug; their finished players sit there."
+  },
+  {
+   "id": "mcm-lower-level",
+   "title": "One calm lower level for infirmary, gear and locker rooms",
+   "by": "Design desk",
+   "added": "2026-12-27",
+   "status": "open",
+   "why": "The basement is three unrelated rooms under a heavy brown beam, with a plank ladder for a stair and a lot of empty wall in the gear room.",
+   "how": "One continuous walnut-slat ceiling with three Nelson bubble pendants, the stair redrawn to match the floating stair upstairs, a long pegboard wall of sticks in the gear room, and real beds in the infirmary that hurt players lie in."
+  },
+  {
+   "id": "mcm-warming-hut-grounded",
+   "title": "Ground the warming hut and its sign",
+   "by": "Design desk",
+   "added": "2026-12-27",
+   "status": "open",
+   "why": "From up close the hut is a glass box on a slab with the score sign floating high above it, and the cone fireplace reads like a guitar.",
+   "how": "Hold the sign on two splayed steel posts that rise from the butterfly roof, put a black cone fireplace with a visible flue and glow inside, a bench with cushions and one bubble lamp. Warm light spilling onto the snow at dusk ties it to the rink."
+  },
+  {
+   "id": "mcm-rink-lights",
+   "title": "Mid-century light standards around the rink",
+   "by": "Design desk",
+   "added": "2026-12-27",
+   "status": "open",
+   "why": "The string lights hang from a bare wooden telephone pole, which looks temporary next to the rink.",
+   "how": "Two or four slim steel light standards with boomerang arms and round flood heads at the rink corners; they glow warm on game nights and pregame, off by day. The string lights hang between them."
   }
  ]
 }
