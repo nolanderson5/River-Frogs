@@ -1763,14 +1763,15 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-nw]')){e.preven
 // ---------- Week add planner + goalie advice (Dec 19, Nolan: "week add planner", "smarter goalie advice") ----------
 // Plans up to N add/drop swaps day by day by simulating your lineup for the rest of the week (9 F, 5 D, 1 UTIL, 2 G; goalies × start share).
 // Never drops protected players (protectedWhy); drops come from your 4 lowest-value unprotected players or streamers added earlier in the plan. Informs only.
-const apPer=p=>(p.proj||0)*(p.pos==='G'?(p.sp||.5):1);
+const apPer=p=>(p.proj||0)*(p.pos==='G'?(p.sp||.5):1); // season rate, for goalieAdvice only
+var APM=new Map();const apVal=(p,d)=>{const k=p.id+d;let v=APM.get(k);if(v===undefined)APM.set(k,v=dayProj(p,d));return v}; // cleared at the start of every addPlan
 const apBack=(p,d)=>!gtdOut(p,d)&&!(hurt(p)&&!(injOf(p)?.ret&&d>=injOf(p).ret));
-function apDay(ros,d,tms){const pl=ros.filter(p=>tms.has(p.t)&&apBack(p,d));const F=pl.filter(p=>p.pos==='F').map(apPer).sort((a,b)=>b-a),Dd=pl.filter(p=>p.pos==='D').map(apPer).sort((a,b)=>b-a),G=pl.filter(p=>p.pos==='G').map(apPer).sort((a,b)=>b-a);
+function apDay(ros,d,tms){const pl=ros.filter(p=>tms.has(p.t)&&apBack(p,d));const F=pl.filter(p=>p.pos==='F').map(p=>apVal(p,d)).sort((a,b)=>b-a),Dd=pl.filter(p=>p.pos==='D').map(p=>apVal(p,d)).sort((a,b)=>b-a),G=pl.filter(p=>p.pos==='G').map(p=>apVal(p,d)).sort((a,b)=>b-a);
  const s=a=>a.reduce((x,y)=>x+y,0),u=[...F.slice(9),...Dd.slice(5)].sort((a,b)=>b-a).slice(0,1);return s(F.slice(0,9))+s(Dd.slice(0,5))+s(u)+s(G.slice(0,2))}
 function apSim(base,plan,dl,days){let t=0,ros=base.slice();for(const d of dl){for(const st of plan)if(st.d===d){ros=ros.filter(p=>p.id!==st.drop.id);ros.push(st.add)}t+=apDay(ros,d,days[d])}return t}
-function addPlan(days,from,adds){const dl=Object.keys(days).filter(d=>d>=from).sort();if(!dl.length||adds<=0)return {steps:[],base:0,tot:0,dl};
+function addPlan(days,from,adds){APM.clear();const dl=Object.keys(days).filter(d=>d>=from).sort();if(!dl.length||adds<=0)return {steps:[],base:0,tot:0,dl};
  const base=myActive(),un=base.filter(p=>!protectedWhy(p)).sort((a,b)=>(a.proj||0)-(b.proj||0)),pool0=un.slice(0,4);
- const wk=p=>dl.reduce((a,d)=>a+(days[d].has(p.t)&&apBack(p,d)?apPer(p):0),0);
+ const wk=p=>dl.reduce((a,d)=>a+(days[d].has(p.t)&&apBack(p,d)?apVal(p,d):0),0);
  const fa=P.filter(p=>status(p)==='free'&&!hurt(p)&&p.gp>=(p.pos==='G'?5:6)).map(p=>({p,v:wk(p)})).filter(x=>x.v>0);
  const cand=[...fa.filter(x=>x.p.pos!=='G').sort((a,b)=>b.v-a.v).slice(0,24),...fa.filter(x=>x.p.pos==='G').sort((a,b)=>b.v-a.v).slice(0,6)].map(x=>x.p);
  const plan=[],b0=apSim(base,[],dl,days);let cur=b0;
@@ -2601,18 +2602,22 @@ function renderTodo(){if(!$('todo'))return;
  $('todoS').hidden=false;
  el.innerHTML=items.length?items.slice(0,4).join(''):`<div class="empty">${ic(G,'✓')} Nothing urgent. Your lineup looks set.</div>`;
 }
+var WPD=null,WPK=false,WPC=null; // picked night, week chosen by hand this session, cached add plan
 var WPT=null,WPALL=false; // Week plan: the opened team, and whether all teams show
 document.addEventListener('click',e=>{const t=e.target.closest('[data-wpt]'),a=e.target.closest('[data-wpall]');if(!t&&!a)return;if(t)WPT=WPT===t.dataset.wpt?null:t.dataset.wpt;else WPALL=!WPALL;renderPlanner();(t?document.querySelector(`[data-wpt="${t.dataset.wpt}"]`):document.querySelector('[data-wpall]'))?.focus({preventScroll:true})});
+const wpTap=e=>{const t=e.target.closest('[data-wpd]');if(!t||e.type==='keydown'&&(t.tagName==='BUTTON'||e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const d=t.dataset.wpd;WPD=WPD===d?null:d;renderPlanner();const c=document.querySelector(`.wkd [data-wpd="${d}"]`);c?.focus({preventScroll:true});if(t.classList.contains('more'))c?.scrollIntoView({block:'center'})};
+document.addEventListener('click',wpTap);document.addEventListener('keydown',wpTap);
 function renderPlanner(){
  const wl=weekList(),sel=$('wkSel');
  if(!wl.length){sel.hidden=true;$('wpBox').innerHTML='<div class="empty">The season schedule loads with the next automatic refresh.</div>';return}
- sel.hidden=false;if(!wl.some(w=>w.mon===ui.wk))ui.wk=wl[0].mon;
+ sel.hidden=false;if(!WPK||!wl.some(w=>w.mon===ui.wk))ui.wk=(new Date().getDay()===0&&wl[1]||wl[0]).mon; // Sundays open on next week
  const fmt=t=>pdate(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
  sel.innerHTML=wl.map((w,i)=>{const n=weekNum(w.mon),end=ymd(new Date(pdate(w.mon).getTime()+6*864e5));return `<option value="${w.mon}"${w.mon===ui.wk?' selected':''}>${i===0?'This week':i===1?'Next week':(n?`Week ${n}`:'Week of')}${n&&i<2?` (Wk ${n})`:''} · ${fmt(w.mon)}–${fmt(end)}</option>`}).join('');
  const wk=wl.find(w=>w.mon===ui.wk),today=ymd(new Date()),isCur=wk===wl[0];
  const days={};for(const d of wk.days){if(!isCur||d.d>=today){days[d.d]=new Set(d.g.flat())}}
  const k=ui.wpos||'A',mine=myActive(),hasR=mine.length>=8;
- const tc={};for(const d in days)for(const t of days[d])tc[t]=(tc[t]||0)+1;
+ const td=isCur&&wk.days.find(x=>x.d===today),pd={...days};if(td?.t0&&Date.now()>=new Date(td.t0).getTime())delete pd[today]; // nights a pickup can still play
+ const tc={};for(const d in pd)for(const t of pd[d])tc[t]=(tc[t]||0)+1;
  const ts=Object.keys(tc);
  // open slots per day
  const open={};for(const d in days)open[d]=sdOpen(d,days[d],sdOut(d));
@@ -2624,18 +2629,27 @@ function renderPlanner(){
  let mu='';const n=weekNum(wk.mon),mt=myTeam();
  if(mt&&league?.weeks&&n&&league.weeks[String(n)]){const pr=league.weeks[String(n)].find(x=>x.includes(mt));if(pr){const opp=pr[0]===mt?pr[1]:pr[0],sc=isCur?curScores():{},a1=lineupProj(mt,days),b1=lineupProj(opp,days),a=a1+(+sc[mt]||0),b=b1+(+sc[opp]||0);mu=`<div class="gs"><span><b>vs ${esc(opp)}</b> <span class="mute">projected ${Math.round(a)}–${Math.round(b)}${isCur?`, ${Math.round(a1)}–${Math.round(b1)} of it still to play`:''}</span></span><span class="act ${a>=b?'a-add':'a-sell'}">${a>=b?'Favored':'Underdog'}</span></div>`}}
  // streamers
- const cand=P.filter(p=>inPos(p.pos,k)&&status(p)==='free'&&!hurt(p)&&p.gp>=(k==='G'?5:6)).map(p=>{let v=0,raw=0;const dl=[];for(const d of all7){if(!days[d]||!days[d].has(p.t))continue;const pts=dayProj(p,d);raw+=pts;const f=fits(p.pos,d);if(f)v+=pts;dl.push([d,f])}return {p,v,raw,dl}}).filter(x=>x.dl.length).sort((a,b)=>b.v-a.v||b.raw-a.raw);
- const strow=x=>`<button class="row" data-id="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span>${actH(x.p)}</span><span class="meta">${esc(x.p.t)} · ${pl(x.dl.length,'game')}${hasR?` · ${x.dl.filter(d=>d[1]).length} in open spots`:''}</span><span class="dys">${x.dl.map(([d,f])=>`<i class="${f?'on':''}">${DN[(pdate(d).getDay()+6)%7]}</i>`).join('')}</span></span><span class="val"><b>${f1(x.v)}</b><small class="mute">pts · ${pl(x.dl.filter(d=>d[1]).length||x.dl.length,'game')}</small></span></button>`;
+ const cand=P.filter(p=>inPos(p.pos,k)&&status(p)==='free'&&!hurt(p)&&p.gp>=(k==='G'?5:6)).map(p=>{let v=0,raw=0;const dl=[];for(const d of all7){if(!pd[d]||!pd[d].has(p.t))continue;const pts=dayProj(p,d);raw+=pts;const f=fits(p.pos,d);if(f)v+=pts;dl.push([d,f])}return {p,v,raw,dl}}).filter(x=>x.dl.length).sort((a,b)=>b.v-a.v||b.raw-a.raw);
+ const strow=x=>`<button class="row" data-id="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span>${actH(x.p)}</span><span class="meta">${esc(x.p.t)} · ${pl(x.dl.length,'game')}${!hasR?'':x.dl.every(d=>d[1])?', all fit':`, ${x.dl.filter(d=>d[1]).length} fit`}</span><span class="dys">${x.dl.map(([d,f])=>`<i class="${f?'on':''}">${DN[(pdate(d).getDay()+6)%7]}</i>`).join('')}</span></span><span class="val"><b>${f1(x.v)}</b><small class="mute">pts</small></span></button>`;
  // best teams to stream from (Dec 27): most games on nights you have an open spot, then quiet nights, then the best available player's projection
  const fitT=d=>k!=='A'?+fits(k,d):fits('F',d)&&fits('D',d)?1:fits('F',d)?.6:fits('D',d)?.4:0; // All Skaters: a night with room for only one position counts for less
- const tms=Object.keys(tc).map(t=>{const g=all7.map(d=>{if(!days[d]?.has(t))return null;const m=wk.days.find(x=>x.d===d).g.find(x=>x.includes(t));return {o:m[1]===t?m[0]:'@'+m[1],f:fitT(d),q:quiet(d)}});const h=g.filter(Boolean);return {t,g,n:h.length,s:h.reduce((a,x)=>a+x.f,0),f:h.filter(x=>x.f===1).length,fF:h.filter(x=>x.f===.6).length,fD:h.filter(x=>x.f===.4).length,q:h.filter(x=>x.f&&x.q).length,c:cand.filter(x=>x.p.t===t)}}).sort((a,b)=>b.s-a.s||b.q-a.q||(b.c[0]?.v||0)-(a.c[0]?.v||0)||b.n-a.n);
+ const tms=Object.keys(tc).map(t=>{const g=all7.map(d=>{if(!pd[d]?.has(t))return null;const m=wk.days.find(x=>x.d===d).g.find(x=>x.includes(t));return {o:m[1]===t?m[0]:'@'+m[1],f:fitT(d),q:quiet(d)}});const h=g.filter(Boolean);return {t,g,n:h.length,s:h.reduce((a,x)=>a+x.f,0),f:h.filter(x=>x.f===1).length,fF:h.filter(x=>x.f===.6).length,fD:h.filter(x=>x.f===.4).length,q:h.filter(x=>x.f&&x.q).length,c:cand.filter(x=>x.p.t===t)}}).sort((a,b)=>b.s-a.s||b.q-a.q||(b.c[0]?.v||0)-(a.c[0]?.v||0)||b.n-a.n);
  const tnm=t=>t==='NYI'?'NY Islanders':t==='NYR'?'NY Rangers':TEAM[t]||t;
- const tsH=!tms.length?'':`<div class="tsh"><b>Best teams to stream from</b><p>${hasR?'Ranked by games on nights you have an open spot, then by quiet nights. Colored games fit your lineup'+(tms.some(x=>x.fF||x.fD)?'; outlined ones only fit an F or a D.':'.'):'Ranked by games this week, then by quiet nights.'} Tap a team for its best available players.</p></div><div class="tsg tsd">${DN.map(x=>`<span>${x}</span>`).join('')}</div>${(WPALL?tms:tms.slice(0,6)).map((x,i)=>{const op=WPT===x.t,b=x.c[0];return `<button class="tsr" data-wpt="${x.t}" aria-expanded="${op}"><span class="tst"><b>${i+1}. ${esc(tnm(x.t))}</b><span>${pl(x.n,'game')}${hasR?x.f===x.n?', all fit':`, ${x.f} fit${x.fF?` + ${x.fF} F only`:''}${x.fD?` + ${x.fD} D only`:''}`:''}${x.q?` · ${x.q} quiet`:''}</span></span><span class="tsg">${x.g.map(g=>g?`<i class="${g.f===1?'on':g.f?'pt':''}">${g.o}</i>`:'<i class="no"></i>').join('')}</span>${op?'':`<span class="tsb">${b?`Best available: ${esc(b.p.n)}, ${f1(b.v)} pts`:'Nobody worth adding right now'}</span>`}</button>${op?`<div class="tsp">${x.c.length?x.c.slice(0,3).map(strow).join(''):'<div class="empty">Nobody worth adding right now.</div>'}</div>`:''}`}).join('')}${tms.length>6?`<button class="more" data-wpall>${WPALL?'Show the top 6':`All ${tms.length} teams`}</button>`:''}`;
+ const tsH=!tms.length?'':`<div class="tsh"><b>Best teams to stream from</b><p>${hasR?'Most games on nights you have an open spot. Colored games fit your lineup'+(tms.some(x=>x.fF||x.fD)?'; outlined ones only fit an F or a D.':'.'):'Ranked by games this week, then by quiet nights.'} Tap a team for its best available players.</p></div><div class="tsg tsd">${DN.map(x=>`<span>${x}</span>`).join('')}</div>${(WPALL?tms:tms.slice(0,6)).map((x,i)=>{const op=WPT===x.t,b=x.c[0];return `<button class="tsr" data-wpt="${x.t}" aria-expanded="${op}"><span class="tst"><b>${i+1}. ${esc(tnm(x.t))}</b><span>${pl(x.n,'game')}${hasR?x.f===x.n?', all fit':`, ${x.f} fit${x.fF?` + ${x.fF} F only`:''}${x.fD?` + ${x.fD} D only`:''}`:''}${x.q?` · ${x.q} quiet`:''}</span></span><span class="tsg">${x.g.map(g=>g?`<i class="${g.f===1?'on':g.f?'pt':''}">${g.o}</i>`:'<i class="no"></i>').join('')}</span>${op?'':`<span class="tsb">${b?`Best available: ${esc(b.p.n)}, ${f1(b.v)} pts`:'Nobody worth adding right now'}</span>`}</button>${op?`<div class="tsp">${x.c.length?x.c.slice(0,3).map(strow).join(''):'<div class="empty">Nobody worth adding right now.</div>'}</div>`:''}`}).join('')}${tms.length>6?`<button class="more" data-wpall>${WPALL?'Show the top 6':`All ${tms.length} teams`}</button>`:''}`;
  const dfoL=`<a class="tsl" href="https://www.dailyfaceoff.com/nhl-weekly-schedule/${wk.mon}" target="_blank" rel="noopener">Full schedule on Daily Faceoff ↗</a>`;
- $('wpP').textContent=hasR?'Projected total points for the rest of this matchup week, counting only nights you have an open lineup spot. Projections adjust for shooting luck.':'Projected total points for the rest of this matchup week. Projections adjust for shooting luck.';
- $('wpBox').innerHTML=`${mu}<div class="wkd">${all7.map((d,i)=>`<div class="${days[d]?'':'past'} ${quiet(d)?'lt':''}">${DN[i]}<b>${gpd[d]||0}</b>${hasR&&days[d]?`<em>${k==='G'?open[d].G:k==='A'?open[d].F+open[d].D+open[d].U:open[d][k]+open[d].U} open</em>`:'<em>games</em>'}</div>`).join('')}</div>
- <p class="hint" style="margin:0 14px 4px">${ts.length?'Green nights are quiet: 7 or fewer NHL games, so your lineup is likelier to have room.':'No games left this week.'}</p>${dfoL}${tsH}
- ${cand.length?`<div class="tsh"><b>Best streamers</b></div><div class="lh"><span></span><span>Player</span><span>Proj. total</span></div>`+cand.slice(0,8).map(strow).join(''):'<div class="empty">No available players with games that week.</div>'}`;
+ $('wpP').textContent=hasR?'Points count only the nights you have an open spot.':'Projected points for the week.';
+ if(WPD&&!pd[WPD])WPD=null;const lg=d=>pdate(d).toLocaleDateString(undefined,{weekday:'long'}),sh=d=>pdate(d).toLocaleDateString(undefined,{weekday:'short'}),opn=d=>k==='G'?open[d].G:k==='A'?open[d].F+open[d].D+open[d].U:open[d][k]+open[d].U;
+ // one night: who can play for you that night, best projection first
+ const nightH=d=>{const l=cand.filter(x=>x.dl.some(y=>y[0]===d&&y[1])).map(x=>({x,v:dayProj(x.p,d)})).sort((a,b)=>b.v-a.v).slice(0,12),op=t=>{const m=wk.days.find(x=>x.d===d).g.find(m=>m.includes(t));return m[0]===t?'@ '+m[1]:'vs '+m[0]};
+  return `<div class="tsh"><b>${lg(d)}</b><p>${hasR?(sdN(open[d])?`Open: ${sdPos(open[d])}. `:'')+(opn(d)?'Best pickups for that night.':`No open ${({A:'skater',F:'forward',D:'defense',G:'goalie'})[k]} spot, so a pickup would sit on your bench.`):'Best available players that night.'}</p></div>${l.map(({x,v})=>`<button class="row" data-id="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span></span><span class="meta">${esc(x.p.t)} ${op(x.p.t)}${x.dl.length>1?` · ${pl(x.dl.length,'game')} this week`:''}</span></span><span class="val"><b>${f1(v)}</b><small class="mute">pts</small></span></button>`).join('')}<button class="more" data-wpd="${d}">Back to the whole week</button>`};
+ // your adds, day by day (same simulation as the scouting report); only while the tab shows
+ const planS=()=>{if(k!=='A'||!hasR||!linked()||$('wPlan').hidden)return '';const from=Object.keys(pd).sort()[0],left=isCur?Math.max(0,ADDS_WK-addsUsed()):ADDS_WK;if(!from||!left)return from?`<div class="tsh"><b>Your adds</b><p>You’ve used all ${ADDS_WK} this week.</p></div>`:'';
+  const key=[wk.mon,from,left,mt,ROSTER_TS,D.updated,mine.map(p=>p.id).join()].join('|');let pn=WPC?.k===key&&Date.now()-WPC.t<3e5?WPC.pn:null;if(!pn){try{pn=addPlan(pd,from,left)}catch(e){console.error(e);return ''}WPC={k:key,t:Date.now(),pn}}
+  if(!pn.steps.length)return `<div class="tsh"><b>Your adds</b><p>You have ${pl(left,'add')}, but no swap gains you more than a point.</p></div>`;
+  const early=new Set();return `<div class="tsh"><b>One way to use your adds</b><p>${pl(pn.steps.length,'add')} of ${left}, worth about <strong>+${f1(pn.tot-pn.base)} pts</strong> over the week. Your keepers, stars and young players are never the drop.</p></div>${pn.steps.map(s=>{const own=early.has(s.drop.id);early.add(s.add.id);return `<div class="wps"><span class="wpd">${sh(s.d)}</span><span class="wpn"><button data-id="${esc(s.add.id)}"><b>${esc(s.add.n)}</b> <span>${esc(s.add.t)} ${esc(s.add.pos)}, ${f1(s.add.proj)} a game</span></button><button data-id="${esc(s.drop.id)}"><span>for ${esc(s.drop.n)}, ${own?'your earlier pickup':f1(s.drop.proj)+' a game'}</span></button></span><span class="wpg">+${f1(s.g)}</span></div>`}).join('')}<p class="hint" style="margin:8px 14px 0">Make each add before that day’s first game. ${pn.steps.some(s=>!pn.steps.some(t=>t.add.id===s.drop.id)&&(s.drop.proj||0)>(s.add.proj||0))?'The points are for this week only. Some of these drops score more per game over the season, so weigh that too.':'It updates as rosters and injuries change.'}</p>`};
+ $('wpBox').innerHTML=`${mu}<div class="wkd">${all7.map((d,i)=>`<div class="${days[d]?'':'past'} ${quiet(d)?'lt':''}"${pd[d]?` role="button" tabindex="0" data-wpd="${d}" aria-pressed="${WPD===d}" aria-label="${lg(d)}"`:''}>${DN[i]}<b>${gpd[d]||0}</b>${hasR&&days[d]?`<em>${opn(d)?opn(d)+' open':'full'}</em>`:'<em>games</em>'}</div>`).join('')}</div>
+ <p class="hint" style="margin:0 14px 4px">${ts.length?'Tap a night to see who fits. Green nights have 7 or fewer NHL games.':'No games left to add for this week.'}</p>${dfoL}${WPD?nightH(WPD):`${planS()}${tsH}
+ ${cand.length?`<div class="tsh"><b>Best streamers</b></div><div class="lh"><span></span><span>Player</span><span>Proj. total</span></div>`+cand.slice(0,8).map(strow).join(''):'<div class="empty">No available players with games that week.</div>'}`}`;
 }
 // ---------- Goalie starts: confirmed count, start odds, who owns whom (Today card + News → Goalie starts) ----------
 const gsOdds=(z,p)=>z.st==='confirmed'?98:(z.st==='likely'||z.st==='expected')?85:Math.round(Math.max(.4,Math.min(.8,p?.sp||.55))*100);
@@ -3517,11 +3531,11 @@ chip('wPos','wpos',renderWaivers);chip('wOrd','word',renderWaivers);
 document.addEventListener('click',e=>{if(e.target.id!=='wMore')return;ui.lim=(ui.lim||40)+40;renderWaivers()});
 setInterval(()=>{if(document.visibilityState==='visible'&&ui.pl==='fa'&&ui.word!=='ours'&&$('v-players').classList.contains('on'))pollFA()},2*60000);
 document.addEventListener('click',e=>{const b=e.target.closest('#gDay button');if(!b)return;ui.gday=b.dataset.v;save();renderWaivers();try{renderGS()}catch(x){}});
-$('wkSel').addEventListener('change',e=>{ui.wk=e.target.value;renderPlanner();save()});
+$('wkSel').addEventListener('change',e=>{ui.wk=e.target.value;WPK=true;WPD=WPT=null;renderPlanner();save()});
 $('teamSel').addEventListener('change',e=>{setTeam(e.target.value||null)});chip('wFil','wfil',renderWaivers);chip('pF','pf',renderPlayers);chip('pS','ps',renderPlayers);
 const ntab=v=>{setP('nTab',v);$('nNews').hidden=v!=='news';$('nPP').hidden=v!=='pp';$('nGS').hidden=v!=='gs';$('nRM').hidden=v!=='rm'};
 const ttab=v=>{if(['report','po','moves'].includes(v)){ui.sst=v;v='season'}if(ui.sst==='po'&&D&&league&&!(frogsOK()&&linked()))ui.sst='report';const ss=v==='season'?ui.sst||'report':'';ui.tt=v;setP('tTab',v);$('tSeg').hidden=!ss;if(ss)setP('tSeg',ss);$('tRoster').hidden=v!=='roster';$('tDec').hidden=v!=='dec';$('tReport').hidden=ss!=='report';$('tTrades').hidden=v!=='trades';$('tMoves').hidden=ss!=='moves';$('tPO').hidden=ss!=='po';save();if(ss==='po')try{renderPO()}catch(e){console.error(e)}if(v==='trades')try{renderTR()}catch(e){console.error(e)}};
-const pltab=v=>{ui.pl=v;if(v==='fa'&&ui.word!=='ours')pollFA();setP('plTab',v);$('wWire').hidden=v!=='fa';$('plAll').hidden=v!=='all';$('wPlan').hidden=v!=='st';$('wWatch').hidden=v!=='wl';if(v==='wl')renderWatch();save()};
+const pltab=v=>{ui.pl=v;if(v==='fa'&&ui.word!=='ours')pollFA();setP('plTab',v);$('wWire').hidden=v!=='fa';$('plAll').hidden=v!=='all';$('wPlan').hidden=v!=='st';if(v==='st'&&D)renderPlanner();$('wWatch').hidden=v!=='wl';if(v==='wl')renderWatch();save()};
 const wtab=v=>{if(v==='fit'){if(frogsOK()){ui.word='fit';ui.wpos='A';ui.lim=40;renderWaivers()}v='wire'}pltab(v==='plan'?'st':'fa')};
 if(!ui.wposV){ui.wpos='A';ui.wposV=2} // Dec 26: opens on All Skaters like ESPN
 if(ui.word==='fit')ui.word=ui.wordP||'espn'; // always opens in his usual order
@@ -3605,7 +3619,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798381181';
+const BUILD='1798382243';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -4674,6 +4688,11 @@ body.sron .lgw,body.sron #gear,body:not(.sron) #srC{display:none!important}body.
 .tsb{display:block;margin-top:7px;font-size:13.5px;color:var(--ink2)}
 .tsp{border-bottom:1px solid var(--line)}.tsr[aria-expanded=true]{border-bottom:0}
 .gsl{display:block;margin-top:3px;font-size:13.5px;line-height:1.35;color:var(--mute)}.gsl b{font-weight:600;color:var(--ink2)}.gsl em{font-style:normal;font-weight:600;color:var(--ink)}.gsl em.ok{color:var(--good)}
+.wkd [data-wpd]{cursor:pointer}.wkd [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}
+.tsh strong{font-weight:600;color:var(--good)}
+.wps{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 14px;border-bottom:1px solid var(--line)}
+.wpd{font-size:14px;font-weight:600;color:var(--ink2);line-height:28px}.wpg{font-size:16px;font-weight:600;color:var(--good);line-height:28px}
+.wpn button{display:block;width:100%;text-align:left;background:none;border:0;padding:3px 0;color:var(--ink);font-size:16px;line-height:22px}.wpn b{font-weight:600}.wpn span{font-size:13.5px;color:var(--mute)}
 </style>
 </body>
 </html>
