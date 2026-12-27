@@ -984,8 +984,26 @@ def main():
         for k in [k for k in p if k.startswith('_')]:
             del p[k]
 
+    # Opponents (Dec 26): fantasy points each NHL team gives up to skaters per game vs the league average, from gamelog.json.
+    # Pulled toward average by 10 games. +0.08 = gives up 8% more than normal. The app's oppAdj() uses half of it.
+    oppf = prev.get('oppf') or {}
+    try:
+        gave = {}
+        for rows in (json.load(open('gamelog.json')).get('s') or {}).values():
+            for x in rows:
+                g_, a_, ppp, shp, sog, pim, hit, blk = x[3:11]
+                pts = 4*g_ + 2*a_ + ppp + 2*shp + .5*sog + .5*pim + .25*hit + .5*blk + (3 if g_ >= 3 else 0)
+                t_ = gave.setdefault(x[1], {}); t_[x[0]] = t_.get(x[0], 0) + pts
+        avg = [sum(v.values()) / len(v) for v in gave.values() if len(v) >= 5]
+        if len(avg) >= 30:
+            lg = sum(avg) / len(avg)
+            oppf = {t_: round((sum(v.values()) + 10*lg) / (len(v) + 10) / lg - 1, 4) for t_, v in gave.items()}
+            log.append(f'Opponent strength: {len(oppf)} teams')
+    except Exception as e:
+        log.append(f'Opponent strength failed: {str(e)[:80]}')
+
     out = dict(prev)
-    out.update({'asof': T, 'updated': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'players': players, 'idx': idx, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report, 'injuries': injuries, 'moves': moves, 'ledger': ledger, 'draft': draft, 'edge_ts': edge_ts, 'car_ts': car_ts,
+    out.update({'asof': T, 'oppf': oppf, 'updated': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'players': players, 'idx': idx, 'sched': sched, 'season': season, 'weights': weights, 'picks': picks, 'report': report, 'injuries': injuries, 'moves': moves, 'ledger': ledger, 'draft': draft, 'edge_ts': edge_ts, 'car_ts': car_ts,
                 'league': league if league else (prev.get('league') if prev.get('league_ts', '') >= (today - timedelta(days=2)).isoformat() else None),
                 'note': 'NHL stats API and MoneyPuck advanced stats, refreshed automatically each morning.'})
     if league:
