@@ -2689,10 +2689,17 @@ function espnOrder(k){const tk=x=>x.pid&&linked()&&league.owner[x.pid];
  if(LIVEFA&&Date.now()-Date.parse(LIVEFA.ts)<15*60e3)return {live:1,ts:LIVEFA.ts,l:LIVEFA.list.filter(x=>inPos(x.pid?byId[x.pid]?.pos:x.pos,k)&&!tk(x))};
  const l=P.filter(p=>inPos(p.pos,k)&&status(p)==='free'&&p.espn?.own!=null).sort((a,b)=>b.espn.own-a.espn.own||(b.espn.chg||0)-(a.espn.chg||0)).map(p=>({pid:p.id,n:p.n,pos:p.pos,own:p.espn.own,chg:p.espn.chg||0}));
  return {live:0,ts:D.ts||D.league_ts,l}}
+// Dec 27: a goalie's next start on the Pickups list: today until his game starts, then tomorrow. Same source and odds as Goalie starts.
+function gStartH(p){if(p.pos!=='G'||hurt(p))return '';const T=ymd(new Date());
+ for(const day of [D.gl?.date===T?D.gl:null,D.gl?.next?.date>T?D.gl.next:null]){const x=(day?.games||[]).find(x=>x.a===p.t||x.h===p.t);if(!x||(x.t&&Date.now()>=new Date(x.t+'Z').getTime()))continue;
+  const z=x.a===p.t?x.ag:x.hg,w=day.date===T?'Today':pdate(day.date).toLocaleDateString(undefined,{weekday:'short'});if(!z?.n)return `<span class="gsl"><b>${w}:</b> starter not set</span>`;
+  const me=z.id===p.id,sure=z.st==='confirmed',like=z.st==='likely'||z.st==='expected',n=esc(z.n.split(' ').slice(1).join(' ')||z.n);
+  return `<span class="gsl"><b>${w}:</b> ${me?`<em class="${sure||like?'ok':''}">${sure?'confirmed starter':like?`likely to start, ${gsOdds(z,p)}%`:`projected to start, ${gsOdds(z,p)}%`}</em>`:sure||like?`backup, ${n} ${sure?'starts':'likely starts'}`:`${n} projected`}</span>`}
+ return ''}
 function espnRow(x,i){const p=x.pid?byId[x.pid]:null,pos=p?p.pos:x.pos,ok=OURRK[x.pid],g=p?gameOf(p.t,ymd(new Date())):null;
  const bits=[p?`${esc(p.t)} <b>${slotOf(p)}</b>`:`<b>${esc(x.sl||pos)}</b>`];if(x.wv)bits.push('<span class="wvr">Waivers</span>');bits.push(`<span class="ours">${ok?`ours #${ok} ${pos}`:'not ranked'}</span>`);if(p&&WK.has&&p.gw)bits.push(pl(p.gw,'gm'));
  const inj=p?injTag(p):(x.inj&&x.inj!=='ACTIVE'?x.inj:'');const ch=x.chg>=.1?`<small class="up">▲ ${f1(x.chg)}</small>`:x.chg<=-.1?`<small class="down">▼ ${f1(-x.chg)}</small>`:'';
- const inner=`<span class="ern">${i+1}</span><span class="who"><span class="nm"><span class="t">${p&&watched(p.id)?'<i class="wst" aria-label="On your watch list">★</i>':''}${esc(x.n)}</span>${inj?`<span class="act a-ir">${esc(inj)}</span>`:''}</span><span class="meta">${bits.join(' · ')}</span></span><span class="ergm">${g?`<b>${esc(g.opp)}</b><small>${esc(g.t)}</small>`:'<span class="mute">--</span>'}</span><span class="val"><b>${f1(x.own)}%</b>${ch}</span>`;
+ const inner=`<span class="ern">${i+1}</span><span class="who"><span class="nm"><span class="t">${p&&watched(p.id)?'<i class="wst" aria-label="On your watch list">★</i>':''}${esc(x.n)}</span>${inj?`<span class="act a-ir">${esc(inj)}</span>`:''}</span><span class="meta">${bits.join(' · ')}</span>${p?gStartH(p):''}</span><span class="ergm">${g?`<b>${esc(g.opp)}</b><small>${esc(g.t)}</small>`:'<span class="mute">--</span>'}</span><span class="val"><b>${f1(x.own)}%</b>${ch}</span>`;
  return p?`<button class="row erow" data-id="${esc(p.id)}">${inner}</button>`:`<div class="row erow">${inner}</div>`}
 function renderEspnFA(k){pollFA();const o=espnOrder(k),l=o.l.slice(0,ui.lim||40);
  $('wSub').hidden=true;
@@ -3598,7 +3605,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798380830';
+const BUILD='1798381181';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -4666,6 +4673,7 @@ body.sron .lgw,body.sron #gear,body:not(.sron) #srC{display:none!important}body.
 .tsd{margin:4px 14px 0}.tsd span{text-align:center;font-size:12.5px;color:var(--mute)}
 .tsb{display:block;margin-top:7px;font-size:13.5px;color:var(--ink2)}
 .tsp{border-bottom:1px solid var(--line)}.tsr[aria-expanded=true]{border-bottom:0}
+.gsl{display:block;margin-top:3px;font-size:13.5px;line-height:1.35;color:var(--mute)}.gsl b{font-weight:600;color:var(--ink2)}.gsl em{font-style:normal;font-weight:600;color:var(--ink)}.gsl em.ok{color:var(--good)}
 </style>
 </body>
 </html>
