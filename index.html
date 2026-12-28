@@ -239,6 +239,7 @@ main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 100px}
  <div class="sec" id="bootS" role="status" aria-live="polite"><h2 id="bootH">Loading your league</h2><p id="bootMsg">Getting the latest stats…</p><button id="bootRe" hidden>Try again</button><p id="bootNote" hidden></p></div>
  <div class="sec" id="welS" hidden><div id="wel"></div></div>
  <div class="sec" id="hiS" hidden><div class="hi" id="hi"></div></div>
+ <div class="sec" id="woS" hidden><button id="woO"><svg viewBox="0 0 64 60" width="64" height="60" aria-hidden="true"><g id="woPk"><path d="M4 40v9c0 5 12 9 28 9s28-4 28-9v-9z" fill="#101416"/><ellipse cx="32" cy="40" rx="28" ry="8" fill="#2c3235"/><path d="M6 26v9c0 5 12 9 28 9s28-4 28-9v-9z" fill="#101416"/><path d="M6 30v3c0 5 12 9 28 9s28-4 28-9v-3c0 5-12 9-28 9S6 35 6 30z" fill="#e2662a"/><ellipse cx="34" cy="26" rx="28" ry="8" fill="#2c3235"/><path d="M2 12v9c0 5 12 9 28 9s28-4 28-9v-9z" fill="#101416"/><ellipse cx="30" cy="12" rx="28" ry="8" fill="#2c3235"/></g></svg><span><b>While you were out</b><small id="woP"></small></span></button><button id="woX" aria-label="Skip today’s recap">✕</button></div>
  <div class="sec" id="muS" hidden><div class="box mu" id="mu"></div></div>
  <div class="sec" id="puckS" hidden><div class="puck" id="puck"></div></div>
  <div class="sec" id="sdS" hidden><div class="sh"><div><h2 id="sdH">Tonight’s pickups</h2></div><button class="link" data-go="players" data-wt="fit">All that fit ›</button></div><div class="box" id="sd"></div></div>
@@ -1069,7 +1070,7 @@ function parseESPN(js){const teams={};for(const tm of js.teams||[])teams[tm.id]=
 function applyLive(nw){const old=LIVE?JSON.stringify([LIVE.scores,LIVE.stars]):'';LIVE={...(LIVEJ||{}),...nw,hist:(LIVEJ&&LIVEJ.cur===nw.cur?LIVEJ.hist:[])||[]};
  if(D&&JSON.stringify([LIVE.scores,LIVE.stars])!==old){renderMatchup();renderTodo();countUp($('mu'));wpEffects()}else if(D)renderMatchup()}
 function pollLive(){
- if(Date.now()-lastJ>4*6e4||!LIVEJ){lastJ=Date.now();fetch('live.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.scores){LIVEJ=j;if(!ESPN_OK){applyLive(j);gnSeed(j)}wpxLive();try{renderRC()}catch(e){}}}).catch(()=>{})}
+ if(Date.now()-lastJ>4*6e4||!LIVEJ){lastJ=Date.now();fetch('live.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.scores){LIVEJ=j;if(!ESPN_OK){applyLive(j);gnSeed(j)}wpxLive();try{renderRC()}catch(e){}try{renderWO()}catch(e){}}}).catch(()=>{})}
  fetch(ESPN_LIVE,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(js=>{const nw=js&&parseESPN(js);if(nw){ESPN_OK=true;lst('mu',1);applyLive(nw);try{gnIngest(js)}catch(e){}}}).catch(()=>{lst('mu',0);ESPN_OK=false});
  if(inGameWindow()||gnOpen()||(frogsOK()&&ui.asg&&Object.keys(ui.asg).length))gnScoreboard();
  setTimeout(()=>{try{scoutLive()}catch(e){}},2500);
@@ -2138,6 +2139,36 @@ function trFits(){const mt=myTeam();if(!linked()||!mt)return [];
   return {t,thin,thin0,deep,give,get,same,short:r[myThin]<.97}}).sort((a,b)=>(b.give&&b.get?2:b.give?1:0)-(a.give&&a.get?2:a.give?1:0));
  return rows.map(x=>({...x,myThin,nm}))}
 // ---------- Monday recap (Dec 21): Mondays and Tuesdays (ui.rcF forces it), last finished week from league.results + gamelog: result and margin, best and quietest night, who carried you. All your players, bench included (the game log can't tell lineup slots). No trophies. ----------
+// "While you were out" (Frogs only; the full-screen part is wrapped.js): the first open of the day compares with this phone's last look. ui.wv = the last look, ui.wo = {day, base: the look it compares with, at, done}.
+const woDay=()=>ymd(new Date(Date.now()-5*36e5)),woCls=p=>{const t=injTag(p);return !t||t==='Not playing'?'':/^(IR|Out|Susp)/.test(t)?'out':'dtd'},woKey=c=>[c.player,c.to,c.date].join('|');
+function woSnap(){const {mt,opp}=gnSides(),inj={};for(const p of P){const o=TT(league.owner[p.id]);if(o&&(o===TT(mt)||o===TT(opp)))inj[p.id]=woCls(p)}return {ts:Date.now(),inj,lc:(D.linechg||[]).map(woKey)}}
+function woPrev(){const y=pdate(woDay());y.setDate(y.getDate()-1);return y}
+// last night's points for each side, and your starters by points
+function woNight(){const {mt,opp}=gnSides(),me=TT(mt),N=ymd(woPrev()),J=[LIVEJ,LIVEJ?.last].find(j=>j?.hist?.some(h=>wpNight(h.t)===N));if(!J)return null;
+ const val=(o,n)=>{for(const k in o||{})if(TT(k)===n)return +o[k]||0;return 0},res=(league.results||[]).find(r=>String(r[0])===String(J.cur)&&(TT(r[1])===me||TT(r[3])===me)),foe=res?TT(TT(res[1])===me?res[3]:res[1]):TT(opp),rd=v=>Math.round(v*100)/100;
+ const end=J.hist.filter(h=>wpNight(h.t)===N).pop().s,was=J.hist.filter(h=>wpNight(h.t)<N).pop()?.s||{},pa=rd(val(end,me)-val(was,me)),pb=rd(val(end,foe)-val(was,foe));if(pa<=0&&pb<=0)return null;
+ let top=J.stars&&wpNight(J.ts)===N?Object.entries(J.stars).find(([k])=>TT(k)===me)?.[1].map(x=>[x[0],+x[1]]):null;
+ if(!top){const m={};for(const [t,team,,,tot,,n] of J.mv||[])if(TT(team)===me&&wpNight(t)===N)m[n]=Math.max(m[n]||0,+tot);top=Object.entries(m)}
+ return {N,J,foe,pa,pb,top:(top||[]).filter(x=>x[1]>=3).sort((x,z)=>z[1]-x[1])}}
+// what changed since the last look, one card each: {k: kind, h: headline, s: detail, id: player}
+function woNews(){const {mt,opp}=gnSides(),me=TT(mt),them=TT(opp),base=ui.wo?.base,out=[],now=new Date(),since=base?.ts||pdate(woDay()).getTime()-2*36e5,y=woPrev(),N=ymd(y),nm=id=>byId[id]?.n;
+ const ch=[];for(const p of P){const o=TT(league.owner[p.id]);if(!o||(o!==me&&o!==them))continue;const n=woCls(p),i=injOf(p),w=base?base.inj?.[p.id]:(D.injuries?.[p.id]?.d||'')>=N?'':n;if(w===undefined||w===n)continue;ch.push({p,n,w,i,mine:o===me})}
+ const inj=c=>{const ret=c.i?.ret&&c.i.ret>=ymd(now)?`Expected back around ${pdate(c.i.ret).toLocaleDateString('en-US',{month:'long',day:'numeric'})}.`:'',ty=c.i?.type?`${esc(c.i.type)} injury. `:'';out.push({k:c.mine?'Your player':them,h:`${esc(c.p.n)} is ${c.n==='out'?'out':c.n?'day-to-day':'healthy again'}`,s:c.n?ty+ret:'He’s off the injury list.',id:c.p.id})};
+ ch.filter(c=>c.mine).sort((a,b)=>(b.p.proj||0)-(a.p.proj||0)).slice(0,3).forEach(inj);
+ const lb=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'}),days=[lb(now),lb(y)];
+ for(const {c,p} of (D.linechg||[]).filter(c=>days.includes(c.date)&&!(base?.lc||[]).includes(woKey(c))).map(c=>({c,p:byId[slug(c.player)]})).filter(x=>x.p&&status(x.p)==='mine'&&woCls(x.p)!=='out').slice(0,3))out.push({k:'Lines',h:`${esc(p.n)} moved ${c.dir==='up'?'up':'down'}`,s:/no PP/i.test(c.from)?`He’s on ${esc(c.to)} now.`:/no PP/i.test(c.to)?`He’s off ${esc(c.from)}.`:`From the ${esc(c.from)} to the ${esc(c.to)}.`,id:p.id});
+ const F=fagM();if(F)for(const [id,x] of Object.entries(justDr()).filter(([id,x])=>x.ts>=since&&byId[id]&&status(byId[id])==='free'&&F[id]?.t>0&&fagRank(F[id].t)<=15).sort((x,z)=>F[z[0]].t-F[x[0]].t).slice(0,2))out.push({k:'Free agent',h:`${esc(nm(id))} was dropped`,s:`${esc(x.team)} let him go. He’s in the top 15 free agents for your lineup.`,id});
+ const mv=allMoves().filter(m=>TT(m.team)===them&&(m.type==='add'||m.type==='drop')&&Date.parse(m.t||m.d+'T12:00')>=since),ls=k=>[...new Set(mv.filter(m=>m.type===k).map(m=>m.id))].slice(0,3).map(id=>esc(nm(id)||mv.find(m=>m.id===id).n||'a player')).join(' and '),ad=ls('add'),dp=ls('drop');
+ if(ad||dp)out.push({k:them,h:ad?`They added ${ad}`:`They dropped ${dp}`,s:ad&&dp?`And dropped ${dp}.`:'',id:null});
+ ch.filter(c=>!c.mine&&(c.n==='out'||c.w==='out')).sort((x,z)=>(z.p.proj||0)-(x.p.proj||0)).slice(0,1).forEach(inj);
+ return out.slice(0,7)}
+function renderWO(){const S=$('woS');if(!S)return;if(!D||!linked()||!frogsOK()){S.hidden=true;return}
+ const d=woDay();if(ui.wo?.day!==d){ui.wo={day:d,base:ui.wv||null};save()}
+ S.hidden=!!ui.wo.done||!PULSE;
+ if(!S.hidden){const n=woNews().length,q=woNight();$('woP').textContent=[q?'Last night’s score':'',n?`${n} update${n===1?'':'s'}`:'','today'].filter(Boolean).join(', ').replace(/, today$/,' and today’s games').replace(/^today$/,'Today’s games');if(!renderWO.pre&&document.readyState==='complete'){renderWO.pre=1;setTimeout(()=>woLoad().catch(()=>{}),2500)}}
+ if(PULSE&&(!ui.wv||Date.now()-ui.wv.ts>6e4)){ui.wv=woSnap();save()}}
+var WOLP=null;function woLoad(){return WOLP||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='wrapped.js?b='+BUILD;s.onload=ok;s.onerror=()=>{WOLP=null;s.remove();no(new Error('wrapped.js'))};document.head.appendChild(s)})}
+document.addEventListener('click',e=>{if(e.target.closest?.('#woX')&&ui.wo){ui.wo.done=1;save();$('woS').hidden=true}else if(e.target.closest?.('#woO'))woLoad().then(()=>wrStart()).catch(()=>toast('Couldn’t load it. Check your signal and tap again.'))});
 function renderRC(){const S=$('rcS');if(!S)return;const mt=myTeam(),dw=new Date().getDay();if(!linked()||!mt||!(ui.rcF||dw===1||dw===2)){S.hidden=true;return}
  const res=(league.results||[]).filter(r=>TT(r[1])===TT(mt)||TT(r[3])===TT(mt)).sort((a,b)=>b[0]-a[0])[0];if(!res){S.hidden=true;return}
  const h=TT(res[1])===TT(mt),me=h?res[2]:res[4],opp=TT(h?res[3]:res[1]),them=h?res[4]:res[2],won=me>them,J=String(LIVEJ?.cur)===String(res[0])?LIVEJ:String(LIVEJ?.last?.cur)===String(res[0])?LIVEJ.last:null;
@@ -2157,7 +2188,7 @@ function renderRC(){const S=$('rcS');if(!S)return;const mt=myTeam(),dw=new Date(
 function renderAdds(){if($('bpS').hidden&&frogsOK())return;const b=bestAdds();if(!b&&fagOn()){fag();$('hAdds').innerHTML='<div class="empty">Working out who helps you most…</div>';return}
  const pick=(k,n)=>P.filter(p=>p.pos===k&&status(p)==='free'&&!hurt(p)&&p.gp>=6).sort((a,b)=>b.form-a.form).slice(0,n);
  $('hAdds').innerHTML=(b?b.slice(0,4).map(x=>gRow(x.p)).join(''):listH([...pick('F',2),...pick('D',1),...pick('G',1)],true))||'<div class="empty">Nobody available would help your lineup right now.</div>';$('hAvail').textContent=availNote()}
-function renderHome(){try{renderWel()}catch(e){console.error(e)}if(!HIST&&!HISTp)loadHist().then(h=>{if(h?.seasons?.length)refresh()});try{renderHi()}catch(e){}for(const f of [renderPuck,renderBrief,renderMatchup])try{f()}catch(e){bootErr(f.name,e)}try{renderLC()}catch(e){console.error(e)}try{renderRC()}catch(e){console.error(e)}try{renderReport()}catch(e){bootErr("renderReport",e)}try{renderSD()}catch(e){console.error(e)}try{renderNW()}catch(e){console.error(e)}try{homeFold()}catch(e){console.error(e)}try{renderCW()}catch(e){console.error(e)}
+function renderHome(){try{renderWel()}catch(e){console.error(e)}if(!HIST&&!HISTp)loadHist().then(h=>{if(h?.seasons?.length)refresh()});try{renderHi()}catch(e){}try{renderWO()}catch(e){console.error(e);$('woS').hidden=true}for(const f of [renderPuck,renderBrief,renderMatchup])try{f()}catch(e){bootErr(f.name,e)}try{renderLC()}catch(e){console.error(e)}try{renderRC()}catch(e){console.error(e)}try{renderReport()}catch(e){bootErr("renderReport",e)}try{renderSD()}catch(e){console.error(e)}try{renderNW()}catch(e){console.error(e)}try{homeFold()}catch(e){console.error(e)}try{renderCW()}catch(e){console.error(e)}
  $('mineH').textContent=myTeam()||'Your team';$('mineH').closest('.sh').hidden=frogsOK();$('mineP').hidden=lrOn();
  renderAdds();
  const mineAll=P.filter(p=>status(p)==='mine').sort((a,b)=>b.ppg-a.ppg),mine=active(mineAll),irs=mineAll.filter(isIR);
@@ -3026,7 +3057,7 @@ const newTag=d=>ageDays(d)<=0?'<span class="newb">New</span>':'';
 var LAST_SCROLL=0;
 document.addEventListener('scroll',()=>{LAST_SCROLL=Date.now()},{capture:true,passive:true});
 document.addEventListener('touchmove',()=>{LAST_SCROLL=Date.now()},{capture:true,passive:true});
-document.addEventListener('click',e=>{if(Date.now()-LAST_SCROLL<350&&e.target.closest&&e.target.closest('dialog')){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('click',e=>{if(Date.now()-LAST_SCROLL<350&&e.target.closest&&e.target.closest('dialog:not(#wrD)')){e.stopPropagation();e.preventDefault()}},true);
 const outsideBox=(dlg,e)=>{if(e.target!==dlg)return false;const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom||(e.clientX===0&&e.clientY===0)};
 function openSheet(html){$('shb').dataset.wr='';$('shb').dataset.gn='';$('shb').innerHTML=html;if(!$('sheet').open)$('sheet').showModal();$('shb').scrollTop=0}
 $('shx').addEventListener('click',()=>dlgClose($('sheet')));
@@ -3515,7 +3546,7 @@ function fagBuild(){const k=fagKey();if(FAG?.k===k)return FAG;const wl=weekList(
 // the table if it's ready; otherwise builds it right after this paint and redraws the list
 function fag(){if(!fagOn())return null;if(FAG?.k===fagKey())return FAG;if(!FAGT)FAGT=setTimeout(()=>{FAGT=0;try{if(!fagOn())return;fagBuild();if($('v-players').classList.contains('on')&&ui.pl==='fa')renderWaivers();fagShow()}catch(e){console.error(e);FAG={k:fagKey(),m:{},i:0,wn:1};renderWaivers();fagShow()}},120);return null}
 // the table just changed: redraw the other places that read it
-function fagShow(){for(const f of [renderSD,renderBrief,renderAdds])try{f()}catch(e){console.error(e)}}
+function fagShow(){for(const f of [renderSD,renderBrief,renderAdds,renderWO])try{f()}catch(e){console.error(e)}}
 const fagRank=t=>1+Object.entries(FAG?.m||{}).filter(([id,x])=>status(byId[id])==='free'&&x.t>t+.01).length;
 const sgn=(v,n)=>(v>=0?'+':'−')+(n?Math.round(Math.abs(v)):f1(Math.abs(v))),lnm=p=>p.n.split(' ').slice(1).join(' ')||p.n;
 function gRow(p,sub){const g=FAG.m[p.id],wv=LIVEFA?.list?.find(x=>x.pid===p.id)?.wv;return `<button class="row gnr" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${watched(p.id)?'<i class="wst" aria-label="On your watch list">★</i>':''}${esc(p.n)}</span>${injTag(p)?`<span class="act a-ir">${esc(injTag(p))}</span>`:''}</span><span class="meta">${[esc(p.t),ESPNRK[p.id]&&!/him/.test(sub||'')?`ESPN #${ESPNRK[p.id]}`:'',wv?'<span class="wvr">Waivers</span>':'',sub||''].filter(Boolean).join(' · ')}</span><span class="note">${sgn(g.w)} ${FAG.i?'next week':'this week'}, dropping ${esc(lnm(g.o))}</span></span><span class="val"><b>${sgn(g.t,1)}</b><small class="mute">season</small></span>${SHOWT?tdSub(p,1):''}</button>`}
@@ -3760,7 +3791,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798475458';
+const BUILD='1798479548';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -4776,7 +4807,7 @@ body.sron .lgw,body.sron #gear,body:not(.sron) #srC{display:none!important}body.
 .trh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px 0 6px}.trh>div{flex:1;min-width:0}.trh .link{flex:none}.trh b{display:block;font-weight:600;font-size:16px}.trh span{font-size:14px;color:var(--mute)}
 .tri{padding:14px;border-bottom:1px solid var(--line)}.tri .h{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}.tri .h em{margin-left:auto;font-style:normal;font-weight:600}.tri .h .tlg,.tri .h span.tlg.ph{width:24px!important;height:24px!important;margin:0!important;flex:none}.tri .d{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 6px}.tri .d small{display:block;font-size:12.5px;color:var(--mute);margin-bottom:1px}.tri .d a{font-weight:600;font-size:16px;color:var(--ink);cursor:pointer}.tri p{margin:0 0 10px;font-size:14.5px;line-height:1.4;color:var(--ink2)}.tri .b{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--mute)}.tri .b button{flex:none;border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;min-height:40px;padding:0 14px;font-weight:600;font-size:14px}.trm{display:block;margin:10px 14px;min-height:36px}
 #trC{margin-top:26px;scroll-margin-top:76px}#tSeg{margin-bottom:14px}#tSeg[hidden]{display:none}
-.rcw{padding:2px 14px 0}.rcs b{display:block;font:600 18px "Space Grotesk",Barlow,sans-serif}.rcs span{color:var(--mute);font-size:14px}.rcc{margin:14px 0 4px}.rch{font-size:15px;margin:14px 0 2px}.rcp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:10px 0;font:inherit;cursor:pointer}.rcp:last-of-type{border:0}.rcp i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 12px Barlow,sans-serif;background:var(--blue);color:var(--bg)}.rcp i.opp{background:var(--ink2)}.rcp span{flex:1;min-width:0}.rcp b{display:block;font-weight:600}.rcp small{font-size:13px;color:var(--mute)}.rcp em{font:600 16px "JetBrains Mono",ui-monospace,monospace;font-style:normal}.rcn{margin:10px 0 0;color:var(--mute);font-size:14px}
+.rcw{padding:2px 14px 0}.rcs b{display:block;font:600 18px "Space Grotesk",Barlow,sans-serif}.rcs span{color:var(--mute);font-size:14px}#woS{position:relative}#woO{display:flex;align-items:center;gap:16px;width:100%;padding:14px 48px 14px 18px;border:0;border-radius:16px;background:#f0b63c;color:#14262b;text-align:left;cursor:pointer;font:inherit}#woO:active{transform:scale(.985)}#woO svg{flex:none}#woO b{display:block;font:700 19px/1.15 "Space Grotesk",sans-serif;letter-spacing:-.01em}#woO small{display:block;font-size:15px;line-height:20px;margin-top:3px;color:#14262b}#woX{position:absolute;right:12px;top:0;width:44px;height:44px;border:0;background:none;color:#14262b;font-size:16px;cursor:pointer}.rcc{margin:14px 0 4px}.rch{font-size:15px;margin:14px 0 2px}.rcp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:10px 0;font:inherit;cursor:pointer}.rcp:last-of-type{border:0}.rcp i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 12px Barlow,sans-serif;background:var(--blue);color:var(--bg)}.rcp i.opp{background:var(--ink2)}.rcp span{flex:1;min-width:0}.rcp b{display:block;font-weight:600}.rcp small{font-size:13px;color:var(--mute)}.rcp em{font:600 16px "JetBrains Mono",ui-monospace,monospace;font-style:normal}.rcn{margin:10px 0 0;color:var(--mute);font-size:14px}
 </style>
 <style>
 /* Player card polish (Dec 28) */
