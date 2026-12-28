@@ -435,7 +435,7 @@ def main():
                 h, aw = g.get('home') or {}, g.get('away') or {}
                 if g.get('winner') in (None, 'UNDECIDED') or h.get('teamId') not in teams or aw.get('teamId') not in teams:
                     continue
-                results.append([g.get('matchupPeriodId'), teams[h['teamId']], round(f(h.get('totalPoints', 0)), 2), teams[aw['teamId']], round(f(aw.get('totalPoints', 0)), 2)])
+                results.append([g.get('matchupPeriodId'), teams[h['teamId']], round(f(h.get('totalPoints', 0)), 2), teams[aw['teamId']], round(f(aw.get('totalPoints', 0)), 2), str(g.get('winner'))[:1]])  # H / A / T: ESPN breaks level scores
             # earlier seasons (team ids stay the same, so map them to this year's names)
             for yr in range(int(ESPN_SEASON) - 1, int(ESPN_SEASON) - 6, -1):
                 hj = None
