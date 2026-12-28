@@ -2496,7 +2496,7 @@ function pulseBots(j){
  // ESPN Fantasy blurbs -> the app's news list (News tab, Top stories), newest first, last 3 days
  const pn=j.pnews||{},byE={};for(const p of P)if(p.eid)byE[String(p.eid)]=p;
  const cut=Date.now()-3*864e5,items=[];
- for(const e in pn){const p=byE[e];if(!p)continue;for(const x of pn[e].slice(0,2)){const t=new Date(x.t).getTime();if(!(t>=cut))continue;const txt=x.h+' '+x.s;
+ for(const e in pn){const p=byE[e];if(!p)continue;for(const x of pn[e].slice(0,2)){const t=new Date(x.t).getTime();if(!(t>=cut))continue;const txt=(x.h+' '+x.s).replace(/\b(cut|carved|look|looking|watch) out\b/gi,'$1'); // "work cut out for him" isn't out
   const h_=x.h||'',DN=/\b(won't play|will not play|ruled out|will miss|out (for|indefinitely)|placed on|surgery|scratched|sidelined)\b/i,UP=/\b(will return|returns|promoted|top line|first line|top power-play|scored twice|hat trick|activated|will play)\b/i,SOON=/\b(hop(es|ing) to (play|return)|expected to (play|return)|on track|could (play|return)|close to (a )?return|nearing a return|targeting|set to return|aiming to|likely to (play|return)|trending toward)/i;
   // the headline decides first: "is hoping to play Saturday" isn't bad news just because the story mentions the games he missed
   const imp=DN.test(h_)?'down':UP.test(h_)?'up':SOON.test(h_)&&!/\b(not|no|doubtful|unlikely|without)\b|n't\b/i.test(h_)?'soon':DN.test(txt)?'down':UP.test(txt)?'up':'watch';
@@ -3760,7 +3760,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798470327';
+const BUILD='1798475458';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
