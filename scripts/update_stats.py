@@ -648,8 +648,21 @@ def main():
                 lh.add(lk(m)); ledger.append(m)
         # trades ESPN's log leaves out (Dec 28: Johnston, Byram, Hutson and Stankoven): replay draft + moves, and where the last owner
         # isn't today's owner, add the missing move on the day ESPN says he was acquired
-        ledger.sort(key=lambda m: m['d'])
+        def in_order(moves, start):
+            """ESPN gives a day, not a time: put one player's moves of one day in the order that is possible (nobody drops a player he doesn't have)."""
+            out, own, groups = [], dict(start), {}
+            for m in sorted(moves, key=lambda m: m['d']):
+                groups.setdefault((m['d'], m['id']), []).append(m)
+            for (_, pid), q in groups.items():
+                while q:
+                    o = own.get(pid) or ''
+                    ok = lambda m: (m.get('team') or '').strip() == o if m['type'] == 'drop' else (not o if m['type'] == 'add' else True)
+                    m = q.pop(next((i for i, m in enumerate(q) if ok(m)), 0)); tm = (m.get('team') or '').strip()
+                    own[pid] = ('' if tm == o else o) if m['type'] == 'drop' else ((m.get('to') or '').strip() or tm)
+                    out.append(m)
+            return out
         held = {pid: (x.get('team') or '').strip() for pid, x in (draft or prev.get('draft') or {}).items()}
+        drafted = dict(held); ledger = in_order(ledger, drafted)
         for m in ledger:
             tm = (m.get('team') or '').strip()
             if m['type'] == 'add':
@@ -668,7 +681,7 @@ def main():
             if lk(m) not in lh:
                 lh.add(lk(m)); ledger.append(m); fixed.append(f"{pid} {was or 'nobody'} -> {tm.strip()} {d}")
         log.append('Moves missing from ESPN log: ' + ('; '.join(fixed) or 'none'))
-        ledger.sort(key=lambda m: m['d'])
+        ledger = in_order(ledger, drafted)
         log.append(f'Season ledger: {len(ledger)} moves')
     except Exception as e:
         log.append(f'Move tracking skipped: {e}')
