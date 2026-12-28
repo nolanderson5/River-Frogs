@@ -1617,32 +1617,32 @@ function renderSD(){
  const wk=days.filter(x=>x.d>=D0&&x.d<=ymd(new Date(mondayOf(pdate(D0)).getTime()+6*864e5))&&x.g?.length).map(x=>{const s=new Set(x.g.flat());return {d:x.d,s,o:sdOpen(x.d,s,x.d===D0?out:sdOut(x.d))}});
  const openNights=wk.filter(x=>sdN(x.o)>0);
  const lf=newWeek?ADDS_WK:left;
- // candidates: available, healthy, playing on the target day in a spot you can fill; value = rest of the week in open spots
- // (Dec 28) who and in what order comes from the shared table; anyone listed as hurt is left out until the play-or-sit bot has him in, same as Fits tonight
- const M=fagOn()?fagM():{},wait=!M;if(wait)fag();
- const cand0=Object.entries(M||{}).map(([id,x])=>({p:byId[id],t:x.t})).filter(({p,t})=>p&&t>0&&status(p)==='free'&&!hurt(p)&&(!injTag(p)||G[p.id]?.play==='in')&&!gtdOut(p,D0)&&tms.has(p.t)&&sdFits(o,p.pos)).map(x=>({...x,per:x.p.proj*(x.p.pos==='G'?(x.p.sp||.5):1)})).sort((a,b)=>b.t-a.t);
- // picks that can all play together (2 open D + 1 UTIL = not three wingers); spare slots in the list go to the next best
- const cand=(()=>{const q={...o},yes=[],no=[];for(const x of cand0){const k=x.p.pos;if(q[k]>0){q[k]--;yes.push(x)}else if(k!=='G'&&q.U>0){q.U--;yes.push(x)}else no.push(x);if(yes.length===3)break}return yes.length<3?yes.concat(no.slice(0,3-yes.length)):yes})();
- // the call
- const rank=[...openNights].sort((a,b)=>sdN(b.o)-sdN(a.o)||(a.s.size-b.s.size)),top=rank.slice(0,lf).map(x=>x.d);
- let call,cls,why;
- if(!lf){call='Hold';cls='a-sell';why=`All ${ADDS_WK} adds used. They reset Monday.`}
- else if(!nO){call='Hold';cls='a-sell';why=`Lineup's full ${dn(D0)}. ${openNights.length?`Save adds for ${openNights.slice(0,3).map(x=>dn(x.d)).join(', ')}.`:'No open spots the rest of the week.'}`}
- else if(!wait&&!cand.length){call='Hold';cls='a-sell';why=`${pl(nO,'open spot')} ${dn(D0)}, but nobody playing would help more than who you have.`}
- else if(lf>=openNights.length){call='Use it';cls='a-add';why=`${pl(lf,'add')} left for ${pl(openNights.length,'open night')}. No reason to save them.`}
- else if(top.includes(D0)){call='Use it';cls='a-add';why=`${dn(D0)[0].toUpperCase()+dn(D0).slice(1)} is one of your best nights to stream (${pl(nO,'open spot')}).`}
- else{call='Lean hold';cls='a-sell';why=`Only ${pl(nO,'open spot')} ${dn(D0)}. Bigger gaps ${rank.slice(0,lf).map(x=>dn(x.d)).join(', ')}.`}
- const t0=tgt.t0?new Date(tgt.t0):null,cut=t0?`${D0===T?'':pdate(D0).toLocaleDateString(undefined,{weekday:'short'})+' '}${tm(t0)}${tgt.f0?` (${tgt.f0.join(' @ ')})`:''}`:'';
- const posTxt=[['F','F'],['D','D'],['U','UTIL'],['G','G']].filter(([k])=>o[k]>0).map(([k,l])=>`${o[k]} ${l}`).join(' · ');
- const icon={in:'<i class="pdot in"></i>',unsure:'<i class="pdot un"></i>',out:'<i class="pdot out"></i>'},word={in:'Expected in',unsure:'Unsure',out:'Expected out'};
- const mL=today?.t0?Math.round((new Date(today.t0)-now)/6e4):0,cdn=mL>90?`${Math.floor(mL/60)}h ${mL%60}m`:`${mL} min`;
- const clock=!today?.g?.length?`No games today · plan is for ${dn(D0)}`:started?`<i class="live"></i> Games started · adds now play from ${dn(D0)}`:today.t0?`<b>${cdn} to first puck drop</b> (${tm(new Date(today.t0))}) · add before then to play tonight`:'';
- const cap=dn(D0)[0].toUpperCase()+dn(D0).slice(1);
- $('sd').innerHTML=`<div class="gs"><span><b>${cap}: ${nO?posTxt+' open':'lineup full'}</b> <span class="mute">· ${pl(lf,'add')} left</span></span><span class="act ${cls}">${call}</span></div>
- <p class="sdw">${call==='Use it'?'':esc(why)+' '}${started?`Games started, so adds now play from ${dn(D0)}.`:today?.g?.length&&today.t0?`Add before ${tm(new Date(today.t0))} (${cdn}) to play tonight.`:`No games today.`}</p>
+const Dn=dn(D0),Cap=Dn[0].toUpperCase()+Dn.slice(1),sfx=x=>lnm(x),and=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l.at(-1);
+ // what he already did about this night, then what the add plan says is still worth doing (Dec 28: it used to count open spots and always say "Use it")
+ const pick=myPickups().map(m=>{const p=m.p,on=tms.has(p.t),q=qs.find(q=>q.p.id===p.id),g=p.pos==='G'?gPct(p,D0):100,off=!on||q?.call==='out'||g<=20;return {...m,on,g,ok:!off,unsure:!off&&(q?.call==='unsure'||g<80)}});
+ const inn=pick.filter(x=>x.ok),miss=pick.filter(x=>x.on&&!x.ok);
+ const wait=fagOn()&&!fagM();if(wait)fag();
+ const wd={};for(const x of wk)wd[x.d]=x.s;let pn=null;if(!wait&&lf)try{pn=weekPlan(wd,D0,lf,ymd(mondayOf(pdate(D0))))}catch(e){console.error(e)}
+ const now0=(pn?.steps||[]).filter(x=>x.d===D0),nx=(pn?.steps||[]).find(x=>x.d>D0),nxT=nx?`Next move worth making: ${nx.add.n} for ${sfx(nx.drop)}, ${dn(nx.d)}.`:'';
+ const names=and(inn.map(x=>sfx(x.p))),maybe=inn.length&&inn.every(x=>x.unsure);
+ const h=miss.length&&!inn.length?`${and(miss.map(x=>sfx(x.p)))} ${miss.length>1?'aren’t':'isn’t'} ${miss.every(x=>x.p.pos==='G')?'starting':'playing'} ${Dn}${now0.length?`, but ${now0.length>1?pl(now0.length,'add')+' are':'one add is'} worth making`:''}`:inn.length?`${names} ${maybe?'should be':inn.length>1?'are':'is'} in for ${Dn}${now0.length?`, and ${now0.length>1?pl(now0.length,'more add'):'one more add'} would help`:''}`:wait?`Checking who helps you ${Dn}`:now0.length?`${now0.length>1?`${now0.length} adds are`:'One add is'} worth making for ${Dn}`:`No add needed ${D0===T?'tonight':'for '+Dn}`;
+ const why=wait?'':!lf?`All ${ADDS_WK} adds used. They reset Monday.`:now0.length?'':[inn.length?'You’re set.':nO?`${pl(nO,'open spot')}, but nobody worth a swap ${D0===T?'tonight':'that night'}.`:'Your lineup is full.',nxT].filter(Boolean).join(' ');
+ const call=now0.length?'Use it':'Hold',cand=now0.map(x=>({p:x.add,v:x.g}));
+ const t0=tgt.t0?new Date(tgt.t0):null,cut=t0?`${D0===T?'':pdate(D0).toLocaleDateString(undefined,{weekday:'short'})+' '}${tm(t0)}`:'';
+ const icon={in:'<i class="pdot in"></i>',unsure:'<i class="pdot un"></i>',out:'<i class="pdot out"></i>'},word={in:'Expected in',unsure:'Unsure',out:'Expected out'},posTxt=sdPos(o);
+ const mL=t0&&D0===T?Math.round((t0-now)/6e4):0,cdn=mL>90?`${Math.floor(mL/60)}h ${mL%60}m`:`${mL} min`;
+ // one line per pickup: his next game and what to expect, then his points once it starts
+ const pkRow=x=>{const p=x.p,live=tdRow(p),b=tdOf(p),day=x.on?D0:days.find(y=>y.d>=T&&!(y.d===T&&started)&&y.g?.some(g=>g.includes(p.t)))?.d,g=day&&gameOf(p.t,day),y=ymd(new Date(now-864e5)),since=(GL?glRows(p)||[]:[]).filter(q=>q[0]>=x.d),done=since.reduce((a,q)=>a+glPts(p,q),0);
+  const st=b?`${live?.s||''}: ${tdStat(p)}`:miss.includes(x)?(p.pos==='G'?`${dpDay(D0).net[p.t]?.n||'Someone else'} starts ${Dn} instead`:`Expected out ${Dn}`):day?`${p.pos==='G'?(gPct(p,day)>=98?'Starts ':gPct(p,day)>=80?'Expected to start ':`${gPct(p,day)}% to start `):'Plays '}${day===T?'tonight':dn(day)}${g?`, ${g.opp}${g.t?' '+g.t:''}`:''}`:'No games left this week';
+  return `<button class="row" data-id="${esc(p.id)}">${badge(p)}<span class="who"><span class="nm"><span class="t">${esc(p.n)}</span></span><span class="meta">${esc(st)}</span><span class="note">Added ${x.d===T?'today':x.d===y?'yesterday':pdate(x.d).toLocaleDateString(undefined,{weekday:'long'})}${x.prev?', used one of last week’s adds':''}${since.length?`. ${fx(done)} points in ${pl(since.length,'game')} since`:''}</span></span><span class="val"><b>${b?f1(b.FPTS):day&&!miss.includes(x)?f1(dayProj(p,day)):'–'}</b><small class="mute">${b?'points':'proj.'}</small></span></button>`};
+ if(pick.length&&!GL&&!renderSD.gl){renderSD.gl=1;loadGL().then(()=>renderSD()).catch(()=>{})}
+ if(started&&D0>T||tdLive()){if(pick.some(x=>today?.g?.some(g=>g.includes(x.p.t)))&&!(TDX?.d===T&&Date.now()-(renderSD.td||0)<115e3)){renderSD.td=Date.now();tdPull().then(()=>{if($('v-home').classList.contains('on'))renderSD()})}}
+ $('sd').innerHTML=`<div class="sdh"><b>${esc(h)}</b>${why?`<p>${esc(why)}</p>`:''}</div>
+ ${pick.length?`<div class="lh sdl" style="display:block;text-align:left">Your pickups</div>${pick.slice(0,5).map(pkRow).join('')}`:''}
+ ${now0.length?`<div class="lh sdl" style="display:block;text-align:left">Worth adding${cut?`, before ${esc(cut)}${mL>0?` (${cdn})`:''}`:''}</div>${now0.map(x=>`<div class="wps"><span class="wpn"><button data-id="${esc(x.add.id)}"><b>${esc(x.add.n)}</b> <span>${esc(x.add.t)} ${esc(x.add.pos)}, ${f1(dayProj(x.add,D0))} ${D0===T?'tonight':'that night'}</span></button><button data-id="${esc(x.drop.id)}"><span>for ${esc(x.drop.n)}</span></button>${x.keep?`<span>Best add for the season, about ${sgn(x.t,1)} points</span>`:''}</span><span class="wpg">${sgn(x.g)}<small> this week</small></span></div>`).join('')}`:''}
  ${qs.length?`<div class="lh sdl" style="display:block;text-align:left">Play or sit</div>`+qs.map(q=>`<div class="sdq">${icon[q.call]} <a data-id="${esc(q.p.id)}">${esc(q.p.n)}</a> <span class="mute">${word[q.call]}${(()=>{const r=injOf(q.p)?.ret;return q.call==='out'&&r&&r>D0?` · back ~${mdShort(r)}`:''})()}</span>${q.res&&!/^Listed |^On injured reserve/.test(q.why)?`<br><small>${esc(q.why.length>110?q.why.slice(0,108)+'…':q.why)}${q.url?` <a href="${esc(q.url)}" target="_blank" rel="noopener">Source ↗</a>`:''}</small>`:''}</div>`).join(''):''}
-${wait&&call!=='Hold'?'<p class="sdw">Working out who helps you most…</p>':cand.length&&call!=='Hold'?`<div class="lh"><span></span><span>Best for you, playing ${esc(dn(D0))}</span><span></span></div>`+cand.map(x=>gRow(x.p,[x.p.pos==='G'?`starts ${Math.round(startP(x.p,D0)*100)}%`:x.p.pp?.u||'',`${f1(dayProj(x.p,D0))} ${D0===T?'tonight':'that night'}`].filter(Boolean).join(' · '))).join(''):''}
- ${lf||newWeek?`<button class="link" data-plan="${ymd(mondayOf(pdate(D0)))}" style="display:block;margin:8px 14px 0">My add plan for ${newWeek?'next':'this'} week ›</button>`:''}<p class="hint" style="margin:8px 14px 10px">${ROSTER_TS?`Rosters checked ${ago(ROSTER_TS)}.`:''}</p>`;
+ <p class="sdw" style="border:0">${pl(lf,'add')} left${newWeek?' for next week':''}. ${nO?`Open ${Dn}: ${posTxt}.`:`Lineup full ${Dn}.`}${started?` Today’s games have started, so an add now plays from ${Dn}.`:''}</p>
+ ${lf||newWeek?`<button class="link" data-plan="${ymd(mondayOf(pdate(D0)))}" style="display:block;margin:0 14px 0">My add plan for ${newWeek?'next':'this'} week ›</button>`:''}<p class="hint" style="margin:8px 14px 10px">${ROSTER_TS?`Rosters checked ${ago(ROSTER_TS)}.`:''}</p>`;
  SDC={call,why,D0,dnD:dn(D0),top:cand[0]||null,cut,nO,posTxt,lf,started:!!started,qs,T};try{renderDC()}catch(e){console.error(e)}
 }
 
@@ -1761,16 +1761,23 @@ function apSim(base,plan,dl,days){let t=0,ros=base.slice();for(const d of dl){fo
 // and no better per game than the 3rd-best healthy free agent at his position. A swap to another position must still leave 9 F, 5 D and 2 G.
 const STREAM_OWN=60,seasonV=p=>Math.max(p.proj||0,((p.proj||0)+(p.gp>=10?p.ppg||0:p.proj||0))/2)*(p.pos==='G'?(p.sp||.5):1); // a goalie counts by how often he starts (Dec 28: the plan wanted to drop a 68% starter for a 54% one)
 function waiverLvl(pos){const l=P.filter(p=>p.pos===pos&&status(p)==='free'&&!hurt(p)&&p.gp>=(pos==='G'?5:6)).map(seasonV).sort((a,b)=>b-a);return l[Math.min(2,l.length-1)]||0}
-function streamDropWhy(p,lv){const w=protectedWhy(p);if(w)return w;if((p.espn?.own||0)>=STREAM_OWN)return `Rostered in ${Math.round(p.espn.own)}% of leagues`;return seasonV(p)>(lv??waiverLvl(p.pos))+(p.pos==='G'?.4:.1)?'Better than anyone on waivers':null}
+function streamDropWhy(p,lv){const w=protectedWhy(p);if(w)return w;if(waitingOn(p))return 'You just picked him up';if((p.espn?.own||0)>=STREAM_OWN)return `Rostered in ${Math.round(p.espn.own)}% of leagues`;return seasonV(p)>(lv??waiverLvl(p.pos))+(p.pos==='G'?.4:.1)?'Better than anyone on waivers':null}
 function streamDrops(ros){const lv={F:waiverLvl('F'),D:waiverLvl('D'),G:waiverLvl('G')};return ros.filter(p=>!streamDropWhy(p,lv[p.pos])).sort((a,b)=>(seasonV(a)-lv[a.pos])-(seasonV(b)-lv[b.pos]))}
+var WPC=null; // the last add plan, shared by Week plan and Tonight's pickups so they can't disagree
+function weekPlan(days,from,adds,mon){const key=[mon,from,adds,myTeam(),ROSTER_TS,D.updated,FAG?.k,myActive().map(p=>p.id).join()].join('|');if(WPC?.k===key&&Date.now()-WPC.t<3e5)return WPC.pn;const pn=addPlan(days,from,adds);WPC={k:key,t:Date.now(),pn};return pn}
+// my pickups still on the roster, newest first: since Monday, and always since yesterday (Dec 28: he added Skinner on Sunday for Monday and the app never mentioned it)
+function myPickups(){const mt=TT(myTeam()||''),T=new Date(),y=ymd(new Date(T.getTime()-864e5)),mon=ymd(mondayOf(T)),from=y<mon?y:mon,seen=new Set(),out=[];if(!mt)return out;
+ for(const m of allMoves()){if(m.type!=='add'||m.d<from||TT(m.team)!==mt||seen.has(m.id))continue;seen.add(m.id);const p=byId[m.id];if(p&&status(p)==='mine')out.push({p,d:m.d,t:m.t,prev:m.d<mon})}return out}
+// picked up for a game that hasn't been played yet: never suggest dropping him before it
+function waitingOn(p){const m=myPickups().find(x=>x.p.id===p.id);if(!m)return null;const x=allDays().find(x=>x.d>=m.d&&x.g?.some(g=>g.includes(p.t)));return x&&x.d>=ymd(new Date())?x.d:null}
 function addPlan(days,from,adds){APM.clear();const dl=Object.keys(days).filter(d=>d>=from).sort();if(!dl.length||adds<=0)return {steps:[],base:0,tot:0,dl};
  const base=myActive(),pool0=streamDrops(base).slice(0,5),need={F:9,D:5,G:2};
  const wk=p=>dl.reduce((a,d)=>a+(days[d].has(p.t)&&apBack(p,d)?apVal(p,d):0),0);
  const fa=P.filter(p=>status(p)==='free'&&!hurt(p)&&p.gp>=(p.pos==='G'?5:6)).map(p=>({p,v:wk(p)})).filter(x=>x.v>0);
  const cand=[...fa.filter(x=>x.p.pos!=='G').sort((a,b)=>b.v-a.v).slice(0,24),...fa.filter(x=>x.p.pos==='G').sort((a,b)=>b.v-a.v).slice(0,6)].map(x=>x.p);
  const plan=[],b0=apSim(base,[],dl,days);let cur=b0;
- // the first add is the best one for the season, the same name every other list has on top; the rest are streamers for the week, and they never push him back out
- if(fagOn())try{if(!fagM()){fagBuild();FAGC.t=0}for(const x of (bestAdds()||[]).filter(x=>x.t>=10).slice(0,3)){const d=dl.find(d=>days[d].has(x.p.t)&&apBack(x.p,d)&&!(injTag(x.p)&&d===dl[0]));if(!d)continue;const st={d,add:x.p,drop:x.o,keep:1,t:x.t},t=apSim(base,[st],dl,days);st.g=t-b0;if(st.g<-2)continue;plan.push(st);cur=t;break}}catch(e){console.error(e)}
+ // the first add is the best one for the season; within 5 season points is a tie, so then it's whoever helps most this week (Dec 28: Dubois tonight, not Roy on Wednesday); the rest are streamers for the week, and they never push him back out
+ if(fagOn())try{if(!fagM()){fagBuild();FAGC.t=0}const L=(bestAdds()||[]).filter(x=>x.t>=10),near=L.filter(x=>x.t>=L[0].t-5).slice(0,6);let bs=null;for(const x of near.length?[...near,...L.slice(near.length,near.length+2)]:[]){if(bs&&!near.includes(x))break;const d=dl.find(d=>days[d].has(x.p.t)&&apBack(x.p,d)&&!(injTag(x.p)&&d===dl[0]));if(!d)continue;const st={d,add:x.p,drop:x.o,keep:1,t:x.t},t=apSim(base,[st],dl,days);st.g=t-b0;if(st.g<-2)continue;if(!bs||st.g>bs.g)bs=st,cur=t}if(bs)plan.push(bs)}catch(e){console.error(e)}
  for(let k=plan.length;k<adds;k++){let best=null;const used=new Set(plan.map(s=>s.add.id)),gone=new Set(plan.map(s=>s.drop.id)),endN={F:0,D:0,G:0};for(const p of [...base.filter(p=>!gone.has(p.id)),...plan.map(s=>s.add).filter(p=>!gone.has(p.id))])endN[p.pos]++; // roster at the end of the week
   for(const d of dl){const onR=new Set(base.map(p=>p.id));for(const s of plan)if(s.d<=d){onR.delete(s.drop.id);onR.add(s.add.id)}
    const drops=[...pool0.filter(p=>onR.has(p.id)),...plan.filter(s=>!s.keep&&s.d<=d&&onR.has(s.add.id)).map(s=>s.add)];
@@ -2172,7 +2179,7 @@ function renderWO(){const S=$('woS');if(!S)return;if(!D||!linked()||!frogsOK()){
  else if(!S.hidden){const n=woNews().length,q=woNight();$('woP').textContent=[q?'Last night’s score':'',n?`${n} update${n===1?'':'s'}`:'','today'].filter(Boolean).join(', ').replace(/, today$/,' and today’s games').replace(/^today$/,'Today’s games');if(!renderWO.pre&&document.readyState==='complete'){renderWO.pre=1;setTimeout(()=>woLoad().catch(()=>{}),2500)}}
  if(PULSE&&(!ui.wv||Date.now()-ui.wv.ts>6e4)){ui.wv=woSnap();save()}}
 var WOLP=null;function woLoad(){return WOLP||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='wrapped.js?b='+BUILD;s.onload=ok;s.onerror=()=>{WOLP=null;s.remove();no(new Error('wrapped.js'))};document.head.appendChild(s)})}
-document.addEventListener('click',e=>{if(e.target.closest?.('#woX')&&ui.wo){if($('woS').dataset.k==='wk')ui.wkd={n:+woWkRes()?.[0],done:1};else ui.wo.done=1;save();renderWO()}else if(e.target.closest?.('#woO,[data-wkgo]'))woLoad().then(()=>wrStart(e.target.closest('[data-wkgo]')||$('woS').dataset.k==='wk'?'wk':'')).catch(()=>toast('Couldn’t load it. Check your signal and tap again.'))});
+document.addEventListener('click',e=>{if(e.target.closest?.('#woX')&&ui.wo){if($('woS').dataset.k==='wk')ui.wkd={n:+woWkRes()?.[0],done:1};else ui.wo.done=1;save();renderWO()}else if(e.target.closest?.('#woO,[data-wkgo]'))window.wrWake?.(),woLoad().then(()=>wrStart(e.target.closest('[data-wkgo]')||$('woS').dataset.k==='wk'?'wk':'')).catch(()=>toast('Couldn’t load it. Check your signal and tap again.'))});
 function renderRC(){const S=$('rcS');if(!S)return;const mt=myTeam(),dw=new Date().getDay();if(!linked()||!mt||!(ui.rcF||dw===1||dw===2)){S.hidden=true;return}
  const res=(league.results||[]).filter(r=>TT(r[1])===TT(mt)||TT(r[3])===TT(mt)).sort((a,b)=>b[0]-a[0])[0];if(!res){S.hidden=true;return}
  const h=TT(res[1])===TT(mt),me=h?res[2]:res[4],opp=TT(h?res[3]:res[1]),them=h?res[4]:res[2],won=me>them,J=String(LIVEJ?.cur)===String(res[0])?LIVEJ:String(LIVEJ?.last?.cur)===String(res[0])?LIVEJ.last:null;
@@ -2240,7 +2247,9 @@ const mdate=d=>pdate(d).toLocaleDateString(undefined,{weekday:'short',month:'sho
 // ---------- 🧾 Move report card: every add, drop and trade graded by what happened next (free: ledger + game logs) ----------
 // built once per data change: the Monday recap asks for it for every player on every day (Dec 22: that froze Today for seconds)
 function ledgerMoves(){const c=ledgerMoves.c,k=[D.ledger,LIVEMV,PULSE?.moves,D.moves];if(!c||k.some((x,i)=>x!==c.k[i])||c.n!==P.length)ledgerMoves.c={k,n:P.length,v:ledgerMoves0()};return ledgerMoves.c.v.slice()}
-function ledgerMoves0(){const seen=new Set(),out=[];for(const m of [...(D.ledger||[]),...allMoves()]){const k=[m.d,m.id,m.type,TT(m.team)].join('|');if(seen.has(k))continue;seen.add(k);out.push(m)}return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+function ledgerMoves0(){const seen=new Set(),out=[];for(const m of [...(D.ledger||[]),...allMoves()]){const k=[m.d,m.id,m.type,TT(m.team)].join('|');if(seen.has(k))continue;seen.add(k);out.push(m)}return lgOrder(out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0))}
+// ESPN gives a day, not a time: an add and a drop of one player on one day go in the order that is possible (nobody drops a player he doesn't have).
+function lgOrder(l){const own={},at={},o=id=>id in own?own[id]:TT(D.draft?.[id]?.team||'');l.forEach((m,i)=>{const k=m.d+'|'+m.id;(at[k]=at[k]||[]).push(i)});for(const k in at){const ix=at[k],q=ix.map(i=>l[i]);for(const i of ix){const id=q[0].id,w=o(id);let j=q.findIndex(m=>m.type==='drop'?TT(m.team)===w:m.type==='add'?!w:true);if(j<0)j=0;const m=q.splice(j,1)[0];l[i]=m;own[id]=m.type==='drop'?(TT(m.team)===w?'':w):TT(m.to||m.team)}}return l}
 const idName=id=>byId[id]?.n||String(id).split('-').map(w=>w?w[0].toUpperCase()+w.slice(1):w).join(' ');
 function ptsWin(id,from,to){const p=byId[id];if(!p)return null;const r=glRows(p);if(!r)return null;let s=0,g=0;for(const x of r)if(x[0]>from&&x[0]<=to){s+=glPts(p,x);g++}return {s,g}}
 const MCG=n=>n>=20?'A+':n>=10?'A':n>=4?'B':n>-4?'C':n>-10?'D':'F',MCC=g=>({'A+':'#2c6a38',A:'#35703a',B:'#1c6f6a',C:'#66776d',D:'#a8690f',F:'#b03c28',TBD:'#8a978c'})[g];
@@ -2634,7 +2643,7 @@ function renderTodo(){if(!$('todo'))return;
  $('todoS').hidden=false;
  el.innerHTML=items.length?items.slice(0,4).join(''):`<div class="empty">${ic(G,'✓')} Nothing urgent. Your lineup looks set.</div>`;
 }
-var WPD=null,WPK=false,WPC=null; // picked night, week chosen by hand this session, cached add plan
+var WPD=null,WPK=false; // picked night, week chosen by hand this session
 var WPT=null,WPALL=false; // Week plan: the opened team, and whether all teams show
 document.addEventListener('click',e=>{const t=e.target.closest('[data-wpt]'),a=e.target.closest('[data-wpall]');if(!t&&!a)return;if(t)WPT=WPT===t.dataset.wpt?null:t.dataset.wpt;else WPALL=!WPALL;renderPlanner();(t?document.querySelector(`[data-wpt="${t.dataset.wpt}"]`):document.querySelector('[data-wpall]'))?.focus({preventScroll:true})});
 const wpTap=e=>{const t=e.target.closest('[data-wpd]');if(!t||t.closest('dialog')||e.type==='keydown'&&(t.tagName==='BUTTON'||e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const d=t.dataset.wpd;WPD=WPD===d?null:d;if(WPD)ui.wpv='players';renderPlanner();document.querySelector(`#wpTop [data-wpd="${d}"]`)?.focus({preventScroll:true});if(WPD)$('wpV').scrollIntoView({block:'start',behavior:RM?'auto':'smooth'})};
@@ -2680,7 +2689,7 @@ function renderPlanner(){
   return `<div class="wpf"><b>${lg(d)} only</b><button data-wpd="${d}">Show whole week</button></div>${hasR&&!opn(d)?`<div class="empty">No open ${({A:'skater',F:'forward',D:'defense',G:'goalie'})[k]} spot, so a pickup would sit on your bench.</div>`:''}${l.map(({x,v})=>`<button class="row" data-id="${esc(x.p.id)}">${badge(x.p)}<span class="who"><span class="nm"><span class="t">${esc(x.p.n)}</span></span><span class="meta">${esc(x.p.t)} ${op(x.p.t)}${x.dl.length>1?` · ${pl(x.dl.length,'game')} this week`:''}</span></span><span class="val"><b>${f1(v)}</b><small class="mute">pts</small></span></button>`).join('')}`};
  // your adds, day by day (the only place the plan shows); only while the tab shows
  const planS=()=>{if($('wPlan').hidden)return '';const from=Object.keys(pd).sort()[0],left=isCur?Math.max(0,ADDS_WK-addsUsed()):ADDS_WK;if(!from||!left)return `<div class="empty">${from?`You’ve used all ${ADDS_WK} adds this week.`:'No games left to add for this week.'}</div>`;
-  const key=[wk.mon,from,left,mt,ROSTER_TS,D.updated,mine.map(p=>p.id).join()].join('|');let pn=WPC?.k===key&&Date.now()-WPC.t<3e5?WPC.pn:null;if(!pn){try{pn=addPlan(pd,from,left)}catch(e){console.error(e);return ''}WPC={k:key,t:Date.now(),pn}}
+  let pn;try{pn=weekPlan(pd,from,left,wk.mon)}catch(e){console.error(e);return ''}
   let gh='';try{gh=`<div class="lh sdl" style="display:block;text-align:left">Goalies</div>${goalieH(goalieAdvice(pd,from),sh).replace(/data-pid=/g,'data-id=')}`}catch(e){console.error(e)}
   if(!pn.steps.length)return `<div class="empty">You have ${pl(left,'add')}, but no swap is worth it. ${pn.drops.length?'Nothing adds more than a point.':'Everyone you could drop is worth keeping for the season.'}</div>`+gh;
   const early=new Set(),pg=p=>p.pos==='G'?`${f1(p.proj)} a start, starts ${Math.round((p.sp??.5)*100)}%`:`${f1(p.proj)} a game`;return `<p class="wpi">One way to use ${pn.steps.length===left?`your ${pl(left,'add')}`:`${pn.steps.length} of your ${pl(left,'add')}`}: about <strong>+${f1(pn.tot-pn.base)} pts</strong> ${isCur?'this':'that'} week.</p>${pn.steps.map(s=>{const own=early.has(s.drop.id);early.add(s.add.id);return `<div class="wps"><span class="wpd">${sh(s.d)}</span><span class="wpn"><button data-id="${esc(s.add.id)}"><b>${esc(s.add.n)}</b> <span>${esc(s.add.t)} ${esc(s.add.pos)}, ${pg(s.add)}</span></button><button data-id="${esc(s.drop.id)}"><span>for ${esc(s.drop.n)}, ${own?'your earlier pickup':pg(s.drop)}</span></button>${s.keep?`<span>Best add for the season, about ${sgn(s.t,1)} points</span>`:''}</span><span class="wpg">${sgn(s.g)}</span></div>`}).join('')}<p class="wpi">Make each add before that day’s first game. Every drop is someone waivers can replace the rest of the season.</p>`+gh};
@@ -3795,7 +3804,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798480701';
+const BUILD='1798482272';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -4278,6 +4287,7 @@ dialog.dlgout::backdrop{transition:opacity .22s;opacity:0}
 <style>
 .sdw{margin:0;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
 .nwg{margin:0 10px 4px;font-size:13px}.nwg>div{display:grid;grid-template-columns:76px repeat(7,1fr);align-items:center;border-bottom:1px solid var(--line)}.nwg>div>span{padding:7px 0;text-align:center;font-variant-numeric:tabular-nums}.nwg>div>span:first-child{text-align:left;color:var(--mute);font-size:12px}.nwg .h span{font-weight:600;font-size:12px}.nwg .h small{display:block;color:var(--mute);font-weight:400;font-size:11px}.nwg .off{color:var(--mute);opacity:.45}.nwg .o span:not(:first-child){font-weight:600}.nwg .hi{color:var(--good,#1a8f4c)}
+.sdh{padding:4px 14px 12px}.sdh b{font:600 20px/1.25 "Space Grotesk",sans-serif;display:block;text-wrap:balance}.sdh p{margin:6px 0 0;font-size:15px;line-height:21px}
 .sdq{padding:9px 14px;border-bottom:1px solid var(--line);font-size:14px}.sdq small{color:var(--mute);font-size:12.5px}
 .sdl{grid-template-columns:1fr;text-align:left}
 .sdr .meta{white-space:normal;overflow:visible;text-overflow:clip}
