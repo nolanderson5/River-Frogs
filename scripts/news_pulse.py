@@ -322,29 +322,43 @@ def main():
             L = lj.get(p['t']) or {}
             names = {nz(n) for grp in ('f', 'd') for row in (L.get(grp) or []) for n in row} | {nz(n) for n in (L.get('g') or [])}
             return (nz(p['n']) in names) if names else None
-        OUT = re.compile(r"\b(will not play|won't play|wont play|ruled out|will miss|is out|be out|out (for|against|vs\.?|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|scratched|healthy scratch|won't dress|will not dress|not expected to play|not in the lineup|placed on (ir|injured reserve|long-term)|sidelined|won't suit up)\b", re.I)
+        OUT = re.compile(r"\b(will not play|won't play|wont play|ruled out|will miss|is out|be out|(?<!cut )(?<!carved )(?<!looking )(?<!look )(?<!watch )out (for|against|vs\.?|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|scratched|healthy scratch|won't dress|will not dress|not expected to play|not in the lineup|placed on (ir|injured reserve|long-term)|sidelined|won't suit up)\b", re.I)
         IN = re.compile(r"\b(will play|expected to play|will return|set to return|returns? to the lineup|will be in the lineup|in the lineup|cleared to play|will dress|will make his return|expected to suit up|will suit up|good to go|activated)\b", re.I)
         UNS = re.compile(r"\b(game-time decision|questionable|day-to-day|uncertain|doubtful|status .* in question|undecided|will be evaluated|morning skate)\b", re.I)
+        # a healthy goalie Daily Faceoff has as the confirmed or likely starter is playing, whatever a story says
+        # (Dec 28: "Skinner might have his work cut out for him" was read as OUT on a night he was confirmed)
+        gls = out.get('goalies') or old.get('goalies') or {}
+        def starting(d):
+            for block in (gls, gls.get('next') or {}):
+                if block.get('date') == d:
+                    return {(g.get(k) or {}).get('id') for g in block.get('games') or [] for k in ('ag', 'hg')
+                            if (g.get(k) or {}).get('st') in ('confirmed', 'likely')}
+            return set()
         cut = (now - datetime.timedelta(hours=30)).strftime('%Y-%m-%dT%H:%M')
         def check(today):
           day = next((d for d in (data.get('sched') or []) if d.get('d') == today), None)
           playing = {t for g in (day or {}).get('g', []) for t in g}
           res = {}
+          sure = starting(today)
           for p in players:
               if owner.get(p['id']) != 'RiverFrogs' or p['t'] not in playing:
                   continue
               inj = inj_all.get(p['id']) or {}
               st = str(inj.get('st') or '').lower()
+              if not inj and p['id'] in sure:
+                  continue
               il = in_lines(p)
+              # healthy: only the headline counts, the story often talks about a hurt teammate ("while Parekh is out")
+              words = (lambda x: x['h'] + ' ' + x['s']) if inj else (lambda x: x['h'])
               news = [x for x in ((out.get('pnews') or {}).get(str(p.get('eid'))) or []) if x.get('t', '')[:16] >= cut]
-              flagged = bool(inj) or il is False or any(UNS.search(x['h'] + ' ' + x['s']) or OUT.search(x['h'] + ' ' + x['s']) for x in news)
+              flagged = bool(inj) or il is False or any(UNS.search(words(x)) or OUT.search(words(x)) for x in news)
               if not flagged:
                   continue
               call, why, url = None, '', f"https://www.espn.com/nhl/player/_/id/{p.get('eid')}" if p.get('eid') else 'https://www.espn.com/nhl/injuries'
               wd = datetime.date.fromisoformat(today).strftime('%A').lower()
               days_ = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
               for x in news:  # newest first
-                  txt = x['h'] + ' ' + x['s']
+                  txt = words(x)
                   named = [d for d in days_ if re.search(r'\b' + d + r'\b', x['h'].lower())]
                   if named and wd not in named:
                       continue  # about another day's game
