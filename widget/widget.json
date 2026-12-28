@@ -1,0 +1,40 @@
+{
+ "skill": "f578aba9.884308a1",
+ "harness": "1.7",
+ "name": "Hockey Matchup",
+ "prompt": "Build the widget for my hockey app: my River Frogs score, the other team's score and my win prob for this week's fantasy matchup, from the Ode to Pain Scout app, with the same projection math as the app, and before the games a clock that counts down to first puck drop, which turns into the ice during the games",
+ "look": {
+  "level": 3,
+  "style": "Walnut desk clock, then rink",
+  "idea": "Am I winning this week, by how much",
+  "hero": "large live countdown, then a puck on the ice",
+  "archetype": "picture",
+  "palette": "walnut, teal enamel, brass, orange, then white ice",
+  "type": "Futura and DIN Condensed"
+ },
+ "hosts": [
+  "nolanderson5.github.io"
+ ],
+ "location": false,
+ "input": true,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 15
+  },
+  {
+   "kind": "clock",
+   "origin": "asked",
+   "words": "The watch would show the countdown",
+   "every": "second"
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 10
+  }
+ ]
+}
