@@ -443,3 +443,4 @@
   - trFx me/them = points the rest of the season with two free pickups on BOTH sides, and me is also measured against giving the same spots to free players at that position. An idea has to beat that by 8.
   - Never a target: anyone added or dropped in the league in the last 21 days (trChurn), close to waiver level (trScrap), or running hot (gap ≤ −2.5). Never offered: stars, keepers, fresh pickups, anyone owed 2.5+ goals (trLow), or a player worth less than 8.
   - trNotes() = the plain warnings in the checker. An empty list is a real answer ("No trade beats free pickups right now"); don't loosen the rules to fill it.
+  - Layout: .wps has a 38px day column first. A row without the day needs its own grid-template-columns (Dec 28: Dubois was squeezed one word per line). Look at a picture of every new row state, not only its text. A Sunday add can count toward the new week in ESPN; trust ESPN_ADDS.
