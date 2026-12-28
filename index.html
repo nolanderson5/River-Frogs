@@ -609,7 +609,7 @@ dialog::backdrop{background:rgba(5,15,25,.55)}
 </style>
 <dialog id="bgs" aria-label="Big scoreboard"><div id="bgsI"></div></dialog>
 <dialog id="sheet" aria-label="Story"><div class="shh"><button id="shx" aria-label="Close">✕</button></div><div id="shb"></div></dialog>
-<dialog id="card" aria-labelledby="cn"><div class="ch hc" id="chd"><span class="hcn" id="chn" aria-hidden="true"></span><span class="hcf" id="chf" aria-hidden="true"></span><div class="r1"><span class="mono" id="cmo"></span><div class="nmw"><h2 id="cn"></h2><p id="cm"></p></div><div class="cbt"><button id="cw" aria-pressed="false" aria-label="Add to watch list">☆</button><button id="cx" aria-label="Close">✕</button></div></div><div class="badges" id="cbd"></div><div class="hcset" id="chs"></div><div class="ss" id="css"></div></div><div class="cb" id="cb"></div></dialog>
+<dialog id="card" aria-labelledby="cn"><div class="ch hc" id="chd"><span class="hcn" id="chn" aria-hidden="true"></span><span class="hcf" id="chf" aria-hidden="true"></span><div class="r1"><span class="mono" id="cmo"></span><div class="nmw"><h2 id="cn"></h2><p id="cm"></p></div><div class="cbt"><button id="cw" aria-pressed="false" aria-label="Add to watch list">☆</button><button id="cx" aria-label="Close">✕</button><div class="hcset" id="chs"></div></div></div><div class="badges" id="cbd"></div><div class="ss" id="css"></div></div><div class="cb" id="cb"></div></dialog>
 
 <script>
 
@@ -2402,7 +2402,7 @@ function edgeH(p){const e=p.edge;if(!e)return '';
  const row=(l,v,x,txt,cls)=>x==null?'':um(l,v,`${txt} ${cap(pctTxt(x))} among skaters.`,x,cls);
  return `<div class="panel"><h3>Tracking · NHL EDGE</h3>
  ${row('Offensive-zone time',e.oz!=null?`${Math.round(e.oz*100)}% at even strength`:'—',e.ozP,'How much of his 5-on-5 time is spent in the attacking zone. Players who live there pile up chances.',e.ozP>=.8?'ok':'')}
- ${row('High-danger shots',e.hd!=null?`${e.hd} (${e.hdG||0} goals)`:'—',e.hdP,'Shots from right in front of the net, the most likely to score.',e.hdP>=.85?'hot':'')}
+ ${row('High-danger shots',e.hd!=null?`${e.hd} (${e.hdG||0} goals)`:'—',e.hdP,'Shots from right in front of the net, the most likely to score.',e.hdP>=.85?'ok':'')}
  ${row('Top speed',e.spd!=null?`${f1(e.spd)} mph`:'—',e.spdP,'His fastest burst this season.','')}
  ${row('Speed bursts',e.b20!=null?`${e.b20} over 20 mph`:'—',e.b20P,'How often he hits top gear, a sign of an engaged, attacking player.','')}
  ${row('Hardest shot',e.sht!=null?`${f1(e.sht)} mph`:'—',e.shtP,'His hardest shot on goal.','')}
@@ -2535,7 +2535,7 @@ async function pnFetch(p){if(!p?.eid)return;const e=String(p.eid),c=LIVEPN[e];if
  const box=$('cNews');if($('card').open&&$('card').dataset.id===p.id&&box)box.outerHTML=pnewsH(p)||'<div id="cNews"></div>'}
 function pnoteTime(pn){if(!pn?.date||pn.auto)return 0;const y=new Date().getFullYear();let t=new Date(`${pn.date} ${y} 07:00`).getTime();if(t>Date.now()+864e5)t=new Date(`${pn.date} ${y-1} 07:00`).getTime();return isNaN(t)?0:t}
 const nclamp=t=>t.length>170?`<p class="clamp">${t}</p><button class="link nmore" data-more="1">More</button>`:`<p>${t}</p>`;
-function pnewsH(p){let {pn,items}=newsFor(p);const en=espnNews(p);if(!pn||ageDays(pn.date)>=2)pn=null;const seenH=new Set(en.map(x=>x.h.replace(/\.+$/,'')));items=items.filter(x=>x.k!=='up'&&x.k!=='down'&&x.k!=='inj'&&![...seenH].some(h=>h&&(x.t||'').startsWith(h)));if(!pn&&!items.length&&!en.length)return '<div id="cNews"></div>';
+function pnewsH(p){let {pn,items}=newsFor(p);const en=espnNews(p);if(!pn||ageDays(pn.date)>=2||en[0]?.t&&Date.now()-Date.parse(en[0].t)<3*864e5)pn=null;const seenH=new Set(en.map(x=>x.h.replace(/\.+$/,'')));items=items.filter(x=>x.k!=='up'&&x.k!=='down'&&x.k!=='inj'&&![...seenH].some(h=>h&&(x.t||'').startsWith(h)));if(!pn&&!items.length&&!en.length)return '<div id="cNews"></div>';
  const enH=en.length?`<div class="pnote espn"><div class="pnh"><b>${esc(en[0].h||'ESPN Fantasy update')}</b><span>${en[0].t?esc(ago(en[0].t)):''}</span></div>${en[0].s?nclamp(esc(en[0].s)):''}<p class="pns">${en[0].url?`<a href="${esc(en[0].url)}" target="_blank" rel="noopener">${esc(en[0].src)}</a>`:esc(en[0].src)}</p>${en.slice(1,3).map(x=>`<p class="pnold"><span>${x.t?esc(ago(x.t)):''}</span> ${esc(x.h)}</p>`).join('')}</div>`:'';
  const espnFirst=en.length&&(!pn||new Date(en[0].t).getTime()>pnoteTime(pn));
  const ic={};
@@ -2575,7 +2575,7 @@ $('skinSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(
 // ---------- radar chart for player cards ----------
 function radarH(p){const g=p.pos==='G';const same=P.filter(x=>x.pos===p.pos&&x.gp>=(g?6:8));
  const pctOf=(key)=>{const v=same.map(key).filter(x=>x!=null).sort((a,b)=>a-b);const x=key(p);if(x==null||!v.length)return .5;let i=0;while(i<v.length&&v[i]<=x)i++;return Math.max(.04,i/v.length)};
- const ax=g?[['Save %',pctOf(x=>x.svp)],['Beats expectations',p.adv?.gsax!=null?pctOf(x=>x.adv?.gsax??null):.5],['Wins',pctOf(x=>(x.s.W||0)/Math.max(1,x.s.GP||x.gp))],['Starts left',pctOf(x=>x.rem)],['Fantasy points',pctOf(x=>x.ppg)],[p.edge?.hdsvP!=null?'Big saves':'Shutouts',p.edge?.hdsvP!=null?Math.max(.04,p.edge.hdsvP):pctOf(x=>x.s.SO||0)]]
+ const ax=g?[['Save %',pctOf(x=>x.svp)],['Shot stopping',p.adv?.gsax!=null?pctOf(x=>x.adv?.gsax??null):.5],['Wins',pctOf(x=>(x.s.W||0)/Math.max(1,x.s.GP||x.gp))],['Workload',pctOf(x=>x.rem)],['Fantasy points',pctOf(x=>x.ppg)],[p.edge?.hdsvP!=null?'Big saves':'Shutouts',p.edge?.hdsvP!=null?Math.max(.04,p.edge.hdsvP):pctOf(x=>x.s.SO||0)]]
   :[['Scoring',pctOf(x=>x.ptsg)],['Shots',pctOf(x=>x.spg)],['Power play',pctOf(x=>x.pp?.pct??0)],['Physical play',pctOf(x=>x.hbg)],['Chances',p.A.sc60!=null?pctOf(x=>x.A?.sc60??null):.5],['Ice time',pctOf(x=>x.toi)],...(p.edge?.spdP!=null?[['Speed',Math.max(.04,p.edge.spdP)]]:[])];
  p._ax=ax;const n=ax.length,R=78,cx=120,cy=104,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
  const ring=f=>ax.map((_,i)=>pt(i,R*f).join(',')).join(' ');
@@ -3195,14 +3195,14 @@ function glPts(p,r){const w=p.pos==='G'?ui.sc.go:ui.sc.sk;
  const [,,,g,a,ppp,shp,sog,pim,hit,blk,,pm]=r;return g*(w.G||0)+a*(w.A||0)+ppp*(w.PPP||0)+shp*(w.SHP||0)+sog*(w.SOG||0)+pim*(w.PIM||0)+hit*(w.HIT||0)+blk*(w.BLK||0)+(pm||0)*(w.PM||0)+(g>=3?(w.HAT||0):0)}
 const glT=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
 const gld=d=>{const x=pdate(d);return `${x.getMonth()+1}/${x.getDate()}`};
-function fillGL(p){if(!p||$('card').dataset.id!==p.id)return;try{const f=radarFlags(1).filter(x=>x.p.id===p.id);$('cSig').innerHTML=f.length?`<div class="panel sigp"><h3>Signals</h3>${f.map(x=>`<div class="rdr"><span class="rde">${x.emo}</span><div><b>${x.h.replace(/<a [^>]*>|<\/a>/g,'')}</b><p>${x.t}</p></div></div>`).join('')}</div>`:''}catch(e){}const rows=glRows(p),box=$('cLog'),l5=$('cL5');if(!box)return;
+function fillGL(p){if(!p||$('card').dataset.id!==p.id)return;try{const f=radarFlags(1).filter(x=>x.p.id===p.id&&!(p.chg&&/^(Promoted|Demoted)/.test(x.h))).map(x=>({...x,h:x.h.replace(/(: )?<a [^>]*>.*?<\/a>(\s*<span class="wst">.*?<\/span>)?/,'')||'Watch list',t:x.t.replace(/ (<b class="up">On the wire<\/b>|On your team|On [^.<]+)\.$/,'')}));$('cSig').innerHTML=f.length?`<div class="panel sigp"><h3>Signals</h3>${f.map(x=>`<div class="rdr"><div><b>${x.h}</b><p>${x.t}</p></div></div>`).join('')}</div>`:''}catch(e){}const rows=glRows(p),box=$('cLog'),l5=$('cL5');if(!box)return;
  if(!rows||!rows.length){box.innerHTML=`<div class="panel"><p class="mute" style="margin:0">${GL?'No NHL games this season yet.':'Game logs aren’t available right now.'}</p></div>`;if(l5)l5.innerHTML='';return}
  const g=p.pos==='G',pts=rows.map(r=>glPts(p,r)),n=pts.length,avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
  const l5a=avg(pts.slice(-5)),l10a=avg(pts.slice(-10)),sa=avg(pts),best=Math.max(...pts),bi=pts.lastIndexOf(best);
  const floor=pts.filter(x=>x>=(g?3:2)).length/n;
  // Overview strip
  if(l5){const last=rows.slice(-5).map((r,i)=>({r,v:pts[n-Math.min(5,n)+i]}));
-  l5.innerHTML=`<div class="panel gl5"><div class="gl5h"><h3>Last ${last.length} games</h3><button class="link" data-golog="1">Full game log ›</button></div><div class="gl5r">${last.map(({r,v})=>`<div class="${v>=sa*1.4?'hi':v<sa*.6?'lo':''}"><b>${f1(v)}</b><span>${gld(r[0])} ${r[2]?'':'@'}${esc(r[1])}</span></div>`).join('')}</div><p class="mute"><b class="${l5a>sa*1.2?'up':l5a<sa*.8?'down':''}">${f1(l5a)}</b> a game lately, <b>${f1(sa)}</b> this season. About <b>${Math.round(p.ros)}</b> points left.</p></div>`}
+  l5.innerHTML=`<div class="panel gl5"><div class="gl5h"><h3>Last ${last.length} games</h3><button class="link" data-golog="1">Full game log ›</button></div><div class="gl5r">${last.map(({r,v})=>`<div class="${v>=sa*1.4?'hi':v<sa*.6?'lo':''}"><b>${f1(v)}</b><em>${g?`${({W:'W',L:'L',O:'OT'})[r[3]]||'ND'}, ${r[5]} SV`:[r[3]?r[3]+'G':'',r[4]?r[4]+'A':''].filter(Boolean).join(' ')||r[7]+' SOG'}</em><span>${r[2]?'':'@'}${esc(r[1])}</span><span>${gld(r[0])}</span></div>`).join('')}</div><p class="mute"><b class="${l5a>sa*1.2?'up':l5a<sa*.8?'down':''}">${f1(l5a)}</b> a game lately, <b>${f1(sa)}</b> this season. About <b>${Math.round(p.ros)}</b> points left.</p></div>`}
  // chart: last 20 games
  const cg=rows.slice(-20),cp=pts.slice(-20),mx=Math.max(1,...cp);
  const chart=`<div class="glc" role="img" aria-label="Fantasy points in each of the last ${cg.length} games">${cg.map((r,i)=>`<i class="${cp[i]>=sa?'up':''}" style="height:${Math.max(3,cp[i]/mx*100)}%" title="${gld(r[0])}: ${f1(cp[i])}"></i>`).join('')}<span class="glavg" style="bottom:${sa/mx*100}%"></span></div><div class="glcx"><span>${gld(cg[0][0])}</span><span>Dashed line = season average</span><span>${gld(cg[cg.length-1][0])}</span></div>`;
@@ -3447,6 +3447,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-eadd]');if
 function hcSeason(){const w=D.season?.w1;const y=w?+w.slice(0,4):(new Date().getMonth()>=8?new Date().getFullYear():new Date().getFullYear()-1);return `${y}-${String((y+1)%100).padStart(2,'0')}`}
 function hcKept(p){return !!(D.draft&&D.draft[p.id]?.k)}
 function hcRookie(p){const c=p.car;if(!c||!c.length)return false;const cur=hcSeason(),prior=c.filter(r=>r[0]!==cur).reduce((a,r)=>a+(+r[2]||0),0);return prior<25&&(p.age||99)<=26}
+// Header colours (Dec 28): white text has to stay readable, so a light main colour is darkened a little, or swapped with the team's dark colour (Boston = black with gold)
+const hcL=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((a,c,i)=>a+c*[.2126,.7152,.0722][i],0);
+function hcCol(t){const [a,b]=TC[t]||['#0b1f33','#174a7c'],ok=h=>1.05/(hcL(h)+.05)>=4.5,dk=(h,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
+ if(ok(a))return [a,b];for(const k of [.92,.85,.8])if(ok(dk(a,k)))return [dk(a,k),b];return [ok(b)?b:'#16181a',a]}
 function hcFront(p,tc){try{pnFetch(p)}catch(e){}const h=$('chd');h.style.setProperty('--tc1',tc[0]);h.style.setProperty('--tc2',tc[1]);
  h.classList.toggle('foil',p.tier==='Elite'||hcKept(p));
  $('chn').textContent=p.no!=null?p.no:'';
@@ -3479,7 +3483,7 @@ function hcBack(p){const g=p.pos==='G',cur=hcSeason(),S=p.s||{};
  let tot='';if(!g&&rows.length>1){const t=[2,3,4,5,6,7].map(j=>rows.reduce((a,r)=>a+(+r[j]||0),0));tot=`<tr class="tot"><td>Last ${rows.length}</td><td></td>${t.map(x=>`<td>${x}</td>`).join('')}</tr>`}
  const body=rows.map(r=>`<tr class="${r[0]===cur?'now':''}"><td>${esc(r[0].replace('-','–'))}</td><td>${esc(tm(r[1])||(r[0]===cur?p.t:''))}</td>${r.slice(2).map((_,k)=>`<td>${esc(String(fmt(r,k+2)))}</td>`).join('')}</tr>`).join('');
  const facts=hcFacts(p);
- return `<div class="panel cback"><h3>Card back</h3><table><thead><tr>${hd.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body}${tot}</tbody></table>${p.car?'':'<p class="mute" style="font-size:12.5px;margin:8px 0 0">Past seasons show up after the next stats update.</p>'}${facts.length?`<ul class="facts">${facts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`}
+ return `<div class="panel cback"><h3>Career</h3><table><thead><tr>${hd.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body}${tot}</tbody></table>${p.car?'':'<p class="mute" style="font-size:12.5px;margin:8px 0 0">Past seasons show up after the next stats update.</p>'}${facts.length?`<ul class="facts">${facts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`}
 // ---------- card, rebuilt Dec 26: next game, the call, one main button, injury, last 5, news. Everything else lives in Game log and Stats ----------
 function cGameH(p){const T=ymd(new Date()),d=(D.season?.days||[]).find(x=>x.d>=T&&x.g.some(g=>g.includes(p.t)));if(!d)return '';const g=d.g.find(x=>x.includes(p.t)),home=g[1]===p.t,tm=d.tm?.[g[0]+'@'+g[1]],G=p.pos==='G',td=d.d===T,lv=td?gnGameOf(p.t):null,sn=td?(GN?.d===T?GN.snap?.[String(p.eid)]:null)||(tdOf(p)?{tot:Math.round(tdOf(p).FPTS*100)/100}:null):null;
  const t=tm?new Date(tm).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'',day=td?(tm&&new Date(tm).getHours()<16?'Today':'Tonight'):pdate(d.d).toLocaleDateString(undefined,{weekday:'long'});
@@ -3552,18 +3556,23 @@ function cActH(p,s){const id=esc(p.id),mt=linked()&&myTeam(),more=[];let m='';
  if(frogsOK())more.push('<button data-scout="1">Evaluate</button>');
  if(DFO_SLUG[p.t])more.push(p.pos==='G'?'<a href="https://www.dailyfaceoff.com/starting-goalies/" target="_blank" rel="noopener">Starters ↗</a>':`<a href="https://www.dailyfaceoff.com/teams/${DFO_SLUG[p.t]}/line-combinations" target="_blank" rel="noopener">${esc(p.t)} lines ↗</a>`);
  return `<div class="cact">${m}${more.length?`<div class="cmore">${more.join('')}</div>`:''}</div>`}
+// Stats folds (Dec 28): the long sections show one line and open on tap; what you leave open stays open on the next card
+const cBody=h=>h.replace(/^<div class="panel"><h3>[^<]*<\/h3>/,'').replace(/<\/div>\s*$/,'');
+const cFold=(k,t,sub,h)=>h&&h.trim()?`<details class="cfo" data-cfo="${k}"${ui.cfo?.[k]?' open':''}><summary><span><b>${t}</b><small>${esc(sub||'')}</small></span></summary><div>${h}</div></details>`:'';
+document.addEventListener('click',e=>{const d=e.target.closest('.cfo>summary')?.parentElement;if(d)setTimeout(()=>{(ui.cfo??={})[d.dataset.cfo]=d.open?1:0;save()},0)});
 function openCard(id){
  const p=byId[id];if(!p)return;if($('card').dataset.id!==id)CWK=CDR=null;const g=p.pos==='G',s=status(p),a=action(p);
- const tc=TC[p.t]||['#0b1f33','#174a7c'],posN=g?'Goalie':p.pos==='D'?'Defenseman':({C:'Center',L:'Left wing',R:'Right wing'}[p.sl]||'Forward');
- $('chd').style.background=`linear-gradient(135deg,${tc[0]} 0%,${tc[0]} 45%,${tc[1]} 140%)`;
+ const tc=hcCol(p.t),posN=g?'Goalie':p.pos==='D'?'Defenseman':({C:'Center',L:'Left wing',R:'Right wing'}[p.sl]||'Forward');
+ $('chd').style.background=`linear-gradient(135deg,${tc[0]} 0%,${tc[0]} 45%,color-mix(in srgb,${tc[0]} 78%,${tc[1]}) 100%)`;
  $('cmo').textContent=p.t;$('cn').textContent=p.n;$('cw').dataset.id=p.id;cardStar(p);try{hcFront(p,tc)}catch(e){console.error(e)}
- $('cm').textContent=`${posN}${p.age?` · Age ${p.age}`:''} · ${TEAM[p.t]?TEAM[p.t].replace(/^the /,'').replace(/^./,c=>c.toUpperCase()):p.t}`;
+ $('cm').textContent=`${posN}${p.age?` · Age ${p.age}`:''}`;
  const own=s==='mine'?'On your team':s==='free'?(guessed(p)?'Likely available':'Available'):linked()?esc(league.owner[p.id]):'Likely rostered';
  const it=injTag(p);
  $('cbd').innerHTML=`${it?`<span class="bd hurt">${it}</span>`:''}<span class="bd ${s==='free'?'free':''}">${own}</span>${hcKept(p)?'<span class="bd kp">Keeper</span>':p.tier==='Elite'?'<span class="bd tier">Elite</span>':hcRookie(p)?'<span class="bd rc">RC</span>':''}${p.pp?.u==='PP1'?`<span class="bd">${p.pp.us?'Usual PP1':'PP1'}</span>`:''}${D.draft?`<span class="bd">${kTag(p)}</span>`:''}`;
- const S=p.s,cell=(v,l)=>{const n=typeof v==='number'||/^[+-]?\d+(\.\d+)?$/.test(String(v));const num=parseFloat(v);return n&&!/^\./.test(String(v))?`<div><b class="cnt" data-to="${num}" data-dec="${String(v).includes('.')?1:0}" data-pre="${String(v).startsWith('+')?'+':''}" data-suf="">${v}</b><span>${l}</span></div>`:`<div><b>${v}</b><span>${l}</span></div>`};
- $('css').innerHTML=g?cell(S.GP||p.gp,'GP')+cell(S.W||0,'W')+cell('.'+String(Math.round((p.svp||0)*1000)).padStart(3,'0'),'SV%')+cell(S.GP?f1(S.GA/S.GP).replace(/^0/,''):'—','GA/GP')+cell(S.SO||0,'SO')
-  :cell(p.gp,'GP')+cell(S.G,'G')+cell(S.A,'A')+cell(S.G+S.A,'PTS')+cell((S.PM>0?'+':'')+S.PM,'+/−')+cell(f1(p.ppg),'FP/G');
+ const S=p.s,cell=(v,l)=>{const n=typeof v==='number'||/^[+-]?\d+(\.\d+)?$/.test(String(v));const num=parseFloat(v);return n&&!/^\./.test(String(v))?`<div><b class="cnt" data-to="${num}" data-dec="${(String(v).split('.')[1]||'').length}" data-pre="${String(v).startsWith('+')?'+':''}" data-suf="">${v}</b><span>${l}</span></div>`:`<div><b>${v}</b><span>${l}</span></div>`};
+ const rkc=p.rank?`<div><b>#${p.rank}</b><span>${g?'Goalies':p.pos==='D'?'Defense':'Forwards'}</span></div>`:'';
+ $('css').innerHTML=cell(f1(p.ppg),'Pts/g')+rkc+(g?cell(S.GP||p.gp,'GP')+cell(S.W||0,'W')+cell('.'+String(Math.round((p.svp||0)*1000)).padStart(3,'0'),'SV%')+cell(S.GP?(S.GA/S.GP).toFixed(2):'—','GAA')
+  :cell(p.gp,'GP')+cell(S.G,'G')+cell(S.A,'A')+cell(S.SOG||0,'SOG'));
  const recTxt=g?'':p.trend==null?'<b>—</b><span>Last 2 weeks (not enough games)</span>':`<b class="${p.trend>.3?'up':p.trend<-.3?'down':''}">${f1(Math.max(0,p.recPpg))}</b><span>Pts/G last 2 weeks</span>`;
  const kn=g?`<div><b>${f1(p.ppg)}</b><span>Pts per start</span></div><div><b>${p.rem}</b><span>Starts left (proj.)</span></div><div><b>${Math.round(p.ros)}</b><span>Pts left (proj.)</span></div>`
   :`<div><b>${f1(p.ppg)}</b><span>Pts/G this season</span></div><div>${recTxt}</div><div><b>${Math.round(p.ros)}</b><span>Pts left (proj.)</span></div>`;
@@ -3572,7 +3581,7 @@ function openCard(id){
   (p.adv?.gsax!=null?um('Goals saved above expected',`${p.adv.gsax>=0?'+':'−'}${f1(Math.abs(p.adv.gsax))}`,`Compares goals he allowed with what an average goalie would allow on the same shots. ${p.adv.gsax>=3?'Clearly above average — the best sign a goalie is truly good.':p.adv.gsax<=-3?'Below average — his numbers may not be bad luck.':'About average.'}`,p.pc.gsax,p.adv.gsax>=0?'ok':'hot'):'')+um('Save percentage','.'+String(Math.round(p.svp*1000)).padStart(3,'0'),`${lvl(p.pc.svp)[0].toUpperCase()+lvl(p.pc.svp).slice(1)} among goalies. Every save is worth ${ui.sc.go.SV} and every goal against costs ${Math.abs(ui.sc.go.GA)} in your league.`,p.pc.svp)
   +(WK.has?um('Schedule',`${pl(p.gw,'team game')} left this wk`,`Starts about ${Math.round(p.sp*100)}% of games, so roughly ${f1(p.gw*p.sp)} more starts this week.${GST[p.id]?` He ${gsLine(GST[p.id])} today.`:GTEAM[p.t]?' Backup today.':''}`,Math.min(1,p.gw/4),'ok'):'')+um('Workload',`${p.rem} starts left`,p.rem>=28?'Clear starter.':p.rem>=18?'Splitting the net.':'Backup role.',Math.min(1,p.rem/40),'ok')
   +um('Better than waivers',`${vorTxt} pts/start`,p.vor>=0?'More than you’d get from a typical waiver goalie.':'Less than a typical waiver goalie right now.',null)
- :um('Scoring chances',p.A.sc60!=null?`${f1(p.A.sc60)} per 60 min`:'—',p.A.sc60!=null?`Shots from the slot and other dangerous areas. ${cap(lvl(p.pc.sc))} for a ${p.pos==='D'?'defenseman':'forward'}${p.A.hd60!=null?`, with ${f1(p.A.hd60)} from right in front of the net`:''}.${p.pc.sc>=.75&&p.gap>0?' Lots of chances without the goals yet is a strong sign more scoring is coming.':''}`:'Not available yet.',p.A.sc60!=null?p.pc.sc:null,p.pc.sc>=.8?'hot':'')
+ :um('Scoring chances',p.A.sc60!=null?`${f1(p.A.sc60)} per 60 min`:'—',p.A.sc60!=null?`Shots from the slot and other dangerous areas. ${cap(lvl(p.pc.sc))} for a ${p.pos==='D'?'defenseman':'forward'}${p.A.hd60!=null?`, with ${f1(p.A.hd60)} from right in front of the net`:''}.${p.pc.sc>=.75&&p.gap>0?' Lots of chances without the goals yet is a strong sign more scoring is coming.':''}`:'Not available yet.',p.A.sc60!=null?p.pc.sc:null,p.pc.sc>=.8?'ok':'')
   +um('Goals vs. expected',p.hasXG?`${p.s.G} G vs ${f1(p.xg)} xG`:`${pct(p.shp)} of shots score`,p.hasXG?(p.gap>=2?`His chances were worth ${f1(p.gap)} more goals than he has. Bad finishing luck usually evens out, so more goals are coming.`:p.gap<=-3?`He's scored ${f1(-p.gap)} more than his chances usually produce. Hot finishing streaks usually cool off.`:'His goal total matches the quality of his chances, so it looks real.'):(p.gap>=2?`Below the normal ${pct(p.norm)}, so more goals should come.`:p.gap<=-3?`Well above the normal ${pct(p.norm)}, so likely to cool off.`:`Close to the normal ${pct(p.norm)}.`),null)
   +um('Shot volume',`${f1(p.spg)} SOG/gm${p.A.icf60!=null?` · ${f1(p.A.icf60)} attempts/60`:''}`,`${cap(lvl(p.pc.shots))} for a ${p.pos==='D'?'defenseman':'forward'}. Attempts include missed and blocked shots, a measure of how much he's looking to shoot. Each shot on goal is worth ${ui.sc.sk.SOG} in your league.`,p.pc.shots)
   +(p.A.xgf!=null?um('Line control',`${Math.round(p.A.xgf*100)}% of expected goals`,`At 5-on-5, his team gets ${Math.round(p.A.xgf*100)}% of the scoring chances (by expected goals) while he's on the ice${p.A.cf!=null?` and ${Math.round(p.A.cf*100)}% of shot attempts`:''}. ${p.A.xgf>=.55?'His line drives play, which supports more points.':p.A.xgf<=.45?'His line gets outplayed, which caps his upside.':'About even.'}`,p.pc.xgf):'')
@@ -3592,7 +3601,7 @@ function openCard(id){
  <div id="cGm">${cGameH(p)}</div>
  <div id="cWk">${(()=>{try{return pWeekH(p)}catch(e){console.error(e);return ''}})()}</div>
  <div id="cAd">${s==='free'&&linked()&&myTeam()?'<div class="wks wka" style="min-height:262px"></div>':''}</div>
- ${(()=>{const [vt,vc]=verdictOf(p);return `<div class="panel verdictp" data-v="${vc}"><div class="vt">${esc(vt)}</div><div class="take">${esc(note(p))}</div>${protectedWhy(p)?`<p class="vwhy">${esc(protectedWhy(p))}</p>`:''}</div>`})()}
+ ${(()=>{const one=s==='free'&&!hurt(p)&&linked()&&myTeam()&&D.season?.days&&myActive().length>=8&&cwkPick(p)!=null,[vt,vc]=one?['','']:verdictOf(p);return `<div class="panel verdictp" data-v="${vc}"><div class="vt">${one?'What to know':esc(vt)}</div><div class="take">${esc(note(p))}</div>${protectedWhy(p)?`<p class="vwhy">${esc(protectedWhy(p))}</p>`:''}</div>`})()}
  ${cActH(p,s)}
  ${doctorH(p)||injP}
  ${s==='mine'&&doctorH(p)?'':keepCutH(p)}
@@ -3602,12 +3611,12 @@ function openCard(id){
  </div>
  <div id="cDeep" ${ct==='deep'?'':'hidden'}>
  <div class="panel"><h3>What he’s good at</h3>${radarH(p)}</div>
- ${(()=>{try{return hcBack(p)}catch(e){console.error(e);return ''}})()}
- ${sourcesH(p)}
- ${edgeH(p)}
  <div class="panel"><h3>Where his ${Math.round(p.tot)} fantasy points come from</h3>${mixH(p)}</div>
- ${role?`<div class="panel"><h3>Role & usage</h3>${role}</div>`:''}
- <div class="panel"><h3>${g?'Underlying numbers':'Underlying numbers · is it real?'}</h3>${under}</div>
+ ${(()=>{try{return hcBack(p)}catch(e){console.error(e);return ''}})()}
+ ${cFold('role','Role and ice time',[p.line?`${ORD[p.line.i]} ${p.line.k==='F'?'line':'pair'}`:'',p.pp?.u||'',`${mmss(p.toi)} a night`].filter(Boolean).join(' · '),role)}
+ ${cFold('luck',g?'Behind the numbers':'Is it real?',g?(p.adv?.gsax!=null?`${f1(Math.abs(p.adv.gsax))} goals ${p.adv.gsax>=0?'better':'worse'} than an average goalie`:`${p.rem} starts left`):p.hasXG?`${p.s.G} goals on chances worth ${f1(p.xg)}`:`${pct(p.shp)} of his shots score`,under)}
+ ${cFold('edge','NHL tracking',g?(p.edge?.q!=null?`Quality start in ${Math.round(p.edge.q*100)}% of games`:''):[p.edge?.spd!=null?`Top speed ${f1(p.edge.spd)} mph`:'',p.edge?.sht!=null?`shot ${f1(p.edge.sht)} mph`:''].filter(Boolean).join(' · '),cBody(edgeH(p)))}
+ ${cFold('src','Projection sources',`${f1(p.proj)} points a game, blended`,cBody(sourcesH(p)))}
  </div>
  ${linked()?'':`<div class="panel"><h3>Roster status ${guessed(p)?'· currently a guess':''}</h3><div class="seg" role="group" aria-label="Roster status">${['mine','taken','free'].map(k=>`<button data-st="${k}" aria-pressed="${s===k&&!guessed(p)}">${k==='mine'?'Mine':k==='taken'?'Taken':'Available'}</button>`).join('')}</div></div>`}`;
  $('card').dataset.id=id;if(!$('card').open)$('card').showModal();setTimeout(()=>{if($('card').dataset.id===id&&$('cAd'))try{$('cAd').innerHTML=pAddH(p)}catch(e){console.error(e);$('cAd').innerHTML=''}},60);countUp($('css'));$('cb').scrollTop=0;loadGL().then(()=>fillGL(p));{const T=ymd(new Date()),gm=gameOf(p.t,T)&&gnGameOf(p.t);if(gm&&gm.state!=='pre'&&!(GN?.d===T&&GN.snap?.[String(p.eid)]))tdPull(p.t).then(()=>{if($('card').open&&$('card').dataset.id===p.id&&$('cGm'))$('cGm').innerHTML=cGameH(p)})}
@@ -3758,7 +3767,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798389907';
+const BUILD='1798467478';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -4777,6 +4786,15 @@ body.sron .lgw,body.sron #gear,body:not(.sron) #srC{display:none!important}body.
 .rcw{padding:2px 14px 0}.rcs b{display:block;font:600 18px "Space Grotesk",Barlow,sans-serif}.rcs span{color:var(--mute);font-size:14px}.rcc{margin:14px 0 4px}.rch{font-size:15px;margin:14px 0 2px}.rcp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:10px 0;font:inherit;cursor:pointer}.rcp:last-of-type{border:0}.rcp i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 12px Barlow,sans-serif;background:var(--blue);color:var(--bg)}.rcp i.opp{background:var(--ink2)}.rcp span{flex:1;min-width:0}.rcp b{display:block;font-weight:600}.rcp small{font-size:13px;color:var(--mute)}.rcp em{font:600 16px "JetBrains Mono",ui-monospace,monospace;font-style:normal}.rcn{margin:10px 0 0;color:var(--mute);font-size:14px}
 </style>
 <style>
+/* Player card polish (Dec 28) */
+.ch .cbt{display:grid;grid-template-columns:auto auto;gap:4px 8px;justify-content:end;align-content:start}.ch .cbt .hcset{grid-column:1/-1;margin:0}.ch .cbt .hcset[hidden]{display:none}.ch .cbt .cnav{justify-content:space-between;gap:0;white-space:nowrap}.ch .cbt .cnav button,[data-skin=hud] .ch .cbt .cnav button{width:32px;height:40px;min-height:40px;padding:0;margin:0}
+.ch .hcn{right:auto;left:42%}
+[data-skin=hud] .ch .ss div:first-child b{color:#ffd27a}[data-skin=hud] .ch .ss div:last-child b,[data-skin=hud][data-tone=day] .ch .ss div:last-child b{color:inherit}
+.gl5r em{display:block;font:600 12.5px/1.3 Barlow,sans-serif;font-style:normal;color:var(--ink2);margin:1px 0 4px;white-space:nowrap}.gl5r span{display:block;font-size:12px;line-height:1.35;white-space:nowrap}.gl5r .lo{opacity:1}.gl5r .lo b{color:var(--mute)}
+#cSig .rdr{padding-left:0;padding-right:0}
+[data-skin=hud] .um .g i.on,[data-skin=hud][data-tone=day] .um .g i.on{background:var(--ink2)}[data-skin=hud] .um .g.ok i.on,[data-skin=hud][data-tone=day] .um .g.ok i.on{background:var(--good)}[data-skin=hud] .um .g.hot i.on,[data-skin=hud][data-tone=day] .um .g.hot i.on{background:var(--red)}
+[data-skin=hud] #cDeep>.panel:first-child,[data-skin=hud] #cLog>.panel:first-child{border-top:0;padding-top:0}
+.cfo{border-top:1px solid var(--line)}.cfo:last-of-type{border-bottom:1px solid var(--line)}.cfo summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:12px 0;list-style:none;cursor:pointer}.cfo summary::-webkit-details-marker{display:none}.cfo summary b{display:block;font:600 17px/1.25 "Space Grotesk",Barlow,sans-serif}.cfo summary small{display:block;font-size:14px;color:var(--mute);margin-top:2px}.cfo summary::after{content:'';flex:none;width:8px;height:8px;margin-right:4px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg)}.cfo[open] summary::after{transform:rotate(225deg)}.cfo>div{padding-bottom:10px}.cfo>div>.um:first-child{border-top:0;padding-top:0}
 /* Big scoreboard + lineup on the ice (Dec 26) */
 .bgso{border:0;background:none;color:var(--ink2);font:600 13.5px Barlow,sans-serif;padding:12px 0 12px 12px;margin:-12px 0;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.bgso svg{width:15px;height:15px}
 .sbh .sbr{display:flex;align-items:center;gap:8px}
