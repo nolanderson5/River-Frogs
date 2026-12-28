@@ -340,6 +340,7 @@ def main():
 
     # ---------- ESPN league (only works once the league is public) ----------
     league = None
+    acquired = {}
     espn_moves = []
     espn_info = {}
     espn_cand = {}  # pid -> [(matched_by_espn_id, info)]; two ESPN players can share a name
@@ -383,6 +384,7 @@ def main():
                 if not pid:
                     miss.append(nm); continue
                 owner[pid] = teams[tm['id']]
+                acquired[pid] = ent.get('acquisitionDate')
                 if pl.get('id') is not None:
                     espn2pid[pl['id']] = pid
                 sl = ent.get('lineupSlotId')
@@ -644,6 +646,28 @@ def main():
         for m in list(moves) + espn_moves:
             if lk(m) not in lh:
                 lh.add(lk(m)); ledger.append(m)
+        # trades ESPN's log leaves out (Dec 28: Johnston, Byram, Hutson and Stankoven): replay draft + moves, and where the last owner
+        # isn't today's owner, add the missing move on the day ESPN says he was acquired
+        ledger.sort(key=lambda m: m['d'])
+        held = {pid: (x.get('team') or '').strip() for pid, x in (draft or prev.get('draft') or {}).items()}
+        for m in ledger:
+            tm = (m.get('team') or '').strip()
+            if m['type'] == 'add':
+                held[m['id']] = tm
+            elif m['type'] == 'trade':
+                held[m['id']] = (m.get('to') or '').strip()
+            elif held.get(m['id']) == tm:
+                held[m['id']] = ''
+        fixed = []
+        for pid, tm in ((league or {}).get('owner') or {}).items():
+            was, ms = held.get(pid) or '', acquired.get(pid)
+            if was == tm.strip() or not ms or any(m['id'] == pid and m['d'] >= (today - timedelta(days=2)).isoformat() for m in ledger):
+                continue
+            d = (datetime.fromtimestamp(ms / 1000, tz=timezone.utc) - timedelta(hours=6)).date().isoformat()
+            m = {'d': d, 'id': pid, 'type': 'trade', 'team': was, 'to': tm} if was else {'d': d, 'id': pid, 'type': 'add', 'team': tm}
+            if lk(m) not in lh:
+                lh.add(lk(m)); ledger.append(m); fixed.append(f"{pid} {was or 'nobody'} -> {tm.strip()} {d}")
+        log.append('Moves missing from ESPN log: ' + ('; '.join(fixed) or 'none'))
         ledger.sort(key=lambda m: m['d'])
         log.append(f'Season ledger: {len(ledger)} moves')
     except Exception as e:
