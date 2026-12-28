@@ -2164,7 +2164,7 @@ function woNews(){const {mt,opp}=gnSides(),me=TT(mt),them=TT(opp),base=ui.wo?.ba
  return out.slice(0,7)}
 // last finished week's result for my team, and whether "Week N wrapped" (wrapped.js, wkScenes) should be on Today: Monday to Wednesday until he's played it
 function woWkRes(){const me=TT(myTeam()),cur=+league?.cur;return (league.results||[]).filter(r=>(TT(r[1])===me||TT(r[3])===me)&&(!cur||+r[0]<cur)).sort((a,b)=>b[0]-a[0])[0]||null}
-function woWk(){const r=woWkRes(),dw=new Date(Date.now()-5*36e5).getDay();return r&&+r[0]===+league.cur-1&&(ui.wkF||(dw>=1&&dw<=3))&&!(ui.wk?.done&&+ui.wk.n===+r[0])?r:null}
+function woWk(){const r=woWkRes(),dw=new Date(Date.now()-5*36e5).getDay();return r&&+r[0]===+league.cur-1&&(ui.wkF||(dw>=1&&dw<=3))&&!(ui.wkd?.done&&+ui.wkd.n===+r[0])?r:null}
 function renderWO(){const S=$('woS');if(!S)return;if(!D||!linked()||!frogsOK()){S.hidden=true;return}
  const d=woDay();if(ui.wo?.day!==d){ui.wo={day:d,base:ui.wv||null};save()}
  const wk=PULSE&&woWk();S.dataset.k=wk?'wk':'day';S.hidden=!wk&&(!!ui.wo.done||!PULSE);$('woT').textContent=wk?`Week ${wk[0]} wrapped`:'While you were out';
@@ -2172,7 +2172,7 @@ function renderWO(){const S=$('woS');if(!S)return;if(!D||!linked()||!frogsOK()){
  else if(!S.hidden){const n=woNews().length,q=woNight();$('woP').textContent=[q?'Last night’s score':'',n?`${n} update${n===1?'':'s'}`:'','today'].filter(Boolean).join(', ').replace(/, today$/,' and today’s games').replace(/^today$/,'Today’s games');if(!renderWO.pre&&document.readyState==='complete'){renderWO.pre=1;setTimeout(()=>woLoad().catch(()=>{}),2500)}}
  if(PULSE&&(!ui.wv||Date.now()-ui.wv.ts>6e4)){ui.wv=woSnap();save()}}
 var WOLP=null;function woLoad(){return WOLP||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='wrapped.js?b='+BUILD;s.onload=ok;s.onerror=()=>{WOLP=null;s.remove();no(new Error('wrapped.js'))};document.head.appendChild(s)})}
-document.addEventListener('click',e=>{if(e.target.closest?.('#woX')&&ui.wo){if($('woS').dataset.k==='wk')ui.wk={n:+woWkRes()?.[0],done:1};else ui.wo.done=1;save();renderWO()}else if(e.target.closest?.('#woO,[data-wkgo]'))woLoad().then(()=>wrStart(e.target.closest('[data-wkgo]')||$('woS').dataset.k==='wk'?'wk':'')).catch(()=>toast('Couldn’t load it. Check your signal and tap again.'))});
+document.addEventListener('click',e=>{if(e.target.closest?.('#woX')&&ui.wo){if($('woS').dataset.k==='wk')ui.wkd={n:+woWkRes()?.[0],done:1};else ui.wo.done=1;save();renderWO()}else if(e.target.closest?.('#woO,[data-wkgo]'))woLoad().then(()=>wrStart(e.target.closest('[data-wkgo]')||$('woS').dataset.k==='wk'?'wk':'')).catch(()=>toast('Couldn’t load it. Check your signal and tap again.'))});
 function renderRC(){const S=$('rcS');if(!S)return;const mt=myTeam(),dw=new Date().getDay();if(!linked()||!mt||!(ui.rcF||dw===1||dw===2)){S.hidden=true;return}
  const res=(league.results||[]).filter(r=>TT(r[1])===TT(mt)||TT(r[3])===TT(mt)).sort((a,b)=>b[0]-a[0])[0];if(!res){S.hidden=true;return}
  const h=TT(res[1])===TT(mt),me=h?res[2]:res[4],opp=TT(h?res[3]:res[1]),them=h?res[4]:res[2],won=me>them,J=String(LIVEJ?.cur)===String(res[0])?LIVEJ:String(LIVEJ?.last?.cur)===String(res[0])?LIVEJ.last:null;
@@ -3795,7 +3795,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798480595';
+const BUILD='1798480701';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);

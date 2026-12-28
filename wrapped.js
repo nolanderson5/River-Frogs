@@ -158,7 +158,7 @@ function wrGo(k,x,y){const j=WR.i+k;if(j<0||WR.busy)return;if(j>=WR.s.length){wr
  const end=()=>{old?.remove();WR.busy=0};if(!old||wrStill()){end();return}
  const r=$('wrB').getBoundingClientRect();x=x==null?(k>0?r.width-60:60):x-r.left;y=y==null?r.height-50:y-r.top;const R=Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y))+10;
  el.animate([{clipPath:`circle(0px at ${x}px ${y}px)`},{clipPath:`circle(${R}px at ${x}px ${y}px)`}],{duration:620,easing:'cubic-bezier(.6,0,.2,1)'}).finished.then(end,end)}
-function wrMark(){if(WR.kind==='wk')ui.wk={n:WR.D?.n,done:1};else if(ui.wo)ui.wo.done=1;save()}
+function wrMark(){if(WR.kind==='wk')ui.wkd={n:WR.D?.n,done:1};else if(ui.wo)ui.wo.done=1;save()}
 function wrClose(done){const D=$('wrD');if(!D)return;if(done)wrMark();const fin=()=>{try{D.close()}catch(e){}D.remove();document.documentElement.style.overflow='';try{renderWO()}catch(e){}};if(wrStill()){fin();return}D.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:380,easing:wrEase.in,fill:'forwards'}).finished.then(fin,fin)}
 async function wrStart(kind){if($('wrD'))return;wrCss();WR.kind=kind||'day';WR.D=null;const D=document.createElement('dialog');D.id='wrD';D.setAttribute('aria-label',kind?'Your week, wrapped':'While you were out');D.innerHTML='<div id="wrB"><div id="wrT"></div><button id="wrK" hidden>Back</button><button id="wrN" hidden>Next</button></div>';D.style.setProperty('--bg',kind?WRC.rust:WRC.teal);D.style.background=kind?WRC.rust:WRC.deep;D.style.setProperty('--fg',WRC.cream);document.body.appendChild(D);D.showModal();document.documentElement.style.overflow='hidden';
  if(!wrStill())D.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:480,easing:wrEase.out});
