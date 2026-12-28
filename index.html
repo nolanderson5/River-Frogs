@@ -1528,7 +1528,7 @@ function renderLeague(){if(!D||!league?.teams)return;const T=league.teams,mt=myT
  // records
  const g=(league.results||[]).map(([w,h,hs,a,as])=>({w,h,hs,a,as,m:Math.abs(hs-as)}));const all=[];for(const x of g){all.push({n:x.h,s:x.hs,w:x.w,o:x.a});all.push({n:x.a,s:x.as,w:x.w,o:x.h})}
  const recs=[];if(all.length){const hi=all.reduce((a,b)=>b.s>a.s?b:a),lo=all.reduce((a,b)=>b.s<a.s?b:a),bl=g.reduce((a,b)=>b.m>a.m?b:a),cl=g.reduce((a,b)=>b.m<a.m?b:a);
-  recs.push(['Highest score',`${esc(hi.n)}, ${Math.round(hi.s)} in week ${hi.w}`],['Lowest score',`${esc(lo.n)}, ${Math.round(lo.s)} in week ${lo.w}`],['Biggest blowout',`${esc(bl.hs>bl.as?bl.h:bl.a)} over ${esc(bl.hs>bl.as?bl.a:bl.h)} by ${Math.round(bl.m)} (week ${bl.w})`],['Closest game',cl.m<.005?`${esc(cl.h)} and ${esc(cl.a)}, ${fx(cl.hs)} each (week ${cl.w})`:`${esc(cl.hs>cl.as?cl.h:cl.a)} edged ${esc(cl.hs>cl.as?cl.a:cl.h)} by ${fx(Math.round(cl.m*100)/100)} (week ${cl.w})`]);
+  recs.push(['Highest score',`${esc(hi.n)}, ${Math.round(hi.s)} in week ${hi.w}`],['Lowest score',`${esc(lo.n)}, ${Math.round(lo.s)} in week ${lo.w}`],['Biggest blowout',`${esc(bl.hs>bl.as?bl.h:bl.a)} over ${esc(bl.hs>bl.as?bl.a:bl.h)} by ${Math.round(bl.m)} (week ${bl.w})`],['Closest game',cl.m<.005?`${esc(cl.h)} and ${esc(cl.a)}, ${fx(Math.round(cl.hs*100)/100)} each${cl.m?`. ${esc(cl.hs>cl.as?cl.h:cl.a)} got the win`:''} (week ${cl.w})`:`${esc(cl.hs>cl.as?cl.h:cl.a)} edged ${esc(cl.hs>cl.as?cl.a:cl.h)} by ${fx(Math.round(cl.m*100)/100)} (week ${cl.w})`]);
   recs.push(...lgBests());
   const lk=Object.keys(T).map(n=>{const s=seasonStory(n);return {n,l:s?.luck??0}}).sort((a,b)=>b.l-a.l);if(lk.length){recs.push(['Luckiest team',`${esc(lk[0].n)}, about ${f1(lk[0].l)} wins more than their scoring deserves`],['Unluckiest team',`${esc(lk[lk.length-1].n)}, about ${f1(-lk[lk.length-1].l)} wins short`])}
   const pa=Object.keys(T).sort((a,b)=>T[b].pa-T[a].pa)[0];recs.push(['Most points against',`${esc(pa)}, ${Math.round(T[pa].pa)}. Everyone gets up for them.`])}
@@ -3760,7 +3760,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798470058';
+const BUILD='1798470327';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -3801,7 +3801,7 @@ function bootData([d,ai,lb],fromCache){BOOTED=1;
  AI_TS=ai?.ts||'';if(ai)for(const k of ['lines','linechg','news','goalies','rumors','briefing','experts','pnotes','injx','gtd'])if(ai[k]!=null)d[k]=ai[k];
  // line combos come from the free lines bot (Daily Faceoff, several times a day)
  mergeLines(d,lb);
- D=d;P=d.players||[];byId=Object.fromEntries(P.map(p=>[p.id,p]));league=d.league;W={...W0,...(d.weights||{})};applyLines();weeks();
+ D=d;P=d.players||[];byId=Object.fromEntries(P.map(p=>[p.id,p]));league=d.league;for(const r of league?.results||[])if(r[2]===r[4]&&/^[HA]$/.test(r[5]||''))r[r[5]==='H'?2:4]+=.001;/* level score, ESPN picked a winner: he counts as the winner everywhere */W={...W0,...(d.weights||{})};applyLines();weeks();
  const [y,m,dd]=String(d.asof).split('-').map(Number);
  ASOF=new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'});
  $('names').innerHTML=P.map(p=>`<option value="${esc(p.n)}">`).join('');

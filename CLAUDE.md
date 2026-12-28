@@ -419,5 +419,5 @@
   - Goalies count by how often they start in seasonV (a 68% starter isn't dropped for a 54% one); a goalie is OK to drop within .4 of waivers.
   - "Upgrades on waivers" (Team → Season) and the waiver line in scripts/agm.py are gone.
   - League = Standings, Rankings, Schedule, Activity, Draft. Trophies merged into Season records (lgBests, ties list everyone, no emoji). League info is Settings → League rules. History shows by itself only once history.json has seasons.
-  - league.results now keeps 2 decimals (Houston beat LDJ by less than 0.1 in week 13 and it was saved as a tie). Activity = 3 days, then "Show earlier days". Line combos = 8 changes (yours first), then a fold per team, your players' teams first.
+  - league.results now keeps 2 decimals plus ESPN's winner (H/A/T). Week 13 Houston–LDJ was a real 146.8 tie that ESPN gave to Houston; boot adds .001 to the winner's score so every comparison agrees. Activity = 3 days, then "Show earlier days". Line combos = 8 changes (yours first), then a fold per team, your players' teams first.
   - Trade rumors: newest first; the free bot's items only show when the headline is about a trade (RUMOR_RE / RUMOR_NO).
