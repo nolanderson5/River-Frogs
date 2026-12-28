@@ -55,14 +55,7 @@ def main():
         if x['due'] >= 2.5:
             why.append(f"owed ~{round(x['due'])} goals by his chances")
         lines.append(f"🛒 Buy low: {x['p']['n']} ({x['own']}): {', '.join(why)}.")
-    # waiver: best free agent vs your weakest player who isn't protected
-    def protected(x):
-        dr = draft.get(x['p']['id']) or {}
-        return dr.get('k') == 1 or (dr.get('r') or 99) <= 6 or (x['p'].get('age') or 99) <= 23 or x['rank'] <= 60
-    weak = sorted([x for x in mine if not protected(x)], key=lambda x: x['val'])
-    fa = [x for x in rows if not x['own'] and x['gp'] >= 8]
-    if weak and fa and fa[0]['val'] - weak[0]['val'] >= .4:
-        lines.append(f"🔁 Waiver move: {fa[0]['p']['n']} ({fa[0]['val']:.1f}) over {weak[0]['p']['n']} ({weak[0]['val']:.1f}).")
+    # no waiver pick here (Dec 28): the app's shared table (bestAdds) is the one place that names a pickup
     # slumping Frogs worth a look
     cold = [x for x in mine if x['rec'] is not None and x['ppg'] - x['rec'] >= 1.5]
     if cold:
