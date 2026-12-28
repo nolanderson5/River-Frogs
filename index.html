@@ -911,9 +911,9 @@ function teamNeed(team){const r={};for(const pos of ['F','D','G']){const l=P.fil
 function buyLows(){if(!linked())return [];const mt=myTeam(),mine=P.filter(p=>status(p)==='mine'&&!isIR(p)),L=locks();
  const lg={};for(const t of Object.keys(league.teams||{})){const n=teamNeed(t);for(const k in n)(lg[k]=lg[k]||[]).push(n[k])}const avg={};for(const k in lg)avg[k]=lg[k].reduce((a,b)=>a+b,0)/lg[k].length;
  const grp=p=>p.pos==='D'?'D':p.pos==='G'?'G':'F';
- const cand=P.filter(p=>status(p)==='taken'&&!hurt(p)&&p.gp>=15&&p.pos!=='G'&&p.rank<=200&&p.recPpg!=null&&(p.trend<=-.5||p.gap>=1.5)&&p.proj>=(repl[p.pos]||2)+.4).map(p=>({p,sc:(p.proj-p.recPpg)+Math.max(0,p.gap||0)*.35})).sort((a,b)=>b.sc-a.sc).slice(0,12);
+ const cand=P.filter(p=>status(p)==='taken'&&!hurt(p)&&p.gp>=15&&p.pos!=='G'&&p.rank<=200&&p.recPpg!=null&&(p.trend<=-.5||p.gap>=1.5)&&p.proj>=(repl[p.pos]||2)+.4&&!trCtx().churn[p.id]&&!trScrap(p)).map(p=>({p,sc:(p.proj-p.recPpg)+Math.max(0,p.gap||0)*.35})).sort((a,b)=>b.sc-a.sc).slice(0,12);
  const out=[];for(const {p} of cand){const owner=league.owner[p.id],need=teamNeed(owner),weak=Object.keys(need).filter(k=>need[k]<avg[k]-.15).sort((a,b)=>(need[a]-avg[a])-(need[b]-avg[b]));
-  const give=mine.filter(x=>x.pos!=='G'&&droppable(x)&&!L.has(x.id)&&x.proj>=p.proj-.7&&x.proj<=p.proj+.15&&x.id!==p.id&&!(x.age&&x.age<=23)).sort((a,b)=>(weak.includes(grp(b))-weak.includes(grp(a)))||(b.trend??0)-(a.trend??0))[0];
+  const give=mine.filter(x=>x.pos!=='G'&&droppable(x)&&!L.has(x.id)&&x.proj>=p.proj-.7&&x.proj<=p.proj+.15&&x.id!==p.id&&!(x.age&&x.age<=23)&&!trLow(x)&&!waitingOn(x)&&trVal(x)<=trVal(p)*1.05&&trVal(x)>=trVal(p)*.7).sort((a,b)=>(weak.includes(grp(b))-weak.includes(grp(a)))||(b.trend??0)-(a.trend??0))[0];
   if(!give)continue;const why=[];if(p.trend<=-.5)why.push(`slumping (${f1(Math.max(0,p.recPpg))} pts/g lately vs ${f1(p.ppg)})`);if(p.gap>=1.5)why.push(`owed about ${Math.round(p.gap)} goals`);
   out.push({p,give,owner,weak,why});if(out.length>=5)break}
  return out}
@@ -944,83 +944,9 @@ document.addEventListener('click',e=>{if(e.target.closest('#agmGo')){openGMOffic
 function theirKeep(team){const ps=P.filter(p=>league.owner[p.id]===team);const k=new Set();
  ps.map(p=>({p,k:keeperVal(p)})).filter(x=>x.k.ok&&x.k.sur>=0).sort((a,b)=>b.k.sur-a.k.sur).slice(0,2).forEach(x=>k.add(x.p.id));
  for(const p of ps){const dr=D?.draft?.[p.id];if(p.tier==='Elite'||(dr?.k===1&&keeperInfo(p).ok)||(p.age&&p.age<=23&&(p.proj??0)>=(repl[p.pos]||2)))k.add(p.id)}return k}
-function shopIdeas(p,only){if(!linked()||!p)return {ideas:[],calls:0};const mt=myTeam(),mine=myActive(),base=lineup(mine),L=locks(),grp=x=>x.pos==='D'?'D':x.pos==='G'?'G':'F';
- const teams=Object.keys(league.teams||{}).filter(t=>t!==mt),lg={};for(const t of Object.keys(league.teams||{})){const n=teamNeed(t);for(const k in n)(lg[k]=lg[k]||[]).push(n[k])}
- const avg={};for(const k in lg)avg[k]=lg[k].reduce((a,b)=>a+b,0)/lg[k].length;
- const depth=mine.filter(x=>x.id!==p.id&&x.pos!=='G'&&droppable(x)&&!L.has(x.id)&&!hurt(x)&&x.vor>-.3).sort((a,b)=>a.rosv-b.rosv).slice(0,6);
- const out=[];let calls=0;
- for(const T of teams){if(only&&T!==only)continue;calls++;const theirs=active(P.filter(x=>league.owner[x.id]===T)),tb=lineup(theirs),keep=theirKeep(T),need=teamNeed(T),gp=grp(p);
-  const thin=need[gp]<avg[gp]-.1,weak=Object.keys(need).filter(k=>need[k]<avg[k]-.15);
-  const pool=theirs.filter(t=>!keep.has(t.id)&&!hurt(t)&&(t.pos==='G'?(t.s.GP||t.gp)>=6:t.gp>=8));
-  const tryDeal=(give,get)=>{const g2=new Set(give.map(x=>x.id)),t2=new Set(get.map(x=>x.id));
-   const me=(lineup(mine.filter(x=>!g2.has(x.id)).concat(get))-base)*3.5,them=(lineup(theirs.filter(x=>!t2.has(x.id)).concat(give))-tb)*3.5;
-   const gv=give.reduce((s,x)=>s+x.rosv,0),tv=get.reduce((s,x)=>s+x.rosv,0);
-   if(them<-.2||me<-.8)return;            // has to work on paper for both teams (you can give up a little to move him)
-   if(tv>gv*1.2+8)return;                  // they won't hand over clearly more value than they get
-   if(tv<gv*(give.length>1?.6:.75)-4)return; // and you don't sell him for scraps
-   if(grp(get[0])!==grp(give[0])&&(me<.3||them<.3))return; // cross-position deals only when they clearly help both
-   let sc=me*.7+them*.6+(thin?1.2:0)+(weak.includes(grp(get[0]))?-.3:0);
-   const tg=get[0];if(unlucky(tg))sc+=.6;if(tg.pp?.u==='PP1')sc+=.3;const rep=ui.asg?.[tg.id]?.report;if(rep&&/target|add/i.test(rep.call||''))sc+=.8;
-   out.push({T,give,get,me,them,thin,weak,sc,yes:them>=.5&&me>=0?'Likely yes':'Worth a call'})};
-  for(const t of pool){if(t.id===p.id)continue;tryDeal([p],[t])}
-  // package: him + a depth piece for one better player (they get depth, you consolidate)
-  for(const t of pool.filter(t=>tal(t)>tal(p)+.25).sort((a,b)=>b.rosv-a.rosv).slice(0,4))for(const x of depth)tryDeal([p,x],[t]);
- }
- out.sort((a,b)=>b.sc-a.sc);const per={},seen=new Set(),pick=[];
- for(const x of out){const k=x.get.map(y=>y.id).join();if(seen.has(k)||(per[x.T]||0)>=2)continue;seen.add(k);per[x.T]=(per[x.T]||0)+1;pick.push(x);if(pick.length>=6)break}
- return {ideas:pick,calls}}
-function shopWhy(x,p){const ln=n=>n.split(' ').slice(-1)[0],t=x.get[0],you=[],them=[];
- if(unlucky(t))you.push(`${ln(t.n)} is owed about ${Math.round(t.gap)} goals by his chances`);
- if(t.pos!=='G'&&t.pp?.u==='PP1'&&p.pp?.u!=='PP1')you.push(`${ln(t.n)} runs the top power play`);
- if((t.trend||0)>.5)you.push(`${ln(t.n)} is heating up`);
- if(t.pos==='G'&&(t.sp||0)>(p.sp||0))you.push(`${ln(t.n)} gets more starts`);
- if(x.get.length<x.give.length)you.push(`you turn two roster spots into one better player`);
- const rep=ui.asg?.[t.id]?.report;if(rep)you.push(`your scouts already filed on him: ${String(rep.call||'').toLowerCase()}`);
- if(!you.length)you.push(x.me>=1?`your lineup projects about +${f1(x.me)} pts a week`:x.me>=-.1?`it moves ${ln(p.n)} without hurting your lineup`:`it moves ${ln(p.n)} for a small cost (about ${f1(-x.me)} pts a week)`);
- const PW={F:'forwards',D:'defense',G:'goaltending'},gp=p.pos==='D'?'D':p.pos==='G'?'G':'F';
- if(x.thin)them.push(`they’re thin at ${PW[gp]}`);
- if(lucky(p)||p.ppg>(p.proj??p.ppg)+.25)them.push(`${ln(p.n)}’s ${f1(p.ppg)} pts a game looks great on paper`);
- if(x.give.length>x.get.length)them.push(`they get depth back`);
- if(x.them>=.5)them.push(`their lineup projects +${f1(x.them)} a week`);
- if(!them.length)them.push(`it’s close to even for them`);
- return {you:you.slice(0,2),them:them.slice(0,2)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-shg]');if(!b)return;
  ui.give=b.dataset.shg.split(',').filter(Boolean);ui.get=b.dataset.sht.split(',').filter(Boolean);save();try{$('sheet').close();$('card').close()}catch(x){}ui.tt='trades';try{renderTrade()}catch(x){}try{ttab('trades')}catch(x){}go('trade');setTimeout(()=>$('trC')?.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}),120)});
 // ---------- 🎯 Build a trade for him: scouts + AGM work out what it would realistically take to get another team's player ----------
-function buyIdeas(t){const T=league.owner[t.id];if(!linked()||!t||!T)return {offers:[],T,keep:false};
- const mine=myActive(),base=lineup(mine),L=locks(),grp=x=>x.pos==='D'?'D':x.pos==='G'?'G':'F';
- const theirs=active(P.filter(x=>league.owner[x.id]===T)),tb=lineup(theirs),keep=theirKeep(T).has(t.id),need=teamNeed(T);
- const lg={};for(const k of Object.keys(league.teams||{})){const n=teamNeed(k);for(const q in n)(lg[q]=lg[q]||[]).push(n[q])}const avg={};for(const q in lg)avg[q]=lg[q].reduce((a,b)=>a+b,0)/lg[q].length;
- const weak=Object.keys(need).filter(k=>need[k]<avg[k]-.12);
- const cands=mine.filter(x=>droppable(x)&&!L.has(x.id)&&!hurt(x)&&x.vor>-.6).sort((a,b)=>b.rosv-a.rosv).slice(0,12);
- const tv=t.rosv,out=[];
- const test=give=>{const g=new Set(give.map(x=>x.id));
-  const me=(lineup(mine.filter(x=>!g.has(x.id)).concat(t))-base)*3.5,them=(lineup(theirs.filter(x=>x.id!==t.id).concat(give))-tb)*3.5,gv=give.reduce((s,x)=>s+x.rosv,0);
-  if(them<-.2||me<-.3)return;                 // both lineups have to hold up
-  if(gv<tv*.85-3)return;                      // they won't take less than he's worth
-  if(gv>tv*1.4+8)return;                      // and don't overpay
-  if(give.length===1&&grp(give[0])!==grp(t)&&!weak.includes(grp(give[0]))&&them<.4)return; // cross-position only if it fills a need
-  const fills=give.some(x=>weak.includes(grp(x)));
-  out.push({give,me,them,gv,fills,yes:them>=.5?'Likely yes':'Worth a call',sc:them*.8+me*.5+(fills?.8:0)-Math.max(0,gv-tv)/Math.max(20,tv)*2-(give.length-1)*.3})};
- for(const a of cands)test([a]);
- for(let i=0;i<cands.length;i++)for(let j=i+1;j<cands.length;j++)test([cands[i],cands[j]]);
- out.sort((a,b)=>b.sc-a.sc);const used={},pick=[];
- for(const o of out){if(o.give.some(x=>(used[x.id]||0)>=2))continue;o.give.forEach(x=>used[x.id]=(used[x.id]||0)+1);pick.push(o);if(pick.length>=5)break}
- return {offers:pick,T,keep,weak,blocked:mine.filter(x=>!droppable(x)||L.has(x.id)).length}}
-function buyWhy(o,t,weak){const ln=n=>n.split(' ').slice(-1)[0],PW={F:'forwards',D:'defense',G:'goaltending'},grp=x=>x.pos==='D'?'D':x.pos==='G'?'G':'F',you=[],them=[];
- if(o.me>=.5)you.push(`your lineup projects about +${f1(o.me)} pts a week with ${ln(t.n)}`);
- if(unlucky(t))you.push(`he’s owed about ${Math.round(t.gap)} goals by his chances`);
- if(t.pos!=='G'&&t.pp?.u==='PP1')you.push(`he runs the top power play`);
- if((t.trend||0)>.5)you.push(`he’s heating up`);
- const kv=keeperVal(t);if(kv.ok&&kv.sur>=.5)you.push(`he’d be a round ${kv.cost} keeper for you next year`);
- if(o.give.length>1)you.push(`you turn two roster spots into one better player and open a spot for a pickup`);
- if(!you.length)you.push(o.me>=0?`it doesn’t cost your lineup anything`:`it costs your lineup a little now (${f1(-o.me)} pts a week)`);
- const w=[...new Set(o.give.map(grp))].filter(k=>(weak||[]).includes(k));if(w.length)them.push(`they’re thin at ${w.map(k=>PW[k]).join(' and ')}`);
- if(o.give.length>1)them.push(`they get two starters for one`);
- const hot=o.give.find(x=>x.ppg>(x.proj??x.ppg)+.25||lucky(x));if(hot)them.push(`${ln(hot.n)}’s ${f1(hot.ppg)} pts a game looks great on paper`);
- if(o.them>=.5)them.push(`their lineup projects +${f1(o.them)} a week`);
- if(!them.length)them.push(`it’s close to even for them`);
- return {you:you.slice(0,2),them:them.slice(0,2)}}
 // fallback league notes built from today's data when the morning write-up is missing or more than a day old
 function briefStale(){const d=D.briefing?.date;if(!d)return true;const y=new Date();y.setDate(y.getDate()-1);return d<ymd(y)}
 function autoBrief(){const out=[],md=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString(undefined,{month:'short',day:'numeric'}):s};
@@ -2638,8 +2564,8 @@ function renderTodo(){if(!$('todo'))return;
  const sell=mine.filter(p=>action(p)?.[0]==='sell').sort((a,b)=>b.sell-a.sell)[0];
  if(sell)items.push(`<button class="todo" data-id="${esc(sell.id)}">${ic(R,'$')}<span><b>Shop ${esc(sell.n)}</b><small>Scoring above his chances. His trade value may never be higher.</small></span><span class="go">›</span></button>`);
  // 5. trade idea
- const tr=findTrades()[0];
- if(tr)items.push(`<button class="todo" data-go="trade" data-tt="trades">${ic(B,'⇄')}<span><b>Trade idea: ${esc(tr.g.n)} for ${esc(tr.t.n)}</b><small>With ${esc(league.owner[tr.t.id])} · about +${f1(tr.wk)} pts a week</small></span><span class="go">›</span></button>`);
+ const tr=TRL[[trKey(),'',''].join('#')]?.[0];
+ if(tr)items.push(`<button class="todo" data-go="trade" data-tt="trades">${ic(B,'⇄')}<span><b>Trade idea: ${esc(tr.give.map(lnm).join(' + '))} for ${esc(tr.get[0].n)}</b><small>With ${esc(TT(tr.T))}, about ${sgn(tr.me,1)} points the rest of the season</small></span><span class="go">›</span></button>`);
  $('todoS').hidden=false;
  el.innerHTML=items.length?items.slice(0,4).join(''):`<div class="empty">${ic(G,'✓')} Nothing urgent. Your lineup looks set.</div>`;
 }
@@ -2956,31 +2882,6 @@ function keepers(){const n=performance.now();if(TMC.k&&n-TMC.kt<1500)return TMC.
 const locks=()=>new Set(keepers()); // your two best keepers, worked out by the app (the manual Protect button was removed Dec 26)
 function lineup(ps){const by=k=>ps.filter(p=>p.pos===k).map(tal).sort((a,b)=>b-a);const F=by('F'),Dd=by('D'),G=by('G');
  const s=a=>a.reduce((x,y)=>x+y,0),util=Math.max(F[9]??-9,Dd[5]??-9);return s(F.slice(0,9))+s(Dd.slice(0,5))+(util>-9?util:0)+s(G.slice(0,2))}
-function findTrades(){
- const mine=myActive(),L=locks(),base=lineup(mine),out=[];
- const others=active(P.filter(p=>status(p)==='taken'&&(p.pos==='G'?(p.s.GP||p.gp)>=8:p.gp>=10)));
- for(const g of mine){if(g.pos==='G'||g.tier==='Elite'||L.has(g.id)||unlucky(g)||(protectedWhy(g)&&!/round/.test(protectedWhy(g))))continue;
-  for(const t of others){if(t.pos!==g.pos||lucky(t)||t.ppg<g.ppg-.2)continue;
-   if(t.trend!=null&&g.trend!=null&&t.trend<g.trend-1.5)continue;
-   const edge=tal(t)-tal(g),sg=seen_(g),st=seen_(t);
-   if(edge<.35)continue;
-   if(st>sg+.15||st<sg-.6)continue;
-   const after=lineup(mine.filter(p=>p!==g).concat(t)),wk=(after-base)*3.5;
-   if(wk<1.5)continue;
-   out.push({g,t,wk,edge,sc:wk+(unlucky(t)?1:0)+(lucky(g)?1:0)});
-  }}
- out.sort((a,b)=>b.sc-a.sc);const ug=new Set(),ut=new Set(),pick=[];
- for(const x of out){if(ug.has(x.g.id)||ut.has(x.t.id))continue;ug.add(x.g.id);ut.add(x.t.id);pick.push(x);if(pick.length>=5)break}
- return pick;
-}
-function tradeWhy(x){const {g,t}=x,ln=n=>n.split(' ').slice(-1)[0],r=[];
- if(unlucky(t))r.push(`${ln(t.n)} has ${f1(t.gap)} fewer goals than his chances say, so points should pick up`);
- else if(t.pos==='G')r.push(`${ln(t.n)} gets more of his team’s starts`);
- if(lucky(g))r.push(`${ln(g.n)} is scoring above his chances, so his value is at its peak`);
- if(t.pos!=='G'&&t.pp?.u==='PP1'&&g.pp?.u!=='PP1')r.push(`${ln(t.n)} is on the top power play`);
- if(t.pos!=='G'&&(t.trend||0)>.5&&r.length<2)r.push(`${ln(t.n)} is trending up`);
- if(!r.length)r.push(`${ln(t.n)}’s underlying numbers are stronger`);
- return r.slice(0,2).join('; ')+'.'}
 function teamEval(){
  const mine=myActive(),el=$('te');
  $('teH').textContent=myTeam()?`${myTeam()} report`:'Team report';
@@ -3022,16 +2923,20 @@ function teamEval(){
   <p class="hint" style="margin:0 14px 12px">${diffs[0][1]>1?`You win on ${CL[diffs[0][0]]}. `:''}${diffs[diffs.length-1][1]<-1?`You\u2019re light on ${CL[diffs[diffs.length-1][0]]}, ${diffs[diffs.length-1][0]==='hb'?'which is often the cheapest thing to fix off waivers.':'so target it in pickups and trades.'}`:''}</p></div>
   ${flags.length?`<div class="sh" style="margin-top:16px"><div><h2>Roster alerts</h2></div></div><div class="box">${flags.slice(0,6).map(([c,l,p,t])=>`<div class="fl" data-id="${esc(p.id)}" style="cursor:pointer"><span class="act ${c}">${l}</span><span><b>${esc(p.n)}</b> — ${esc(t)}</span></div>`).join('')}</div>`:''}`;
 }
+// what a friend would point out about this deal
+function trNotes(give,get){const n=[],l=lnm;for(const p of get){const c=trChurn(p);if(c)n.push(`${l(p)} was ${c} in your league.`);if(trScrap(p))n.push(`${l(p)} is only a little better than what’s free on waivers at his position.`)}
+ for(const p of give){if(trLow(p))n.push(`${l(p)} is owed about ${pl(Math.max(1,Math.round(p.gap||1)),'goal')} by his chances, so this would be selling low.`);if(waitingOn(p))n.push(`You just picked up ${l(p)}.`)}
+ return n.length?`<ul class="myb" style="margin:0 0 10px">${n.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
 function renderTrade(){try{renderLR()}catch(e){console.error(e)}try{if(rbTabOn()||rbIsFull())renderRB()}catch(e){console.error(e)}teamEval();try{renderTR()}catch(e){console.error(e)}renderMoves();try{renderMC()}catch(e){console.error(e)}try{renderPO()}catch(e){console.error(e)}
  const li=(id,side)=>{const p=byId[id];return p?`<div class="tp"><span><b>${esc(p.n)}</b><br><span class="mute" style="font-size:12.5px">${esc(p.t)} · ${f1(p.ppg)} pts/g · ~${Math.round(p.ros)} pts left</span></span><button data-rm="${esc(id)}" data-s="${side}" aria-label="Remove ${esc(p.n)}">Remove</button></div>`:''};
  $('tg').innerHTML=ui.give.map(i=>li(i,'give')).join('');$('tt').innerHTML=ui.get.map(i=>li(i,'get')).join('');
  const sum=(a,k)=>a.map(i=>byId[i]).filter(Boolean).reduce((s,p)=>s+p[k],0),g=sum(ui.give,'rosv'),t=sum(ui.get,'rosv'),net=t-g;
- const cg=ui.give.map(i=>byId[i]).filter(Boolean),ct=ui.get.map(i=>byId[i]).filter(Boolean),cT=ct[0]&&league?.owner?.[ct[0].id];let fx2='';if(linked()&&myTeam()&&cg.length&&cT&&status(ct[0])==='taken')try{const x=trFx(cg,ct,cT);fx2=`<p style="margin:0 0 8px">Lineup points a week: you ${trWk(x.me)}, ${esc(TT(cT))} ${trWk(x.them)}</p>`}catch(e){}
+ const cg=ui.give.map(i=>byId[i]).filter(Boolean),ct=ui.get.map(i=>byId[i]).filter(Boolean),cT=ct[0]&&league?.owner?.[ct[0].id];let fx2='',CK=null;if(linked()&&myTeam()&&cg.length&&cT&&status(ct[0])==='taken')try{const x=trFx(cg,ct,cT);CK=x;fx2=`<p style="margin:0 0 8px">Rest of season, compared with free pickups: you ${trWk(x.me)}, ${esc(TT(cT))} ${trWk(x.them)}</p>`+trNotes(cg,ct)}catch(e){console.error(e)}
  $('trX').hidden=!cg.length&&!ct.length;
  $('tv').innerHTML=!ui.give.length&&!ui.get.length?'<span class="mute">Add players to each side, or tap “Check it” on an idea above.</span>':
- `<h3 class="${Math.abs(net)<8?'':net>0?'up':'down'}">${Math.abs(net)<8?'Roughly even':net>0?`You win by ${Math.round(net)} pts`:`You lose by ${Math.round(-net)} pts`}</h3>
+ `<h3 class="${!CK?'':CK.tv<CK.gv*.8-2?'down':CK.tv>CK.gv*1.1?'up':''}">${!CK?'Add players to both sides':CK.tv<CK.gv*.8-2?'You’d be giving up too much':CK.tv<CK.gv*.93?'A little light for you':CK.gv<CK.tv*.75-2?'Great for you, they’d likely say no':CK.tv>CK.gv*1.1?'Good for you, worth asking':'Fair both ways'}</h3>
  <div class="vs"><div><b>${Math.round(sum(ui.give,'ros'))}</b><span>Projected pts you give up</span></div><div><b>${Math.round(sum(ui.get,'ros'))}</b><span>Projected pts you get</span></div></div>
- ${fx2}<p class="mute" style="margin:0;font-size:13px">The verdict compares value above a waiver pickup${ui.give.length!==ui.get.length?', so the extra roster spot in an uneven deal is accounted for':''}.</p>`;
+ ${fx2}<p class="mute" style="margin:0;font-size:13px">The verdict compares what each player adds over a free pickup, plus how widely he’s rostered.</p>`;
  renderKeepers();
 }
 function newsH(x){const p=x.player?byId[slug(x.player)]:null;return `<div class="nw ${ageDays(x.date)>=2?'old':''}" ${p?`data-id="${esc(p.id)}"`:''}><div class="h"><b>${esc(x.player||x.team)}${x.player&&x.team?` <span class="mute" style="font-weight:500">· ${esc(x.team)}</span>`:''}</b>${x.impact?`<span class="act ${x.impact==='up'?'a-add':x.impact==='down'?'a-sell':x.impact==='soon'?'a-buy':'a-watch'}">${x.impact==='up'?'Value up':x.impact==='down'?'Value down':x.impact==='soon'?'Returning soon':'Monitor'}</span>`.replace(/^.*Monitor<\/span>$/,''):''}</div>${x.hd&&x.text.startsWith(x.hd)?`<p class="nhd">${esc(x.hd)}</p><p class="nbd">${esc(x.text.slice(x.hd.length).trim())}</p>`:`<p>${esc(x.text)}</p>`}${newTag(x.date)}<time>${esc(x.date||'')}</time>${p?' · <span class="more">Full story ›</span>':''}${x.url&&/^https:\/\//.test(x.url)?` · <a href="${esc(x.url)}">${esc(x.source||'Source')}</a>`:''}</div>`}
@@ -3767,28 +3672,71 @@ $('funSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 // Replaced Trade ideas + Trade fits + the Shop him / Build a trade pop-ups + the GM office buy-low board; same math underneath. ----------
 var TRF=null,TRT='',TRALL=false;
 function trFocus(p){TRF=p?.id||null;TRT='';TRALL=false;if(p){ui.give=status(p)==='mine'?[p.id]:[];ui.get=status(p)==='mine'?[]:[p.id];save();renderTrade()}try{$('sheet').close();$('card').close()}catch(e){}ttab('trades');go('trade');setTimeout(()=>scrollTo(0,0),60)}
-function trFx(give,get,T){const gi=new Set(give.map(x=>x.id)),ge=new Set(get.map(x=>x.id)),mine=myActive(),th=active(P.filter(x=>league.owner[x.id]===T));
- return {me:(lineup(mine.filter(x=>!gi.has(x.id)).concat(get))-lineup(mine))*3.5,them:(lineup(th.filter(x=>!ge.has(x.id)).concat(give))-lineup(th))*3.5}}
-function trIdeas(){const f=TRF&&byId[TRF],out=[],ln=n=>n.split(' ').slice(-1)[0],push=(T,give,get,why,x)=>out.push({T,give,get,why,...(x||trFx(give,get,T))});
- if(f&&status(f)==='mine')for(const x of shopIdeas(f,TRT||undefined).ideas){const w=shopWhy(x,f);push(x.T,x.give,x.get,[...w.you,...w.them.slice(0,1)],{me:x.me,them:x.them,yes:x.yes})}
- else if(f&&status(f)==='taken'){const r=buyIdeas(f);for(const o of r.offers){const w=buyWhy(o,f,r.weak);push(r.T,o.give,[f],[...(w.you||[]).slice(0,2),...(w.them||[]).slice(0,1)],{me:o.me,them:o.them,yes:o.yes})}}
- else{const sp=myActive().filter(p=>droppable(p)&&!locks().has(p.id)&&!hurt(p)).sort((a,b)=>b.rosv-a.rosv).slice(0,TRT?10:6);for(const p of sp)for(const x of shopIdeas(p,TRT||undefined).ideas){if(!TRT&&x.yes!=='Likely yes')continue;const w=shopWhy(x,p);push(x.T,x.give,x.get,[...w.you,...w.them.slice(0,1)],{me:x.me,them:x.them,yes:x.yes})}}
- if(!f&&!TRT){for(const x of findTrades())push(league.owner[x.t.id],[x.g],[x.t],[tradeWhy(x).replace(/\.$/,'')]);
-  for(const x of trFits())if(x.give&&x.get)push(x.t,[x.give],[x.get],[`they need a ${x.nm[x.thin]==='defense'?'defenseman':x.nm[x.thin]}, you need a ${x.nm[x.myThin]==='defense'?'defenseman':x.nm[x.myThin]}`]);
-  if(frogsOK())for(const x of buyLows())push(x.owner,[x.give],[x.p],[`${ln(x.p.n)} is a buy low: ${x.why.join(', ')}`])}
- const seen=new Set(),used={},rk={'Likely yes':0,'Worth a call':1,'Long shot':2};
- const L=out.filter(x=>x.me>=(f||TRT?-.8:0)&&x.them>=-2.5).map(x=>({...x,yes:x.yes||(x.them>=.5&&x.me>=0?'Likely yes':x.them>=-.5?'Worth a call':'Long shot')})).sort((a,b)=>rk[a.yes]-rk[b.yes]||(b.me+Math.min(1.5,b.them)*.6)-(a.me+Math.min(1.5,a.them)*.6)).filter(x=>{const k=x.give.map(y=>y.id).sort()+'|'+x.get.map(y=>y.id).sort(),g=x.get[0].id,h=x.give[0].id;if(seen.has(k)||!f&&((used[g]||0)>=1||(used[h]||0)>=2))return false;seen.add(k);used[g]=(used[g]||0)+1;used[h]=(used[h]||0)+1;return true}),ok=L.filter(x=>x.yes!=='Long shot');
- return (ok.length>=3?ok:L).slice(0,8)}
-const trWk=v=>Math.abs(v)<.05?'<b>even</b>':`<b class="${v>=.3?'up':v<=-.3?'down':''}">${v>=0?'+':'−'}${f1(Math.abs(v))}</b>`;
+// ---------- Trade engine v2 (Dec 28, Nolan: it offered Hill + Perfetti for Neal Pionk, who had just been on waivers) ----------
+// Every number is points over the rest of the fantasy season. A deal is judged against what he could do WITHOUT it: free pickups are made on both sides of the comparison.
+var TRE=null; // {k, ctx} shared numbers, thrown away when rosters or stats change
+const trKey=()=>[myTeam(),ROSTER_TS,D.updated,P.length,Object.keys(league.owner||{}).length,myActive().map(p=>p.id).join()].join('|');
+function trCtx(){const k=trKey();if(TRE?.k===k)return TRE;const {all}=swapDays(null,0),step=Math.max(1,Math.round(all.length/30)),dl=all.filter((_,i)=>i%step===0),gl={};for(const d of all)for(const t of d.s)gl[t]=(gl[t]||0)+1;
+ const wl={F:waiverLvl('F'),D:waiverLvl('D'),G:waiverLvl('G')},churn={},lim=Date.now()-21*864e5;for(const m of ledgerMoves())if((m.type==='drop'||m.type==='add')&&Date.parse(m.d+'T12:00')>=lim)churn[m.id]=m;
+ const c=TRE={k,all,dl,mul:all.length/Math.max(1,dl.length),gl,wl,churn,pg:new Map()};
+ c.fa=['F','D','G'].flatMap(q=>P.filter(p=>p.pos===q&&status(p)==='free'&&!hurt(p)&&p.gp>=(q==='G'?5:6)).sort((a,b)=>trPg(b)*(gl[b.t]||0)-trPg(a)*(gl[a.t]||0)).slice(0,q==='G'?1:2));return c}
+// points per team game: half season form + projection, half what his chances say he should be scoring (so a slump doesn't sink him and a hot run doesn't sell him)
+function trPg(p){const m=TRE.pg;let v=m.get(p.id);if(v===undefined)m.set(p.id,v=p.pos==='G'?seasonV(p):(seasonV(p)+tal(p))/2);return v}
+// trade value: points above a free pickup, plus what other managers see (how widely he's rostered)
+function trVal(p){const c=trCtx(),q=Math.max(0,Math.min(1,((p.espn?.own??40)-40)/60));return Math.max(0,(trPg(p)-c.wl[p.pos])*(c.gl[p.t]||0))+25*q*q}
+function trSim(ros){const c=TRE;let t=0;for(const x of c.full?c.all:c.dl){const F=[],Q=[],G=[];for(const p of ros){if(!x.s.has(p.t)||hurt(p)&&!(injOf(p)?.ret&&x.d>=injOf(p).ret))continue;(p.pos==='G'?G:p.pos==='D'?Q:F).push(trPg(p))}const f=(a,b)=>b-a;F.sort(f);Q.sort(f);G.sort(f);
+  for(let i=0;i<9&&i<F.length;i++)t+=F[i];for(let i=0;i<5&&i<Q.length;i++)t+=Q[i];t+=Math.max(F[9]||0,Q[5]||0);for(let i=0;i<2&&i<G.length;i++)t+=G[i]}return c.full?t:t*c.mul}
+// the best this roster gets with two free pickups: too many players = the weakest go; open spots come first (each one uses a pickup), then swaps for the weakest who aren't protected.
+// Both sides of every comparison get the same two pickups, or a 2-for-1 looks far better than it is
+function trBest(ros,n,keep){const c=TRE;let R=ros.slice(),v=trSim(R),used=new Set(R.map(p=>p.id));const ok=q=>{const z={F:0,D:0,G:0};for(const p of q)z[p.pos]++;return z.F>=9&&z.D>=5&&z.G>=2};
+ const wk=()=>R.filter(p=>!keep.has(p.id)&&!c.fa.includes(p)).sort((a,b)=>(trPg(a)-c.wl[a.pos])-(trPg(b)-c.wl[b.pos]));let left=2;while(R.length>n){const o=wk().find(o=>ok(R.filter(p=>p!==o)));if(!o)break;R=R.filter(p=>p!==o);v=trSim(R)}
+ while(R.length<n){left--;let b=null;for(const f of c.fa)if(!used.has(f.id)){const w=trSim([...R,f]);if(!b||w>b.w)b={f,w}}if(!b)break;R.push(b.f);used.add(b.f.id);v=b.w}
+ for(let k=0;k<left;k++){const dr=wk().slice(0,2);let b=null;for(const o of dr)for(const f of c.fa){if(used.has(f.id))continue;const Q=[...R.filter(p=>p!==o),f];if(!ok(Q))continue;const w=trSim(Q);if(w>v+3&&(!b||w>b.w))b={Q,f,w}}if(!b)break;R=b.Q;used.add(b.f.id);v=b.w}
+ return v}
+function trBase(T){const c=trCtx();c.base??={};return c.base[T+(c.full?'+':'')]??=(()=>{const mine=T===myTeam(),ros=mine?myActive():active(P.filter(x=>league.owner[x.id]===T)),keep=mine?new Set(ros.filter(p=>protectedWhy(p)||waitingOn(p)).map(p=>p.id)):theirKeep(T);return {ros,keep,v:trBest(ros,ros.length,keep)}})()}
+// full reading of one deal, for the ideas and for the checker
+// full = every day left (the checker and the finalists); otherwise every third day, good enough to sort a long list
+function trFx(give,get,T,quick){trCtx().full=!quick;const gi=new Set(give.map(x=>x.id)),ge=new Set(get.map(x=>x.id)),A=trBase(myTeam()),B=trBase(T),sum=l=>l.reduce((a,p)=>a+trVal(p),0);
+ const R=A.ros.filter(x=>!gi.has(x.id)),sub=[];for(const p of get){const f=TRE.fa.find(f=>f.pos===p.pos&&!sub.includes(f));if(f)sub.push(f)}
+ const alt=Math.max(A.v,sub.length===get.length?trBest(R.concat(sub),A.ros.length,A.keep):0); // the same spots given to free players at his position: a trade has to beat that too
+ return {me:trBest(R.concat(get),A.ros.length,A.keep)-alt,them:trBest(B.ros.filter(x=>!ge.has(x.id)).concat(give),B.ros.length,B.keep)-B.v,gv:sum(give),tv:sum(get)}}
+const trLow=p=>p.pos!=='G'&&(unlucky(p)||(p.gap||0)>=2.5),trScrap=p=>trPg(p)<trCtx().wl[p.pos]+.35||trVal(p)<12;
+const trChurn=p=>{const m=trCtx().churn[p.id];return m?`${m.type==='drop'?'dropped':'picked up off waivers'} ${m.d===ymd(new Date())?'today':pl(Math.round((pdate(ymd(new Date()))-pdate(m.d))/864e5),'day')+' ago'}`:''};
+function trGives(f){const L=locks(),y=/round/;return myActive().filter(p=>p!==f&&p.tier!=='Elite'&&!L.has(p.id)&&(!protectedWhy(p)||y.test(protectedWhy(p)))&&!hurt(p)&&!waitingOn(p)&&!trLow(p)&&trVal(p)>=8)}
+// every deal with one team that's fair on value; trPrice() then checks what it does for both rosters. f = a player he picked (his or theirs)
+function trTeam(T,f){const mineF=f&&status(f)==='mine'?f:null,wantF=f&&!mineF?f:null,B=trBase(T),keep=theirKeep(T),G=trGives(mineF),need=teamNeed(T),raw=[];
+ const pool=wantF?[wantF]:B.ros.filter(t=>!keep.has(t.id)&&!hurt(t)&&!lucky(t)&&(t.gap||0)>-2.5&&(t.pos==='G'?(t.s.GP||t.gp)>=8:t.gp>=10)&&!trScrap(t)&&!trCtx().churn[t.id]);
+ const one=mineF?[[mineF]]:G.map(g=>[g]),two=[];if(mineF)for(const g of G)two.push([mineF,g]);else for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++)two.push([G[i],G[j]]);
+ for(const t of pool){const tv=trVal(t);for(const g of one){const gv=trVal(g[0]);if(gv<tv*.78-2||tv<gv*(f||(g[0].gap||0)<=-2?.85:.93))continue;raw.push({give:g,get:[t],gv,tv})}
+  for(const g of two){const a=trVal(g[0]),b=trVal(g[1]),gv=a+b;if(gv<tv*.82||tv<gv*(f?.82:.88)||tv<Math.max(a,b)*1.25||g.some(x=>trVal(x)<8))continue;raw.push({give:g,get:[t],gv,tv})}}
+ raw.sort((a,b)=>(b.tv-b.gv)-(a.tv-a.gv));return raw.slice(0,f?20:12).map(x=>({T,...x,need}))}
+function trPrice(x,f,quick){const r=trFx(x.give,x.get,x.T,quick);if(r.me<(f?0:8)||r.them<-14)return null;const y={...x,...r,yes:x.gv>=x.tv*.94&&r.them>=-4?'Likely yes':'Worth a call'};y.sc=y.me+(y.yes==='Likely yes'?14:0)+Math.min(12,Math.max(0,y.them))*.5-(y.give.length-1)*3;y.why=trWhy(y,x.need);return y}
+function trWhy(x,need){const l=lnm,w=[],t=x.get[0],PW={F:'forwards',D:'defense',G:'goaltending'};
+ if(t.gap>=2&&t.pos!=='G')w.push(`${l(t)} is owed about ${pl(Math.round(t.gap),'goal')} by his chances`);
+ const s=x.give.find(p=>p.pos!=='G'&&(p.gap||0)<=-2);if(s)w.push(`Sell high on ${l(s)}: he has about ${pl(Math.round(-(s.gap||0)),'more goal')} than his chances say`);
+ if((t.trend||0)<=-.8)w.push(`${l(t)} is in a slump, so the price may be down`);
+ if(t.pp?.u==='PP1'&&!x.give.some(g=>g.pp?.u==='PP1'))w.push(`${l(t)} is on the top power play`);
+ const av=trAvg(),th=[...new Set(x.give.map(p=>p.pos))].find(k=>need[k]<av[k]-.12);if(th)w.push(`They’re thin at ${PW[th]}`);
+ if(x.give.length>x.get.length)w.push('You also open a roster spot');
+ if(!w.length&&x.give.length===1&&x.give[0].pos!==t.pos)w.push(`You have ${PW[x.give[0].pos]} to spare and need ${PW[t.pos]}`);
+ return w}
+function trAvg(){const c=trCtx();return c.avg??=(()=>{const a={F:0,D:0,G:0},T=Object.keys(league.teams||{});for(const t of T){const n=teamNeed(t);for(const k in a)a[k]+=n[k]/T.length}return a})()}
+// works through the league one team at a time so the phone never freezes; the list redraws when it's done
+var TRL={},TRJ=0;
+function trIdeas(){const f=TRF&&byId[TRF],k=[trKey(),TRF||'',TRT].join('#');if(TRL[k])return TRL[k];if(TRL.run===k)return null;TRL={run:k};const id=++TRJ,want=f&&status(f)==='taken'?[league.owner[f.id]]:TRT?[TRT]:Object.keys(league.teams||{}).filter(t=>t!==myTeam()),out=[];
+ const Q=[];let fin=0;const go=()=>{if(id!==TRJ)return;const t0=performance.now();while(performance.now()-t0<14){const T=!Q.length&&want.shift();if(T)try{Q.push(...trTeam(T,f))}catch(e){console.error(e)}const x=Q.shift();if(x)try{const y=trPrice(x,f,!fin);if(y)out.push(y)}catch(e){console.error(e)}if(!Q.length&&!want.length)break}if(!Q.length&&!want.length&&!fin&&out.length){fin=1;Q.push(...out.sort((a,b)=>b.sc-a.sc).slice(0,16));out.length=0}if(Q.length||want.length){setTimeout(go,0);return}
+  const seen={},L=[];for(const x of out.sort((a,b)=>b.sc-a.sc)){const g=x.get[0].id,h=x.give.map(p=>p.id);if(f&&status(f)==='taken'){if(h.some(i=>(seen[i]||0)>=2))continue}else if(seen[g]||!f&&h.some(i=>(seen[i]||0)>=2)||!TRT&&!f&&(seen[x.T]||0)>=2)continue;seen[g]=1;seen[x.T]=(seen[x.T]||0)+1;for(const i of h)seen[i]=(seen[i]||0)+1;L.push(x);if(L.length>=8)break}
+  TRL={[k]:L};if(ui.tt==='trades')renderTR();if(!f&&!TRT)try{renderTodo()}catch(e){}};setTimeout(go,30);return null}
+const trWk=v=>Math.abs(v)<2?'<b>even</b>':`<b class="${v>=4?'up':v<=-4?'down':''}">${v>=0?'+':'−'}${Math.round(Math.abs(v))}</b>`;
 function renderTR(){if(ui.tt!=='trades')return;const mt=myTeam(),ok=linked()&&mt;document.querySelector('.trf').hidden=!ok;if(!ok){$('trI').innerHTML=linked()?teamPick():'<div class="empty">Trade ideas show up once the league is linked.</div>';$('trF').innerHTML='';return}
  const f=TRF&&byId[TRF];if(f&&status(f)==='free')TRF=null;
  $('trT').innerHTML='<option value="">Any team</option>'+Object.keys(league.teams||{}).filter(t=>t!==mt).sort().map(t=>`<option ${t===TRT?'selected':''} value="${esc(t)}">${esc(TT(t))}</option>`).join('');$('trT').disabled=!!(f&&status(f)==='taken');
  const nm=a=>a.map(x=>`<a data-id="${esc(x.id)}">${esc(x.n)}</a>`).join(' + ');let head='';
  if(f)head=`<div class="trh"><div><b>${status(f)==='mine'?'Moving':'Getting'} ${esc(f.n)}</b><span>${status(f)==='mine'?(protectedWhy(f)?`Heads up: ${esc(protectedWhy(f)[0].toLowerCase()+protectedWhy(f).slice(1))}.`:'Who’d take him and what you could get back'):`${esc(TT(league.owner[f.id]))} has him. Offers use only players you can spare${theirKeep(league.owner[f.id]).has(f.id)?', and they’ll probably want to keep him':''}.`}</span></div><button class="link" data-trc="1">Clear</button></div>`;
  else if(TRT){const x=trFits().find(z=>z.t===TRT);if(x)head=`<div class="trh"><div><b>${esc(TT(TRT))}</b><span>${x.thin0?`Thin at ${x.nm[x.thin0]}`:'No real hole'}${x.deep?`, deep at ${x.nm[x.deep]}`:''}. You’re thinnest at ${x.nm[x.myThin]}.</span></div></div>`}
- $('trF').innerHTML=head;const L=trIdeas(),n=TRALL?L.length:4;
- $('trI').innerHTML=(L.length?L.slice(0,n).map(x=>{const w=x.why.filter(y=>y&&!/lineup projects|close to even|without hurting/.test(y)).slice(0,2).join('. ').replace(/\. ([a-z])/g,(m,c)=>'. '+c.toUpperCase());return `<div class="tri"><div class="h">${tlogo(x.T)}<span>${esc(TT(x.T))}</span><em class="${x.yes==='Likely yes'?'up':''}">${x.yes}</em></div><div class="d"><div><small>You give</small>${nm(x.give)}</div><div><small>You get</small>${nm(x.get)}</div></div>${w?`<p>${esc(w[0].toUpperCase()+w.slice(1))}.</p>`:''}<div class="b"><span>Points a week: you ${trWk(x.me)}, them ${trWk(x.them)}</span><button data-shg="${esc(x.give.map(y=>y.id).join(','))}" data-sht="${esc(x.get.map(y=>y.id).join(','))}">Check it</button></div></div>`}).join('')
-  :`<div class="empty">${f?'No fair deal out there for him right now. You can still build one below.':TRT?'Nothing fair with this team right now.':'No trades worth making right now.'}</div>`)+(L.length>n?`<button class="link trm" data-tra="1">Show ${L.length-n} more</button>`:'')+(L.length&&!f?'<p class="hint">Your stars, keepers and young risers are never offered.</p>':'')}
+ $('trF').innerHTML=head;const L=trIdeas(),n=TRALL&&L?L.length:4;if(!L){$('trI').innerHTML='<div class="empty">Going through every roster…</div>';return}
+ $('trI').innerHTML=(L.length?L.slice(0,n).map(x=>{const w=x.why.slice(0,2).join('. ');return `<div class="tri"><div class="h">${tlogo(x.T)}<span>${esc(TT(x.T))}</span><em class="${x.yes==='Likely yes'?'up':''}">${x.yes}</em></div><div class="d"><div><small>You give</small>${nm(x.give)}</div><div><small>You get</small>${nm(x.get)}</div></div>${w?`<p>${esc(w[0].toUpperCase()+w.slice(1))}.</p>`:''}<div class="b"><span>Rest of season: you ${trWk(x.me)}, them ${trWk(x.them)}</span><button data-shg="${esc(x.give.map(y=>y.id).join(','))}" data-sht="${esc(x.get.map(y=>y.id).join(','))}">Check it</button></div></div>`}).join('')
+  :`<div class="empty">${f?(status(f)==='mine'?`Nothing fair out there for him right now.${trLow(f)?` He’s owed about ${pl(Math.round(f.gap||1),'goal')} by his chances, so he’s worth holding.`:trScrap(f)?' He’s close to waiver level, so nobody gives up much for him.':''}`:`No fair offer gets him right now.${trChurn(f)?` He was ${trChurn(f)}, so don’t give up much.`:trScrap(f)?' He’s barely better than what’s free on waivers.':''}`)+' You can still build one below.':TRT?'Nothing fair with this team right now.':'No trade beats free pickups right now.'}</div>`)+(L.length>n?`<button class="link trm" data-tra="1">Show ${L.length-n} more</button>`:'')+(!f?`<p class="hint">These points are on top of what free pickups would get you. ${(h=>h.length?`Not offered: your stars and keepers, and ${h.length>1?h.slice(0,-1).join(', ')+' and '+h.at(-1):h[0]}, who ${h.length>1?'are':'is'} owed goals, so you’d be selling low.`:'Your stars and keepers are never offered.')(myActive().filter(p=>droppable(p)&&trLow(p)&&trVal(p)>=8).map(lnm))}</p>`:'')}
 document.addEventListener('click',e=>{if(e.target.closest('[data-trc]')){TRF=null;TRALL=false;renderTR();return}if(e.target.closest('[data-tra]')){TRALL=true;renderTR();return}if(e.target.closest('#trX')){ui.give=[];ui.get=[];save();renderTrade();return}
  const b=e.target.closest('[data-trp]');if(b){$('trQ').value='';$('trQ').blur();$('trR').hidden=true;trFocus(byId[b.dataset.trp])}});
 $('trT').addEventListener('change',e=>{TRT=e.target.value;TRALL=false;renderTR()});
@@ -3804,7 +3752,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798482272';
+const BUILD='1798482703';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
