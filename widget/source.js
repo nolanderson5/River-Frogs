@@ -606,20 +606,29 @@ function facts(ctx) {
 }
 const spoken = d => (d.opp ? d.me + " " + d.a + ", " + d.opp + " " + d.b + ". " + (d.sub ? "Win prob " + d.puck + ", on pace for " + d.paceA + " to " + d.paceB : "Week " + d.puck.toLowerCase()) : d.me);
 
+// One number for all in the pulse file that can move a projection.
+function newsOf(p) {
+  const calls = g => Object.entries(g?.players ?? {}).map(([id, x]) => id + x.play).sort(), nets = g => (g?.games ?? []).flatMap(x => [x.ag, x.hg].map(z => (z?.id ?? "") + (z?.st ?? "")));
+  const all = JSON.stringify([calls(p.gtd), calls(p.gtd?.next), nets(p.goalies), nets(p.goalies?.next), Object.entries(p.injuries ?? {}).map(([id, x]) => id + (x.st ?? "") + (x.ret ?? "")).sort(), Object.entries(p.roster?.owner ?? {}).map(([id, t]) => id + t).sort(), [...(p.roster?.ir ?? [])].sort()]);
+  let h = 7; for (let i = 0; i < all.length; i++) h = (h * 31 + all.charCodeAt(i)) | 0;
+  return h;
+}
+
 widget = {
   layout: 2,
   largeText: true,
   settings: { team: { title: "Team", type: "text", default: "RiverFrogs" } },
   initialState: { week: null, proj: null, at: 0 },
   refreshMinutes: 15,
-  async load(ctx) {
+  async load(ctx, now) {
     const s = ctx.state, zone = ctx.timeZone, today = dayOf(ctx.now, zone), mon = mondayOf(today);
-    const fresh = s.proj?.v === 2 && s.proj.mon === mon && ctx.now - s.proj.at < HOUR && ctx.now >= s.proj.at;   // starting goalies are named through the day
-    const more = file => (fresh ? null : get(file, ctx.now).catch(() => null));
-    const [live, d, pulse, lineup, wx] = await Promise.all([get("live.json", ctx.now), fresh ? null : get("data.json", ctx.now), more("pulse.json"), more("lines.json"), get("weather.json", ctx.now).catch(() => null)]);
+    const [live, pulse, wx] = await Promise.all([get("live.json", ctx.now), get("pulse.json", ctx.now).catch(() => null), get("weather.json", ctx.now).catch(() => null)]);
+    // The projections are done again each hour, at a tap, and as soon as a goalie, an injury, a roster or a play-or-sit call changes: else the win prob trails the app.
+    const news = pulse ? newsOf(pulse) : s.proj?.news, fresh = !now && s.proj?.v === 2 && s.proj.mon === mon && s.proj.news === news && ctx.now - s.proj.at < HOUR && ctx.now >= s.proj.at;
+    const [d, lineup] = fresh ? [] : await Promise.all([get("data.json", ctx.now), get("lines.json", ctx.now).catch(() => null)]);
     if (wx) s.sky = { g: wx.g ?? 0, code: wx.code ?? 0 };
     if (!live.scores || !live.matchups) throw new Error("live.json has no scores");
-    const proj = fresh ? s.proj : { ...project(d, pulse, lineup, today), at: ctx.now };
+    const proj = fresh ? s.proj : { ...project(d, pulse, lineup, today), at: ctx.now, news };
     if (+live.cur >= proj.cur) {
       const pairs = live.matchups.slice(0, 10).map(p => p.map(x => x.trim())), nights = new Map(), first = live.hist?.[0]?.t;
       for (const h of live.hist ?? []) nights.set(nightOf(h.t, zone), tidy(h.s));
@@ -633,7 +642,7 @@ widget = {
     const next = (ctx.state.proj?.drops ?? []).flatMap(([a, b]) => [a, b + NIGHT]).find(at => at > ctx.now), steps = nextDrop(ctx) ? [10, 20, 30, 40].map(m => ctx.now + m * 60000).filter(at => at < next) : [];
     return [...steps, next].filter(Boolean).map(at => ({ at }));
   },
-  actions: { async refresh(ctx) { await widget.load(ctx); } },
+  actions: { async refresh(ctx) { await widget.load(ctx, true); } },
   // To the top of a Smart Stack while players of this matchup are on the ice.
   relevantNow(ctx) {
     const v = view(ctx); if (v.wait) return false;
