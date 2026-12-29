@@ -591,13 +591,13 @@ const brief = (name, max) => { const n = name.replace(/^the /i, ""); return n.le
 // The day's first puck drop, or 0 while that day's games are on.
 const NIGHT = 3 * HOUR;
 const nextDrop = ctx => { const all = ctx.state.proj?.drops ?? []; return all.some(([a, b]) => ctx.now >= a && ctx.now < b + NIGHT) ? 0 : all.find(([a]) => a > ctx.now)?.[0] ?? 0; };
-// From the end of the last game of this matchup until 9 in the morning the fire is on. After a won week it stays until the next puck drop.
+// From the end of the last game of this matchup until 6 in the morning the fire is on. After a won week it stays until the next puck drop.
 const clock = (ctx, ms) => { const p = {}; for (const { type, value } of formatOf("en-US", { hour: "numeric", minute: "numeric", hourCycle: "h23", timeZone: ctx.timeZone }).formatToParts(ms)) p[type] = +value; return p.hour + p.minute / 60; };
 const fireside = ctx => {
   const H = ctx.state.hearth, { me } = view(ctx), opp = H?.pairs.find(p => p.includes(me))?.find(n => n !== me); if (!opp) return null;
   const last = Math.max(...[me, opp].map(n => H.games[n]?.[0] ?? 0)) || H.end, end = last + NIGHT, h = clock(ctx, ctx.now), next = (ctx.state.proj?.drops ?? []).find(([a]) => a > end)?.[0] ?? Infinity;
   const won = H.day - mondayOf(H.day) === 6 && H.now[me] > H.now[opp], a = H.now[me] - (H.was[me] ?? 0), b = H.now[opp] - (H.was[opp] ?? 0);
-  return last ? { H, me, opp, won, a, b, end, on: (a || b) && ctx.now >= end && ctx.now < next && (won || (ctx.now < end + 14 * HOUR && (h < 9 || h >= 17))) } : null;
+  return last ? { H, me, opp, won, a, b, end, on: (a || b) && ctx.now >= end && ctx.now < next && (won || (ctx.now < end + 14 * HOUR && (h < 6 || h >= 17))) } : null;
 };
 // The 2 colors of each NHL team, from the app.
 const TC={ANA:['#F47A38','#B09862'],BOS:['#FFB81C','#111111'],BUF:['#003087','#FFB81C'],CAR:['#CE1126','#111111'],CBJ:['#002654','#CE1126'],CGY:['#D2001C','#FAAF19'],CHI:['#CF0A2C','#111111'],COL:['#6F263D','#236192'],DAL:['#006847','#8F8F8C'],DET:['#CE1126','#7a0b18'],EDM:['#041E42','#FF4C00'],FLA:['#041E42','#C8102E'],LAK:['#111111','#A2AAAD'],MIN:['#154734','#A6192E'],MTL:['#AF1E2D','#192168'],NJD:['#CE1126','#111111'],NSH:['#FFB81C','#041E42'],NYI:['#00539B','#F47D30'],NYR:['#0038A8','#CE1126'],OTT:['#C52032','#111111'],PHI:['#F74902','#111111'],PIT:['#111111','#FCB514'],SEA:['#001628','#68A2B9'],SJS:['#006D75','#111111'],STL:['#002F87','#FCB514'],TBL:['#002868','#5a7fb8'],TOR:['#00205B','#4a6aa5'],UTA:['#6CACE4','#111111'],VAN:['#00205B','#00843D'],VGK:['#B4975A','#333F42'],WPG:['#041E42','#004C97'],WSH:['#041E42','#C8102E']};
@@ -731,7 +731,7 @@ widget = {
   },
   // The arc moves every 10 minutes. At the first puck drop the clock gives way to the rink, and it comes back when the night is over.
   timeline(ctx) {
-    const next = (ctx.state.proj?.drops ?? []).flatMap(([a, b]) => [a, b + NIGHT]).find(at => at > ctx.now), fs = fireside(ctx), up = !fs?.on ? 0 : ctx.now + ((33 - clock(ctx, ctx.now)) % 24) * HOUR + 60000, steps = nextDrop(ctx) && !up ? [10, 20, 30, 40].map(m => ctx.now + m * 60000).filter(at => at < next) : [];
+    const next = (ctx.state.proj?.drops ?? []).flatMap(([a, b]) => [a, b + NIGHT]).find(at => at > ctx.now), fs = fireside(ctx), up = !fs?.on ? 0 : ctx.now + ((30 - clock(ctx, ctx.now)) % 24) * HOUR + 60000, steps = nextDrop(ctx) && !up ? [10, 20, 30, 40].map(m => ctx.now + m * 60000).filter(at => at < next) : [];
     return [...steps, fs && fs.end > ctx.now ? fs.end : 0, up && up < (next ?? Infinity) ? up : 0, next].filter((at, i, l) => at && l.indexOf(at) === i).sort((a, b) => a - b).map(at => ({ at }));
   },
   actions: { async refresh(ctx) { await widget.load(ctx, true); } },
