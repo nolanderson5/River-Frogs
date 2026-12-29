@@ -421,7 +421,7 @@ const mondayOf = day => day - (partsOf(day).weekday + 6) % 7;
 const nightOf = (t, zone) => dayOf(Date.parse(t) - 6 * HOUR, zone);   // a game that ends after midnight belongs to the night before
 
 const get = async (file, now) => {
-  const r = await fetch(SITE + file + "?" + Math.floor(now / 300000));
+  const r = await fetch(SITE + file + "?" + Math.floor(now / 60000));
   if (!r.ok) throw new Error("HTTP " + r.status + " for " + file + ": " + (await r.text()).slice(0, 200));
   return r.json();
 };
@@ -614,12 +614,30 @@ function newsOf(p) {
   return h;
 }
 
+// This week's scores straight from ESPN, as the app reads them. live.json is rebuilt only every 10 minutes. On any trouble: null, and live.json counts.
+const ESPN = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/2027/segments/0/leagues/1116025547?view=mTeam&view=mMatchupScore&view=mScoreboard";
+const espn = async live => {
+  try {
+    const r = await Promise.race([fetch(ESPN, { headers: { "X-Fantasy-Filter": JSON.stringify({ schedule: { filterMatchupPeriodIds: { value: [+live.cur] } } }) } }), sleep(7000)]);
+    if (!r?.ok) return null;
+    const js = await r.json(), out = {};
+    if (js.status?.currentMatchupPeriod !== +live.cur) return null;
+    const names = Object.fromEntries(js.teams.map(t => [t.id, (t.name || (t.location ?? "") + " " + (t.nickname ?? "")).trim()])), old = tidy(live.scores);
+    for (const g of js.schedule) if (g.matchupPeriodId === +live.cur) for (const side of [g.home, g.away]) {
+      const name = names[side?.teamId], was = old[name];
+      if (was == null) continue;
+      out[name] = side.totalPointsLive != null ? Math.round(side.totalPointsLive * 100) / 100 : Math.max(was, side.totalPoints ?? 0);   // with no live total, never step back
+    }
+    return Object.keys(out).length === Object.keys(old).length ? out : null;
+  } catch { return null; }
+};
 widget = {
   layout: 2,
   largeText: true,
   settings: { team: { title: "Team", type: "text", default: "RiverFrogs" } },
   initialState: { week: null, proj: null, at: 0 },
-  refreshMinutes: 15,
+  // Every 5 minutes around the games, every 20 while none is on: iOS allows only so many reloads a day, so they are kept for the evening.
+  refreshMinutes: storage.get("calm", 0) > Date.now() ? 20 : 5,
   async load(ctx, now) {
     const s = ctx.state, zone = ctx.timeZone, today = dayOf(ctx.now, zone), mon = mondayOf(today);
     const [live, pulse, wx] = await Promise.all([get("live.json", ctx.now), get("pulse.json", ctx.now).catch(() => null), get("weather.json", ctx.now).catch(() => null)]);
@@ -628,14 +646,18 @@ widget = {
     const [d, lineup] = fresh ? [] : await Promise.all([get("data.json", ctx.now), get("lines.json", ctx.now).catch(() => null)]);
     if (wx) s.sky = { g: wx.g ?? 0, code: wx.code ?? 0 };
     if (!live.scores || !live.matchups) throw new Error("live.json has no scores");
+    const now5 = await espn(live);
     const proj = fresh ? s.proj : { ...project(d, pulse, lineup, today), at: ctx.now, news };
     if (+live.cur >= proj.cur) {
       const pairs = live.matchups.slice(0, 10).map(p => p.map(x => x.trim())), nights = new Map(), first = live.hist?.[0]?.t;
       for (const h of live.hist ?? []) nights.set(nightOf(h.t, zone), tidy(h.s));
+      if (now5 && nights.size) nights.set(dayOf(ctx.now - 6 * HOUR, zone), now5);
       const all = (live.mv ?? []).map(m => [m[1].trim(), m[3], nightOf(m[0], zone), m[2], m[6]]).filter(m => m[4]).sort((a, b) => b[1] - a[1]);
-      s.week = { cur: +live.cur, mon: first ? mondayOf(nightOf(first, zone)) : mon, pairs, scores: tidy(live.scores), nights: [...nights], plays: pairs.flatMap(p => all.filter(m => p.includes(m[0])).slice(0, 8)) };
+      s.week = { cur: +live.cur, mon: first ? mondayOf(nightOf(first, zone)) : mon, pairs, scores: now5 ?? tidy(live.scores), nights: [...nights], plays: pairs.flatMap(p => all.filter(m => p.includes(m[0])).slice(0, 8)) };
     } else s.week = { cur: proj.cur, mon, pairs: proj.pairs, scores: proj.scores, nights: [], plays: [] };   // Monday, before the first live scores
     s.proj = proj; s.at = ctx.now;
+    const drop = nextDrop(ctx);
+    storage.set("calm", drop ? drop - 20 * 60000 : proj.drops.some(([a, b]) => ctx.now >= a && ctx.now < b + NIGHT) ? 0 : ctx.now + 6 * HOUR);
   },
   // The arc moves every 10 minutes. At the first puck drop the clock gives way to the rink, and it comes back when the night is over.
   timeline(ctx) {
