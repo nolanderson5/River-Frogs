@@ -311,6 +311,49 @@ function pond(c, x, y, w, h, d) {
   if (fall) { const p = new Path2D(); for (let i = 0; i < 130; i++) { const a = x + c.random() * w, b = y + c.random() * h; p.moveTo(a, b); p.lineTo(a + (fall === "rain" ? -1.4 : 0.1), b + (fall === "rain" ? 6 : 0.1)); } c.lineWidth = fall === "rain" ? 0.6 : 1.8; c.strokeStyle = fall === "rain" ? "rgba(220,232,236,.5)" : "rgba(255,255,255,.85)"; c.stroke(p); }
   c.filter = "blur(2.4px)"; c.lineWidth = 6; c.strokeStyle = "rgba(20,14,8,.42)"; rr(c, x - 2, y - 2, w + 6, h + 6, 16); c.stroke(); c.restore();
 }
+// After the last game: a fire, a frog asleep on the rug, and the night's result written on the snowy window.
+function hearth(c, f, d, o) {
+  const [x, y, w, h] = f, tiny = w < 200, D = d.fire, flr = y + h - (tiny ? 19 : 26), wx = x + 11, wy = y + 11, ww = tiny ? w - 22 : w * 0.565, wh = tiny ? 67 : flr - wy - 9, fx = tiny ? x + w * 0.4 : x + w * 0.8, bw = tiny ? 86 : 100, oh = tiny ? 32 : Math.min(62, h * 0.36), ow = tiny ? 54 : 62, sh = flr - oh - (tiny ? 9 : 16);
+  c.save(); c.shadowColor = "rgba(0,0,0,.65)"; c.shadowBlur = 5; c.shadowOffsetY = 1.5; rr(c, x - 3.4, y - 3.4, w + 6.8, h + 6.8, 31.4); c.fillStyle = "#160C06"; c.fill(); c.restore();
+  const br = c.createLinearGradient(x, y, x + w * 0.7, y + h); for (const [q, col] of [[0, "#FFF2C4"], [0.3, "#C99F49"], [0.6, "#8B6526"], [1, "#D8B565"]]) br.addColorStop(q, col); rr(c, x - 2.6, y - 2.6, w + 5.2, h + 5.2, 30.6); c.fillStyle = br; c.fill();
+  c.save(); rr(c, x, y, w, h, 28); c.clip(); c.seed(17); c.lineCap = "round";
+  // Walnut slats, and a floor of the same wood.
+  c.fillStyle = "#4A2C1A"; c.fillRect(x, y, w, h); const slat = new Path2D(), lit = new Path2D(); for (let a = x + 4; a < x + w; a += 7) { slat.moveTo(a, y); slat.lineTo(a, flr); lit.moveTo(a + 1.2, y); lit.lineTo(a + 1.2, flr); } c.lineWidth = 1.5; c.strokeStyle = "rgba(20,9,4,.55)"; c.stroke(slat); c.lineWidth = 0.6; c.strokeStyle = "rgba(230,160,100,.22)"; c.stroke(lit);
+  c.fillStyle = "#6A4024"; c.fillRect(x, flr, w, h); const plank = new Path2D(); for (let i = 0; i < 5; i++) { plank.moveTo(x, flr + 1 + i * i * 1.7); plank.lineTo(x + w, flr + 1 + i * i * 1.7); } c.lineWidth = 0.7; c.strokeStyle = "rgba(24,10,4,.6)"; c.stroke(plank);
+  // The window: a clear winter night.
+  c.save(); rr(c, wx, wy, ww, wh, tiny ? [18, 18, 5, 5] : [18, 6, 6, 6]); c.save(); c.clip(); const sky = c.createLinearGradient(0, wy, 0, wy + wh); sky.addColorStop(0, "#101C33"); sky.addColorStop(0.7, "#24395A"); sky.addColorStop(1, "#3F5876"); c.fillStyle = sky; c.fillRect(wx, wy, ww, wh);
+  const st = new Path2D(); for (let i = 0; i < ww / 5; i++) { const a = wx + c.random() * ww, b = wy + c.random() * wh * 0.8; st.moveTo(a, b); st.lineTo(a + 0.1, b); } c.lineWidth = 0.9; c.strokeStyle = "rgba(245,238,214,.4)"; c.stroke(st);
+  const mx = wx + ww - 17, my = wy + 15, mg = c.createRadialGradient(mx, my, 0, mx, my, 34); mg.addColorStop(0, "rgba(250,240,205,.4)"); mg.addColorStop(1, "rgba(250,240,205,0)"); c.fillStyle = mg; c.fillRect(wx, wy, ww, wh); if (!tiny) { c.fillStyle = "#F3E8C6"; c.beginPath(); c.arc(mx, my, 6.6, 0, 7); c.fill(); }
+  const lo = wy + wh; if (!tiny) { c.fillStyle = "#1C2F47"; c.beginPath(); c.moveTo(wx, lo); for (let i = 0; i <= 26; i++) { const a = wx + ww * i / 26, t = 3 + c.random() * 7; c.lineTo(a - 3, lo - 3); c.lineTo(a, lo - 3 - t); c.lineTo(a + 3, lo - 3); } c.lineTo(wx + ww, lo); c.fill(); }
+  c.fillStyle = "#B9C9D8"; c.beginPath(); c.moveTo(wx, lo); c.lineTo(wx, lo - 3); c.quadraticCurveTo(wx + ww * 0.3, lo - 7, wx + ww * 0.55, lo - 3); c.quadraticCurveTo(wx + ww * 0.8, lo, wx + ww, lo - 4); c.lineTo(wx + ww, lo); c.fill();
+  const fl = new Path2D(); for (let i = 0; i < ww / 5; i++) { const a = wx + c.random() * ww, b = wy + c.random() * wh; fl.moveTo(a, b); fl.lineTo(a + 0.1, b); } c.lineWidth = 1.3; c.strokeStyle = "rgba(255,255,255,.3)"; if (D.snow) c.stroke(fl); c.restore(); rr(c, wx, wy, ww, wh, tiny ? [18, 18, 5, 5] : [18, 6, 6, 6]);
+  c.lineWidth = 3.6; c.strokeStyle = "#2A160B"; c.stroke(); c.lineWidth = 1.5; c.strokeStyle = "#A8703F"; c.stroke(); c.restore();
+  if (!tiny) { c.fillStyle = "#8A5A33"; rr(c, wx - 4, lo + 1, ww + 8, 5, 1.5); c.fill(); c.fillStyle = "rgba(20,8,2,.4)"; c.fillRect(wx - 2, lo + 6, ww + 4, 1.6); }
+  // Stacked stone, the mantel and the fire.
+  const l = fx - bw / 2, up = tiny ? sh : y; c.save(); c.beginPath(); c.rect(l, up, bw, flr - up); c.clip(); c.fillStyle = "#4B4038"; c.fillRect(l, up, bw, flr - up);
+  for (let b = up; b < flr; b += 7.5) for (let a = l - c.random() * 16; a < l + bw;) { const q = 11 + c.random() * 16; c.fillStyle = ["#A08A74", "#8C7765", "#B09A80", "#7C6A5C", "#96806A"][Math.floor(c.random() * 5)]; rr(c, a + 0.6, b + 0.6, q - 1.2, 6.3, 1.8); c.fill(); c.fillStyle = "rgba(255,226,180,.2)"; c.fillRect(a + 2, b + 1, q - 4, 0.9); a += q; } c.restore();
+  const arch = () => { c.beginPath(); c.moveTo(fx - ow / 2, flr); c.lineTo(fx - ow / 2, flr - oh * 0.62); c.quadraticCurveTo(fx - ow / 2, flr - oh, fx, flr - oh); c.quadraticCurveTo(fx + ow / 2, flr - oh, fx + ow / 2, flr - oh * 0.62); c.lineTo(fx + ow / 2, flr); c.closePath(); };
+  arch(); c.fillStyle = "#170B06"; c.fill(); c.save(); c.clip(); const gl = c.createRadialGradient(fx, flr - 6, 0, fx, flr - 6, ow * 0.75); gl.addColorStop(0, "rgba(255,150,50,.95)"); gl.addColorStop(0.5, "rgba(220,80,20,.5)"); gl.addColorStop(1, "rgba(120,30,8,0)"); c.fillStyle = gl; c.fillRect(l, flr - oh, bw, oh);
+  const flame = (a, W, H, col, bend) => { const b = flr - 7; c.fillStyle = col; c.beginPath(); c.moveTo(a - W, b); c.bezierCurveTo(a - W * 1.5, b - H * 0.45, a - W * 0.2 + bend, b - H * 0.5, a + bend, b - H); c.bezierCurveTo(a + W * 0.35 + bend, b - H * 0.6, a + W * 1.5, b - H * 0.42, a + W, b); c.closePath(); c.fill(); };
+  for (const [k, W, H, b] of [[-0.24, 9, 0.6, -3], [0.24, 9, 0.56, 4], [0, 12, 0.82, 2]]) flame(fx + ow * k, W, oh * H * D.heat, "#E4571B", b); for (const [k, W, H, b] of [[-0.2, 6, 0.42, -1], [0.22, 5.5, 0.4, 2], [0.01, 8, 0.6, 1]]) flame(fx + ow * k, W, oh * H * D.heat, "#FF9A2E", b); for (const [k, W, H] of [[-0.14, 3.4, 0.26], [0.04, 4.6, 0.4], [0.2, 2.8, 0.22]]) flame(fx + ow * k, W, oh * H * D.heat, "#FFE08A", 0); c.restore();
+  for (const [a, b] of [[-1, 0.13], [1, -0.13]]) { c.save(); c.translate(fx + a * 3, flr - 5.5); c.rotate(b); rr(c, -ow * 0.36, -3, ow * 0.72, 6, 3); c.fillStyle = "#4A2614"; c.fill(); c.fillStyle = "rgba(255,150,60,.75)"; c.fillRect(-ow * 0.28, -3, ow * 0.5, 1); c.fillStyle = "#C98B54"; c.beginPath(); c.ellipse(a * ow * 0.35, 0, 1.8, 2.8, 0, 0, 7); c.fill(); c.restore(); }
+  c.fillStyle = "#2A150A"; rr(c, l - 6, sh, bw + 12, 7.5, 1.5); c.fill(); c.fillStyle = "#9A6438"; rr(c, l - 6, sh - 0.8, bw + 12, 5, 1.5); c.fill();
+  if (!tiny) { if (D.cup) { const a = fx - 34, b = sh - 0.8; shape(c, "M" + (a - 6) + " " + (b - 18) + "h12q0 9 -4.6 10.6v3.4h2.6v4h-8v-4h2.6v-3.4q-4.6 -1.6 -4.6 -10.6Z", "#F2C14E", "#7A4E12"); shape(c, "M" + (a - 6) + " " + (b - 16) + "q-5 .4 -1.6 6 M" + (a + 6) + " " + (b - 16) + "q5 .4 1.6 6", null, "#F2C14E", 1.4); } else for (const [a, H] of [[-38, 13], [-31, 9]]) { c.fillStyle = "#F1E4C8"; c.fillRect(fx + a - 1.8, sh - H, 3.6, H - 0.8); c.fillStyle = "#FFC45A"; c.beginPath(); c.ellipse(fx + a, sh - H - 2.6, 1.3, 2.8, 0, 0, 7); c.fill(); } frog(c, fx + 30, sh - 9.4, 0.95, D.star); c.fillStyle = "#C9A35A"; c.beginPath(); c.arc(fx, sh - 11, 9.6, 0, 7); c.fill(); c.fillStyle = "#F6ECD4"; c.beginPath(); c.arc(fx, sh - 11, 7.6, 0, 7); c.fill(); shape(c, "M" + fx + " " + (sh - 11) + "l0 -5.4 M" + fx + " " + (sh - 11) + "l3.4 2", null, "#2A150A", 1.1); }
+  // The rug and the sleeper.
+  const sx = tiny ? x + w - 31 : fx - bw * 0.72, sy = y + h - (tiny ? 14 : 16); c.fillStyle = "#A8481A"; c.beginPath(); c.ellipse(tiny ? x + w * 0.62 : fx - 22, y + h - 9, tiny ? 56 : 88, tiny ? 7 : 10, 0, 0, 7); c.fill(); c.lineWidth = 1.2; c.strokeStyle = "#E6B65C"; c.beginPath(); c.ellipse(tiny ? x + w * 0.62 : fx - 22, y + h - 9, tiny ? 50 : 80, tiny ? 5 : 7.6, 0, 0, 7); c.stroke();
+  c.save(); c.translate(sx, sy); c.scale(tiny ? 1.15 : 1.4, tiny ? 1.15 : 1.4); c.fillStyle = "rgba(20,8,2,.4)"; c.beginPath(); c.ellipse(2, 5.4, 18, 2.4, 0, 0, 7); c.fill();
+  rr(c, -19, 0, 13, 5.6, 2.6); c.fillStyle = "#EFE3C8"; c.fill(); shape(c, "M-7 5 Q-8 -5.4 3 -6.4 Q16 -6.6 18 5Z", mix(d.colorA, "#8A7A5E", 0.1), "#2B1A10"); shape(c, "M-2.6 -4.4 Q-1.6 .6 -3 5 M6.6 -6.4 Q8 -.6 7 5", null, "#F1E4C8", 1.3);
+  shape(c, "M-18.4 2.4 Q-18.6 -4.2 -11.6 -4.4 Q-5 -4.2 -5 2 Q-7 4.6 -11.8 4.5 Q-17 4.4 -18.4 2.4Z", "#72844A", "#333F29"); for (const k of [-14.8, -9]) { c.fillStyle = "#7C8C4E"; c.beginPath(); c.arc(k, -4.2, 2.7, 0, 7); c.fill(); shape(c, "M" + (k - 1.9) + " -4 q1.9 1.6 3.8 0", null, "#2D3326", 0.7); } shape(c, "M-14.4 1 q2.6 1.7 5.2 0", null, "#2D3326", 0.6);
+  c.restore(); for (const [a, b, q] of tiny ? [[-4, -16, 5]] : [[-9, -22, 6], [0, -30, 4.5]]) shape(c, "M" + (sx + a) + " " + (sy + b) + "h" + q + "l-" + q + " " + q + "h" + q, null, "#F1E4C8", 1.3);
+  // Firelight over all of it.
+  c.save(); c.globalCompositeOperation = "screen"; const warm = c.createRadialGradient(fx, flr - 12, 6, fx, flr - 12, tiny ? 92 : 150); warm.addColorStop(0, "rgba(255,140,50," + 0.5 * D.heat + ")"); warm.addColorStop(0.45, "rgba(220,96,30," + 0.2 * D.heat + ")"); warm.addColorStop(1, "rgba(200,80,20,0)"); c.fillStyle = warm; c.fillRect(x, tiny ? sh : y, w, h); c.restore();
+  // What the night brought.
+  const L = wx + 11, R = wx + ww - 11, W = R - L, name = (s, pts, b, col) => { put(c, s, L, b, FUT(14, 600), CREAM, W - 46); put(c, pts, R, b + 1, DIN(21), col, 44, "right"); };
+  if (tiny) { put(c, D.word, x + w / 2, wy + 17, FUT(13.5, 700), GLOW, 90, "center"); put(c, D.a, x + w / 2 - 8, wy + 38, DIN(24), pale(d.colorA), 46, "right"); put(c, "–", x + w / 2, wy + 36, FUT(13, 600), CREAM, 12, "center"); put(c, D.b, x + w / 2 + 8, wy + 38, DIN(24), pale(d.colorB), 46); put(c, D.line, x + w / 2, wy + 55, FUT(14, 700), "#FFFFFF", 96, "center"); }
+  else { put(c, D.word, L, wy + 20, FUT(14, 700), GLOW, 120); const st2 = o.gap; name(d.me, D.a, wy + 20 + st2, pale(d.colorA)); name(d.opp, D.b, wy + 20 + st2 * 2, pale(d.colorB)); let b = wy + 20 + st2 * 3; if (o.more && D.best) { put(c, D.best, L, b, FUT(13, 500), TAN, W); b += st2; } put(c, D.line, L, b, FUT(D.cup ? 13.5 : 15, 700), "#FFFFFF", W * (D.cup ? 0.58 : 0.44)); if (d.a !== D.a || d.b !== D.b) put(c, (D.cup ? "" : "week ") + d.a + " – " + d.b, R, b, DIN(15), TAN, W * (D.cup ? 0.4 : 0.5), "right"); }
+  c.restore();
+}
+const COZY = { small: {}, medium: { gap: 20 }, large: { gap: 22, more: 1 }, tall: { gap: 26, more: 1 } };
 function nightCard(c, x, y, w, h, d) {
   card(c, x, y, w, h); put(c, d.title, x + 12, y + 20, FUT(14, 700), INK, w * 0.45);
   if (d.nights.length) { if (d.nights.some(n => n.pa + n.pb > 0)) put(c, d.note, x + w - 12, y + 19.5, FUT(11.5, 500), SOFT, w * 0.46, "right"); pegs(c, x + 10, y + 28, w - 20, h - 34, d); }
@@ -323,25 +366,26 @@ function playCard(c, x, y, w, h, d, n) {
   }
 }
 function medium(c, w, h, d) {
-  walnut(c, w, h); if (d.drop) before(c, FACES.medium, d, MID); else rink(c, 13, 13, w - 26, h - 26, d, LONG);
+  walnut(c, w, h); if (d.fire) hearth(c, FACES.medium, d, COZY.medium); else if (d.drop) before(c, FACES.medium, d, MID); else rink(c, 13, 13, w - 26, h - 26, d, LONG);
 }
 function large(c, w, h, d) {
-  walnut(c, w, h); if (d.drop) before(c, FACES.large, d, TOP); else rink(c, 14, 14, w - 28, 158, d, WIDE);
-  if (!d.drop) for (const [x, t] of [[24, 0.6], [w / 2, 2.2], [w - 24, 1.3]]) screw(c, x, 183.5, t);
+  walnut(c, w, h); if (d.fire) hearth(c, FACES.large, d, COZY.large); else if (d.drop) before(c, FACES.large, d, TOP); else rink(c, 14, 14, w - 28, 158, d, WIDE);
+  if (!d.drop && !d.fire) for (const [x, t] of [[24, 0.6], [w / 2, 2.2], [w - 24, 1.3]]) screw(c, x, 183.5, t);
   if (d.plays.length) playCard(c, 12, 191, w - 24, h - 201, d, 4); else nightCard(c, 12, 191, w - 24, h - 201, d);
 }
 function tall(c, w, h, d) {
-  walnut(c, w, h); if (d.drop) before(c, FACES.tall, d, HIGH); else rink(c, 14, 14, w - 28, 186, d, DEEP);
+  walnut(c, w, h); if (d.fire) hearth(c, FACES.tall, d, COZY.tall); else if (d.drop) before(c, FACES.tall, d, HIGH); else rink(c, 14, 14, w - 28, 186, d, DEEP);
   if (!d.plays.length) return nightCard(c, 12, 212, w - 24, h - 224, d);
   if (d.pond) pond(c, 14, 214, w - 28, 122, d); else nightCard(c, 12, 212, w - 24, 126, d); playCard(c, 12, 348, w - 24, h - 360, d, 5);
 }
 function broad(c, w, h, d) {
-  const q = w / 2; walnut(c, w, h); if (d.drop) before(c, [12, 12, q - 20, 166], d, TOP); else rink(c, 14, 14, q - 24, 158, d, WIDE);
-  if (!d.drop) for (const [x, t] of [[24, 0.6], [q / 2, 2.2], [q - 14, 1.3]]) screw(c, x, 183.5, t);
+  const q = w / 2; walnut(c, w, h); if (d.fire) hearth(c, [12, 12, q - 20, 166], d, COZY.large); else if (d.drop) before(c, [12, 12, q - 20, 166], d, TOP); else rink(c, 14, 14, q - 24, 158, d, WIDE);
+  if (!d.drop && !d.fire) for (const [x, t] of [[24, 0.6], [q / 2, 2.2], [q - 14, 1.3]]) screw(c, x, 183.5, t);
   nightCard(c, 12, 191, q - 20, h - 203, d); playCard(c, q + 8, 12, q - 20, h - 24, d, 9);
 }
 // Small: my name over my score at the left, theirs under their score at the right, and the game below.
 function small(c, w, h, d) {
+  if (d.fire) { walnut(c, w, h); hearth(c, FACES.small, d, COZY.small); return; }
   if (d.drop) {
     const X = w / 2; walnut(c, w, h); face(c, FACES.small);
     put(c, "puck drop", X, 44, FUT(13.5, 700), CREAM, 96, "center"); put(c, d.drop, X, 60, FUT(14, 700), GLOW, 96, "center");
@@ -363,11 +407,11 @@ function places(frame, d) {
   if (d.drop) {
     const tall = frame === "tall"; if (tall) return rowsAt(frame, d, [{ name: "drop", index: 0, x: 40, y: 57, w: 262, h: 74 }, { name: "refresh", index: 0, x: 24, y: 54, w: 294, h: 80 }, { name: "app", index: 0, x: 24, y: 138, w: 294, h: 58 }, { name: "app", index: 1, x: 18, y: 216, w: 306, h: 118 }]);
     const big = frame !== "medium", out = [frame === "small" ? { name: "drop", index: 0, x: 28, y: 63, w: 106, h: 34 } : { name: "drop", index: 0, x: 40, y: big ? 52 : 47, w: 262, h: big ? 64 : 46 }];
-    if (frame === "small") return out;
+    if (frame === "small") return [...out, { name: "refresh", index: 0, x: 26, y: 97, w: 110, h: 38 }];
     out.push({ name: "refresh", index: 0, x: 24, y: big ? 52 : 50, w: 294, h: big ? 66 : 48 }, { name: "app", index: 0, x: 24, y: big ? 122 : 102, w: 294, h: big ? 50 : 44 });
     if (frame !== "medium") rowsAt(frame, d, out); return out;
   }
-  if (frame === "small") return [];
+  if (frame === "small") return [{ name: "refresh", index: 0, x: 18, y: 18, w: 126, h: 126 }];
   if (frame === "tall") return rowsAt(frame, d, [{ name: "app", index: 0, x: 18, y: 18, w: 306, h: 98 }, { name: "refresh", index: 0, x: 18, y: 118, w: 306, h: 80 }, { name: "app", index: 1, x: 18, y: 216, w: 306, h: 118 }]);
   const top = 18, lane = frame === "medium" ? 92 : 100, low = frame === "medium" ? 52 : 74, w = 306;
   const out = [{ name: "app", index: 0, x: 18, y: top, w, h: lane - top - 2 }, { name: "refresh", index: 0, x: 18, y: lane, w, h: low }];
@@ -412,7 +456,7 @@ function rowsAt(frame, d, out) {
 // Data: the league app's own public files. Same math as the app (index.html: compute, startP, oppAdj, dayProj, lineupProj, sdRem, winF).
 const SITE = "https://nolanderson5.github.io/River-Frogs/";
 const LEFT = { maxWidth: "infinity", frameAlign: "leading" };
-const settingsOf = ctx => ctx.settings ?? Object.fromEntries(Object.entries(widget.settings).map(([key, s]) => [key, s.default]));
+const settingsOf = ctx => ({ ...Object.fromEntries(Object.entries(widget.settings).map(([key, s]) => [key, s.default])), ...ctx.settings });
 // Each team's own color in the app, in its shade for a light ground.
 const COLORS = [[/frog/i, "#A8481A"], [/seal/i, "#0B6B70"], [/yeti/i, "#3A6488"], [/miracle/i, "#2451B8"], [/imperial/i, "#6B3FA8"], [/puck/i, "#4A5A70"], [/whoop/i, "#A02C82"], [/star/i, "#4B48B5"], [/chomp/i, "#566400"], [/aero/i, "#00698C"], [/ldj/i, "#7D5138"], [/bucket/i, "#86406A"]];
 const colorOf = name => (COLORS.find(c => c[0].test(name)) ?? [0, "#4A5A66"])[1];
@@ -514,7 +558,7 @@ function project(d, pulse, lineup, today) {
   const swing = n - t >= 24 ? Math.sqrt(ss / (n - t)) / Math.sqrt(sum / n) : 2.4;
   // For each day from yesterday on: its first puck drop and its last one.
   const drops = days.filter(x => x.n >= today - 1 && x.n <= today + 8 && x.g.length).map(x => { const at = x.g.map(g => Date.parse(x.tm?.[g[0] + "@" + g[1]] ?? x.t0)).filter(Boolean); return [Math.min(...at), Math.max(...at)]; }).filter(x => isFinite(x[0]));
-  return { v: 2, guys, drops, mon, cur: +L.cur, teams, swing: Math.max(1.6, Math.min(3.4, swing || 2.4)), pairs: L.matchups.map(p => p.map(x => x.trim())), scores: tidy(L.scores) };
+  return { v: 3, rec: Object.fromEntries(Object.entries(L.teams ?? {}).map(([t, x]) => [t.trim(), [x.w, x.l, x.t]])), guys, drops, mon, cur: +L.cur, teams, swing: Math.max(1.6, Math.min(3.4, swing || 2.4)), pairs: L.matchups.map(p => p.map(x => x.trim())), scores: tidy(L.scores) };
 }
 const tidy = o => Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [k.trim(), Math.round(+v * 100) / 100]));
 
@@ -539,6 +583,14 @@ const brief = (name, max) => { const n = name.replace(/^the /i, ""); return n.le
 // The day's first puck drop, or 0 while that day's games are on.
 const NIGHT = 3 * HOUR;
 const nextDrop = ctx => { const all = ctx.state.proj?.drops ?? []; return all.some(([a, b]) => ctx.now >= a && ctx.now < b + NIGHT) ? 0 : all.find(([a]) => a > ctx.now)?.[0] ?? 0; };
+// From the end of the last game of this matchup until 9 in the morning the fire is on. After a won week it stays until the next puck drop.
+const clock = (ctx, ms) => { const p = {}; for (const { type, value } of formatOf("en-US", { hour: "numeric", minute: "numeric", hourCycle: "h23", timeZone: ctx.timeZone }).formatToParts(ms)) p[type] = +value; return p.hour + p.minute / 60; };
+const fireside = ctx => {
+  const H = ctx.state.hearth, { me } = view(ctx), opp = H?.pairs.find(p => p.includes(me))?.find(n => n !== me); if (!opp) return null;
+  const last = Math.max(...[me, opp].map(n => H.games[n]?.[0] ?? 0)) || H.end, end = last + NIGHT, h = clock(ctx, ctx.now), next = (ctx.state.proj?.drops ?? []).find(([a]) => a > end)?.[0] ?? Infinity;
+  const won = H.day - mondayOf(H.day) === 6 && H.now[me] > H.now[opp], a = H.now[me] - (H.was[me] ?? 0), b = H.now[opp] - (H.was[opp] ?? 0);
+  return last ? { H, me, opp, won, a, b, end, on: (a || b) && ctx.now >= end && ctx.now < next && (won || (ctx.now < end + 14 * HOUR && (h < 9 || h >= 17))) } : null;
+};
 // The 2 colors of each NHL team, from the app.
 const TC={ANA:['#F47A38','#B09862'],BOS:['#FFB81C','#111111'],BUF:['#003087','#FFB81C'],CAR:['#CE1126','#111111'],CBJ:['#002654','#CE1126'],CGY:['#D2001C','#FAAF19'],CHI:['#CF0A2C','#111111'],COL:['#6F263D','#236192'],DAL:['#006847','#8F8F8C'],DET:['#CE1126','#7a0b18'],EDM:['#041E42','#FF4C00'],FLA:['#041E42','#C8102E'],LAK:['#111111','#A2AAAD'],MIN:['#154734','#A6192E'],MTL:['#AF1E2D','#192168'],NJD:['#CE1126','#111111'],NSH:['#FFB81C','#041E42'],NYI:['#00539B','#F47D30'],NYR:['#0038A8','#CE1126'],OTT:['#C52032','#111111'],PHI:['#F74902','#111111'],PIT:['#111111','#FCB514'],SEA:['#001628','#68A2B9'],SJS:['#006D75','#111111'],STL:['#002F87','#FCB514'],TBL:['#002868','#5a7fb8'],TOR:['#00205B','#4a6aa5'],UTA:['#6CACE4','#111111'],VAN:['#00205B','#00843D'],VGK:['#B4975A','#333F42'],WPG:['#041E42','#004C97'],WSH:['#041E42','#C8102E']};
 // The river through the window: the light of the hour, the snow on the ground in Minneapolis, and who plays.
@@ -556,8 +608,10 @@ function onIce(ctx, d) {
     plays: list.map(([name, , foe, start, points, no]) => ({ mine: true, name, day: foe, where: foe + " " + at.format(start), points: say(points), no })), ids: list.map(g => g[1]) };
 }
 // Where a time stands on a 12 hour dial, in radians from the top.
-const turnOf = (ctx, ms) => (ms => { const p = {}; for (const { type, value } of formatOf("en-US", { hour: "numeric", minute: "numeric", hourCycle: "h23", timeZone: ctx.timeZone }).formatToParts(ms)) p[type] = +value; return (p.hour % 12 + p.minute / 60) / 12 * 2 * Math.PI; })(ms);
+const turnOf = (ctx, ms) => (clock(ctx, ms) % 12) / 12 * 2 * Math.PI;
 const left = ctx => ({ timerInterval: [ctx.now, nextDrop(ctx)], countsDown: true });
+// The next puck drop for the Lock Screen: none while the fire is on, so that no countdown runs at bedtime.
+const wakeAt = ctx => { const f = fireside(ctx); return f?.on && (!f.won || view(ctx).over) ? 0 : nextDrop(ctx); };
 // Lock Screen: iOS takes all color away, so the clock and the rink are there as line and shade alone.
 // A long team name gives its longest word.
 const tag = name => { const w = name.length <= 10 ? name : name.split(" ").sort((a, b) => b.length - a.length)[0]; return w[0].toUpperCase() + w.slice(1, 11); };
@@ -566,17 +620,17 @@ const ring = (from, to, width, o = {}) => Path({ d: [["A", 0.5, 0.5, 0.46, from,
 const LOCK = {
   circular(ctx) {
     const v = view(ctx); if (v.wait) return Icon("hockey", { font: 28, label: "Hockey matchup" });
-    const drop = nextDrop(ctx);
+    const drop = wakeAt(ctx);
     if (!drop) return ZStack({ width: 58, height: 58, label: v.over ? v.verdict : "Win prob " + v.win + "%" }, ring(-90, 269.9, 5, { opacity: 0.25 }), ring(-90, -90 + 359.9 * Math.max(0.01, v.share), 5), VStack({ spacing: 0 }, one(v.over ? v.brief : v.win + "%", v.over ? 15 : 17, "bold", { minScale: 0.7 }), one("win", 11, "semibold", { hidden: v.over })));
     const ticks = [...Array(12).keys()].flatMap(i => { const a = i / 6 * Math.PI, u = Math.sin(a), w = -Math.cos(a); return [["M", 0.5 + u * 0.49, 0.5 + w * 0.49], ["L", 0.5 + u * 0.44, 0.5 + w * 0.44]]; });
     const a = turnOf(ctx, ctx.now) * 180 / Math.PI - 90, span = Math.min(359, (drop - ctx.now) / HOUR * 30), end = (a + span) * Math.PI / 180;
     return ZStack({ width: 58, height: 58, align: "topLeading" }, Path({ d: ticks, stroke: "#FFFFFF", lineWidth: 1.5, opacity: 0.5, width: 58, height: 58 }),
       Path({ d: [["A", 0.5, 0.5, 0.385, a, a + span]], stroke: "#FFFFFF", lineWidth: 3, lineCap: "round", width: 58, height: 58 }), Circle({ fill: "#FFFFFF", width: 7, height: 7, offset: { x: 25.5 + Math.cos(end) * 22.3, y: 25.5 + Math.sin(end) * 22.3 } }),
-      VStack({ spacing: 0, width: 58, height: 58, offset: { x: 0, y: 3 } }, Text(left(ctx), { font: 12, weight: "bold", monospacedDigit: true, lineLimit: 1, minScale: 0.6, width: 34, textAlign: "center" }), one(v.over ? v.brief : v.win + "%", 11, "semibold", { opacity: 0.75 })));
+      VStack({ spacing: 0, width: 58, height: 58, offset: { x: 0, y: 3 } }, Text(left(ctx), { font: 12, weight: "bold", monospacedDigit: true, lineLimit: 1, minScale: 0.6, width: 42, textAlign: "center" }), one(v.over ? v.brief : v.win + "%", 11, "semibold", { opacity: 0.75 })));
   },
   rectangular(ctx) {
     const v = view(ctx); if (v.wait) return VStack({ align: "leading", spacing: 0, ...LEFT }, one("Hockey matchup", 15, "semibold"), one(v.wait, 15, "regular"));
-    const drop = nextDrop(ctx), W = 148;
+    const drop = wakeAt(ctx), W = 148;
     if (drop) return VStack({ align: "leading", spacing: 0, ...LEFT },
       HStack({ spacing: 4, width: W }, one("Puck drop", 13, "semibold", LEFT), one(formatOf(ctx.locale, { hour: "numeric", minute: "2-digit", timeZone: ctx.timeZone }).format(drop), 13, "semibold")),
       Text(left(ctx), { font: 26, weight: "bold", monospacedDigit: true, lineLimit: 1, minScale: 0.7, width: W, height: 27, frameAlign: "leading", textAlign: "leading" }),
@@ -590,7 +644,7 @@ const LOCK = {
   },
   inline(ctx) {
     const v = view(ctx); if (v.wait) return Text("Hockey: no scores yet", { lineLimit: 1 });
-    return nextDrop(ctx) ? Text("Puck drop " + formatOf(ctx.locale, { hour: "numeric", minute: "2-digit", timeZone: ctx.timeZone }).format(nextDrop(ctx)), { lineLimit: 1 }) : Text(say(v.a) + "–" + say(v.b) + " " + v.brief, { lineLimit: 1 });
+    return wakeAt(ctx) ? Text("Puck drop " + formatOf(ctx.locale, { hour: "numeric", minute: "2-digit", timeZone: ctx.timeZone }).format(wakeAt(ctx)), { lineLimit: 1 }) : Text(say(v.a) + "–" + say(v.b) + " " + v.brief, { lineLimit: 1 });
   },
 };
 // The same facts, in words and in the shape that the art takes.
@@ -642,7 +696,7 @@ widget = {
     const s = ctx.state, zone = ctx.timeZone, today = dayOf(ctx.now, zone), mon = mondayOf(today);
     const [live, pulse, wx] = await Promise.all([get("live.json", ctx.now), get("pulse.json", ctx.now).catch(() => null), get("weather.json", ctx.now).catch(() => null)]);
     // The projections are done again each hour, at a tap, and as soon as a goalie, an injury, a roster or a play-or-sit call changes: else the win prob trails the app.
-    const news = pulse ? newsOf(pulse) : s.proj?.news, fresh = !now && s.proj?.v === 2 && s.proj.mon === mon && s.proj.news === news && ctx.now - s.proj.at < HOUR && ctx.now >= s.proj.at;
+    const news = pulse ? newsOf(pulse) : s.proj?.news, fresh = !now && s.proj?.v === 3 && s.proj.mon === mon && s.proj.news === news && ctx.now - s.proj.at < HOUR && ctx.now >= s.proj.at;
     const [d, lineup] = fresh ? [] : await Promise.all([get("data.json", ctx.now), get("lines.json", ctx.now).catch(() => null)]);
     if (wx) s.sky = { g: wx.g ?? 0, code: wx.code ?? 0 };
     if (!live.scores || !live.matchups) throw new Error("live.json has no scores");
@@ -655,14 +709,22 @@ widget = {
       const all = (live.mv ?? []).map(m => [m[1].trim(), m[3], nightOf(m[0], zone), m[2], m[6]]).filter(m => m[4]).sort((a, b) => b[1] - a[1]);
       s.week = { cur: +live.cur, mon: first ? mondayOf(nightOf(first, zone)) : mon, pairs, scores: now5 ?? tidy(live.scores), nights: [...nights], plays: pairs.flatMap(p => all.filter(m => p.includes(m[0])).slice(0, 8)) };
     } else s.week = { cur: proj.cur, mon, pairs: proj.pairs, scores: proj.scores, nights: [], plays: [] };   // Monday, before the first live scores
+    // What the fire needs. It is kept over midnight and over the change of the week.
+    const hist = live.hist ?? [], N = hist.length && nightOf(hist.at(-1).t, zone), tot = o => Object.values(o).reduce((x, y) => x + y, 0);
+    if (N) {
+      const H = s.hearth?.day === N ? s.hearth : {}, was = tidy(hist.filter(h => nightOf(h.t, zone) < N).pop()?.s), last = now5 && dayOf(ctx.now - 6 * HOUR, zone) === N ? now5 : tidy(hist.at(-1).s);
+      const games = Object.fromEntries(Object.entries(proj.teams).map(([t, l]) => [t, l.filter(g => nightOf(new Date(g[0]).toISOString(), zone) === N)]).filter(x => x[1].length).map(([t, l]) => [t, [Math.max(...l.map(g => g[0])), l.reduce((x, g) => x + g[1], 0)]]));
+      const stars = Object.fromEntries(Object.entries(live.stars ?? {}).map(([t, l]) => [t.trim(), l.filter(x => !x[2]).slice(0, 5).map(x => x.slice(0, 2))]).filter(x => x[1].length)), of = o => Object.keys(o).length;
+      if (tot(last) !== tot(was)) s.hearth = { day: N, cur: +live.cur, pairs: live.matchups.map(p => p.map(x => x.trim())), now: last, was, games: of(games) ? games : H.games ?? {}, stars: nightOf(live.ts, zone) === N && of(stars) ? stars : H.stars ?? {}, end: proj.drops.find(([a]) => dayOf(a, zone) === N)?.[1] ?? H.end ?? 0 };
+    }
     s.proj = proj; s.at = ctx.now;
     const drop = nextDrop(ctx);
     storage.set("calm", drop ? drop - 20 * 60000 : proj.drops.some(([a, b]) => ctx.now >= a && ctx.now < b + NIGHT) ? 0 : ctx.now + 6 * HOUR);
   },
   // The arc moves every 10 minutes. At the first puck drop the clock gives way to the rink, and it comes back when the night is over.
   timeline(ctx) {
-    const next = (ctx.state.proj?.drops ?? []).flatMap(([a, b]) => [a, b + NIGHT]).find(at => at > ctx.now), steps = nextDrop(ctx) ? [10, 20, 30, 40].map(m => ctx.now + m * 60000).filter(at => at < next) : [];
-    return [...steps, next].filter(Boolean).map(at => ({ at }));
+    const next = (ctx.state.proj?.drops ?? []).flatMap(([a, b]) => [a, b + NIGHT]).find(at => at > ctx.now), fs = fireside(ctx), up = !fs?.on ? 0 : ctx.now + ((33 - clock(ctx, ctx.now)) % 24) * HOUR + 60000, steps = nextDrop(ctx) && !up ? [10, 20, 30, 40].map(m => ctx.now + m * 60000).filter(at => at < next) : [];
+    return [...steps, fs && fs.end > ctx.now ? fs.end : 0, up && up < (next ?? Infinity) ? up : 0, next].filter((at, i, l) => at && l.indexOf(at) === i).sort((a, b) => a - b).map(at => ({ at }));
   },
   actions: { async refresh(ctx) { await widget.load(ctx, true); } },
   // To the top of a Smart Stack while players of this matchup are on the ice.
@@ -670,18 +732,26 @@ widget = {
     const v = view(ctx); if (v.wait) return false;
     return [v.me, v.opp].some(n => (ctx.state.proj.teams[n] ?? []).some(([x]) => ctx.now >= x && ctx.now < x + 3 * HOUR));
   },
-  leftOut: { small: ["refresh"] },
   lockScreen: { circular: LOCK.circular, rectangular: LOCK.rectangular, inline: LOCK.inline },
   extraWide: ctx => widget.render(ctx),
   render(ctx) {
     const drop = nextDrop(ctx), all = facts(ctx), wide = ctx.family === "extraWide", day = (wide || ctx.family === "extraLarge") && all.opp ? onIce(ctx, all) : null, { raw, ...more } = day ?? {}, { ids, ...rest } = { ...all, ...(drop || !all.plays.length ? more : null), pond: raw && !wide ? scene(ctx, raw, !drop) : null };
     // Before the first puck drop it is a clock, during the games it is the rink.
-    const soon = drop && rest.opp, d = { ...rest, drop: soon ? formatOf(ctx.locale, { hour: "numeric", minute: "2-digit", timeZone: ctx.timeZone }).format(drop) : "", other: { Won: "Lost", Lost: "Won" }[rest.puck] ?? rest.puck };
+    const f = rest.opp ? fireside(ctx) : null, fire = f?.on ? {} : null;
+    if (fire) {
+      const eve = Math.abs(clock(ctx, ctx.now) - 11) < 6 ? "last night" : "tonight", { H, me, opp, won, a, b } = f, top = [me, opp].flatMap(t => (H.stars[t] ?? []).map(x => ({ mine: t === me, name: x[0], day: "", points: say(x[1]) }))).sort((x, y) => y.points - x.points).slice(0, 8), best = top.find(x => x.mine), want = H.games[me]?.[1] ?? 0;
+      const flat = Object.values(ctx.state.proj?.guys ?? {}).flatMap(g => Object.values(g).flat()), who = n => flat.find(g => g[0] === n), p0 = best && who(best.name), rec = ctx.state.proj?.rec?.[me], w = rec && rec[0] + rec[1] + rec[2] < H.cur ? rec[0] + 1 : rec?.[0];
+      Object.assign(rest, { opp, a: say(H.now[me]), b: say(H.now[opp]), colorB: colorOf(opp), ahead: Math.sign(H.now[me] - H.now[opp]), list: "Top performers", week: won ? "Sunday" : eve, plays: top }, won && { puck: "Won", sub: "" });
+      if (top.length) ids.splice(0, 99, ...top.map(x => who(x.name)?.[1] || ctx.state.week.plays.find(p => p[4] === x.name)?.[3] || 0));
+      const heat = won || (want > 3 && a >= want * 1.2) ? 1.18 : want > 3 && a <= want * 0.7 ? 0.6 : 1;
+      Object.assign(fire, { a: say(a), b: say(b), heat, cup: won ? 1 : 0, word: won ? "Sunday" : heat > 1 ? "big night" : heat < 1 ? "quiet night" : eve, line: won ? "Week won" + (rec ? " · " + w + "–" + rec[1] + (rec[2] ? "–" + rec[2] : "") : "") : rest.puck + (rest.sub && " " + rest.sub), best: best ? best.name.split(" ").slice(1).join(" ") + " led with " + best.points : "", snow: (ctx.state.sky?.g ?? 0) > 0 ? 1 : 0, star: [p0?.[5] ?? 0, ...(TC[p0?.[6]] ?? [rest.colorA, "#F1E4C8"]), p0?.[7] ?? 0] });
+    }
+    const soon = drop && rest.opp && !fire, d = { ...rest, fire, drop: soon ? formatOf(ctx.locale, { hour: "numeric", minute: "2-digit", timeZone: ctx.timeZone }).format(drop) : "", other: { Won: "Lost", Lost: "Won" }[rest.puck] ?? rest.puck };
     const hand = soon ? { drop: d.drop, from: turnOf(ctx, ctx.now), span: Math.min(0.999, (drop - ctx.now) / HOUR / 12) * 2 * Math.PI } : null;
     const half = ctx.width / 2, spots = wide ? [...(soon ? [{ name: "drop", x: 40, y: 52, width: half - 76, height: 64 }, { name: "refresh", x: 24, y: 52, width: half - 44, height: 66 }, { name: "app", x: 24, y: 122, width: half - 44, height: 50 }] : [{ name: "app", x: 18, y: 18, width: half - 36, height: 78 }, { name: "refresh", x: 18, y: 98, width: half - 36, height: 72 }]), ...d.plays.map((p, index) => ({ name: "play", index, x: half + 14, y: 38 + index * 34, width: half - 32, height: 34 }))]
       : places(ctx, d).map(p => ({ ...p, x: p.offset.x, y: p.offset.y }));
     return ZStack({ align: "topLeading", fullBleed: true, containerBackground: GROUND },
-      Canvas({ key: JSON.stringify(d), label: soon ? "Puck drop at " + d.drop + ". " + spoken(d) : spoken(d), id: soon ? "clock" : "ice", transition: "opacity" }, (c, w, h) => (wide ? broad(c, w, h, d) : picture(c, w, h, d))),
+      Canvas({ key: JSON.stringify(d), label: soon ? "Puck drop at " + d.drop + ". " + spoken(d) : fire ? "Tonight " + fire.a + " to " + fire.b + ". " + spoken(d) : spoken(d), id: soon ? "clock" : fire ? "fire" : "ice", transition: "opacity" }, (c, w, h) => (wide ? broad(c, w, h, d) : picture(c, w, h, d))),
       hand && Canvas({ label: "" }, (c, w, h) => (wide ? arc(c, [12, 12, half - 20, 166], hand) : front(c, w, h, hand))),
       spots.filter(p => p.name === "drop").map(({ x, y, width, height }) => Text({ timerInterval: [ctx.now, drop], countsDown: true }, { font: { small: 27, medium: 43, extraLarge: 58 }[ctx.family] ?? 54, weight: "bold", color: "#FFFFFF", monospacedDigit: true, lineLimit: 1, minScale: 0.6, width, height, frameAlign: "center", textAlign: "center", offset: { x, y } })),
       spots.filter(p => p.name !== "drop").map(({ name, index, x, y, width, height }) => {
