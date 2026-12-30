@@ -1886,7 +1886,7 @@
    "team": "SJS",
    "player": "Macklin Celebrini",
    "date": "Dec 29",
-   "text": "Held to a power-play assist as Calgary beat San Jose 5-1, ending the Sharks' seven-game win streak.",
+   "text": "Held to one assist as Calgary beat San Jose 5-1, ending the Sharks' seven-game win streak; his point streak lives on.",
    "source": "ESPN",
    "url": "http://www.espn.com/nhl/recap?gameId=401893025",
    "impact": "watch"
@@ -2452,7 +2452,7 @@
    "Schedule: 15 teams play four this week, including Vegas, Carolina, Detroit, St. Louis and Florida; the Islanders play only two."
   ]
  },
- "ts": "2026-12-30T12:43:07+00:00",
+ "ts": "2026-12-30T12:43:57+00:00",
  "linechg": [
   {
    "team": "DET",
@@ -2537,13 +2537,13 @@
  ],
  "pnotes": {
   "Ivan Demidov": {
-   "date": "Dec 29",
-   "head": "Demidov off to see a specialist",
-   "text": "Montreal said Sunday that Demidov stays out and will travel to New York to see a specialist; the team will update his status afterward and gave no timeline. He has missed games with lower-body trouble since October, so this adds real uncertainty. The Canadiens are also without Larkin and Slafkovsky for 4-6 weeks. He won't play tonight vs Columbus. As a 21-year-old keeper, hold him and use an IR slot if ESPN lists him eligible.",
+   "date": "Dec 30",
+   "head": "Ankle surgery, about a month to skating",
+   "text": "Montreal said Tuesday that Demidov had surgery to remove a small bone fragment that had come loose in his ankle and kept bothering him, and he went on injured reserve. Sportsnet's Eric Engels reported a minimum of four weeks, and the team said he should resume skating in about four weeks, so actual games are likely later than that. He had two points in five games after reaggravating it Dec. 2. Hold him on IR in a keeper league; this is a 21-year-old top-line, PP1 talent, but nothing until February.",
    "src": [
     {
-     "name": "Habs Eyes on the Prize",
-     "url": "https://www.habseyesontheprize.com/montreal-canadiens-recall-brett-berard-provide-injury-updates-on-slafkovsky-larkin-demidov/"
+     "name": "RotoWire via ESPN",
+     "url": "https://www.espn.com/nhl/player/_/id/5216860"
     }
    ]
   },
@@ -2563,13 +2563,13 @@
    ]
   },
   "Wyatt Johnston": {
-   "date": "Dec 29",
-   "head": "Johnston keeps scoring with Dallas short-handed",
-   "text": "Johnston scored both Dallas goals in Sunday's 3-2 overtime loss to Montreal, stretching his goal streak to four games (6 G, 2 A). With Rantanen (finger surgery) and Robertson on IR, he is on the top power play and logging heavy minutes. Expect some cooling: his on-ice shooting plus save percentage (PDO 1.047) is high. Still, the role is locked in for weeks. Dallas plays three this week, starting tonight vs Ottawa; he's 23 with real keeper value.",
+   "date": "Dec 30",
+   "head": "Eight goals in six games",
+   "text": "Johnston scored twice on eight shots Tuesday in a 5-2 loss at Ottawa, giving him eight goals over his last six games. He is centering Dallas' second line and sits on the top power-play unit, and with Mikko Rantanen out for weeks his role only grows. His high-danger shot rate ranks in the top 1% of NHL skaters by tracking data, and his 21 goals sit right on his roughly 20 expected, so this is real finishing on real chances. Dallas plays three this week; a cornerstone keeper at 23.",
    "src": [
     {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/4874740"
+     "name": "ESPN",
+     "url": "http://www.espn.com/nhl/recap?gameId=401893020"
     }
    ]
   },
@@ -2596,13 +2596,13 @@
    ]
   },
   "J.T. Miller": {
-   "date": "Dec 29",
-   "head": "Miller chips in two more points",
-   "text": "Miller assisted on a first-period goal and added an empty-netter in Sunday's 4-2 win over St. Louis, bringing him to 10 goals and 35 points in 39 games. He's on the Rangers' second line and top power play. His goal total trails his chances a bit and his PDO is below average (.984), so there's mild upside from here. Three games this week, including tonight vs Detroit.",
+   "date": "Dec 30",
+   "head": "Miller sets up the Rangers' win",
+   "text": "Miller had a power-play assist, four shots and two hits Tuesday as the Rangers held off Detroit 5-4, their third straight win. He's on the second line and first power-play unit. He has five points in his last six games, and at 36 points he's on pace for a solid year even with modest goal luck (10 goals on about 14 expected). Three games this week.",
    "src": [
     {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/2590852"
+     "name": "ESPN",
+     "url": "http://www.espn.com/nhl/recap?gameId=401893022"
     }
    ]
   },
@@ -2677,9 +2677,9 @@
    ]
   },
   "Ilya Sorokin": {
-   "date": "Dec 28",
-   "head": "Still day-to-day",
-   "text": "Sorokin (tweaked lower-body muscle) missed his second straight game Sunday; Varlamov made 30 saves in a 2-1 win over Ottawa. The Islanders play only twice this week, so even when he's back his value this week is limited.",
+   "date": "Dec 30",
+   "head": "Sorokin back in the crease",
+   "text": "Sorokin is expected to start Wednesday against Washington after three games out with a lower-body injury, per NHL.com's Stefen Rosner. He's at plus-18 goals saved above expected, one of the best marks in the league. The catch: the Islanders play only twice this week.",
    "src": [
     {
      "name": "RotoWire via ESPN",
@@ -2721,28 +2721,24 @@
    ]
   },
   "Nico Hischier": {
-   "date": "Dec 27",
-   "head": "Blanked in Buffalo",
-   "text": "Hischier went scoreless and minus-3 in the Devils' 5-1 loss to Buffalo. He's cooled to two goals in his last six games after a nine-goal start to December, but his 14 expected goals and PP1 role are steady. The Devils host Boston tonight with Swayman out.",
+   "date": "Dec 30",
+   "head": "Hischier scores in Utah collapse",
+   "text": "Hischier scored on three shots Tuesday, but New Jersey gave up three third-period goals in under five minutes and lost 5-2 at Utah. He's centering the second line and on PP1, and Luke Hughes sitting out could tilt more power-play time his way. He has 20 goals already. New Jersey plays three this week.",
    "src": [
     {
-     "name": "ESPN recap",
-     "url": "http://www.espn.com/nhl/recap?gameId=401892996"
+     "name": "ESPN",
+     "url": "http://www.espn.com/nhl/recap?gameId=401893027"
     }
    ]
   },
   "Robert Thomas": {
-   "date": "Dec 22",
-   "head": "Two power-play points in a Blues shootout",
-   "text": "Thomas set up a late first-period goal and tied the game 5-5 early in the third, both on the power play, in Monday's 7-5 win at Florida. He's the Blues' PP1 center with 62% of their power-play time, and he has 2 goals and 9 points in his last 6 games. The 33 assists lead his line of work, and a 1.063 PDO says some of that is running hot. St. Louis plays at Tampa tonight and once more this week, so start him both nights.",
+   "date": "Dec 30",
+   "head": "Thomas scores in Denver loss",
+   "text": "Thomas scored Tuesday as St. Louis lost 5-3 in Colorado, when Cale Makar broke a 3-3 tie late. He centers the top line with the PP1 role and has six points in his last six games. His shot volume is low for a top-line center, so goals will stay streaky, but the assists are steady. St. Louis plays four this week.",
    "src": [
     {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/4233637"
-    },
-    {
-     "name": "ESPN recap",
-     "url": "http://www.espn.com/nhl/recap?gameId=401892979"
+     "name": "ESPN",
+     "url": "http://www.espn.com/nhl/recap?gameId=401893026"
     }
    ]
   },
@@ -2843,12 +2839,12 @@
    ]
   },
   "Adin Hill": {
-   "date": "Dec 27",
-   "head": "Overtime loss in San Jose",
-   "text": "Hill made 20 saves on 23 shots in a shootout/overtime loss at San Jose Saturday, still without a regulation loss since Oct. 30. He continues to split the net with Carter Hart. Vegas plays four next week, so expect two starts.",
+   "date": "Dec 30",
+   "head": "Hill steadies the Knights in Chicago",
+   "text": "Hill stopped 28 of 30 Tuesday as Vegas beat Chicago 5-2 to close a four-game trip, his 13th win. RotoWire notes he hadn't lost in regulation in his previous 13 games (6-0-6), though he had allowed three or more in four of five. He sits plus-7 in goals saved above expected this season, which says the save percentage is not luck. Vegas plays four this week, so he should get at least one more start.",
    "src": [
     {
-     "name": "Max Miller (NHL.com) via RotoWire",
+     "name": "RotoWire via ESPN",
      "url": "https://www.espn.com/nhl/player/_/id/3939714"
     }
    ]
@@ -2868,17 +2864,6 @@
     }
    ]
   },
-  "Boone Jenner": {
-   "date": "Dec 19",
-   "head": "Jenner to IR after finger surgery",
-   "text": "Washington put Jenner on IR after finger surgery, and the 3-4 week timeline stands. He has 15 goals on just 8.7 expected, so a cool-down was likely anyway. Ivan Miroshnichenko could get a regular spot while he's out.",
-   "src": [
-    {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/2563054"
-    }
-   ]
-  },
   "Matvei Michkov": {
    "date": "Dec 23",
    "head": "Day to day, Sunday target",
@@ -2895,28 +2880,24 @@
    ]
   },
   "Nikolaj Ehlers": {
-   "date": "Dec 27",
-   "head": "Goal in Carolina's rout",
-   "text": "Ehlers scored once with three shots in Saturday's 8-2 win over Pittsburgh, plus-3 in 15 minutes. He's on the third line and PP2, with two goals and two assists in his last six. Carolina plays four next week; his 12 power-play points on a second unit make him a solid depth start.",
+   "date": "Dec 30",
+   "head": "Two helpers in Pittsburgh",
+   "text": "Ehlers had two assists Tuesday in Carolina's 7-4 win at Pittsburgh after a power-play point Monday. He's on the third line but the second power-play unit, and his speed and shot speed are both top 6% in tracking data. Six points in his last six games. Carolina plays four this week.",
    "src": [
     {
-     "name": "ESPN recap",
-     "url": "http://www.espn.com/nhl/recap?gameId=401892999"
+     "name": "ESPN",
+     "url": "http://www.espn.com/nhl/recap?gameId=401893023"
     }
    ]
   },
   "Pyotr Kochetkov": {
-   "date": "Dec 29",
-   "head": "Kochetkov reaches 20 wins",
-   "text": "Kochetkov beat Tampa Bay 6-2 on Monday for his 20th win, extending his run to six straight victories. He is now 20-2-1, and over the five starts before Monday he stopped 91 of 99 shots. Carolina's team defense keeps shot volume low, so his ceiling comes from wins rather than saves, and the Hurricanes play three more this week, including today in Pittsburgh. He is Carolina's clear starter; keep him active every night he goes.",
+   "date": "Dec 30",
+   "head": "Six straight wins, 20 on the year",
+   "text": "Kochetkov made 15 saves Monday as Carolina routed Tampa Bay 6-2, his sixth straight win and 20th of the season, tied for the league lead. Brandon Bussi took the back half of the back-to-back Tuesday. Kochetkov leads the Frogs' goalies at plus-12 goals saved above expected. Carolina plays four this week, so expect at least one more start before Sunday.",
    "src": [
     {
      "name": "RotoWire via ESPN",
      "url": "https://www.espn.com/nhl/player/_/id/4565259"
-    },
-    {
-     "name": "ESPN recap",
-     "url": "http://www.espn.com/nhl/recap?gameId=401893016"
     }
    ]
   },
@@ -2928,76 +2909,6 @@
     {
      "name": "RotoWire via ESPN",
      "url": "https://www.espn.com/nhl/player/_/id/4697392"
-    }
-   ]
-  },
-  "Timo Meier": {
-   "date": "Dec 19",
-   "head": "Meier's chances finally converting",
-   "text": "Meier set up two goals Saturday, one on the power play, and has four multi-point games in his last six. His 21.6 shot attempts and 7.4 scoring chances per 60 are elite, and he's now on New Jersey's top power-play unit. He has a busy week, with three games.",
-   "src": [
-    {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/3899978"
-    }
-   ]
-  },
-  "Erik Karlsson": {
-   "date": "Dec 19",
-   "head": "Karlsson's big night, and a big question",
-   "text": "Karlsson scored twice, including the OT winner, and added an assist in a 5-4 win over Seattle. That's eight points in his last seven games, and he runs Pittsburgh's PP1. Josh Yohe reports Karlsson acknowledged he could be asked to waive his no-move clause, with Carolina and Ottawa both mentioned. A trade could cost him PP1 time, so enjoy the production while it lasts.",
-   "src": [
-    {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/5164"
-    },
-    {
-     "name": "Bleacher Report rumor roundup",
-     "url": "https://bleacherreport.com/articles/25546014-buy-or-sell-latest-nhl-trade-rumors-quinn-hughes-erik-karlsson-and-more"
-    }
-   ]
-  },
-  "Zayne Parekh": {
-   "date": "Dec 19",
-   "head": "Parekh sits Saturday",
-   "text": "Flames TV's Brendan Parker reports Parekh won't play Saturday at Florida because of an upper-body injury. The River Frogs dropped him Friday, when they added Tristan Jarry. Calgary plays twice next week, so he's a hold only for managers who can stash him and wait for a return date.",
-   "src": [
-    {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/5216878"
-    }
-   ]
-  },
-  "Charlie McAvoy": {
-   "date": "Dec 19",
-   "head": "McAvoy a game-time call",
-   "text": "The Boston Herald's Steve Conroy lists McAvoy as a game-time decision for Saturday against New Jersey (undisclosed injury). He has 6 points, 4 on the power play, in his last 7 games, playing about 24 minutes a night. Boston plays 3 times next week, so if he's out tonight, a short absence wouldn't cost much.",
-   "src": [
-    {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/3988803"
-    }
-   ]
-  },
-  "Darcy Kuemper": {
-   "date": "Dec 19",
-   "head": "Kuemper lands on IR",
-   "text": "Kuemper left Thursday's game in Pittsburgh in the second period with an undisclosed injury, and the Kings placed him on IR Friday. Anton Forsberg finished that game with six saves for the win. Kuemper's -8.3 goals saved above expected already made him a weak start, so Forsberg is the add if you need a goalie.",
-   "src": [
-    {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/2610321"
-    }
-   ]
-  },
-  "Tommy Novak": {
-   "date": "Dec 19",
-   "head": "Novak promoted to PP1",
-   "text": "Pittsburgh's latest lines move Novak from the second power-play unit to PP1, with Ville Koivunen up to the second line. With Evgeni Malkin (upper body) and Rickard Rakell (IR) out, there are minutes to fill. A PP1 spot alone makes him worth a short-term look in deeper formats.",
-   "src": [
-    {
-     "name": "@penguins",
-     "url": "https://x.com/penguins/status/2134070770074808771"
     }
    ]
   },
@@ -3034,17 +2945,6 @@
     }
    ]
   },
-  "Pavel Dorofeyev": {
-   "date": "Dec 19",
-   "head": "Dorofeyev returns, and he's been unlucky",
-   "text": "The Rangers took Dorofeyev off IR, and he practiced on the second line and PP2. Vince Mercogliano calls him a game-time decision Sunday vs the Islanders. He has only 6 goals on 9.4 expected, with 21.5 shot attempts and 7.5 scoring chances per 60 and a 0.909 PDO, the profile of a player due for more goals. He's 64% rostered on ESPN and worth checking if he's free.",
-   "src": [
-    {
-     "name": "Vince Z. Mercogliano (The Athletic) via RotoWire",
-     "url": "https://www.espn.com/nhl/player/_/id/4587588"
-    }
-   ]
-  },
   "Logan Cooley": {
    "date": "Dec 22",
    "head": "Cooley returns to the lineup",
@@ -3060,58 +2960,14 @@
     }
    ]
   },
-  "Rasmus Dahlin": {
-   "date": "Dec 19",
-   "head": "Dahlin's assist run",
-   "text": "Dahlin had three assists Friday and has nine points in a five-game streak and 16 in his last 12 games. He produces even though Buffalo's power play has been weak, and he plays almost 27 minutes a night. Buffalo plays twice next week.",
-   "src": [
-    {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/4294163"
-    }
-   ]
-  },
   "Luke Hughes": {
-   "date": "Dec 19",
-   "head": "Hughes' scoring outruns the chances",
-   "text": "Hughes scored and added a power-play assist in Saturday's 5-2 win over Boston. He has 10 points in his last six games, but 14 goals on 6.6 expected with a 1.057 PDO means the goals should slow down. At 23 and on PP1, his long-term value is still strong, and New Jersey plays three times next week.",
+   "date": "Dec 30",
+   "head": "Hughes misses first game",
+   "text": "Hughes sat out Tuesday at Utah with lingering lower-body soreness, his first missed game this season. He had 14 goals and 29 points in 40 games. New Jersey hasn't given a timeline; check before Thursday.",
    "src": [
     {
      "name": "RotoWire via ESPN",
      "url": "https://www.espn.com/nhl/player/_/id/4874719"
-    }
-   ]
-  },
-  "Arseny Gritsyuk": {
-   "date": "Dec 19",
-   "head": "Gritsyuk pounces again",
-   "text": "Gritsyuk tied Saturday's game by forcing a turnover and scoring, then added two assists in the 5-2 win over Boston. He has 35 points in 36 games despite only PP2 time. His goals are running well ahead of his expected goals (15 on 9.7). He's 63% rostered on ESPN and climbing, and New Jersey plays three times next week.",
-   "src": [
-    {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/4915855"
-    }
-   ]
-  },
-  "Cale Makar": {
-   "date": "Dec 19",
-   "head": "Makar ends his goal drought",
-   "text": "Makar's power-play goal with 17 seconds left in regulation tied Friday's game against Carolina and ended a seven-game goal drought. He also blocked four shots. He has 36 points, and Colorado plays only once in Christmas week, a rare light stretch.",
-   "src": [
-    {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/4233563"
-    }
-   ]
-  },
-  "Matty Beniers": {
-   "date": "Dec 19",
-   "head": "Beniers heating up on the top line",
-   "text": "Beniers had a goal and two assists Friday and has eight points in his last three games, with Jordan Eberle and Kaapo Kakko on Seattle's top line. Daily Faceoff's lines also have him on PP1. Seattle plays only once in Christmas week, which hurts his short-term value.",
-   "src": [
-    {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/4781552"
     }
    ]
   },
@@ -3171,13 +3027,13 @@
    ]
   },
   "Zach Benson": {
-   "date": "Dec 27",
-   "head": "Quiet as Buffalo wins seven straight",
-   "text": "Benson was held off the scoresheet in Saturday's 5-1 win over New Jersey but finished plus-4. He's on the top line and PP1 and has 10 points in his last six games. Buffalo plays three next week. At 21, his keeper value keeps climbing.",
+   "date": "Dec 30",
+   "head": "Benson's streak hits five games",
+   "text": "Benson scored on three shots Monday in a 6-2 loss to Detroit, stretching his point streak to five games (five goals, three assists). RotoWire counts points in 10 of 12 December games. He plays on Buffalo's top line and first power-play unit, and his high-danger shot rate is top 2% in tracking data, so the scoring has a base. Buffalo plays at Florida tonight and three games total this week. At 21 he's a strong keeper candidate.",
    "src": [
     {
-     "name": "ESPN recap",
-     "url": "http://www.espn.com/nhl/recap?gameId=401892996"
+     "name": "RotoWire via ESPN",
+     "url": "https://www.espn.com/nhl/player/_/id/5149186"
     }
    ]
   },
@@ -3263,28 +3119,24 @@
    ]
   },
   "Alex DeBrincat": {
-   "date": "Dec 23",
-   "head": "Goal and assist vs. Toronto",
-   "text": "DeBrincat scored and set one up in Detroit's 6-3 win over Toronto, his fifth goal in his last eight games. He is on the top line with Emmitt Finnie and Michael Brandsegg-Nygard and on PP1. His 14 goals trail 16.4 expected, so there could be more coming. One game left this week (Dec. 26 at Nashville).",
+   "date": "Dec 30",
+   "head": "DeBrincat keeps firing",
+   "text": "DeBrincat scored on five shots Tuesday in Detroit's 5-4 loss at New York, after an assist Monday against Buffalo. He's on the top line and first power-play unit, and his shot attempt rate is one of the highest among Frogs forwards. Four goals in his last seven games. Detroit plays four this week, the most possible, so he's a must-start.",
    "src": [
     {
      "name": "ESPN",
-     "url": "http://www.espn.com/nhl/recap?gameId=401892988"
+     "url": "http://www.espn.com/nhl/recap?gameId=401893022"
     }
    ]
   },
   "Macklin Celebrini": {
-   "date": "Dec 29",
-   "head": "Sharks record: 15 straight with a point",
-   "text": "Celebrini scored on five shots and set up a power-play goal in Monday's 5-0 win at Winnipeg, pushing his point streak to 15 games, a new franchise mark (7 G, 19 A in the run). He centres Stenberg and Will Smith and runs the top PP. His 17 goals sit right around his 19.4 expected, so this is real, and NHL EDGE has his shot speed in the 95th percentile. Three more games this week; a cornerstone keeper at 20.",
+   "date": "Dec 30",
+   "head": "Streak survives a rare quiet night",
+   "text": "Calgary beat San Jose 5-1 Tuesday to end the Sharks' seven-game win streak, but Celebrini had an assist to keep his record point run going. He had a goal, a power-play assist and five shots in Winnipeg the night before. He leads the line and the top PP unit, and his shot-speed and skating are both near the top of the league in tracking data. San Jose plays four this week.",
    "src": [
     {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/5206628"
-    },
-    {
-     "name": "ESPN recap",
-     "url": "http://www.espn.com/nhl/recap?gameId=401893017"
+     "name": "ESPN",
+     "url": "http://www.espn.com/nhl/recap?gameId=401893025"
     }
    ]
   },
@@ -3410,24 +3262,24 @@
    ]
   },
   "Brandon Hagel": {
-   "date": "Dec 23",
-   "head": "Trending toward a Saturday return",
-   "text": "Jon Cooper said Hagel is trending toward playing Saturday at Florida, per Erik Erlendsson, after 12 straight missed games. Before getting hurt he had 25 points in 22 games, with an excellent 2.0 high-danger shots per 60. Tampa plays four next week, so he's a good stash to activate.",
+   "date": "Dec 30",
+   "head": "Hagel's lower body won't settle",
+   "text": "Hagel missed Tuesday's shootout loss to Nashville, his 17th absence in 20 games since Nov. 17 with a lingering lower-body injury. Tampa calls him day-to-day. When he plays, his scoring-chance numbers are strong, but he can't be counted on right now; Tampa has three games left this week.",
    "src": [
     {
-     "name": "Dobber Hockey",
-     "url": "https://dobberhockey.com/2026/12/23/injury-ward-holiday-updates-on-robertson-sorokin-malkin-hagel-more/"
+     "name": "RotoWire via ESPN",
+     "url": "https://www.espn.com/nhl/player/_/id/4065019"
     }
    ]
   },
   "Ukko-Pekka Luukkonen": {
-   "date": "Dec 23",
-   "head": "Day to day for Buffalo",
-   "text": "Luukkonen missed the morning skate and Tuesday's win at Pittsburgh and is day to day. He's 12-6-3 but only slightly above expected. Buffalo plays once more this week and three times next week; check the Saturday skate before starting him.",
+   "date": "Dec 30",
+   "head": "Luukkonen cleared to return",
+   "text": "Buffalo said Luukkonen is cleared from his lower-body injury and can start or back up Wednesday in Florida, per NHL.com's Heather Engel. Before getting hurt he was 12-6-3 with a 3.08 GAA and .888 save percentage. Buffalo plays three this week; he's a risky start against a strong Panthers team.",
    "src": [
     {
-     "name": "NHL.com",
-     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026"
+     "name": "RotoWire via ESPN",
+     "url": "https://www.espn.com/nhl/player/_/id/4233889"
     }
    ]
   },
@@ -3534,6 +3386,80 @@
      "url": "http://www.espn.com/nhl/recap?gameId=401893012"
     }
    ]
+  },
+  "Alexander Nikishin": {
+   "date": "Dec 30",
+   "head": "A point in each of two nights",
+   "text": "Nikishin scored in Monday's win over Tampa Bay, then added an assist and two shots Tuesday in a 7-4 win at Pittsburgh. He's on Carolina's third pair and second power-play unit, so the minutes are limited (about 15 a night). Carolina plays four this week, which makes him a usable fourth defenseman, not a big upgrade.",
+   "src": [
+    {
+     "name": "ESPN",
+     "url": "http://www.espn.com/nhl/recap?gameId=401893023"
+    }
+   ]
+  },
+  "Matt Coronato": {
+   "date": "Dec 30",
+   "head": "Promotion pays off right away",
+   "text": "Calgary moved Coronato up to the second line with Mikael Backlund and Yegor Sharangovich, and he scored twice in Tuesday's 5-1 win over San Jose. He's also on the top power-play unit. He's rostered in only about 27% of ESPN leagues, and Calgary plays four this week, so he's a real streaming option with some upside if the line sticks.",
+   "src": [
+    {
+     "name": "Ryan Pike",
+     "url": "https://x.com/RyanNPike/status/2138071492428763161"
+    },
+    {
+     "name": "ESPN",
+     "url": "http://www.espn.com/nhl/recap?gameId=401893025"
+    }
+   ]
+  },
+  "Jeremy Swayman": {
+   "date": "Dec 30",
+   "head": "Healthy, but DiPietro starts",
+   "text": "Swayman is over the illness that cost him two games, but Boston gave Wednesday's start against Edmonton to Michael DiPietro, who has the hot hand. Swayman is 13-13-1 with a 3.26 GAA and sits below zero in goals saved above expected, so the job is genuinely in play. Bench him until he wins it back.",
+   "src": [
+    {
+     "name": "RotoWire via ESPN",
+     "url": "https://www.espn.com/nhl/player/_/id/4712036"
+    }
+   ]
+  },
+  "Mackenzie Blackwood": {
+   "date": "Dec 30",
+   "head": "Blackwood to LTIR",
+   "text": "Colorado put Blackwood on long-term IR to make room for Josh Manson's return; he is still a few weeks away after an ankle procedure. Scott Wedgewood and Ilya Nabokov share the Avalanche net until then.",
+   "src": [
+    {
+     "name": "RotoWire via ESPN",
+     "url": "https://www.espn.com/nhl/player/_/id/3904177"
+    }
+   ]
+  },
+  "Tage Thompson": {
+   "date": "Dec 30",
+   "head": "Twelve shots, one goal",
+   "text": "Thompson put 12 shots on net Monday in a 6-2 loss to Detroit and scored once, over 40% of Buffalo's shots. He has seven goals in his last nine games, plays the top line and PP1, and his shot speed is the best in the league in tracking data.",
+   "src": [
+    {
+     "name": "RotoWire via ESPN",
+     "url": "https://www.espn.com/nhl/player/_/id/4024988"
+    }
+   ]
+  },
+  "Karel Vejmelka": {
+   "date": "Dec 30",
+   "head": "Two starts, including the Winter Classic",
+   "text": "Utah coach Andre Tourigny said Vejmelka starts Tuesday against New Jersey and Thursday's Winter Classic against Colorado. He won Tuesday as Utah rallied for four third-period goals. A guaranteed two-start stretch.",
+   "src": [
+    {
+     "name": "RotoWire via ESPN",
+     "url": "https://www.espn.com/nhl/player/_/id/3942065"
+    },
+    {
+     "name": "ESPN",
+     "url": "http://www.espn.com/nhl/recap?gameId=401893027"
+    }
+   ]
   }
  },
  "gtd": {
@@ -3541,20 +3467,6 @@
   "players": {}
  },
  "injx": {
-  "Ilya Sorokin": {
-   "date": "Dec 23",
-   "take": "Sorokin left Sunday's game against the Rangers late in the third with a lower-body injury and is day to day. Pete DeBoer said he's really optimistic coming out of the holiday break, and Dobber Hockey expects he could return Saturday vs. Boston. No diagnosis has been given.",
-   "src": [
-    {
-     "name": "NHL.com",
-     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026"
-    },
-    {
-     "name": "Dobber Hockey",
-     "url": "https://dobberhockey.com/2026/12/23/injury-ward-holiday-updates-on-robertson-sorokin-malkin-hagel-more/"
-    }
-   ]
-  },
   "Mikko Rantanen": {
    "date": "Dec 28",
    "take": "Coach Glen Gulutzan called the right-hand injury 'pretty serious' after a teammate's shot hit him on Dec. 19, and Stars radio analyst Bruce LeVine later reported surgery with a 4-6 week absence. That points to a return around early February, in line with the IR date. Hand surgeries tend to affect shooting and grip for a few games after the return.",
@@ -3580,16 +3492,12 @@
    ]
   },
   "Ivan Demidov": {
-   "date": "Dec 28",
-   "take": "Montreal hasn't named the injury; the team says he's seeing a specialist in New York and will update after the results. A trip to a specialist usually means the team wants a second opinion before deciding on treatment, so treat any return date as unknown for now.",
+   "date": "Dec 30",
+   "take": "Montreal confirmed Tuesday the problem was a loose bone fragment in the ankle that kept causing pain; he had it removed surgically. Sportsnet's Eric Engels reported at least four weeks, and the team said he should resume skating in about four weeks, so games are likely a bit later. Removing a fragment usually fixes the cause of recurring pain, which lowers the risk of the stop-start pattern he's had since the preseason fracture.",
    "src": [
     {
-     "name": "Habs Eyes on the Prize",
-     "url": "https://www.habseyesontheprize.com/montreal-canadiens-recall-brett-berard-provide-injury-updates-on-slafkovsky-larkin-demidov/"
-    },
-    {
-     "name": "Canadiens on X",
-     "url": "https://x.com/CanadiensMTL/status/2137222978370691342"
+     "name": "RotoWire via ESPN",
+     "url": "https://www.espn.com/nhl/player/_/id/5216860"
     }
    ]
   },
@@ -3620,6 +3528,26 @@
     {
      "name": "RotoWire via ESPN",
      "url": "https://www.espn.com/nhl/player/_/id/3114755"
+    }
+   ]
+  },
+  "Brandon Hagel": {
+   "date": "Dec 30",
+   "take": "Tampa still calls it a day-to-day lower-body injury, but he has missed 17 of 20 games since Nov. 17, per RotoWire. A lingering lower-body problem that flares every time he returns points to a soft-tissue issue that hasn't fully healed; the team hasn't named it, so treat any return as week to week.",
+   "src": [
+    {
+     "name": "RotoWire via ESPN",
+     "url": "https://www.espn.com/nhl/player/_/id/4065019"
+    }
+   ]
+  },
+  "Luke Hughes": {
+   "date": "Dec 30",
+   "take": "New Jersey described it as lingering lower-body soreness and held him out Tuesday, his first missed game of the season. No timeline or specific injury has been reported, which usually means a short, precautionary absence; watch Thursday's morning skate.",
+   "src": [
+    {
+     "name": "RotoWire via ESPN",
+     "url": "https://www.espn.com/nhl/player/_/id/4874719"
     }
    ]
   }
