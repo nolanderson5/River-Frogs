@@ -2431,7 +2431,7 @@
    "Schedule: 15 teams play four this week; the Islanders only two. Kochetkov's six straight wins make him a must-start for Carolina's four games."
   ]
  },
- "ts": "2026-12-29T12:44:27+00:00",
+ "ts": "2026-12-30T12:36:39+00:00",
  "linechg": [
   {
    "team": "DET",
@@ -3516,24 +3516,8 @@
   }
  },
  "gtd": {
-  "date": "2026-12-29",
-  "players": {
-   "mikko-rantanen": {
-    "play": "out",
-    "why": "Had surgery on a broken finger; Dallas expects about six weeks. Firmly out tonight vs Ottawa.",
-    "url": "https://thehockeynews.com/nhl/colorado-avalanche/latest-news/former-avalanche-star-could-miss-six-weeks-following-surgery"
-   },
-   "ivan-demidov": {
-    "play": "out",
-    "why": "Montreal said he stays out and is seeing a specialist in New York; no update since. Out vs Columbus, not official.",
-    "url": "https://www.habseyesontheprize.com/montreal-canadiens-recall-brett-berard-provide-injury-updates-on-slafkovsky-larkin-demidov/"
-   },
-   "bowen-byram": {
-    "play": "out",
-    "why": "Still on IR with an upper-body injury and no timeline (Ben Pope, Sun-Times, Saturday). Not expected vs Vegas, not official.",
-    "url": "https://www.espn.com/nhl/player/_/id/4565225"
-   }
-  }
+  "date": "2026-12-30",
+  "players": {}
  },
  "injx": {
   "Ilya Sorokin": {
