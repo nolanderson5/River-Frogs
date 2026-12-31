@@ -1856,6 +1856,177 @@
  },
  "news": [
   {
+   "team": "TBL",
+   "player": "Nikita Kucherov",
+   "date": "Dec 30",
+   "text": "Tampa Bay suspended Kucherov without pay until a trade can be worked out; his agent has permission to talk to other teams. No games for him until he's moved.",
+   "source": "ESPN",
+   "url": "https://www.espn.com/nhl/story/_/id/50922850/lightning-suspend-kucherov-suitable-trade-made",
+   "impact": "down"
+  },
+  {
+   "team": "BUF",
+   "player": "Zach Benson",
+   "date": "Dec 30",
+   "text": "Goal, power-play assist, five shots and two hits in a shootout loss at Florida. Six-game point streak (6 G, 4 A) and he's already at his career-high 43 points.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/5149186",
+   "impact": "up"
+  },
+  {
+   "team": "LAK",
+   "player": "Quinton Byfield",
+   "date": "Dec 30",
+   "text": "Missed Wednesday's game against Toronto with an illness after skipping warmups. Day-to-day; Corey Perry took his spot.",
+   "source": "Zach Dooley, Kings site (via RotoWire)",
+   "url": "https://www.espn.com/nhl/player/_/id/4697383",
+   "impact": "watch"
+  },
+  {
+   "team": "WSH",
+   "player": "Cole Hutson",
+   "date": "Dec 30",
+   "text": "Power-play assist and three shots in a win over the Islanders. Kept the top PP job over a returning Jakob Chychrun, 4:04 of PP time to 1:22.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/5216918",
+   "impact": "up"
+  },
+  {
+   "team": "NYI",
+   "player": "",
+   "date": "Dec 30",
+   "text": "The Islanders lost defensemen Ryan Pulock and Ben Hutton plus winger Victor Eklund to upper-body injuries early in a 4-2 loss to Washington. Updates pending.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4272888",
+   "impact": "watch"
+  },
+  {
+   "team": "BUF",
+   "player": "Jack Quinn",
+   "date": "Dec 30",
+   "text": "Sat out Wednesday at Florida with an undisclosed issue; considered day-to-day with a chance to play Saturday against Tampa Bay. Jason Zucker returned.",
+   "source": "Mike Harrington, Buffalo News (via RotoWire)",
+   "url": "https://www.espn.com/nhl/player/_/id/4697389",
+   "impact": "watch"
+  },
+  {
+   "team": "BUF",
+   "player": "Jiri Kulich",
+   "date": "Dec 30",
+   "text": "Moved up to the second line in Buffalo's latest lines, with Peyton Krebs dropping to the third and Jason Zucker joining the top power play.",
+   "source": "Mike Harrington",
+   "url": "https://x.com/ByMHarrington/status/2138320178362630516",
+   "impact": "up"
+  },
+  {
+   "team": "BUF",
+   "player": "Ukko-Pekka Luukkonen",
+   "date": "Dec 30",
+   "text": "Returned from a lower-body injury to start at Florida after missing three games.",
+   "source": "Mike Harrington, Buffalo News (via RotoWire)",
+   "url": "https://www.espn.com/nhl/player/_/id/4233889",
+   "impact": "up"
+  },
+  {
+   "team": "CAR",
+   "player": "Alexander Nikishin",
+   "date": "Dec 29",
+   "text": "Scored in a 7-4 win over Pittsburgh, ending a 14-game goal drought. He's been on the third pair with less power-play time lately.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4915850",
+   "impact": "watch"
+  },
+  {
+   "team": "CAR",
+   "player": "Nikolaj Ehlers",
+   "date": "Dec 29",
+   "text": "Two assists on Seth Jarvis goals against Pittsburgh. Seven points in eight games since returning from a lower-body injury.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/3114741",
+   "impact": "up"
+  },
+  {
+   "team": "CAR",
+   "player": "Jackson Blake",
+   "date": "Dec 29",
+   "text": "Two more assists Tuesday; four-game point streak and 15 points (6 G) in 12 December games.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/5103645",
+   "impact": "up"
+  },
+  {
+   "team": "DET",
+   "player": "Alex DeBrincat",
+   "date": "Dec 29",
+   "text": "Goal on five shots in a 5-4 loss to the Rangers. Points in nine of his last 10 games (6 G, 6 A), only two on the power play.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4063433",
+   "impact": "up"
+  },
+  {
+   "team": "NYR",
+   "player": "Alexis Lafrenière",
+   "date": "Dec 29",
+   "text": "Power-play goal on four shots plus three blocks against Detroit. Nine-game point streak with 7 G, 7 A.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4697382",
+   "impact": "up"
+  },
+  {
+   "team": "NYR",
+   "player": "Will Cuylle",
+   "date": "Dec 29",
+   "text": "Three assists, one on the power play, as the Cuylle–McLeod–Tarasenko third line combined for nine points. 14 points in 13 December games.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4697468",
+   "impact": "up"
+  },
+  {
+   "team": "SJS",
+   "player": "Will Smith",
+   "date": "Dec 29",
+   "text": "Scored again in a loss to Calgary: goals in four straight and a career-best 11-game point streak (10 G, 5 A).",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/5149155",
+   "impact": "up"
+  },
+  {
+   "team": "CGY",
+   "player": "Simon Nemec",
+   "date": "Dec 29",
+   "text": "Goal and an assist in a 5-1 win over San Jose, his second straight two-point game. Five goals, 21 points in 40 games.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4915344",
+   "impact": "up"
+  },
+  {
+   "team": "TOR",
+   "player": "Gavin McKenna",
+   "date": "Dec 29",
+   "text": "Power-play goal and an assist in Gerard Gallant's first game as Leafs coach, his first multi-point game since Oct. 28.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/5342529",
+   "impact": "up"
+  },
+  {
+   "team": "VGK",
+   "player": "Adin Hill",
+   "date": "Dec 29",
+   "text": "28 saves in a 5-2 win over Chicago. Stopped 82 of 88 shots (.932) over his last three, going 2-0-1.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/3939714",
+   "impact": "up"
+  },
+  {
+   "team": "DAL",
+   "player": "Wyatt Johnston",
+   "date": "Dec 29",
+   "text": "Two goals on eight shots in a loss at Ottawa; up to 21 goals and 44 points. Dallas leans on him with Rantanen and Robertson out.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4874740",
+   "impact": "up"
+  },
+  {
    "team": "MTL",
    "player": "Ivan Demidov",
    "date": "Dec 29",
@@ -1863,24 +2034,6 @@
    "source": "RotoWire via ESPN",
    "url": "https://www.espn.com/nhl/player/_/id/5216860",
    "impact": "down"
-  },
-  {
-   "team": "DAL",
-   "player": "Wyatt Johnston",
-   "date": "Dec 29",
-   "text": "Scored twice on eight shots in a 5-2 loss at Ottawa; he has eight goals in his last six games.",
-   "source": "ESPN",
-   "url": "http://www.espn.com/nhl/recap?gameId=401893020",
-   "impact": "up"
-  },
-  {
-   "team": "VGK",
-   "player": "Adin Hill",
-   "date": "Dec 29",
-   "text": "Made 28 saves as Vegas won 5-2 in Chicago; Mark Stone's short-handed goal late broke the tie.",
-   "source": "ESPN",
-   "url": "http://www.espn.com/nhl/recap?gameId=401893024",
-   "impact": "up"
   },
   {
    "team": "SJS",
@@ -1905,15 +2058,6 @@
    "player": "Vladimir Tarasenko",
    "date": "Dec 29",
    "text": "Two goals and an assist in a 5-4 win over Detroit; linemates Will Cuylle and Ryan McLeod had three assists each.",
-   "source": "ESPN",
-   "url": "http://www.espn.com/nhl/recap?gameId=401893022",
-   "impact": "up"
-  },
-  {
-   "team": "DET",
-   "player": "Alex DeBrincat",
-   "date": "Dec 29",
-   "text": "Scored on five shots in the 5-4 loss to the Rangers.",
    "source": "ESPN",
    "url": "http://www.espn.com/nhl/recap?gameId=401893022",
    "impact": "up"
@@ -1971,15 +2115,6 @@
    "source": "RotoWire via ESPN",
    "url": "http://www.espn.com/nhl/recap?gameId=401893019",
    "impact": "up"
-  },
-  {
-   "team": "BUF",
-   "player": "Ukko-Pekka Luukkonen",
-   "date": "Dec 29",
-   "text": "Cleared to return from a lower-body injury for Wednesday's game in Florida, as starter or backup.",
-   "source": "RotoWire via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/4233889",
-   "impact": "watch"
   },
   {
    "team": "NYI",
@@ -2187,33 +2322,6 @@
    "source": "RotoWire via ESPN",
    "url": "https://www.espn.com/nhl/player/_/id/3114778",
    "impact": "up"
-  },
-  {
-   "team": "TOR",
-   "player": "",
-   "date": "Dec 27",
-   "text": "Toronto fired Jim Hiller after 40 games and named Gerard Gallant interim coach. Expect line and power-play shuffles for Matthews, Nylander and Tavares this week.",
-   "source": "ESPN",
-   "url": "https://www.espn.com/nhl/story/_/id/50898048/toronto-maple-leafs-fire-jim-hiller-40-games-coach",
-   "impact": "watch"
-  },
-  {
-   "team": "MTL",
-   "player": "Dylan Larkin",
-   "date": "Dec 27",
-   "text": "Larkin (lower body) went on long-term IR and is expected to miss about 4-6 weeks after crashing into the end boards Saturday.",
-   "source": "RotoWire via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/3114755",
-   "impact": "down"
-  },
-  {
-   "team": "MTL",
-   "player": "Juraj Slafkovský",
-   "date": "Dec 27",
-   "text": "Slafkovsky (lower body) is also out roughly 4-6 weeks after leaving Saturday's game in the first period.",
-   "source": "RotoWire via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/4915349",
-   "impact": "down"
   }
  ],
  "goalies": {
@@ -2442,17 +2550,17 @@
   }
  ],
  "briefing": {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "title": "Around the league",
   "points": [
-   "Line moves: Calgary bumped Matt Coronato, Mikael Backlund and Yegor Sharangovich to the second line, and Coronato answered with two goals against San Jose.",
-   "Breakout watch: Gabriel Vilardi (WPG) has 8 goals on about 14 expected and keeps getting to the net; the finishing should catch up.",
-   "Injuries: Ivan Demidov had ankle surgery (about four weeks to skating), Mackenzie Blackwood went to LTIR, Brandon Hagel and Luke Hughes sat Tuesday. Ilya Sorokin returns Wednesday.",
-   "Wyatt Johnston has eight goals in his last six games, two of them on eight shots in Ottawa.",
-   "Schedule: 15 teams play four this week, including Vegas, Carolina, Detroit, St. Louis and Florida; the Islanders play only two."
+   "Line moves: Buffalo bumped Jiri Kulich to the second line and put Jason Zucker on the top power play, per Mike Harrington.",
+   "Breakout watch: Brayden Point (TBL) has 8 goals on about 13.7 expected, and with Nikita Kucherov suspended until a trade the Lightning's offense runs through him.",
+   "Biggest news: Tampa Bay suspended Kucherov without pay until he's traded. The Islanders lost Ryan Pulock, Ben Hutton and Victor Eklund to upper-body injuries in one game.",
+   "Hot hands: Zach Benson has a six-game point streak, Will Smith 11 games, Alexis Lafrenière nine.",
+   "Schedule: St. Louis, Pittsburgh, Columbus and Calgary still have three games this week; Buffalo, Toronto, Los Angeles and the Islanders have one left."
   ]
  },
- "ts": "2026-12-31T12:41:29+00:00",
+ "ts": "2026-12-31T12:42:57+00:00",
  "linechg": [
   {
    "team": "DET",
