@@ -74,7 +74,7 @@ function sheet(c, x, y, w, h, r, marks) {
   c.save(); rr(c, x, y, w, h, r); c.clip();
   shade(c, x, y, w, h, (px, py) => {
     const u = (px - x) / w, v = (py - y) / h, far = 1 - 0.035 * u - 0.045 * v, cloud = c.noise(px / 46, py / 30) * 0.012;
-    return [0.952 * far + cloud, 0.968 * far + cloud, 0.968 * far + cloud + 0.01];
+    const e = Math.min(1, Math.max(0, Math.hypot((u - 0.5) * 1.7, (v - 0.42) * 1.5) - 0.42) ** 1.5); return [0.965 * far + cloud - 0.34 * e, 0.978 * far + cloud - 0.2 * e, 0.985 * far + cloud - 0.07 * e];
   }, 2600);
   marks();
   // Skate scratches: long shallow arcs, most of them faint.
@@ -108,7 +108,7 @@ function groove(c, x0, y0, x1, y1, t, d, wide) {
   const mx = x0 + (x1 - x0) * t, my = y0 + (y1 - y0) * t; c.save(); c.lineCap = "round";
   c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = wide + 1.6; c.beginPath(); c.moveTo(x0 + 0.5, y0 + 0.9); c.lineTo(x1 + 0.5, y1 + 0.9); c.stroke();
   c.strokeStyle = "#27343B"; c.lineWidth = wide + 0.8; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
-  c.strokeStyle = mix(d.colorB, "#FFFFFF", 0.5); c.lineWidth = wide - 1; c.beginPath(); c.moveTo(mx, my); c.lineTo(x1, y1); c.stroke();
+  c.strokeStyle = mix(d.colorB, "#FFFFFF", 0.22); c.lineWidth = wide - 1; c.beginPath(); c.moveTo(mx, my); c.lineTo(x1, y1); c.stroke();
   c.strokeStyle = mix(d.colorA, "#FF9A4A", 0.25); c.beginPath(); c.moveTo(x0, y0); c.lineTo(mx, my); c.stroke();
   c.strokeStyle = "rgba(255,255,255,.4)"; c.lineWidth = 0.8; c.beginPath(); c.moveTo(x0, y0 - 1.1); c.lineTo(x1, y1 - 1.1); c.stroke();
   c.restore(); return [mx, my];
@@ -128,9 +128,10 @@ function puck(c, x, y, r, d, big, low) {
   else put(c, d.puck, x, y + big * 0.35, FUT(big, 700), "#FFFFFF", room, "center");
 }
 // A rink that lies flat: my end at the left, theirs at the right.
+function wash(c, x, y, w, h, d) { const R = Math.min(w * 0.5, h * 1.1); c.save(); c.globalCompositeOperation = "multiply"; halo(c, x, y + h * 0.35, R, 0.42, rgb(pale(d.colorA))); halo(c, x + w, y + h * 0.35, R, 0.42, rgb(pale(d.colorB))); c.restore(); }
 function rink(c, x, y, w, h, d, o) {
   const mid = x + w / 2, ly = y + h - o.lane, t = Math.max(0, Math.min(1, d.win / 100)), pad = o.pad;
-  sheet(c, x, y, w, h, o.round, () => {
+  sheet(c, x, y, w, h, o.round, () => { wash(c, x, y, w, h, d);
     c.lineWidth = 3.4; c.strokeStyle = "rgba(47,99,166,.42)"; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(mid + k * w * 0.17, ly - o.puck - 7); c.lineTo(mid + k * w * 0.17, y + h); c.stroke(); }
     c.lineWidth = 2.6; c.strokeStyle = "rgba(194,59,53,.62)"; c.beginPath(); c.moveTo(mid, d.paceA ? y + (o.line ?? o.score) + 5 : y); c.lineTo(mid, y + h); c.stroke();
     c.lineWidth = 1.3; c.strokeStyle = "rgba(47,99,166,.55)"; c.beginPath(); c.arc(mid, ly, o.puck + 6, 0, 7); c.stroke();
@@ -140,47 +141,48 @@ function rink(c, x, y, w, h, d, o) {
   const room = w / 2 - pad - 11;
   const side = (name, score, pace, color, on, sx, align) => {
     put(c, name, sx, y + o.name, FUT(o.nameSize, 600), INK, room, align);
-    c.save(); if (on) { c.shadowColor = "rgba(255,255,255,.9)"; c.shadowBlur = 0; c.shadowOffsetY = 1; } put(c, score, sx, y + o.score, DIN(o.scoreSize), on ? color : mix(color, "#5C6A72", 0.45), room - (pace ? o.gap : 0), align); c.restore();
+    c.save(); if (on) { c.shadowColor = "rgba(255,255,255,.9)"; c.shadowBlur = 0; c.shadowOffsetY = 1; } put(c, score, sx, y + o.score, DIN(o.scoreSize), on ? color : mix(color, "#5C6A72", 0.12), room - (pace ? o.gap : 0), align); c.restore();
   };
   side(d.me, d.a, d.paceA, d.colorA, d.ahead >= 0, x + pad, "left");
   if (d.paceA && o.line) put(c, "on pace " + d.paceA + " – " + d.paceB, mid, y + o.line, FUT(o.paceSize, 600), INK, 150, "center");
   else if (d.paceA) { put(c, "on pace", mid, y + o.score - 3 - o.paceSize * 1.15, FUT(o.wordSize, 500), SOFT, 80, "center"); put(c, d.paceA + " – " + d.paceB, mid, y + o.score - 3, FUT(o.paceSize, 600), INK, o.gap * 2, "center"); }
   if (d.opp) side(d.opp, d.b, d.paceB, d.colorB, d.ahead <= 0, x + w - pad, "right");
-  const a = x + 20 + o.puck * 0.55, b = x + w - 20 - o.puck * 0.55, [px, py] = groove(c, a, ly, b, ly, t, d, 5.4);
+  const a = x + 20 + o.puck * 0.55, b = x + w - 20 - o.puck * 0.55, [px, py] = groove(c, a, ly, b, ly, t, d, 7.4);
   puck(c, px, py, o.puck, d, o.big, o.low);
 }
-// The score sheet that lies on the table, held by a brass clip.
+// A panel of the clock's enamel in a thin brass frame.
 function card(c, x, y, w, h) {
-  c.save(); c.shadowColor = "rgba(0,0,0,.55)"; c.shadowBlur = 6; c.shadowOffsetY = 2; rr(c, x, y, w, h, 7); c.fillStyle = "#F3EBDA"; c.fill(); c.restore();
-  c.save(); rr(c, x, y, w, h, 7); c.clip(); c.seed(5);
-  const fiber = new Path2D(); for (let i = 0; i < 240; i++) { const px = x + c.random() * w, py = y + c.random() * h, a = c.random() * 6; fiber.moveTo(px, py); fiber.lineTo(px + 4 * Math.cos(a), py + 4 * Math.sin(a)); }
-  ink(c, 0.4, "rgba(140,112,70,.22)", fiber);
-  const g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, "rgba(255,255,255,.4)"); g.addColorStop(1, "rgba(160,120,70,.16)"); c.fillStyle = g; c.fillRect(x, y, w, h); c.restore();
+  bezel(c, x + 2, y + 2, w - 4, h - 4, 12); c.save(); rr(c, x + 2, y + 2, w - 4, h - 4, 12); c.clip();
+  const g = c.createLinearGradient(x, y, x + w * 0.35, y + h); g.addColorStop(0, "#1D5159"); g.addColorStop(0.45, "#113840"); g.addColorStop(1, "#0A252B"); c.fillStyle = g; c.fillRect(x, y, w, h);
+  c.lineWidth = 5; c.strokeStyle = "rgba(0,10,13,.3)"; rr(c, x + 1, y + 1, w - 1, h - 1, 13); c.stroke(); c.restore();
 }
+const rgb = col => hex(col).map(v => Math.round(v * 255)).join();
 function rows(c, x, y, w, pitch, list) {
   list.forEach((p, i) => {
     const cy = y + pitch * i + pitch / 2;
-    c.strokeStyle = "rgba(60,48,30,.18)"; c.lineWidth = 0.6; c.beginPath(); c.moveTo(x, y + pitch * i); c.lineTo(x + w, y + pitch * i); c.stroke();
-    if (p.no) put(c, String(p.no), x + 6, cy + 5.6, DIN(17), p.color, 16, "center"); else { c.beginPath(); c.arc(x + 5, cy, 4.4, 0, 7); } if (p.no); else if (p.mine) { c.fillStyle = p.color; c.fill(); } else { c.strokeStyle = p.color; c.lineWidth = 1.8; c.stroke(); }
-    const far = p.where ? 100 : 34; put(c, p.name, x + 17, cy + 4.8, FUT(14, 600), INK, w - 74 - far); put(c, p.where || p.day, x + w - 42, cy + 4.6, FUT(13, 500), SOFT, far, "right"); put(c, p.points, x + w, cy + 6.6, DIN(19), p.mine ? p.color : INK, 46, "right");
+    c.strokeStyle = "rgba(207,224,216,.17)"; c.lineWidth = 0.6; c.beginPath(); c.moveTo(x, y + pitch * i); c.lineTo(x + w, y + pitch * i); c.stroke();
+    const col = p.c ?? p.color, q = hex(col), R = Math.min(11.5, pitch / 2 - 3.4), dx = x + 11.5, far = p.where ? 100 : 40;
+    disc(c, dx + 0.6, cy + 1.3, R, "rgba(0,8,10,.5)"); const g = c.createRadialGradient(dx - 4, cy - 5, 0, dx - 4, cy - 5, R * 2.1); g.addColorStop(0, mix(col, "#FFFFFF", 0.3)); g.addColorStop(0.45, col); g.addColorStop(1, mix(col, "#000000", 0.25)); disc(c, dx, cy, R, g); c.lineWidth = 0.8; c.strokeStyle = "rgba(255,246,226,.38)"; c.beginPath(); c.arc(dx, cy, R - 0.3, 0, 7); c.stroke();
+    put(c, p.no ? String(p.no) : p.points.replace("+", ""), dx, cy + 5.2, DIN(p.no ? 15.5 : 14), q[0] * 0.3 + q[1] * 0.59 + q[2] * 0.11 > 0.6 ? "#14181A" : "#FFFFFF", R * 2 - 3, "center");
+    put(c, p.name, x + 30, cy + 4.8, FUT(14, 600), CREAM, w - 44 - far - (p.where ? 42 : 0)); put(c, p.where || p.day, x + w - (p.where ? 42 : 0), cy + 4.6, FUT(13, 500), TAN, far, "right"); if (p.where) put(c, p.points, x + w, cy + 6.6, DIN(19), p.mine ? pale(p.color) : CREAM, 40, "right");
   });
 }
 // Points by night as lacquered pegs. What is still to come stands pale on top.
 function pegs(c, x, y, w, h, d) {
   const base = y + h - 17, tall = h - 21, top = Math.max(20, ...d.nights.flatMap(n => [n.a + n.pa, n.b + n.pb])), step = w / 7, wide = Math.min(11, step * 0.27);
-  c.strokeStyle = "rgba(60,48,30,.5)"; c.lineWidth = 1; c.beginPath(); c.moveTo(x, base + 0.5); c.lineTo(x + w, base + 0.5); c.stroke();
+  c.strokeStyle = "rgba(207,224,216,.45)"; c.lineWidth = 1; c.beginPath(); c.moveTo(x, base + 0.5); c.lineTo(x + w, base + 0.5); c.stroke();
   d.nights.forEach((n, i) => {
     const mx = x + step * (i + 0.5);
-    [[n.a, n.pa, d.colorA, -1], [n.b, n.pb, d.colorB, 1]].forEach(([got, more, color, k]) => {
+    [[n.a, n.pa, pale(d.colorA), -1], [n.b, n.pb, pale(d.colorB), 1]].forEach(([got, more, color, k]) => {
       const px = mx + k * (wide / 2 + 1.3) - wide / 2, all = (got + more) / top * tall, solid = got / top * tall;
-      if (all < 1) { disc(c, px + wide / 2, base - 3, 2, "rgba(60,48,30,.22)"); return; }
+      if (all < 1) { disc(c, px + wide / 2, base - 3, 2, "rgba(207,224,216,.3)"); return; }
       const H = Math.max(all, 4);
       c.save(); rr(c, px, base - H, wide, H, [wide / 2, wide / 2, 0, 0]); c.clip();
-      c.fillStyle = mix(color, "#F3EBDA", 0.68); c.fillRect(px, base - H, wide, H);
+      c.fillStyle = mix(color, "#143E46", 0.62); c.fillRect(px, base - H, wide, H);
       if (solid > 0) { c.fillStyle = color; c.fillRect(px, base - solid, wide, solid); }
       c.fillStyle = "rgba(255,255,255,.38)"; c.fillRect(px + wide * 0.18, base - H, wide * 0.2, H); c.fillStyle = "rgba(20,10,0,.2)"; c.fillRect(px + wide * 0.76, base - H, wide * 0.24, H); c.restore();
     });
-    put(c, n.day, mx, base + 13.5, FUT(12, 500), SOFT, step - 2, "center");
+    put(c, n.day, mx, base + 13.5, FUT(12, 500), TAN, step - 2, "center");
   });
 }
 // Before the games the whole widget is a desk clock in the walnut case of the rink. Hour marks run round its border,
@@ -210,25 +212,41 @@ function face(c, f) {
   c.restore();
   const minutes = new Path2D(), hours = new Path2D();
   for (let i = 0; i < 60; i++) { const a = i / 60 * 6.2832, p = i % 5 ? minutes : hours, [x0, y0] = edge(f, a, 3), [x1, y1] = edge(f, a, i % 5 ? 5.4 : 8.6); p.moveTo(x0, y0); p.lineTo(x1, y1); }
-  c.lineCap = "butt"; ink(c, 0.7, "rgba(251,240,218,.5)", minutes); ink(c, 2.2, CREAM, hours);
-  rr(c, x + 13, y + 13, w - 26, h - 26, 15); c.lineWidth = 2.6; c.strokeStyle = "rgba(251,240,218,.1)"; c.stroke();
+  c.lineCap = "butt"; ink(c, 0.7, "rgba(251,240,218,.5)", minutes); ink(c, 3.8, "#C99A3F", hours); ink(c, 1.7, "#FFF6E2", hours);
+  rr(c, x + 13, y + 13, w - 26, h - 26, 15); c.lineWidth = 5; c.strokeStyle = "rgba(0,14,18,.42)"; c.stroke(); c.lineWidth = 0.6; c.strokeStyle = "rgba(251,240,218,.2)"; c.stroke();
 }
 // The orange line from now to the puck drop, with a puck at its end. It is drawn anew every 10 minutes.
 function arc(c, f, d) {
   const line = new Path2D(), n = Math.max(2, Math.ceil(d.span / 0.02)); for (let i = 0; i <= n; i++) { const p = edge(f, d.from + d.span * i / n, 13); i ? line.lineTo(...p) : line.moveTo(...p); }
-  c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = "#FF8436"; c.lineWidth = 3.8; c.stroke(line);
+  c.lineCap = "round"; c.lineJoin = "round"; ink(c, 11, "rgba(255,126,44,.16)", line); ink(c, 7, "rgba(255,126,44,.3)", line); ink(c, 3.6, "#FF8E3E", line); ink(c, 1, "#FFD9A8", line);
   const [ax, ay] = edge(f, d.from, 13), [bx, by] = edge(f, d.from + d.span, 13);
   disc(c, ax, ay, 3.3, CREAM); disc(c, bx, by, 5.4, "#0B0E10"); c.strokeStyle = CREAM; c.lineWidth = 1.5; c.stroke();
 }
-const pale = color => mix(color, "#FFEBD0", 0.62);
-function before(c, f, d, o) {
-  const [x, y, w, h] = f, mid = x + w / 2, left = x + 25, right = x + w - 25, low = y + h; face(c, f);
-  put(c, "puck drop " + d.drop, left, y + o.top, FUT(o.word, 700), GLOW, w / 2 - 25, "left"); if (d.paceA) put(c, "pace " + d.paceA + " – " + d.paceB, right, y + o.top, FUT(o.word, 600), TAN, w / 2 - 34, "right");
-  put(c, d.a, left, low - o.score, DIN(o.size), pale(d.colorA), 84); put(c, d.b, right, low - o.score, DIN(o.size), pale(d.colorB), 84, "right");
-  put(c, d.puck + (d.sub && " " + d.sub), mid, low - o.win, FUT(o.big, 700), "#FFFFFF", o.room ?? 104, "center");
-  put(c, d.me, left, low - (o.low ?? 23), FUT(o.name ?? o.word, 600), CREAM, w / 2 - 30); put(c, d.opp, right, low - (o.low ?? 23), FUT(o.name ?? o.word, 600), CREAM, w / 2 - 30, "right");
+// A team's color as it glows on the dark enamel: full strength, a little lifted.
+const pale = color => { const p = hex(color), m = Math.max(...p); return mix("#" + p.map(v => Math.round(v / m * 236).toString(16).padStart(2, "0")).join(""), "#FFF3E0", 0.36); };
+// The win prob as an inlaid bar: my color up to the puck, theirs after it.
+function tug(c, x, y, w, d) {
+  const at = x + w * Math.max(0.03, Math.min(0.97, d.win / 100)), l = (a, b, wide, col) => { c.lineCap = "round"; c.lineWidth = wide; c.strokeStyle = col; c.beginPath(); c.moveTo(a, y); c.lineTo(b, y); c.stroke(); };
+  l(x, x + w, 8.6, "rgba(0,12,16,.6)"); l(at, x + w, 5, pale(d.colorB)); l(x, at, 5, pale(d.colorA)); disc(c, at + 0.6, y + 1.4, 7.6, "rgba(0,8,10,.5)"); disc(c, at, y, 7, CREAM); disc(c, at, y, 5.4, "#0B0E10");
 }
-const MID = { top: 33, word: 13.5, score: 38, size: 24, win: 38.5, big: 17 }, HIGH = { top: 40, word: 14.5, score: 44, size: 42, win: 46, big: 23, name: 17, low: 24, room: 84 }, TOP = { top: 36, word: 14, score: 40, size: 32, win: 41, big: 20 };
+function lights(c, f, d) {
+  const [x, y, w, h] = f, R = Math.min(w * 0.46, h * 0.95); c.save(); rr(c, x, y, w, h, 28); c.clip(); c.globalCompositeOperation = "screen"; halo(c, x + 8, y + h * 0.5, R, 0.24, rgb(pale(d.colorA))); halo(c, x + w - 8, y + h * 0.5, R, 0.2, rgb(pale(d.colorB))); c.restore();
+}
+const lit = (c, s, x, y, font, col, max, al = "left") => { c.save(); c.shadowColor = col; c.shadowBlur = 7; put(c, s, x, y, font, col, max, al); c.restore(); };
+function before(c, f, d, o) {
+  const [x, y, w, h] = f, mid = x + w / 2, L = x + 26, R = x + w - 26, W = R - L, at = v => y + v; face(c, f); lights(c, f, d);
+  const win = d.puck + (d.sub && " " + d.sub), pace = d.paceA ? "pace " + d.paceA + " – " + d.paceB : "";
+  if (o.flat) {   // medium: a scoreboard, the scores at both sides of the countdown
+    put(c, d.me, L, at(34), FUT(14, 600), CREAM, W / 2 - 6); put(c, d.opp, R, at(34), FUT(14, 600), CREAM, W / 2 - 6, "right");
+    lit(c, d.a, L, at(71), DIN(33), pale(d.colorA), 58); lit(c, d.b, R, at(71), DIN(33), pale(d.colorB), 58, "right");
+    put(c, "puck drop " + d.drop, mid, at(88), FUT(13.5, 700), GLOW, 160, "center"); tug(c, L + 4, at(99), W - 8, d);
+    put(c, win, L, at(119), FUT(14, 700), "#FFFFFF", W / 2 - 6); put(c, pace, R, at(119), FUT(13.5, 500), TAN, W / 2 - 6, "right"); return;
+  }
+  put(c, "puck drop " + d.drop, L, at(o.top), FUT(o.word, 700), GLOW, W / 2); put(c, pace, R, at(o.top), FUT(o.word, 500), TAN, W / 2 - 10, "right");
+  lit(c, d.a, L, at(o.score), DIN(o.size), pale(d.colorA), 86); lit(c, d.b, R, at(o.score), DIN(o.size), pale(d.colorB), 86, "right"); put(c, win, mid, at(o.score - 1), FUT(o.big, 700), "#FFFFFF", W - 176, "center");
+  tug(c, L + 4, at(o.score + 12), W - 8, d); put(c, d.me, L, at(o.score + 33), FUT(o.word + 0.5, 600), CREAM, W / 2 - 6); put(c, d.opp, R, at(o.score + 33), FUT(o.word + 0.5, 600), CREAM, W / 2 - 6, "right");
+}
+const MID = { flat: 1 }, HIGH = { top: 38, word: 14.5, score: 134, size: 42, big: 22 }, TOP = { top: 35, word: 14, score: 113, size: 35, big: 18 };
 const LONG = { lane: 32, puck: 25, net: 1, round: 26, pad: 14, name: 23, nameSize: 15, score: 65, scoreSize: 45, gap: 40, paceSize: 14, wordSize: 13, big: 17, low: 13 };
 const WIDE = { lane: 38, puck: 29, net: 1.12, round: 34, pad: 16, name: 27, nameSize: 16, score: 76, scoreSize: 52, gap: 42, paceSize: 15, wordSize: 13, big: 20, low: 14 };
 const DEEP = { lane: 43, puck: 32, net: 1.28, round: 34, pad: 16, name: 28, nameSize: 18, score: 81, scoreSize: 57, gap: 0, paceSize: 14, wordSize: 14, big: 23, low: 15, line: 99 };
@@ -362,14 +380,14 @@ function hearth(c, f, d, o) {
 function nextClock(c, f, d) { face(c, f); put(c, "next puck drop " + d.next, f[0] + f[2] / 2, f[1] + 35, FUT(15, 700), GLOW, 230, "center"); }
 const COZY = { small: {}, medium: { gap: 20 }, large: { gap: 22, more: 1 }, tall: { gap: 26, more: 1 } };
 function nightCard(c, x, y, w, h, d) {
-  card(c, x, y, w, h); put(c, d.title, x + 12, y + 20, FUT(14, 700), INK, w * 0.45);
-  if (d.nights.length) { if (d.nights.some(n => n.pa + n.pb > 0)) put(c, d.note, x + w - 12, y + 19.5, FUT(11.5, 500), SOFT, w * 0.46, "right"); pegs(c, x + 10, y + 28, w - 20, h - 34, d); }
+  card(c, x, y, w, h); put(c, d.title, x + 12, y + 20, FUT(14, 700), CREAM, w * 0.45);
+  if (d.nights.length) { if (d.nights.some(n => n.pa + n.pb > 0)) put(c, d.note, x + w - 12, y + 19.5, FUT(11.5, 500), TAN, w * 0.46, "right"); pegs(c, x + 10, y + 28, w - 20, h - 34, d); }
 }
 function playCard(c, x, y, w, h, d, n) {
-  card(c, x, y, w, h); put(c, d.list, x + 12, y + 20, FUT(14, 700), INK, w * 0.5); if (d.week) put(c, d.week, x + w - 12, y + 20, FUT(13, 500), SOFT, 120, "right");
+  card(c, x, y, w, h); put(c, d.list, x + 12, y + 20, FUT(14, 700), CREAM, w * 0.5); if (d.week) put(c, d.week, x + w - 12, y + 20, FUT(13, 500), TAN, 120, "right");
   if (d.plays.length) rows(c, x + 12, y + 26, w - 24, (h - 28) / n, paint(d).slice(0, n)); else {
     const pitch = (h - 28) / n, lines = new Path2D(); for (let i = 0; i < n; i++) { lines.moveTo(x + 12, y + 26 + pitch * i); lines.lineTo(x + w - 12, y + 26 + pitch * i); }
-    c.strokeStyle = "rgba(60,48,30,.18)"; c.lineWidth = 0.6; c.stroke(lines); put(c, d.none, x + 12, y + 26 + pitch / 2 + 4.8, FUT(14, 500), SOFT, w - 24);
+    c.strokeStyle = "rgba(207,224,216,.17)"; c.lineWidth = 0.6; c.stroke(lines); put(c, d.none, x + 12, y + 26 + pitch / 2 + 4.8, FUT(14, 500), TAN, w - 24);
   }
 }
 function medium(c, w, h, d) {
@@ -386,35 +404,36 @@ function tall(c, w, h, d) {
   if (!d.plays.length) return nightCard(c, 12, 212, w - 24, h - 224, d);
   if (d.next) nextClock(c, LOWER, d); else if (d.pond) pond(c, 14, 214, w - 28, 122, d); else nightCard(c, 12, 212, w - 24, 126, d); playCard(c, 12, 348, w - 24, h - 360, d, 5);
 }
+const pitchOf = n => Math.min(46, 306 / Math.max(1, n));
 function broad(c, w, h, d) {
   const q = w / 2; walnut(c, w, h); if (d.fire) hearth(c, [12, 12, q - 20, 166], d, COZY.large); else if (d.drop) before(c, [12, 12, q - 20, 166], d, TOP); else rink(c, 14, 14, q - 24, 158, d, WIDE);
   if (!d.drop && !d.fire) for (const [x, t] of [[24, 0.6], [q / 2, 2.2], [q - 14, 1.3]]) screw(c, x, 183.5, t);
-  nightCard(c, 12, 191, q - 20, h - 203, d); playCard(c, q + 8, 12, q - 20, h - 24, d, 9);
+  nightCard(c, 12, 191, q - 20, h - 203, d); playCard(c, q + 8, 12, q - 20, h - 24, d, 306 / pitchOf(d.plays.length));
 }
 // Small: my name over my score at the left, theirs under their score at the right, and the game below.
 function small(c, w, h, d) {
   if (d.fire) { walnut(c, w, h); hearth(c, FACES.small, d, COZY.small); return; }
   if (d.drop) {
-    const X = w / 2; walnut(c, w, h); face(c, FACES.small);
-    put(c, "puck drop", X, 44, FUT(13.5, 700), CREAM, 96, "center"); put(c, d.drop, X, 60, FUT(14, 700), GLOW, 96, "center");
-    put(c, d.puck + (d.sub && " " + d.sub), X, 112, FUT(16, 700), "#FFFFFF", 100, "center"); put(c, d.a + " – " + d.b, X, 129, FUT(13.5, 600), TAN, 98, "center"); return;
+    const X = w / 2; walnut(c, w, h); face(c, FACES.small); lights(c, FACES.small, d);
+put(c, "drop " + d.drop, X, 46, FUT(13.5, 700), GLOW, 98, "center"); put(c, d.puck + (d.sub && " " + d.sub), X, 99, FUT(16, 700), "#FFFFFF", 98, "center"); tug(c, 38, 109, 86, d);
+    lit(c, d.a, X - 6, 132, DIN(20), pale(d.colorA), 42, "right"); lit(c, d.b, X + 6, 132, DIN(20), pale(d.colorB), 42); return;
   }
   walnut(c, w, h); const x = 11, y = 11, W = w - 22, H = h - 22, mid = x + W / 2, r = 25, ly = y + H - 31, t = Math.max(0, Math.min(1, d.win / 100));
-  sheet(c, x, y, W, H, 27, () => {
+  sheet(c, x, y, W, H, 27, () => { wash(c, x, y, W, H, d);
     c.lineWidth = 2.4; c.strokeStyle = "rgba(194,59,53,.6)"; c.beginPath(); c.moveTo(mid, ly - r - 5); c.lineTo(mid, y + H); c.stroke();
     c.lineWidth = 1.3; c.strokeStyle = "rgba(47,99,166,.5)"; c.beginPath(); c.arc(mid, ly, r + 4, 0, 7); c.stroke();
   });
   goal(c, x + 14, ly, 1, 0.92, d.puck === "Lost"); goal(c, x + W - 14, ly, -1, 0.92, d.puck === "Won");
-  const dim = (color, on) => (on ? color : mix(color, "#5C6A72", 0.45));
+  const dim = (color, on) => (on ? color : mix(color, "#5C6A72", 0.12));
   put(c, d.me, x + 13, y + 20, FUT(14, 600), INK, W - 26); put(c, d.a, x + 13, y + 53, DIN(38), dim(d.colorA, d.ahead >= 0), W / 2 - 17);
   if (d.opp) { put(c, d.b, x + W - 13, y + 53, DIN(38), dim(d.colorB, d.ahead <= 0), W / 2 - 17, "right"); put(c, d.opp, x + W - 13, y + 69, FUT(14, 600), INK, W - 26, "right"); }
-  const [px, py] = groove(c, x + 30, ly, x + W - 30, ly, t, d, 5.2); puck(c, px, py, r, d, 17, 13);
+  const [px, py] = groove(c, x + 30, ly, x + W - 30, ly, t, d, 7); puck(c, px, py, r, d, 17, 13);
 }
 function front(c, frame, d) { if (d.drop) arc(c, FACES[frame], d); }
 function places(frame, d) {
   if (d.drop) {
-    const tall = frame === "tall"; if (tall) return rowsAt(frame, d, [{ name: "drop", index: 0, x: 40, y: 57, w: 262, h: 74 }, { name: "refresh", index: 0, x: 24, y: 54, w: 294, h: 80 }, { name: "app", index: 0, x: 24, y: 138, w: 294, h: 58 }, { name: "app", index: 1, x: 18, y: 216, w: 306, h: 118 }]);
-    const big = frame !== "medium", out = [frame === "small" ? { name: "drop", index: 0, x: 28, y: 63, w: 106, h: 34 } : { name: "drop", index: 0, x: 40, y: big ? 52 : 47, w: 262, h: big ? 64 : 46 }];
+    const tall = frame === "tall"; if (tall) return rowsAt(frame, d, [{ name: "drop", index: 0, x: 40, y: 52, w: 262, h: 62 }, { name: "refresh", index: 0, x: 24, y: 54, w: 294, h: 80 }, { name: "app", index: 0, x: 24, y: 138, w: 294, h: 58 }, { name: "app", index: 1, x: 18, y: 216, w: 306, h: 118 }]);
+    const big = frame !== "medium", out = [frame === "small" ? { name: "drop", index: 0, x: 30, y: 50, w: 102, h: 35 } : big ? { name: "drop", index: 0, x: 40, y: 49, w: 262, h: 50 } : { name: "drop", index: 0, x: 104, y: 48, w: 134, h: 40 }];
     if (frame === "small") return [...out, { name: "refresh", index: 0, x: 24, y: 98, w: 114, h: 46 }];
     out.push({ name: "refresh", index: 0, x: 24, y: big ? 52 : 50, w: 294, h: big ? 66 : 48 }, { name: "app", index: 0, x: 24, y: big ? 122 : 102, w: 294, h: big ? 50 : 44 });
     if (frame !== "medium") rowsAt(frame, d, out); return out;
@@ -613,7 +632,7 @@ function onIce(ctx, d) {
   const n = dayOf(slot[0], ctx.timeZone), list = p.guys?.[n]?.[d.me] ?? []; if (!list.length) return null;
   const at = formatOf(ctx.locale, { hour: "numeric", minute: "2-digit", timeZone: ctx.timeZone }), today = n === dayOf(ctx.now, ctx.timeZone);
   return { raw: list, list: today ? "Playing today" : "Playing " + sayDay(n, ctx.locale, { weekday: "long" }), week: d.week.startsWith("Week") ? "projected" : d.week,
-    plays: list.map(([name, , foe, start, points, no]) => ({ mine: true, name, day: foe, where: foe + " " + at.format(start), points: say(points), no })), ids: list.map(g => g[1]) };
+    plays: list.map(([name, , foe, start, points, no, t]) => ({ mine: true, name, day: foe, where: foe + " " + at.format(start), points: say(points), no, c: TC[t]?.[0] })), ids: list.map(g => g[1]) };
 }
 // Where a time stands on a 12 hour dial, in radians from the top.
 const turnOf = (ctx, ms) => (clock(ctx, ms) % 12) / 12 * 2 * Math.PI;
@@ -756,12 +775,12 @@ widget = {
     }
     const soon = drop && rest.opp && !fire, under = fire && drop && ctx.family === "extraLarge", at = drop ? formatOf(ctx.locale, { hour: "numeric", minute: "2-digit", timeZone: ctx.timeZone }).format(drop) : "", d = { ...rest, fire, drop: soon ? at : "", next: under ? at : "", other: { Won: "Lost", Lost: "Won" }[rest.puck] ?? rest.puck };
     const hand = soon || under ? { drop: d.drop, from: turnOf(ctx, ctx.now), span: Math.min(0.999, (drop - ctx.now) / HOUR / 12) * 2 * Math.PI } : null;
-    const half = ctx.width / 2, spots = wide ? [...(soon ? [{ name: "drop", x: 40, y: 52, width: half - 76, height: 64 }, { name: "refresh", x: 24, y: 52, width: half - 44, height: 66 }, { name: "app", x: 24, y: 122, width: half - 44, height: 50 }] : [{ name: "app", x: 18, y: 18, width: half - 36, height: 78 }, { name: "refresh", x: 18, y: 98, width: half - 36, height: 72 }]), ...d.plays.map((p, index) => ({ name: "play", index, x: half + 14, y: 38 + index * 34, width: half - 32, height: 34 }))]
+    const half = ctx.width / 2, step = Math.min(46, 306 / Math.max(1, d.plays.length)), spots = wide ? [...(soon ? [{ name: "drop", x: 40, y: 49, width: half - 76, height: 50 }, { name: "refresh", x: 24, y: 52, width: half - 44, height: 66 }, { name: "app", x: 24, y: 122, width: half - 44, height: 50 }] : [{ name: "app", x: 18, y: 18, width: half - 36, height: 78 }, { name: "refresh", x: 18, y: 98, width: half - 36, height: 72 }]), ...d.plays.map((p, index) => ({ name: "play", index, x: half + 14, y: 38 + index * step, width: half - 32, height: step }))]
       : places(ctx, d).map(p => ({ ...p, x: p.offset.x, y: p.offset.y }));
     return ZStack({ align: "topLeading", fullBleed: true, containerBackground: GROUND },
       Canvas({ key: JSON.stringify(d), label: soon ? "Puck drop at " + d.drop + ". " + spoken(d) : fire ? "Tonight " + fire.a + " to " + fire.b + ". " + spoken(d) : spoken(d), id: soon ? "clock" : fire ? "fire" : "ice", transition: "opacity" }, (c, w, h) => (wide ? broad(c, w, h, d) : picture(c, w, h, d))),
       hand && Canvas({ label: "" }, (c, w, h) => (under ? arc(c, [14, 214, 314, 122], hand) : wide ? arc(c, [12, 12, half - 20, 166], hand) : front(c, w, h, hand))),
-      spots.filter(p => p.name === "drop").map(({ x, y, width, height }) => Text({ timerInterval: [ctx.now, drop], countsDown: true }, { font: { small: 27, medium: 43, extraLarge: 58 }[ctx.family] ?? 54, weight: "bold", color: "#FFFFFF", monospacedDigit: true, lineLimit: 1, minScale: 0.6, width, height, frameAlign: "center", textAlign: "center", offset: { x, y } })),
+      spots.filter(p => p.name === "drop").map(({ x, y, width, height }) => Text({ timerInterval: [ctx.now, drop], countsDown: true }, { font: { small: 29, medium: 38, extraLarge: 56 }[ctx.family] ?? 48, weight: "bold", color: "#FFFFFF", monospacedDigit: true, lineLimit: 1, minScale: 0.6, width, height, frameAlign: "center", textAlign: "center", offset: { x, y } })),
       spots.filter(p => p.name !== "drop").map(({ name, index, x, y, width, height }) => {
         const clear = Rectangle({ fill: "clear", width, height }), offset = { x, y };
         return name === "refresh" ? Button({ action: "refresh", label: "Refresh scores", offset }, clear)

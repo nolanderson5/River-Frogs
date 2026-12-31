@@ -448,3 +448,11 @@
   - Never a target: anyone added or dropped in the league in the last 21 days (trChurn), close to waiver level (trScrap), or running hot (gap ≤ −2.5). Never offered: stars, keepers, fresh pickups, anyone owed 2.5+ goals (trLow), or a player worth less than 8.
   - trNotes() = the plain warnings in the checker. An empty list is a real answer ("No trade beats free pickups right now"); don't loosen the rules to fill it.
   - Layout: .wps has a 38px day column first. A row without the day needs its own grid-template-columns (Dec 28: Dubois was squeezed one word per line). Look at a picture of every new row state, not only its text. A Sunday add can count toward the new week in ESPN; trust ESPN_ADDS.
+- Look pass (Dec 30 + 31, Nolan: "make them look super good"; he saw previews and said yes). CSS is the last <style> block of index.html ("Dec 30: look pass", "Dec 31: look pass 2"):
+  - Number badge = .nchip: a player's number on his NHL team's colors (TC, icInk; chipBg(t)). badge(p) draws it with the position under it; the roster and News have their own. It stands in for headshots (no player photos). Roster rows: .plays / .noG (no game = faded).
+  - Scoreboard: arena(mt,opp) sets --ga/--gb (teamCol()[2]) on #mu and on .mu.mutop (top of the matchup sheet, same emTop). One win bar .emb.one with a puck.
+  - Players filters are one row: #wOrd stays in the page but hidden, the small menu #wOrdL clicks its buttons.
+  - "New" (newTag(d,key)) = from today AND not seen on an earlier visit on this phone (ui.nseen, pruned after 4 days).
+  - Your edge today: 3 notes at most, line icons (edgeIc), no player news. Section headers have no emoji now, the AGM's 📞 included.
+  - Schedule .duel = share of points in both teams' colors; Rankings .pow = % vs everyone; Playoff race explanation sits in details.how.
+  - Widget (widget/source.js): dark enamel panels (card), tug() win bar, lights()/wash() in team colors, points or jersey numbers on discs in rows().
