@@ -2560,7 +2560,7 @@
    "Schedule: St. Louis, Pittsburgh, Columbus and Calgary still have three games this week; Buffalo, Toronto, Los Angeles and the Islanders have one left."
   ]
  },
- "ts": "2026-12-31T12:43:39+00:00",
+ "ts": "2026-12-31T12:43:52+00:00",
  "linechg": [
   {
    "team": "DET",
@@ -2861,28 +2861,6 @@
     }
    ]
   },
-  "Josh Doan": {
-   "date": "Dec 20",
-   "head": "Doan is the free agent to grab",
-   "text": "Doan scored twice Sunday against the Kings. He has 7 goals on 11.9 expected and 23 shots in his last 6 games, which shows a lot of shooting even before the two goals. He's about 5% rostered in ESPN leagues. His 0.987 PDO says he has been unlucky, not bad. Buffalo plays only twice this week, so he's a better pickup for the rest of the season than a streamer for this week.",
-   "src": [
-    {
-     "name": "ESPN / AP",
-     "url": "http://www.espn.com/nhl/recap?gameId=401892972"
-    }
-   ]
-  },
-  "Bo Horvat": {
-   "date": "Dec 20",
-   "head": "Horvat out 4-6 weeks",
-   "text": "Horvat was hurt late Friday in Vegas when he was closed off along the boards. The Islanders announced Sunday that he will miss 4-6 weeks with a lower-body injury. He led the team with 13 goals, played on PP1 and had 4 goals in his last 6 games. Barzal (top line, PP1 per Daily Faceoff) and Brayden Schenn (moved to PP1) get more opportunity. Expect him back in mid-to-late January.",
-   "src": [
-    {
-     "name": "ESPN",
-     "url": "https://www.espn.com/nhl/story/_/id/50843220/islanders-lose-horvat-4-6-weeks-lower-body-injury"
-    }
-   ]
-  },
   "Nathan MacKinnon": {
    "date": "Dec 22",
    "head": "MacKinnon back with two goals",
@@ -2895,39 +2873,6 @@
     {
      "name": "RotoWire via ESPN",
      "url": "https://www.espn.com/nhl/player/_/id/3041969"
-    }
-   ]
-  },
-  "Kyle Connor": {
-   "date": "Dec 20",
-   "head": "Connor leaves after puck to the body",
-   "text": "Connor left late in Sunday's loss to Dallas after teammate Neal Pionk's dump-in hit him. He slammed his stick in frustration, and Winnipeg gave no update after the game. He had a power-play assist before leaving and has 26 goals in 38 games. Treat him as day-to-day before Tuesday at Nashville, and watch Monday's news.",
-   "src": [
-    {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/3899952"
-    }
-   ]
-  },
-  "Yaroslav Askarov": {
-   "date": "Dec 20",
-   "head": "Askarov on IR with hand injury",
-   "text": "Askarov hurt his left hand early Saturday against Vancouver and went on IR Sunday. Eric Comrie was recalled. He'll miss at least the next two games, and San Jose plays only Tuesday at Seattle before the holiday break. Alex Nedeljkovic should get most starts in the meantime.",
-   "src": [
-    {
-     "name": "Curtis Pashelka (Mercury News) via RotoWire",
-     "url": "https://www.espn.com/nhl/player/_/id/4697394"
-    }
-   ]
-  },
-  "Kirill Kaprizov": {
-   "date": "Dec 20",
-   "head": "Kaprizov returns with two PPGs",
-   "text": "Kaprizov missed three games with a lower-body injury, then scored two power-play goals in his return Saturday. Matt Boldy and Quinn Hughes assisted on both. He's at 23 goals and 54 points in 35 games on top line and PP1. Minnesota plays twice this week.",
-   "src": [
-    {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/3942335"
     }
    ]
   },
@@ -3016,39 +2961,6 @@
     }
    ]
   },
-  "Tristan Jarry": {
-   "date": "Dec 20",
-   "head": "Good start, wrong side of a timeshare",
-   "text": "Jarry made 18 saves and assisted on McDavid's OT winner in Saturday's 3-2 win over Utah. He's 8-2-4 with two shutouts, a 2.46 GAA and a .910 save percentage, and he's about 4 goals saved above expected. RotoWire still has him clearly behind Devon Levi, though. Edmonton plays only one game next week, so Jarry is a likely bench or streaming swap for Christmas week.",
-   "src": [
-    {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/3042020"
-    }
-   ]
-  },
-  "Connor McDavid": {
-   "date": "Dec 20",
-   "head": "1,300 points, and the streak goes on",
-   "text": "McDavid's OT winner vs Utah was his 1,300th career point in 832 games, the third-fastest ever, and he added a power-play assist. His point streak is 14 games and 25 points. He's on 25 goals against 17.5 expected with a 1.055 PDO, which is heater territory even for him. The fantasy catch: Edmonton plays only once in Christmas week.",
-   "src": [
-    {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/3895074"
-    }
-   ]
-  },
-  "Evan Bouchard": {
-   "date": "Dec 20",
-   "head": "Bouchard ends his December goal drought",
-   "text": "Bouchard's power-play goal Saturday was his first of December and his 14th overall. It also stretched his point streak to five games and six points. He's third in the NHL with 55 points and plays 81% of Edmonton's power-play time. His goal total is double his 6.6 expected, so more of his scoring should come as assists. Like McDavid, he plays only once next week.",
-   "src": [
-    {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/4352722"
-    }
-   ]
-  },
   "Logan Cooley": {
    "date": "Dec 22",
    "head": "Cooley returns to the lineup",
@@ -3072,17 +2984,6 @@
     {
      "name": "RotoWire via ESPN",
      "url": "https://www.espn.com/nhl/player/_/id/4874719"
-    }
-   ]
-  },
-  "Devon Toews": {
-   "date": "Dec 20",
-   "head": "Toews' goal spike looks like a sell-high",
-   "text": "Toews has 12 goals on only 5.6 expected, with a 1.02 PDO, and his goal Friday was his second in three games. He plays heavy top-four minutes, but his goal pace is about double what his chances support. In a points league, this is a good time to sell him to a manager who's chasing goals.",
-   "src": [
-    {
-     "name": "RotoWire via ESPN",
-     "url": "https://www.espn.com/nhl/player/_/id/3096249"
     }
    ]
   },
@@ -3667,16 +3568,6 @@
     {
      "name": "Bruce LeVine via RotoWire/ESPN",
      "url": "https://www.espn.com/nhl/player/_/id/4233875"
-    }
-   ]
-  },
-  "Elias Pettersson": {
-   "date": "Dec 23",
-   "take": "Pettersson was hurt in a helmet-to-helmet collision with teammate Paul Cotter on Dec. 16, and coach Manny Malhotra now calls him week to week. Vancouver hasn't specified the injury. Head contact makes the timeline hard to predict, so treat any return date as soft until he practices.",
-   "src": [
-    {
-     "name": "NHL.com",
-     "url": "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-23-2026"
     }
    ]
   },
