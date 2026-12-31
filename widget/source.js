@@ -39,10 +39,23 @@ const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
 const FUT = (size, weight = 600) => weight + " " + size + "px Futura", DIN = size => "700 " + size + "px DIN Condensed";
 const put = (c, s, x, y, font, color, max, align = "left") => { c.font = font; c.fillStyle = color; c.textAlign = align; c.textBaseline = "alphabetic"; c.fillText(s, x, y, max); };
 
+// A look for each day of the week (0 is Sunday): the clock's enamel from light to dark, wood, metal, hour marks, the star that turns, and the wall of the mobile.
+const GOLD = ["#FFF2C4", "#CFA650", "#8B6526", "#EBCD80", "#C99A3F", "#FFF6E2"], CHROME = ["#FFFFFF", "#B4C0C8", "#66747E", "#E6EDF1", "#A9B7C0", "#FFFFFF"], COPPER = ["#FFE3CC", "#D08A5C", "#7E4325", "#F0B48C", "#CC7F4E", "#FFF0E2"];
+const WALNUT = ["#6B4329", "#4E301D", "#3B2417"], TEAK = ["#A5673A", "#824A25", "#643616"], EBONY = ["#40352F", "#2A221E", "#1C1613"], ROSE = ["#74352A", "#54231D", "#3D1713"], ASH = ["#8C6E50", "#6B523A", "#503B28"];
+const LOOKS = [
+  { en: ["#A3602C", "#6A3916", "#361A0A"], wood: TEAK, metal: GOLD, mark: "wedge", star: { n: 24, b: 0.07, s: 0.8 }, wall: ["#F1E2C2", "#C4521F", "#E9A93B", "#7A3B17", "#F0C979", "#8A5A2A", "#C4521F"], form: 0 },
+  { en: ["#2F747A", "#1B525A", "#0E343C"], wood: WALNUT, metal: GOLD, mark: "baton", star: { n: 16, b: 0.055, s: 0.72 }, wall: ["#EDE0C6", "#A8481A", "#D9803C", "#1E5A60", "#E3A63E", "#1E5A60", "#A8481A"], form: 0 },
+  { en: ["#8E3C40", "#5E2228", "#32101A"], wood: ROSE, metal: COPPER, mark: "dot", star: { n: 8, b: 0.3, petal: 1, s: 1 }, wall: ["#F0DCCB", "#8C2F33", "#E08A6A", "#C9A24A", "#F0B99A", "#5E2228", "#D9803C"], form: 1 },
+  { en: ["#2F5896", "#1B3768", "#0B1B3C"], wood: EBONY, metal: CHROME, mark: "ball", star: { n: 48, b: 0.012, s: 0.7 }, wall: ["#E4E8E6", "#2F5896", "#E3A63E", "#7FA6B8", "#C4521F", "#1B3768", "#7FA6B8"], form: 2 },
+  { en: ["#53764A", "#2F4E30", "#152A1B"], wood: ASH, metal: GOLD, mark: "diamond", star: { n: 12, b: 0.09, tw: 0.6, s: 1 }, wall: ["#EFE6C9", "#5C7A3C", "#E3B23E", "#2F4E30", "#D9803C", "#2F4E30", "#A9B665"], form: 1 },
+  { en: ["#4C4C50", "#26272A", "#0C0D0F"], wood: ROSE, metal: GOLD, mark: "double", star: { n: 8, b: 0.045, s: 0.55, tip: 1 }, wall: ["#EFE5D2", "#26272A", "#C99A3F", "#A8481A", "#E8CF8E", "#26272A", "#C99A3F"], form: 2 },
+  { en: ["#70478A", "#472B5E", "#211133"], wood: WALNUT, metal: COPPER, mark: "petal", star: { n: 12, b: 0.17, petal: 1, s: 0.75 }, wall: ["#F0E2DC", "#70478A", "#E59A5C", "#C2527A", "#F2C56B", "#472B5E", "#E59A5C"], form: 0 },
+];
+let TH = LOOKS[1]; const use = look => (TH = LOOKS[look] ?? LOOKS[1]);
 function walnut(c, w, h) {
   const x0 = -14, W = w + 28;
   const g = c.createLinearGradient(0, 0, w * 0.5, h);
-  g.addColorStop(0, "#6B4329"); g.addColorStop(0.45, "#4E301D"); g.addColorStop(1, GROUND);
+  g.addColorStop(0, TH.wood[0]); g.addColorStop(0.45, TH.wood[1]); g.addColorStop(1, TH.wood[2]);
   c.fillStyle = g; c.fillRect(x0, -14, W, h + 28);
   c.seed(7);
   const dark = new Path2D(), light = new Path2D(), pores = new Path2D();
@@ -153,7 +166,7 @@ function rink(c, x, y, w, h, d, o) {
 // A panel of the clock's enamel in a thin brass frame.
 function card(c, x, y, w, h) {
   bezel(c, x + 2, y + 2, w - 4, h - 4, 12); c.save(); rr(c, x + 2, y + 2, w - 4, h - 4, 12); c.clip();
-  const g = c.createLinearGradient(x, y, x + w * 0.35, y + h); g.addColorStop(0, "#1D5159"); g.addColorStop(0.45, "#113840"); g.addColorStop(1, "#0A252B"); c.fillStyle = g; c.fillRect(x, y, w, h);
+  const g = c.createLinearGradient(x, y, x + w * 0.35, y + h); const [, E1, E2] = TH.en; g.addColorStop(0, E1); g.addColorStop(0.45, mix(E1, E2, 0.7)); g.addColorStop(1, mix(E2, "#000000", 0.25)); c.fillStyle = g; c.fillRect(x, y, w, h);
   c.lineWidth = 5; c.strokeStyle = "rgba(0,10,13,.3)"; rr(c, x + 1, y + 1, w - 1, h - 1, 13); c.stroke(); c.restore();
 }
 const rgb = col => hex(col).map(v => Math.round(v * 255)).join();
@@ -178,7 +191,7 @@ function pegs(c, x, y, w, h, d) {
       if (all < 1) { disc(c, px + wide / 2, base - 3, 2, "rgba(207,224,216,.3)"); return; }
       const H = Math.max(all, 4);
       c.save(); rr(c, px, base - H, wide, H, [wide / 2, wide / 2, 0, 0]); c.clip();
-      c.fillStyle = mix(color, "#143E46", 0.62); c.fillRect(px, base - H, wide, H);
+      c.fillStyle = mix(color, mix(TH.en[1], TH.en[2], 0.6), 0.62); c.fillRect(px, base - H, wide, H);
       if (solid > 0) { c.fillStyle = color; c.fillRect(px, base - solid, wide, solid); }
       c.fillStyle = "rgba(255,255,255,.38)"; c.fillRect(px + wide * 0.18, base - H, wide * 0.2, H); c.fillStyle = "rgba(20,10,0,.2)"; c.fillRect(px + wide * 0.76, base - H, wide * 0.24, H); c.restore();
     });
@@ -196,23 +209,36 @@ function edge(f, a, q) {
   const cx = W - R, cy = H - R; if (Math.abs(u * t) > cx && Math.abs(v * t) > cy) { const b = Math.abs(u) * cx + Math.abs(v) * cy; t = b + Math.sqrt(Math.max(0, b * b - (cx * cx + cy * cy - R * R))); }
   return [f[0] + f[2] / 2 + u * t, f[1] + f[3] / 2 + v * t];
 }
+function marks(c, f, hours) {
+  const [, , , , M, L] = TH.metal, k = TH.mark; if (k === "baton") { ink(c, 3.8, M, hours); ink(c, 1.7, L, hours); return; }
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * 6.2832, [x0, y0] = edge(f, a, 2.6), [x1, y1] = edge(f, a, 9.4), l = Math.hypot(x1 - x0, y1 - y0), big = i % 3 ? 1 : 1.25; c.save(); c.translate((x0 + x1) / 2, (y0 + y1) / 2); c.rotate(Math.atan2(y1 - y0, x1 - x0)); c.scale(big, big); const h = l / 2;
+    if (k === "dot") { disc(c, 0, 0, 2.9, M); disc(c, 0, 0, 1.6, L); }
+    else if (k === "ball") { shape(c, "M" + -h + " 0H" + h, null, L, 1); disc(c, h - 1, 0, 2.4, M); disc(c, h - 1.4, -0.5, 1.1, L); }
+    else if (k === "diamond") { shape(c, "M" + -h + " 0L0 -2.7L" + h + " 0L0 2.7Z", M); shape(c, "M" + -h * 0.5 + " 0L0 -1.2L" + h * 0.5 + " 0L0 1.2Z", L); }
+    else if (k === "double") shape(c, "M" + -h + " -1.7H" + h + "M" + -h + " 1.7H" + h, null, L, 1.3);
+    else if (k === "petal") { shape(c, "M" + -h + " 0Q0 -4.6 " + h + " 0Q0 4.6 " + -h + " 0Z", M); shape(c, "M" + -h * 0.6 + " 0H" + h * 0.6, null, L, 0.9); }
+    else { shape(c, "M" + -h + " -3.1L" + h + " 0L" + -h + " 3.1Z", M); shape(c, "M" + -h * 0.8 + " -1.2L" + h * 0.4 + " 0L" + -h * 0.8 + " 1.2Z", L); }
+    c.restore();
+  }
+}
 function face(c, f) {
   const [x, y, w, h] = f, mx = x + w / 2, my = y + h / 2;
   c.save(); c.shadowColor = "rgba(0,0,0,.65)"; c.shadowBlur = 5; c.shadowOffsetY = 1.5; rr(c, x - 3.4, y - 3.4, w + 6.8, h + 6.8, 31.4); c.fillStyle = "#160C06"; c.fill(); c.restore();
-  const b = c.createLinearGradient(x, y, x + w * 0.7, y + h); for (const [k, col] of [[0, "#FFF2C4"], [0.25, "#CFA650"], [0.5, "#8B6526"], [0.75, "#EBCD80"], [1, "#A67C32"]]) b.addColorStop(k, col);
+  const b = c.createLinearGradient(x, y, x + w * 0.7, y + h); for (const [k, col] of [[0, TH.metal[0]], [0.25, TH.metal[1]], [0.5, TH.metal[2]], [0.75, TH.metal[3]], [1, TH.metal[1]]]) b.addColorStop(k, col);
   rr(c, x - 2.6, y - 2.6, w + 5.2, h + 5.2, 30.6); c.fillStyle = b; c.fill();
   c.save(); rr(c, x, y, w, h, 28); c.clip();
   // Sunburst enamel: light turns round the middle of the face.
-  const sun = c.createConicGradient(-2.4, mx, my); for (const [k, col] of [[0, "#2F747A"], [0.1, "#1B525A"], [0.27, "#0F373F"], [0.42, "#1C555C"], [0.52, "#266670"], [0.63, "#12404A"], [0.8, "#0E343C"], [0.92, "#1D5860"], [1, "#2F747A"]]) sun.addColorStop(k, col);
+  const sun = c.createConicGradient(-2.4, mx, my); for (const [k, u, t] of [[0, 0, 0], [0.1, 0, 0.8], [0.27, 1, 0.85], [0.42, 0, 0.75], [0.52, 0, 0.35], [0.63, 1, 0.55], [0.8, 1, 1], [0.92, 0, 0.7], [1, 0, 0]]) sun.addColorStop(k, mix(TH.en[u], TH.en[u + 1], t));
   c.fillStyle = sun; c.fillRect(x, y, w, h);
   c.seed(9); const fine = new Path2D(), dark = new Path2D(); for (let i = 0; i < 320; i++) { const a = c.random() * 6.2832, p = i % 2 ? fine : dark; p.moveTo(mx + Math.cos(a) * 6, my + Math.sin(a) * 6); p.lineTo(mx + Math.cos(a) * w, my + Math.sin(a) * w); }
   ink(c, 0.4, "rgba(190,236,236,.075)", fine); c.strokeStyle = "rgba(0,14,18,.12)"; c.stroke(dark);
-  c.save(); c.translate(mx, my); c.scale(w / h, 1); const deep = c.createRadialGradient(0, 0, 0, 0, 0, h * 0.5); deep.addColorStop(0, "rgba(4,24,30,.62)"); deep.addColorStop(0.7, "rgba(4,24,30,.5)"); deep.addColorStop(1, "rgba(4,24,30,.12)"); c.fillStyle = deep; c.fillRect(-w, -h, w * 2, h * 2); c.restore();
+  c.save(); c.translate(mx, my); c.scale(w / h, 1); const deep = c.createRadialGradient(0, 0, 0, 0, 0, h * 0.5); const dk = rgb(mix(TH.en[2], "#000000", 0.25)); deep.addColorStop(0, "rgba(" + dk + ",.72)"); deep.addColorStop(0.7, "rgba(" + dk + ",.6)"); deep.addColorStop(1, "rgba(" + dk + ",.14)"); c.fillStyle = deep; c.fillRect(-w, -h, w * 2, h * 2); c.restore();
   c.save(); c.filter = "blur(3px)"; c.lineWidth = 7; c.strokeStyle = "rgba(0,10,13,.6)"; rr(c, x - 3, y - 3, w + 9, h + 9, 31); c.stroke(); c.restore();
   c.restore();
   const minutes = new Path2D(), hours = new Path2D();
   for (let i = 0; i < 60; i++) { const a = i / 60 * 6.2832, p = i % 5 ? minutes : hours, [x0, y0] = edge(f, a, 3), [x1, y1] = edge(f, a, i % 5 ? 5.4 : 8.6); p.moveTo(x0, y0); p.lineTo(x1, y1); }
-  c.lineCap = "butt"; ink(c, 0.7, "rgba(251,240,218,.5)", minutes); ink(c, 3.8, "#C99A3F", hours); ink(c, 1.7, "#FFF6E2", hours);
+  c.lineCap = "butt"; ink(c, 0.7, "rgba(251,240,218,.5)", minutes); marks(c, f, hours);
   rr(c, x + 13, y + 13, w - 26, h - 26, 15); c.lineWidth = 5; c.strokeStyle = "rgba(0,14,18,.42)"; c.stroke(); c.lineWidth = 0.6; c.strokeStyle = "rgba(251,240,218,.2)"; c.stroke();
 }
 // The orange line from now to the puck drop, with a puck at its end. It is drawn anew every 10 minutes.
@@ -254,13 +280,20 @@ const paint = d => d.plays.map(p => ({ ...p, color: p.mine ? d.colorA : d.colorB
 const shape = (c, d, fill, line, wide = 0.45) => { const p = new Path2D(d); if (fill) { c.fillStyle = fill; c.fill(p); } if (line) { c.strokeStyle = line; c.lineWidth = wide; c.lineCap = c.lineJoin = "round"; c.stroke(p); } };
 // The wall behind the hanging mobile: flat mid-century shapes on plaster, mustard in the evening.
 function wall(c, x, y, w, h, d) {
-  const eve = d.pond.k !== "day", base = eve ? "#D79A3A" : "#EDE0C6", X = u => x + u * w / 314; bezel(c, x, y, w, h, 14); c.save(); rr(c, x, y, w, h, 14); c.clip();
-  c.fillStyle = base; c.fillRect(x, y, w, h);
-  disc(c, X(222), y + 50, 45, eve ? "#EBC06C" : "#E3A63E"); c.lineCap = "butt";
-  for (const [r, col] of [[84, "#A8481A"], [67, eve ? "#EBC06C" : "#D9803C"], [50, "#1E5A60"], [33, eve ? "#F3E3C2" : "#E3A63E"]]) { c.lineWidth = 12; c.strokeStyle = mix(col, base, eve ? 0.3 : 0.38); c.beginPath(); c.arc(X(0), y + h, r, -1.5708, 0); c.stroke(); }
-  c.fillStyle = mix("#1E5A60", base, eve ? 0.15 : 0.22); c.beginPath(); c.moveTo(X(176), y + h); c.quadraticCurveTo(X(250), y + 70, X(314), y + 88); c.lineTo(x + w, y + h); c.closePath(); c.fill();
-  c.fillStyle = mix("#A8481A", base, eve ? 0.2 : 0.3); c.beginPath(); c.moveTo(X(244), y + h); c.quadraticCurveTo(X(288), y + 92, X(314), y + 101); c.lineTo(x + w, y + h); c.closePath(); c.fill();
-  const star = (u, v, R) => { const p = new Path2D(); for (let i = 0; i < 8; i++) { const a = i * 0.7854, q = i % 2 ? R * 0.55 : R; p.moveTo(X(u), y + v); p.lineTo(X(u) + Math.sin(a) * q, y + v - Math.cos(a) * q); } c.lineCap = "round"; ink(c, 1, eve ? "#5B2B12" : "#8A5A26", p); disc(c, X(u), y + v, 1.7, "#A8481A"); }; star(18, 20, 9); star(293, 25, 11); star(120, 106, 7);
+  const eve = d.pond.k !== "day", [plain, A, B, C, D, E, F] = TH.wall, base = eve ? mix(D, "#B98A4A", 0.45) : plain, X = u => x + u * w / 314, soft = (col, t = 0.25) => mix(col, base, t); bezel(c, x, y, w, h, 14); c.save(); rr(c, x, y, w, h, 14); c.clip();
+  c.fillStyle = base; c.fillRect(x, y, w, h); c.lineCap = "butt";
+  const swell = (pts, col) => { const [a, b, m1, e] = pts; c.fillStyle = col; c.beginPath(); c.moveTo(X(a), y + h); c.quadraticCurveTo(X(b), y + m1, X(314), y + e); c.lineTo(x + w, y + h); c.closePath(); c.fill(); };
+  if (TH.form === 0) {   // a sun, a rainbow, two hills
+    disc(c, X(222), y + 50, 45, soft(eve ? plain : B, eve ? 0.5 : 0.05)); [[84, A], [67, B], [50, C], [33, D]].forEach(([r, col]) => { c.lineWidth = 12; c.strokeStyle = soft(col, 0.35); c.beginPath(); c.arc(X(0), y + h, r, -1.5708, 0); c.stroke(); });
+    swell([176, 250, 70, 88], soft(E)); swell([244, 288, 92, 101], soft(F, 0.3));
+  } else if (TH.form === 1) {   // rows of half and quarter rounds, like printed tiles
+    const T = w / 8, cols = [A, B, C, D, E, F]; for (let i = 0; i < 8; i++) for (let k = 0; k < 2; k++) { const u = x + i * T, v = y + h - (k + 1) * T, n = i * 5 + k * 3; if (k && i > 1 && i < 6) continue; c.fillStyle = soft(cols[n % 6], 0.3); c.beginPath(); if (n % 3 === 0) { c.moveTo(u, v + T); c.arc(u, v + T, T, -1.5708, 0); } else if (n % 3 === 1) c.arc(u + T / 2, v + T, T / 2, Math.PI, 0); else { c.moveTo(u + T, v + T); c.arc(u + T, v + T, T, Math.PI, 4.7124); } c.closePath(); c.fill(); }
+    disc(c, X(157), y + 40, 34, soft(B, 0.45));
+  } else {   // boomerangs and long ovals
+    c.lineCap = "round"; [[40, 34, A], [150, 86, B], [262, 40, C], [212, 100, D]].forEach(([u, v, col], i) => { c.save(); c.translate(X(u), y + v); c.rotate([0.5, -0.4, 2.6, 0.9][i]); shape(c, "M-46 14Q-6 -34 44 6Q52 16 40 16Q-2 -6 -36 24Q-50 28 -46 14Z", soft(col, 0.3)); c.restore(); });
+    for (const [u, v, col] of [[84, 98, E], [300, 92, F], [104, 24, D]]) { c.fillStyle = soft(col, 0.35); c.beginPath(); c.ellipse(X(u), y + v, 24, 10, -0.5, 0, 7); c.fill(); }
+  }
+  const star = (u, v, R) => { const p = new Path2D(); for (let i = 0; i < 8; i++) { const a = i * 0.7854, q = i % 2 ? R * 0.55 : R; p.moveTo(X(u), y + v); p.lineTo(X(u) + Math.sin(a) * q, y + v - Math.cos(a) * q); } c.lineCap = "round"; ink(c, 1, mix(A, "#1A0E06", 0.35), p); disc(c, X(u), y + v, 1.7, A); }; star(18, 20, 9); star(293, 25, 11); star(120, 106, 7);
   c.seed(5); const p = new Path2D(); for (let i = 0; i < 700; i++) { const a = x + c.random() * w, b = y + c.random() * h; p.moveTo(a, b); p.lineTo(a + 0.1, b); } c.lineCap = "round"; ink(c, 0.9, "rgba(90,56,20,.12)", p);
   c.filter = "blur(2.4px)"; c.lineWidth = 6; c.strokeStyle = "rgba(40,22,6,.42)"; rr(c, x - 2, y - 2, w + 6, h + 6, 16); c.stroke(); c.restore();
 }
@@ -277,7 +310,11 @@ function leaf(c, w, h, [no, c1, c2], n) {
 // The glow behind a leaf while his game is on.
 function aura(c, w, h) { halo(c, w / 2, h / 2, w / 2, 0.95, "255,112,20"); c.lineWidth = 3; c.strokeStyle = "#FF7A1E"; c.beginPath(); c.arc(w / 2, h / 2, 18.5, 0, 7); c.stroke(); c.lineWidth = 1.2; c.strokeStyle = "#FFF1C4"; c.beginPath(); c.arc(w / 2, h / 2, 18, 0, 7); c.stroke(); }
 // The atomic star that turns on the clock's enamel.
-function rays(c, w) { const m = w / 2, g = c.createRadialGradient(m, m, 0, m, m, m); g.addColorStop(0, "rgba(255,226,160,0)"); g.addColorStop(0.3, "rgba(255,226,160,.15)"); g.addColorStop(1, "rgba(255,226,160,0)"); c.fillStyle = g; c.beginPath(); for (let i = 0; i < 16; i++) { const a = i * 0.3927, R = i % 2 ? m * 0.72 : m, b = 0.055; c.moveTo(m, m); c.lineTo(m + Math.sin(a - b) * R, m - Math.cos(a - b) * R); c.lineTo(m + Math.sin(a + b) * R, m - Math.cos(a + b) * R); c.closePath(); } c.fill(); }
+function rays(c, w) {
+  const m = w / 2, { n, b, s, tw = 0, petal, tip } = TH.star, g = c.createRadialGradient(m, m, 0, m, m, m), q = rgb(mix(TH.en[0], "#FFE2A0", 0.7)), at = (a, R) => (m + Math.sin(a) * R) + " " + (m - Math.cos(a) * R); g.addColorStop(0, "rgba(" + q + ",0)"); g.addColorStop(0.3, "rgba(" + q + ",.17)"); g.addColorStop(1, "rgba(" + q + ",0)");
+  let p = ""; for (let i = 0; i < n; i++) { const a = i * 6.28319 / n, R = i % 2 ? m * s : m; p += petal ? "M" + m + " " + m + "Q" + at(a - b, R * 0.6) + " " + at(a, R) + "Q" + at(a + b, R * 0.6) + " " + m + " " + m + "Z" : tw ? "M" + m + " " + m + "Q" + at(a - b, R * 0.5) + " " + at(a + tw - b, R) + "L" + at(a + tw + b, R) + "Q" + at(a + b, R * 0.5) + " " + m + " " + m + "Z" : "M" + m + " " + m + "L" + at(a - b, R) + "L" + at(a + b, R) + "Z"; if (tip) disc(c, m + Math.sin(a) * R * 0.8, m - Math.cos(a) * R * 0.8, 1.5, "rgba(" + q + ",.3)"); }
+  c.fillStyle = g; c.fill(new Path2D(p));
+}
 // Light that moves: a soft pool of one color.
 function pool(c, w, h, col, a) { halo(c, w / 2, h / 2, w / 2, a, rgb(col)); }
 function stars(c, w, h, seed) { c.seed(seed); for (let i = 0; i < w / 15; i++) { const x = 6 + c.random() * (w - 12), y = 6 + c.random() * (h - 12), R = 1.8 + c.random() * 2; shape(c, "M" + x + " " + (y - R) + "Q" + x + " " + y + " " + (x + R) + " " + y + "Q" + x + " " + y + " " + x + " " + (y + R) + "Q" + x + " " + y + " " + (x - R) + " " + y + "Q" + x + " " + y + " " + x + " " + (y - R) + "Z", "#FFF3CF"); } }
@@ -296,19 +333,19 @@ function house(c, x, y, s, D) {
   shape(c, "M-60 -4V-48M-40 -4V-45M-20 -4V-41.5M-1 -41V-4M20 -4V-44M-60 -33H20", null, "#3A2116", 1.2);
   // The stone chimney, the walnut wall with a teal door, the open porch.
   R(20, -66, 15, 62, "#8D8074"); c.seed(3); for (let i = 0; i < 10; i++) for (let k = 0; k < 3; k++) R(20.6 + k * 4.9 + (i % 2 ? -0.4 : 0.4), -65.4 + i * 6.2, 4.2, 5.4, mix("#A3958A", ["#6F665F", "#C9A98A", "#7D8A8C"][Math.floor(c.random() * 3)], 0.5)); R(18.6, -67.6, 17.8, 2.4, "#D8CBB4");
-  R(35, -46, 25, 42, "#6B3E22"); const v = new Path2D(); for (let i = 1; i < 8; i++) { v.moveTo(35 + i * 3.2, -46); v.lineTo(35 + i * 3.2, -4); } ink(c, 0.5, "rgba(20,8,2,.5)", v); R(41, -28, 11, 24, "#1F8A8C"); disc(c, 49.6, -16, 0.9, "#F2D48A"); halo(c, 56, -30, 13, 0.8); disc(c, 56, -30, 2.3, "#FFF0C0"); R(71, -52, 1.8, 48, "#2A1A12");
+  R(35, -46, 25, 42, "#6B3E22"); const v = new Path2D(); for (let i = 1; i < 8; i++) { v.moveTo(35 + i * 3.2, -46); v.lineTo(35 + i * 3.2, -4); } ink(c, 0.5, "rgba(20,8,2,.5)", v); R(41, -28, 11, 24, mix(TH.en[0], "#FFFFFF", 0.12)); disc(c, 49.6, -16, 0.9, "#F2D48A"); halo(c, 56, -30, 13, 0.8); disc(c, 56, -30, 2.3, "#FFF0C0"); R(71, -52, 1.8, 48, "#2A1A12");
   // The butterfly roof.
   shape(c, "M-79 -55L-8 -42L79 -58V-52.5L-8 -36.4L-79 -49.5Z", "#4A2A18"); shape(c, "M-79 -56L-8 -43L79 -59V-56.4L-8 -40.4L-79 -53.4Z", "#F0E2C4"); if (D.snow) shape(c, "M-79 -56Q-44 -53.6 -8 -46Q34 -54 79 -59L-8 -43Z", "#F4F7F8");
   c.restore();
 }
 function bezel(c, x, y, w, h, r) {
   c.save(); c.shadowColor = "rgba(0,0,0,.65)"; c.shadowBlur = 5; c.shadowOffsetY = 1.5; rr(c, x - 3.4, y - 3.4, w + 6.8, h + 6.8, r + 3.4); c.fillStyle = "#160C06"; c.fill(); c.restore();
-  const br = c.createLinearGradient(x, y, x + w * 0.7, y + h); for (const [q, col] of [[0, "#FFF2C4"], [0.3, "#C99F49"], [0.6, "#8B6526"], [1, "#D8B565"]]) br.addColorStop(q, col); rr(c, x - 2.6, y - 2.6, w + 5.2, h + 5.2, r + 2.6); c.fillStyle = br; c.fill();
+  const br = c.createLinearGradient(x, y, x + w * 0.7, y + h); for (const [q, col] of [[0, TH.metal[0]], [0.3, TH.metal[1]], [0.6, TH.metal[2]], [1, TH.metal[3]]]) br.addColorStop(q, col); rr(c, x - 2.6, y - 2.6, w + 5.2, h + 5.2, r + 2.6); c.fillStyle = br; c.fill();
 }
 function hearth(c, f, d, o) {
   const [x, y, w, h] = f, D = d.fire, { tiny, cx, base, s } = HOME(f), low = y + h, hz = base - 12, snow = D.snow, X = u => x + w * u;
   bezel(c, x, y, w, h, 28); c.save(); rr(c, x, y, w, h, 28); c.clip(); c.lineCap = "round";
-  const sky = c.createLinearGradient(0, y, 0, hz); for (const [q, col] of D.dawn ? [[0, "#16414C"], [0.45, "#3F6A6C"], [0.75, "#C98A5C"], [1, "#F0B468"]] : [[0, "#0B2530"], [0.5, "#143E48"], [0.8, "#5E4048"], [1, "#B4583A"]]) sky.addColorStop(q, col); c.fillStyle = sky; c.fillRect(x, y, w, h);
+  const sky = c.createLinearGradient(0, y, 0, hz); for (const [q, col] of D.dawn ? [[0, "#16414C"], [0.45, "#3F6A6C"], [0.75, "#C98A5C"], [1, "#F0B468"]] : [[0, mix(TH.en[2], "#000000", 0.2)], [0.5, mix(TH.en[1], TH.en[2], 0.4)], [0.8, "#5E4048"], [1, "#B4583A"]]) sky.addColorStop(q, col); c.fillStyle = sky; c.fillRect(x, y, w, h);
   // A great poster moon with its rings.
   const mx = cx + (tiny ? 0 : 4), my = base - (tiny ? 40 : 58) * s; for (const [r, k] of [[74, 0.07], [57, 0.1], [41, 0.14]]) disc(c, mx, my, r * s, D.dawn ? "rgba(255,226,160," + k * 1.5 + ")" : "rgba(244,190,120," + k + ")"); if (!tiny) disc(c, mx, my, 26 * s, D.dawn ? "#FFE3A6" : "#F2CE8E");
   const hill = (pts, col) => { c.beginPath(); c.moveTo(x, low); c.lineTo(x, hz + pts[0]); for (let i = 1; i < pts.length; i++) { const a = x + w * (i - 1) / (pts.length - 1), b = x + w * i / (pts.length - 1); c.bezierCurveTo((a + b) / 2, hz + pts[i - 1], (a + b) / 2, hz + pts[i], b, hz + pts[i]); } c.lineTo(x + w, low); c.closePath(); c.fillStyle = col; c.fill(); };
@@ -398,7 +435,7 @@ function rowsAt(frame, d, out) {
   return out;
 }
 
-;return { GROUND, small, medium, large, tall, front, places, broad, arc, FACES, HOME, edge, rays, aura, arm, leaf, pool, stars, pale };
+;return { GROUND, small, medium, large, tall, front, places, broad, arc, FACES, HOME, edge, rays, aura, arm, leaf, pool, stars, pale, use };
   })();
   // The nearest frame, centered in this size. On a wider device a few points of ground show at its sides.
   const fit = (w, h) => {
@@ -642,7 +679,7 @@ function moves(ctx, d, soon, fire, wide) {
   const put = (id, key, cx, cy, W, H, paint, o = {}) => out.push(Canvas({ id, key: id + key, label: "", width: W * k, height: H * k, offset: { x: left + (cx - W / 2) * k, y: top + (cy - H / 2) * k }, ...go, ...o }, (c, a, b) => { c.scale(k, k); paint(c, W, H); }));
   if (soon) {
     const S = h - 30;
-    put("rays", "", x + w / 2, y + h / 2, S, S, rays, { rotation: m * 15 });
+    put("rays", d.look, x + w / 2, y + h / 2, S, S, rays, { rotation: m * 15 });
     [d.colorA, d.colorB].forEach((col, i) => put("lamp" + i, col, x + w * (i ? 0.76 : 0.24) + w * 0.07 * Math.sin(m * 1.3 + i * 2), y + h * (0.5 + 0.13 * Math.cos(m * 0.9 + i * 3)), h * 0.72, h * 0.72, (c, a, b) => pool(c, a, b, pale(col), 0.2)));
   } else if (fire) {
     const { cx, base, s, tiny } = HOME(f), S = 120 * s;
@@ -744,6 +781,7 @@ widget = {
   lockScreen: { circular: LOCK.circular, rectangular: LOCK.rectangular, inline: LOCK.inline },
   extraWide: ctx => widget.render(ctx),
   render(ctx) {
+    const look = (partsOf(dayOf(ctx.now - 5 * HOUR, ctx.timeZone)).weekday) % 7; PAINT.use(look);
     const drop = nextDrop(ctx), all = facts(ctx), wide = ctx.family === "extraWide", day = (wide || ctx.family === "extraLarge") && all.opp ? onIce(ctx, all) : null, { raw, ...more } = day ?? {}, { ids, ...rest } = { ...all, ...(drop || !all.plays.length ? more : null), pond: raw && !wide ? scene(ctx, raw) : null };
     // Before the first puck drop it is a clock, during the games it is the rink.
     const f = rest.opp ? fireside(ctx) : null, fire = f?.on ? {} : null;
@@ -755,7 +793,7 @@ widget = {
       const heat = won || (want > 3 && a >= want * 1.2) ? 1.18 : want > 3 && a <= want * 0.7 ? 0.6 : 1;
       Object.assign(fire, { a: say(a), b: say(b), heat, cup: won ? 1 : 0, word: won ? "Sunday" : heat > 1 ? "big night" : heat < 1 ? "quiet night" : eve, line: won ? "Week won" + (rec ? " · " + w + "–" + rec[1] + (rec[2] ? "–" + rec[2] : "") : "") : rest.puck + (rest.sub && " " + rest.sub), best: best ? best.name.split(" ").slice(1).join(" ") + " led with " + best.points : "", snow: (ctx.state.sky?.g ?? 0) > 0 ? 1 : 0, dawn: eve === "last night" });
     }
-    const soon = drop && rest.opp && !fire, under = fire && drop && ctx.family === "extraLarge", at = drop ? formatOf(ctx.locale, { hour: "numeric", minute: "2-digit", timeZone: ctx.timeZone }).format(drop) : "", d = { ...rest, fire, drop: soon ? at : "", next: under ? at : "", other: { Won: "Lost", Lost: "Won" }[rest.puck] ?? rest.puck };
+    const soon = drop && rest.opp && !fire, under = fire && drop && ctx.family === "extraLarge", at = drop ? formatOf(ctx.locale, { hour: "numeric", minute: "2-digit", timeZone: ctx.timeZone }).format(drop) : "", d = { ...rest, look, fire, drop: soon ? at : "", next: under ? at : "", other: { Won: "Lost", Lost: "Won" }[rest.puck] ?? rest.puck };
     const from = Math.floor(ctx.now / 3e5) * 3e5, hand = soon || under ? { drop: d.drop, from: turnOf(ctx, from), span: Math.min(0.999, (drop - from) / HOUR / 12) * 2 * Math.PI } : null;
     const half = ctx.width / 2, step = Math.min(46, 306 / Math.max(1, d.plays.length)), spots = wide ? [...(soon ? [{ name: "drop", x: 40, y: 49, width: half - 76, height: 50 }, { name: "refresh", x: 24, y: 52, width: half - 44, height: 66 }, { name: "app", x: 24, y: 122, width: half - 44, height: 50 }] : [{ name: "app", x: 18, y: 18, width: half - 36, height: 78 }, { name: "refresh", x: 18, y: 98, width: half - 36, height: 72 }]), ...d.plays.map((p, index) => ({ name: "play", index, x: half + 14, y: 38 + index * step, width: half - 32, height: step }))]
       : places(ctx, d).map(p => ({ ...p, x: p.offset.x, y: p.offset.y }));

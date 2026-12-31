@@ -3749,7 +3749,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798739535';
+const BUILD='1798742905';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -4896,5 +4896,36 @@ body.sron .lgw,body.sron #gear,body:not(.sron) #srC{display:none!important}body.
 .pow{display:block;height:4px;border-radius:2px;margin-top:8px;background:linear-gradient(90deg,var(--blue) var(--p),var(--soft) var(--p))}
 .how{margin:8px 14px}.how summary{font-size:14px;color:var(--mute);cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;list-style:none}.how summary::-webkit-details-marker{display:none}.how summary:after{content:"›"}.how[open] summary:after{transform:rotate(90deg)}.how .hint{margin:0 0 8px}
 </style>
+<style>
+#yg{position:fixed;inset:0;z-index:99999;overflow:auto;background:radial-gradient(120% 60% at 50% -10%,#24565c,transparent 70%),#0b1b1f;color:#f6eedd;font-family:Barlow,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:max(18px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom));touch-action:manipulation}
+#yg img{width:58px;height:58px;border-radius:50%;border:2px solid #ff9a52}#yg h2{font:700 25px/1.15 "Space Grotesk",sans-serif;margin:10px 0 4px;text-align:center}#yg .ygp{margin:0 12px;text-align:center;font-size:15.5px;line-height:1.4;color:#c3d3d1;max-width:340px}
+#yg .ygb{display:grid;gap:6px;margin:auto 0;padding:14px 0}.ygr{display:grid;grid-template-columns:repeat(5,min(54px,7.4vh));gap:6px}.ygr i{aspect-ratio:1;display:grid;place-items:center;border:2px solid #37565a;border-radius:9px;font:700 27px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}.ygr i.f{border-color:#8fa9a8}
+#yg .g{background:#2f8f5f!important;border-color:#2f8f5f!important;color:#fff}#yg .y{background:#c98a1e!important;border-color:#c98a1e!important;color:#fff}#yg .n{background:#26383b!important;border-color:#26383b!important;color:#8ea3a3}
+.ygr.go i{animation:ygf .5s both}.ygr.go i:nth-child(2){animation-delay:.12s}.ygr.go i:nth-child(3){animation-delay:.24s}.ygr.go i:nth-child(4){animation-delay:.36s}.ygr.go i:nth-child(5){animation-delay:.48s}@keyframes ygf{0%{transform:rotateX(90deg)}}
+.ygr.no{animation:ygs .35s}@keyframes ygs{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}@media(prefers-reduced-motion:reduce){.ygr,.ygr i{animation:none!important}}
+#yg .ygk{width:100%;max-width:470px;display:grid;gap:7px}.ygk div{display:flex;gap:5px;justify-content:center}.ygk button{flex:1;max-width:44px;min-width:0;height:50px;border:0;border-radius:8px;background:#48676a;color:#fff;font:600 17px Barlow,sans-serif;padding:0}.ygk button.w{max-width:66px;flex:1.6;font-size:14px}
+#yg .yge{background:#ff9a52;color:#1b1208;border:0;border-radius:14px;font:700 18px Barlow,sans-serif;padding:15px 34px;margin:6px 0 26px}#yg [hidden]{display:none!important}
+</style>
+<script>
+/* The Yeti gate (Dec 31, Nolan's joke on his brother-in-law): in a week when RiverFrogs plays Yeti, a phone that follows the Yeti solves a 5-letter word once a day before the app opens.
+   Six misses let him in too, so nobody is ever locked out. ?yeti in the address shows it to anyone. Any fault here: no gate. */
+(()=>{const W='FROGS SKATE CHIRP BENCH RIVER SLUSH SNIPE STICK GLOVE PUCKS BEARD ICING SAUCE GOALS TEARS BOARD WHIFF CROAK SWAMP TOADS'.split(' '),demo=/[?&]yeti\b/i.test(location.search);let up=0;
+const day=()=>{const d=new Date();return Math.floor((Date.now()-d.getTimezoneOffset()*6e4)/864e5)};
+function due(){if(demo)return true;const mt=myTeam();if(!mt||!/yeti/i.test(mt)||ui.fk===FKH||ui.yg===day())return false;return (league.matchups||[]).some(m=>m.some(t=>/yeti/i.test(t))&&m.some(t=>/river ?frogs/i.test(t)))}
+function open(){up=1;const word=W[day()%W.length],G=[];let cur='',done=0;const el=document.createElement('div');el.id='yg';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Yeti checkpoint');
+ el.innerHTML='<img src="rf-logo.jpg" alt=""><h2>Halt, Yeti.</h2><p class="ygp" aria-live="polite">You’re playing the River Frogs this week, so there’s a toll. Guess the 5-letter word to use the app.</p><div class="ygb">'+'<div class="ygr"><i></i><i></i><i></i><i></i><i></i></div>'.repeat(6)+'</div><button class="yge" hidden>Enter the app</button><div class="ygk">'+['QWERTYUIOP','ASDFGHJKL','>ZXCVBNM<'].map(r=>'<div>'+[...r].map(k=>k==='>'?'<button class="w" data-k="Enter">Enter</button>':k==='<'?'<button class="w" data-k="Backspace" aria-label="Delete">⌫</button>':'<button data-k="'+k+'">'+k+'</button>').join('')+'</div>').join('')+'</div>';
+ document.body.append(el);const ov=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';const R=[...el.querySelectorAll('.ygr')],say=(h,p)=>{if(h)el.querySelector('h2').textContent=h;el.querySelector('.ygp').textContent=p};
+ const draw=()=>{const r=R[G.length];if(r)[...r.children].forEach((c,i)=>{c.textContent=cur[i]||'';c.className=cur[i]?'f':''})};
+ const NOPE=['Nope. The Frogs are laughing.','Is that really your guess?','Your fantasy team guesses better than this.','Getting warm in there under all that fur?','Last chance, big guy.'];
+ function key(k){if(done)return;if(k==='Backspace')cur=cur.slice(0,-1);else if(k==='Enter'){if(cur.length<5){const r=R[G.length];r.classList.remove('no');void r.offsetWidth;r.classList.add('no');return}
+   const res=Array(5).fill('n'),left=[...word];[...cur].forEach((c,i)=>{if(c===word[i]){res[i]='g';left[i]=''}});[...cur].forEach((c,i)=>{if(res[i]==='n'&&left.includes(c)){res[i]='y';left[left.indexOf(c)]=''}});
+   const r=R[G.length];[...r.children].forEach((c,i)=>{c.className=res[i];c.setAttribute('aria-label',cur[i]+(res[i]==='g'?', right spot':res[i]==='y'?', wrong spot':', not in the word'))});r.classList.add('go');
+   [...cur].forEach((c,i)=>{const b=el.querySelector('[data-k="'+c+'"]'),o={n:0,y:1,g:2};if(!b.dataset.s||o[res[i]]>o[b.dataset.s]){b.dataset.s=b.className=res[i]}});
+   const win=cur===word;G.push(cur);cur='';if(win||G.length===6){done=1;setTimeout(()=>{say(win?'Fine. You may pass.':'Wow. It was '+word+'.',win?'Solved in '+G.length+'. The Frogs still like their chances.':'We’ll let you in anyway. It’s going to be a long week for you.');el.querySelector('.ygk').hidden=true;const e=el.querySelector('.yge');e.hidden=false;e.focus()},900)}else say('',NOPE[G.length-1]);return}
+  else if(/^[A-Z]$/.test(k)&&cur.length<5)cur+=k;draw()}
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){key(b.dataset.k);b.blur();return}if(e.target.closest('.yge')){if(!demo){ui.yg=day();save()}el.remove();document.documentElement.style.overflow=ov;document.removeEventListener('keydown',kd,true);if(!demo)up=0;else history.replaceState(null,'',location.pathname+location.hash)}});
+ function kd(e){if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.length===1?e.key.toUpperCase():e.key;if(done)return;if(/^([A-Z]|Enter|Backspace)$/.test(k)){e.preventDefault();e.stopPropagation();key(k)}}document.addEventListener('keydown',kd,true)}
+const t=()=>{try{if(!up&&due())open()}catch(e){}};t();setInterval(t,1500)})();
+</script>
 </body>
 </html>
