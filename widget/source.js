@@ -145,7 +145,7 @@ function rink(c, x, y, w, h, d, o) {
   };
   side(d.me, d.a, d.paceA, d.colorA, d.ahead >= 0, x + pad, "left");
   if (d.paceA && o.line) put(c, "on pace " + d.paceA + " – " + d.paceB, mid, y + o.line, FUT(o.paceSize, 600), INK, 150, "center");
-  else if (d.paceA) { put(c, "on pace", mid, y + o.score - 3 - o.paceSize * 1.15, FUT(o.wordSize, 500), SOFT, 80, "center"); put(c, d.paceA + " – " + d.paceB, mid, y + o.score - 3, FUT(o.paceSize, 600), INK, o.gap * 2, "center"); }
+  else if (d.paceA) { put(c, "on pace", mid, y + o.score - 3 - o.paceSize * 1.15, FUT(o.wordSize, 500), "#3E4A50", 80, "center"); put(c, d.paceA + " – " + d.paceB, mid, y + o.score - 3, FUT(o.paceSize, 600), INK, o.gap * 2, "center"); }
   if (d.opp) side(d.opp, d.b, d.paceB, d.colorB, d.ahead <= 0, x + w - pad, "right");
   const a = x + 20 + o.puck * 0.55, b = x + w - 20 - o.puck * 0.55, [px, py] = groove(c, a, ly, b, ly, t, d, 7.4);
   puck(c, px, py, o.puck, d, o.big, o.low);
@@ -274,6 +274,8 @@ function leaf(c, w, h, [no, c1, c2], n) {
   c.save(); c.shadowColor = "rgba(50,26,6,.42)"; c.shadowBlur = 4; c.shadowOffsetX = 4; c.shadowOffsetY = 6; c.translate(x, y); shape(c, P, g); c.restore(); c.save(); c.translate(x, y); shape(c, P, null, "rgba(255,246,226,.55)", 0.8); c.restore();
   put(c, String(no ?? ""), x, y + 6, DIN(17), dark ? "#14181A" : "#FFFFFF", 24, "center");
 }
+// The glow behind a leaf while his game is on.
+function aura(c, w, h) { halo(c, w / 2, h / 2, w / 2, 0.95, "255,112,20"); c.lineWidth = 3; c.strokeStyle = "#FF7A1E"; c.beginPath(); c.arc(w / 2, h / 2, 18.5, 0, 7); c.stroke(); c.lineWidth = 1.2; c.strokeStyle = "#FFF1C4"; c.beginPath(); c.arc(w / 2, h / 2, 18, 0, 7); c.stroke(); }
 // The atomic star that turns on the clock's enamel.
 function rays(c, w) { const m = w / 2, g = c.createRadialGradient(m, m, 0, m, m, m); g.addColorStop(0, "rgba(255,226,160,0)"); g.addColorStop(0.3, "rgba(255,226,160,.15)"); g.addColorStop(1, "rgba(255,226,160,0)"); c.fillStyle = g; c.beginPath(); for (let i = 0; i < 16; i++) { const a = i * 0.3927, R = i % 2 ? m * 0.72 : m, b = 0.055; c.moveTo(m, m); c.lineTo(m + Math.sin(a - b) * R, m - Math.cos(a - b) * R); c.lineTo(m + Math.sin(a + b) * R, m - Math.cos(a + b) * R); c.closePath(); } c.fill(); }
 // Light that moves: a soft pool of one color.
@@ -396,7 +398,7 @@ function rowsAt(frame, d, out) {
   return out;
 }
 
-;return { GROUND, small, medium, large, tall, front, places, broad, arc, FACES, HOME, edge, rays, arm, leaf, pool, stars, pale };
+;return { GROUND, small, medium, large, tall, front, places, broad, arc, FACES, HOME, edge, rays, aura, arm, leaf, pool, stars, pale };
   })();
   // The nearest frame, centered in this size. On a wider device a few points of ground show at its sides.
   const fit = (w, h) => {
@@ -570,7 +572,7 @@ const TC={ANA:['#F47A38','#B09862'],BOS:['#FFB81C','#111111'],BUF:['#003087','#F
 // My players as the leaves of the mobile, and the light on the wall behind it.
 function scene(ctx, list) {
   const hour = Math.floor(clock(ctx, ctx.state.at)), goalie = list.find(g => g[7]), rest = list.filter(g => g !== goalie).slice(0, goalie ? 6 : 7);
-  return { k: hour < 7 || hour >= 17 ? "eve" : "day", leaves: (goalie ? [goalie, ...rest] : rest).map(g => [g[5], ...(TC[g[6]] ?? ["#4A5A66", "#1D2B33"])]) };
+  return { k: hour < 7 || hour >= 17 ? "eve" : "day", leaves: (goalie ? [goalie, ...rest] : rest).map(g => [g[5], ...(TC[g[6]] ?? ["#4A5A66", "#1D2B33"]), g[3]]) };
 }
 // My players on the day of the next puck drop or of the games that are on: the list of the tallest and the widest size.
 function onIce(ctx, d) {
@@ -635,7 +637,7 @@ const spoken = d => (d.opp ? d.me + " " + d.a + ", " + d.opp + " " + d.b + ". " 
 
 const STEP = 300000, tick = ctx => Math.floor(ctx.now / STEP) % 288;
 function moves(ctx, d, soon, fire, wide) {
-  if (!d.opp) return []; const m = tick(ctx), { FACES, HOME, edge, rays, arm, leaf, pool, stars, pale, fit } = PAINT, box = wide ? { name: "large", k: 1, left: 0, top: 0 } : fit(ctx.width, ctx.height), { name, k, left, top } = box, f = wide ? [12, 12, ctx.width / 2 - 20, 166] : FACES[name], [x, y, w, h] = f;
+  if (!d.opp) return []; const m = tick(ctx), { FACES, HOME, edge, rays, aura, arm, leaf, pool, stars, pale, fit } = PAINT, box = wide ? { name: "large", k: 1, left: 0, top: 0 } : fit(ctx.width, ctx.height), { name, k, left, top } = box, f = wide ? [12, 12, ctx.width / 2 - 20, 166] : FACES[name], [x, y, w, h] = f;
   const go = { animation: { curve: "easeInOut", duration: 2, value: m } }, out = [];
   const put = (id, key, cx, cy, W, H, paint, o = {}) => out.push(Canvas({ id, key: id + key, label: "", width: W * k, height: H * k, offset: { x: left + (cx - W / 2) * k, y: top + (cy - H / 2) * k }, ...go, ...o }, (c, a, b) => { c.scale(k, k); paint(c, W, H); }));
   if (soon) {
@@ -652,7 +654,9 @@ function moves(ctx, d, soon, fire, wide) {
   }
   // The mobile leans to the side that is favored, and sways.
   if (name === "tall" && d.pond && !d.next && d.plays.length) {
-    const L = d.pond.leaves, px = 171, py = 236, rad = Math.PI / 180, main = (50 - d.win) * 0.12 + 3 * Math.sin(m * 1.1), hang = (i, cx, cy, H) => L[i] && put("leaf" + i, L[i].join(), cx, cy + H / 2, 48, H, (c, a, b) => leaf(c, a, b, L[i], i));
+    const L = d.pond.leaves, px = 171, py = 236, rad = Math.PI / 180, main = (50 - d.win) * 0.12 + 3 * Math.sin(m * 1.1), on = p => ctx.now >= p[3] && ctx.now < p[3] + 2.7 * HOUR, hang = (i, cx, cy, H) => {
+      if (!L[i]) return; put("aura" + i, "", cx, cy + H - 24, 76, 76, aura, { opacity: on(L[i]) ? (m + i) % 2 ? 1 : 0.6 : 0 }); put("leaf" + i, L[i].join(), cx, cy + H / 2, 48, H, (c, a, b) => leaf(c, a, b, L[i], i));
+    };
     out.push(Rectangle({ fill: "#221C18", width: 1.1 * k, height: 20 * k, offset: { x: left + (px - 0.55) * k, y: top + 216 * k } }));
     hang(0, px, py, 62); const two = [-1, 1].map(q => { const n = q < 0 ? 1 : 4, ex = px + q * 88 * Math.cos(main * rad), ey = py + q * 88 * Math.sin(main * rad) + 3, t = 9 * Math.sin(m * 0.9 + q * 1.3), sy = ey + 12; return { q, n, ex, ey, t, sy }; });
     put("arm", "", px, py, 184, 30, arm, { rotation: main });
