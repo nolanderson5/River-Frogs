@@ -460,3 +460,4 @@
 - Widget mobile: aura() glows behind a leaf from his puck drop until 2.7 hours later (Nolan, Dec 31: "will their balls glow when they are playing?"); by the schedule, not a live game feed.
 - Yeti gate (Dec 31, Nolan's joke on his brother-in-law; the one exception to "no mini-games"): last <script> of index.html. In a week when RiverFrogs plays Yeti, phones that follow the Yeti solve a 5-letter word once a day (ui.yg = day number) before the app opens. Six misses let him in too. Never shown on phones with the Frogs HQ unlocked. `?yeti` in the address shows it to anyone and saves nothing.
 - Widget looks by weekday (Dec 31): LOOKS[0 = Sunday … 6] in widget/source.js set enamel, wood, metal, hour marks, the turning star and the mobile's wall; the day changes at 5 AM.
+- Yeti gate, Dec 31 2026 only: JOKE (day 20818) turns it on for the Yeti without the matchup. It ends by itself.

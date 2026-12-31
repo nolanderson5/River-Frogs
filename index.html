@@ -3749,7 +3749,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798742905';
+const BUILD='1798743142';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -4909,11 +4909,11 @@ body.sron .lgw,body.sron #gear,body:not(.sron) #srC{display:none!important}body.
 <script>
 /* The Yeti gate (Dec 31, Nolan's joke on his brother-in-law): in a week when RiverFrogs plays Yeti, a phone that follows the Yeti solves a 5-letter word once a day before the app opens.
    Six misses let him in too, so nobody is ever locked out. ?yeti in the address shows it to anyone. Any fault here: no gate. */
-(()=>{const W='FROGS SKATE CHIRP BENCH RIVER SLUSH SNIPE STICK GLOVE PUCKS BEARD ICING SAUCE GOALS TEARS BOARD WHIFF CROAK SWAMP TOADS'.split(' '),demo=/[?&]yeti\b/i.test(location.search);let up=0;
+(()=>{const W='FROGS SKATE CHIRP BENCH RIVER SLUSH SNIPE STICK GLOVE PUCKS BEARD ICING SAUCE GOALS TEARS BOARD WHIFF CROAK SWAMP TOADS'.split(' '),demo=/[?&]yeti\b/i.test(location.search),JOKE=20818;let up=0; // JOKE: Dec 31, 2026 only, for the Yeti though it isn't his week against the Frogs
 const day=()=>{const d=new Date();return Math.floor((Date.now()-d.getTimezoneOffset()*6e4)/864e5)};
-function due(){if(demo)return true;const mt=myTeam();if(!mt||!/yeti/i.test(mt)||ui.fk===FKH||ui.yg===day())return false;return (league.matchups||[]).some(m=>m.some(t=>/yeti/i.test(t))&&m.some(t=>/river ?frogs/i.test(t)))}
+function due(){if(demo)return true;const mt=myTeam();if(!mt||!/yeti/i.test(mt)||ui.fk===FKH||ui.yg===day())return false;if(day()===JOKE)return true;return (league.matchups||[]).some(m=>m.some(t=>/yeti/i.test(t))&&m.some(t=>/river ?frogs/i.test(t)))}
 function open(){up=1;const word=W[day()%W.length],G=[];let cur='',done=0;const el=document.createElement('div');el.id='yg';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Yeti checkpoint');
- el.innerHTML='<img src="rf-logo.jpg" alt=""><h2>Halt, Yeti.</h2><p class="ygp" aria-live="polite">You’re playing the River Frogs this week, so there’s a toll. Guess the 5-letter word to use the app.</p><div class="ygb">'+'<div class="ygr"><i></i><i></i><i></i><i></i><i></i></div>'.repeat(6)+'</div><button class="yge" hidden>Enter the app</button><div class="ygk">'+['QWERTYUIOP','ASDFGHJKL','>ZXCVBNM<'].map(r=>'<div>'+[...r].map(k=>k==='>'?'<button class="w" data-k="Enter">Enter</button>':k==='<'?'<button class="w" data-k="Backspace" aria-label="Delete">⌫</button>':'<button data-k="'+k+'">'+k+'</button>').join('')+'</div>').join('')+'</div>';
+ el.innerHTML='<img src="rf-logo.jpg" alt=""><h2>Halt, Yeti.</h2><p class="ygp" aria-live="polite">'+(day()===JOKE?'New Year’s Eve security check, by order of the River Frogs.':'You’re playing the River Frogs this week, so there’s a toll.')+' Guess the 5-letter word to use the app.</p><div class="ygb">'+'<div class="ygr"><i></i><i></i><i></i><i></i><i></i></div>'.repeat(6)+'</div><button class="yge" hidden>Enter the app</button><div class="ygk">'+['QWERTYUIOP','ASDFGHJKL','>ZXCVBNM<'].map(r=>'<div>'+[...r].map(k=>k==='>'?'<button class="w" data-k="Enter">Enter</button>':k==='<'?'<button class="w" data-k="Backspace" aria-label="Delete">⌫</button>':'<button data-k="'+k+'">'+k+'</button>').join('')+'</div>').join('')+'</div>';
  document.body.append(el);const ov=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';const R=[...el.querySelectorAll('.ygr')],say=(h,p)=>{if(h)el.querySelector('h2').textContent=h;el.querySelector('.ygp').textContent=p};
  const draw=()=>{const r=R[G.length];if(r)[...r.children].forEach((c,i)=>{c.textContent=cur[i]||'';c.className=cur[i]?'f':''})};
  const NOPE=['Nope. The Frogs are laughing.','Is that really your guess?','Your fantasy team guesses better than this.','Getting warm in there under all that fur?','Last chance, big guy.'];
