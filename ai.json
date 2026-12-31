@@ -2452,7 +2452,7 @@
    "Schedule: 15 teams play four this week, including Vegas, Carolina, Detroit, St. Louis and Florida; the Islanders play only two."
   ]
  },
- "ts": "2026-12-30T12:44:08+00:00",
+ "ts": "2026-12-31T12:41:29+00:00",
  "linechg": [
   {
    "team": "DET",
@@ -3463,8 +3463,19 @@
   }
  },
  "gtd": {
-  "date": "2026-12-30",
-  "players": {}
+  "date": "2026-12-31",
+  "players": {
+   "mikko-rantanen": {
+    "play": "out",
+    "why": "On injured reserve with a left-hand injury that coach Glen Gulutzan called pretty serious; out weeks, not days. Firm.",
+    "url": "https://www.tsn.ca/nhl/article/stars-place-rantanen-on-injured-reserve-with-hand-injury/"
+   },
+   "ivan-demidov": {
+    "play": "out",
+    "why": "Had surgery Dec 28 to remove a bone fragment from his right ankle; about four weeks before he even skates again. Firm.",
+    "url": "https://www.tsn.ca/nhl/article/demidov-undergoes-ankle-surgery-expected-to-resume-skating-in-four-weeks/"
+   }
+  }
  },
  "injx": {
   "Mikko Rantanen": {
