@@ -3749,7 +3749,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798816787';
+const BUILD='1798817121';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -4971,7 +4971,7 @@ const t=()=>{try{if(!up&&due())open()}catch(e){}};t();setInterval(t,1500)})();
 ['BEERS','We are cold, we cost fourteen dollars, and after three of us you are sure you could coach.','The oldest secret in hockey.']],
 demo=/[?&]codex\b/i.test(location.search),AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ';let up=0;
 const day=()=>{const d=new Date();return Math.floor((Date.now()-d.getTimezoneOffset()*6e4)/864e5)},no=x=>((Math.round(x)%26)+26)%26;
-function due(){if(demo)return true;const mt=myTeam();if(!mt||!/yeti/i.test(mt)||ui.fk===FKH||ui.yc===day()||document.getElementById('yg'))return false;return (league.matchups||[]).some(m=>m.some(t=>/yeti/i.test(t))&&m.some(t=>/puck ?heads/i.test(t)))}
+function due(){if(demo)return true;const mt=myTeam();if(!mt||!/yeti/i.test(mt)||ui.fk===FKH||ui.yc===day()||day()===20819/* Jan 1 2027: solved in person with Nolan */||document.getElementById('yg'))return false;return (league.matchups||[]).some(m=>m.some(t=>/yeti/i.test(t))&&m.some(t=>/puck ?heads/i.test(t)))}
 function open(){up=1;const [word,riddle,prize]=Q[(day()+9)%Q.length],el=document.createElement('div');let miss=0,done=0;el.id='ydx';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','The Codex of the Puckheads');
  const ring=[...Array(24)].map((_,i)=>{const a=i*Math.PI/12,c=Math.cos(a),s=Math.sin(a);return `M${320+c*286} ${320+s*286}L${320+c*(i%2?298:306)} ${320+s*(i%2?298:306)}`}).join('');
  el.innerHTML=`<svg class="geo" viewBox="0 0 640 640" fill="none" stroke="#ffd890" stroke-width="1.6" aria-hidden="true"><circle ydx="320" cy="320" r="286"/><circle ydx="320" cy="320" r="310"/><circle ydx="320" cy="320" r="176"/><rect x="118" y="118" width="404" height="404"/><path d="M320 34L568 463H72ZM320 606L72 177H568ZM320 10V630M10 320H630M118 118L522 522M522 118L118 522${ring}"/><circle ydx="320" cy="177" r="143"/><circle ydx="320" cy="463" r="143"/></svg>
@@ -5027,6 +5027,55 @@ function open(){up=1;let n=0,url='',file=null;const el=document.createElement('d
  q('.snd').addEventListener('click',()=>{navigator.share({files:[file],text:'Certified goofy. 104%.'}).catch(()=>{})});
  q('.in').addEventListener('click',()=>{if(n>1||el.dataset.out){close();return}el.dataset.out=1;take.hidden=true;P.style.opacity=.35;say('Coward.','Fine, go in. But this will be mentioned at the draft.');q('.in').textContent='Enter the app, in shame'})}
 const t=()=>{try{if(!up&&due())open()}catch(e){document.getElementById('ysf')?.remove();document.documentElement.style.overflow=''}};t();setInterval(t,500)})();
+</script>
+<style>
+#yad{position:fixed;inset:0;z-index:99990;display:grid;place-items:center;padding:18px;box-sizing:border-box;background:rgba(4,12,15,.66);animation:yadf .2s}@keyframes yadf{from{opacity:0}}
+#yad .c{width:min(350px,100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:24px 20px 14px;text-align:center;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px -12px rgba(0,0,0,.7);animation:yadp .42s cubic-bezier(.3,1.5,.5,1)}@keyframes yadp{from{transform:scale(.8) rotate(-3deg)}}
+#yad svg{display:block;width:92px;height:84px;margin:0 auto 12px}#yad .ey{transform-box:fill-box;transform-origin:center;animation:yade 3.4s infinite}@keyframes yade{0%,92%,100%{transform:none}96%{transform:scaleY(.1)}}
+#yad h2{margin:0 0 8px;font:700 29px/1.05 "Barlow Condensed",sans-serif;letter-spacing:0}#yad p{margin:0 0 18px;font-size:16.5px;line-height:1.42;color:var(--ink2);min-height:70px}
+#yad button{display:block;width:100%;min-height:48px;border-radius:12px;border:0;font:600 16.5px inherit;font-family:inherit;cursor:pointer}#yad .y{background:var(--ink);color:var(--card)}#yad .n{min-height:46px;margin-top:4px;background:none;color:var(--ink2)}#yad [hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#yad,#yad *{animation:none!important}}
+</style>
+<script>
+/* Terrible advice for the Yeti (Nolan, Jan 1): only on a phone that follows the Yeti, only in a week when he plays RiverFrogs or The Puckheads. First one about 25 s in, then 90 min apart, 4 a day at most.
+   It is only words: no button here changes a roster or opens ESPN, and the answer to "do it" always says it was a joke. The first open after such a week says "enjoy uninterrupted access. For now." once.
+   ?advice shows the next one on each reload, ?free shows the week-after note; both save nothing. Any fault here: nothing shows. */
+(()=>{const L=location.search,demo=/[?&]advice\b/i.test(L),demoF=/[?&]free\b/i.test(L),Y=/yeti/i,RV=/river ?frogs|puck ?heads/i;let up=0,used=0;const t0=Date.now();
+const day=()=>{const d=new Date();return Math.floor((Date.now()-d.getTimezoneOffset()*6e4)/864e5)};
+const riv=ms=>{const m=(ms||[]).find(m=>m.some(t=>Y.test(t))&&m.some(t=>RV.test(t)));return m?m.find(t=>RV.test(t)):''};
+const busy=()=>document.hidden||document.querySelector('dialog[open],#yg,#ydx,#ysf,#yad');
+const squad=re=>P.filter(p=>re.test(league.owner[p.id]||'')&&p.gp>5&&p.pos!=='G').sort((a,b)=>b.ppg-a.ppg);
+// [title, advice, yes button, no button, answer to yes, answer to no]. s = his best skaters, w = the other team's worst, o = the other team
+const A=(s,w,o)=>{const [a,b,c]=s.map(p=>p.n),x=w[0].n,z=w[1].n;return [
+['Trade alert',`Our computers ran 10,000 simulations. In every one, you trade ${a} to ${o} for ${x} and a half-eaten hot dog.`,'Send the trade','Not for a hot dog','Kidding. Keep him. But they did eat the other half of that hot dog.',`Wow. ${x} has feelings, you know.`],
+['Play mind games',`Drop ${b}. ${o} will spend all night wondering what you know.`,'Drop him, it’s genius','That’s insane','Do NOT drop him. We can’t believe you pressed that.','Correct. You passed a very low bar.'],
+['Lineup emergency',`Bench everyone tonight. ${o} can’t beat a team that isn’t there.`,'Bench them all','I’d like to score points','Please don’t. Sun Tzu did not play fantasy hockey.','Suit yourself. Predictable, though.'],
+['New analytics just in',`${c} scores 40% more when his manager does ten pushups. We’ll wait.`,'I did them','No','We could see you. That was four.','And this is why he’s in a slump.'],
+['A fair offer',`${o} will take ${a} and ${b} off your hands for ${z}. You’d also get to feel generous.`,'What a steal','I’m calling the commish','It’s a joke. Put the phone down. Keep your guys.','The commish is also laughing.'],
+['Goalie strategy',`Call both of your goalies tonight and ask if they’re nervous. Call again at the first intermission.`,'Dialing now','Leave them alone','Hang up. Hang up right now.','Fine, but now one of them thinks you don’t care.'],
+['Confidence check',`Our model gives you a 50% chance this week. You either win or you don’t.`,'Incredible insight','That’s not math','Thank you. It took us four months.','Tell that to the model. It’s crying.'],
+['Draft pick blowout sale',`Offer ${o} your first five picks next year for ${x}. Act now and they’ll throw in a wave from the bench.`,'Shut up and take them','I need those','Keep your picks. We just wanted to see your face.','You drive a hard bargain for a Yeti.'],
+['Captain’s orders',`Text ${o} “I’m scared” with no context. It’s the one thing they haven’t prepared for.`,'Texting now','I have dignity','They’ve been waiting for that text all week.','No evidence of that in the standings.'],
+['Medical update',`${a} is listed as “too handsome to play.” We recommend trading him before it spreads.`,'Trade him now','He looks fine','He’s healthy. Keep him. You are not a doctor.','He looks GREAT. That’s the problem.'],
+['Secret weapon',`Win the week by speaking only in Yeti noises until Sunday. Studies were done. We did them.`,'Hrrrnnnghh','I’m at work','Beautiful. Your family must be so proud.','So are the Puckheads and the Frogs. Working on beating you.'],
+['Free agent tip',`Pick up a Zamboni driver. Great ice time, never takes a penalty, covers every inch.`,'Add him','Is that legal?','Roster full. He said no anyway.','The rulebook is oddly quiet about it.']]};
+const face=f=>`<svg viewBox="0 0 110 100" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 92c-4-9 0-13-3-20 4-2 4-8 4-15C15 27 32 9 55 9s40 18 40 48c0 7 0 13 4 15-3 7 1 11-3 20-6-3-9 2-14-2-5 5-10 0-14 2-4 3-9 3-13 0-4 3-9 3-13 0-4-2-9 3-14-2-5 4-8-1-14 2Z"/><path d="M29 52c0-15 12-20 26-20s26 5 26 20-10 23-26 23-26-8-26-23Z" fill="var(--soft)"/><g class="ey" fill="currentColor" stroke="none"><circle cx="45" cy="49" r="4"/><circle cx="65" cy="49" r="4"/></g><path d="${f?'M44 62q11 9 22 0':'M45 64q5-5 10 0t10 0'}"/><path d="M38 41l11-${f?2:-2}M72 41l-11-${f?2:-2}"/></svg>`;
+function card(h,t,y,n,ry,rn,done){up=1;const el=document.createElement('div');el.id='yad';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',h);el.innerHTML=`<div class="c">${face(!n)}<h2>${esc(h)}</h2><p aria-live="polite">${esc(t)}</p><button class="y">${esc(y)}</button><button class="n"${n?'':' hidden'}>${esc(n||'')}</button></div>`;document.body.append(el);
+ const q=s=>el.querySelector(s);let said=!n;const shut=()=>{el.remove();up=0};const say=r=>{if(said){shut();return}said=1;q('p').textContent=r;q('.y').textContent='Back to the app';q('.n').hidden=true};
+ q('.y').addEventListener('click',()=>say(ry));q('.n').addEventListener('click',()=>say(rn));q('.y').focus({preventScroll:true});done&&done()}
+const free=(w,done)=>{const nx=Object.keys(league.weeks||{}).map(Number).sort((a,b)=>a-b).find(k=>k>=w&&riv(league.weeks[k]));card('Enjoy uninterrupted access. For now.',`No codex. No puzzles. No terrible advice. The app has agreed to treat you like a normal person${nx?`, until Week ${nx}. We’ve already circled it.`:'. Don’t get used to it.'}`,'I’ll savor every second','','','',done)};
+function tick(){if(up||busy()||!league.owner||!P.length)return;const cur=+league.cur||0;
+ if(demoF){if(!used){used=1;free(cur+1)}return}
+ if(!demo&&(!Y.test(myTeam()||'')||ui.fk===FKH))return;
+ const o=riv(league.matchups)||(demo?'RiverFrogs':'');
+ if(!o){ // normal weeks: regular access, with one note after the last Frogs or Puckheads week
+  const last=Object.keys(league.weeks||{}).map(Number).filter(k=>k<cur&&riv(league.weeks[k])).sort((a,b)=>b-a)[0];
+  if(last&&cur-last<=3&&ui.yf!==last)free(cur,()=>{ui.yf=last;save()});return}
+ const a=ui.ya&&ui.ya.d===day()?ui.ya:{d:day(),n:0,t:0};if(!demo&&(Date.now()-t0<25e3||a.n>=4||Date.now()-a.t<54e5))return;if(demo&&used)return;
+ const s=squad(Y),w=squad(/frog/i.test(o)?/river ?frogs/i:/puck ?heads/i).reverse();if(s.length<3||w.length<2)return;
+ const all=A(s,w,/frog/i.test(o)?'Nolan':'EJ'),i=demo?Math.floor(Math.random()*all.length):(ui.yi||0)%all.length;
+ used=1;card(...all[i],()=>{if(demo)return;ui.ya={d:a.d,n:a.n+1,t:Date.now()};ui.yi=i+1;save()})}
+const t=()=>{try{tick()}catch(e){up=1;document.getElementById('yad')?.remove()}};setInterval(t,1000)})();
 </script>
 </body>
 </html>
