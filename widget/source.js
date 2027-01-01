@@ -50,6 +50,8 @@ const LOOKS = [
   { en: ["#53764A", "#2F4E30", "#152A1B"], wood: ASH, metal: GOLD, mark: "diamond", star: { n: 12, b: 0.09, tw: 0.6, s: 1 }, wall: ["#EFE6C9", "#5C7A3C", "#E3B23E", "#2F4E30", "#D9803C", "#2F4E30", "#A9B665"], form: 1 },
   { en: ["#4C4C50", "#26272A", "#0C0D0F"], wood: ROSE, metal: GOLD, mark: "double", star: { n: 8, b: 0.045, s: 0.55, tip: 1 }, wall: ["#EFE5D2", "#26272A", "#C99A3F", "#A8481A", "#E8CF8E", "#26272A", "#C99A3F"], form: 2 },
   { en: ["#70478A", "#472B5E", "#211133"], wood: WALNUT, metal: COPPER, mark: "petal", star: { n: 12, b: 0.17, petal: 1, s: 0.75 }, wall: ["#F0E2DC", "#70478A", "#E59A5C", "#C2527A", "#F2C56B", "#472B5E", "#E59A5C"], form: 0 },
+  // 7: fight night, for a week against the Yeti or the Puckheads
+  { en: ["#C2281F", "#7E1414", "#2C0708"], wood: EBONY, metal: GOLD, mark: "star", star: { n: 10, b: 0.15, s: 0.42 }, wall: ["#F3E3C0", "#B3221C", "#E9B23B", "#1F2A38", "#EFC96F", "#7E1414", "#1F2A38"], form: 0, duel: 1 },
 ];
 let TH = LOOKS[1]; const use = look => (TH = LOOKS[look] ?? LOOKS[1]);
 function walnut(c, w, h) {
@@ -216,6 +218,7 @@ function marks(c, f, hours) {
     if (k === "dot") { disc(c, 0, 0, 2.9, M); disc(c, 0, 0, 1.6, L); }
     else if (k === "ball") { shape(c, "M" + -h + " 0H" + h, null, L, 1); disc(c, h - 1, 0, 2.4, M); disc(c, h - 1.4, -0.5, 1.1, L); }
     else if (k === "diamond") { shape(c, "M" + -h + " 0L0 -2.7L" + h + " 0L0 2.7Z", M); shape(c, "M" + -h * 0.5 + " 0L0 -1.2L" + h * 0.5 + " 0L0 1.2Z", L); }
+    else if (k === "star") { let p = ""; for (let j = 0; j < 10; j++) { const u = j * 0.62832, q = (j % 2 ? 0.42 : 1) * h * 1.15; p += (j ? "L" : "M") + Math.cos(u) * q + " " + Math.sin(u) * q; } shape(c, p + "Z", M); disc(c, 0, 0, h * 0.28, L); }
     else if (k === "double") shape(c, "M" + -h + " -1.7H" + h + "M" + -h + " 1.7H" + h, null, L, 1.3);
     else if (k === "petal") { shape(c, "M" + -h + " 0Q0 -4.6 " + h + " 0Q0 4.6 " + -h + " 0Z", M); shape(c, "M" + -h * 0.6 + " 0H" + h * 0.6, null, L, 0.9); }
     else { shape(c, "M" + -h + " -3.1L" + h + " 0L" + -h + " 3.1Z", M); shape(c, "M" + -h * 0.8 + " -1.2L" + h * 0.4 + " 0L" + -h * 0.8 + " 1.2Z", L); }
@@ -262,6 +265,7 @@ const lit = (c, s, x, y, font, col, max, al = "left") => { c.save(); c.shadowCol
 function before(c, f, d, o) {
   const [x, y, w, h] = f, mid = x + w / 2, L = x + 26, R = x + w - 26, W = R - L, at = v => y + v; face(c, f); lights(c, f, d);
   const win = d.puck + (d.sub && " " + d.sub), pace = d.paceA ? "pace " + d.paceA + " – " + d.paceB : "";
+  if (o.flat && d.opp.length < 14) duel(c, mid, at(29), 0.72);
   if (o.flat) {   // medium: a scoreboard, the scores at both sides of the countdown
     put(c, d.me, L, at(34), FUT(14, 600), CREAM, W / 2 - 6); put(c, d.opp, R, at(34), FUT(14, 600), CREAM, W / 2 - 6, "right");
     lit(c, d.a, L, at(71), DIN(33), pale(d.colorA), 58); lit(c, d.b, R, at(71), DIN(33), pale(d.colorB), 58, "right");
@@ -272,6 +276,8 @@ function before(c, f, d, o) {
   lit(c, d.a, L, at(o.score), DIN(o.size), pale(d.colorA), 86); lit(c, d.b, R, at(o.score), DIN(o.size), pale(d.colorB), 86, "right"); put(c, win, mid, at(o.score - 1), FUT(o.big, 700), "#FFFFFF", W - 176, "center");
   tug(c, L + 4, at(o.score + 12), W - 8, d); put(c, d.me, L, at(o.score + 33), FUT(o.word + 0.5, 600), CREAM, W / 2 - 6); put(c, d.opp, R, at(o.score + 33), FUT(o.word + 0.5, 600), CREAM, W / 2 - 6, "right");
 }
+// Two crossed sticks over a puck: the sign of a rivalry week.
+function duel(c, x, y, s) { if (!TH.duel) return; c.save(); c.translate(x, y); c.scale(s, s); for (const q of [1, -1]) { c.save(); c.scale(q, 1); shape(c, "M9 -11L-6 7Q-7 9 -10 9H-13", null, "rgba(20,4,4,.7)", 4.6); shape(c, "M9 -11L-6 7Q-7 9 -10 9H-13", null, TH.metal[1], 2.9); shape(c, "M9 -11L6.6 -8", null, CREAM, 2.9); c.restore(); } shape(c, "M-4 9.5H4V12.5H-4Z", "#0B0E10", CREAM, 0.8); c.restore(); }
 const MID = { flat: 1 }, HIGH = { top: 38, word: 14.5, score: 134, size: 42, big: 22 }, TOP = { top: 35, word: 14, score: 113, size: 35, big: 18 };
 const LONG = { lane: 32, puck: 25, net: 1, round: 26, pad: 14, name: 23, nameSize: 15, score: 65, scoreSize: 45, gap: 40, paceSize: 14, wordSize: 13, big: 17, low: 13 };
 const WIDE = { lane: 38, puck: 29, net: 1.12, round: 34, pad: 16, name: 27, nameSize: 16, score: 76, scoreSize: 52, gap: 42, paceSize: 15, wordSize: 13, big: 20, low: 14 };
@@ -345,20 +351,22 @@ function bezel(c, x, y, w, h, r) {
 function hearth(c, f, d, o) {
   const [x, y, w, h] = f, D = d.fire, { tiny, cx, base, s } = HOME(f), low = y + h, hz = base - 12, snow = D.snow, X = u => x + w * u;
   bezel(c, x, y, w, h, 28); c.save(); rr(c, x, y, w, h, 28); c.clip(); c.lineCap = "round";
-  const sky = c.createLinearGradient(0, y, 0, hz); for (const [q, col] of D.dawn ? [[0, "#16414C"], [0.45, "#3F6A6C"], [0.75, "#C98A5C"], [1, "#F0B468"]] : [[0, mix(TH.en[2], "#000000", 0.2)], [0.5, mix(TH.en[1], TH.en[2], 0.4)], [0.8, "#5E4048"], [1, "#B4583A"]]) sky.addColorStop(q, col); c.fillStyle = sky; c.fillRect(x, y, w, h);
+  const sky = c.createLinearGradient(0, y, 0, hz); for (const [q, col] of D.cup ? [[0, "#341904"], [0.6, "#6A380B"], [0.86, "#C07C1C"], [1, "#FFD978"]] : D.rain ? [[0, "#1B2228"], [0.5, "#333E46"], [1, "#66727A"]] : D.dawn ? [[0, "#16414C"], [0.45, "#3F6A6C"], [0.75, "#C98A5C"], [1, "#F0B468"]] : [[0, mix(TH.en[2], "#000000", 0.2)], [0.5, mix(TH.en[1], TH.en[2], 0.4)], [0.8, "#5E4048"], [1, "#B4583A"]]) sky.addColorStop(q, col); c.fillStyle = sky; c.fillRect(x, y, w, h);
   // A great poster moon with its rings.
-  const mx = cx + (tiny ? 0 : 4), my = base - (tiny ? 40 : 58) * s; for (const [r, k] of [[74, 0.07], [57, 0.1], [41, 0.14]]) disc(c, mx, my, r * s, D.dawn ? "rgba(255,226,160," + k * 1.5 + ")" : "rgba(244,190,120," + k + ")"); if (!tiny) disc(c, mx, my, 26 * s, D.dawn ? "#FFE3A6" : "#F2CE8E");
+  const mx = cx + (tiny ? 0 : 4), my = base - (tiny ? 40 : 58) * s; for (const [r, k] of [[74, 0.07], [57, 0.1], [41, 0.14]]) if (!D.rain) disc(c, mx, my, r * s, D.dawn || D.cup ? "rgba(255,226,160," + k * 1.5 + ")" : "rgba(244,190,120," + k + ")"); if (D.cup && !tiny) { const q = new Path2D(); for (let i = 0; i < 24; i++) { const a = i * 0.2618, z = i % 2 ? 62 : 96; q.moveTo(mx + Math.cos(a) * 30 * s, my + Math.sin(a) * 30 * s); q.lineTo(mx + Math.cos(a) * z * s, my + Math.sin(a) * z * s); } ink(c, 1.5, "rgba(255,226,140,.5)", q); }
+  if (!tiny && !D.rain) disc(c, mx, my, 26 * s, D.dawn ? "#FFE3A6" : "#F2CE8E");
   const hill = (pts, col) => { c.beginPath(); c.moveTo(x, low); c.lineTo(x, hz + pts[0]); for (let i = 1; i < pts.length; i++) { const a = x + w * (i - 1) / (pts.length - 1), b = x + w * i / (pts.length - 1); c.bezierCurveTo((a + b) / 2, hz + pts[i - 1], (a + b) / 2, hz + pts[i], b, hz + pts[i]); } c.lineTo(x + w, low); c.closePath(); c.fillStyle = col; c.fill(); };
   hill([-14, -3, -19, -4, -12], D.dawn ? "#A9604A" : "#5A3440"); hill([-2, -11, 0, -7, 2], D.dawn ? "#5C5650" : "#2B3A44");
   const pine = (a, b, H) => { shape(c, "M" + a + " " + (b - H) + "L" + (a + H * 0.2) + " " + b + "H" + (a - H * 0.2) + "Z", "#0F2C30"); shape(c, "M" + a + " " + (b - H) + "V" + b + "H" + (a - H * 0.2) + "Z", snow ? "#8FB0B4" : "#1D4A4A"); };
   for (const [u, H] of tiny ? [[0.05, 26], [0.95, 30]] : [[0.02, 30], [0.07, 21], [0.53, 24], [0.985, 46]]) pine(X(u), base + 1, H);
   hill([13, 11, 10, 10, 12], snow ? (D.dawn ? "#D9C4B4" : "#8FA5B0") : "#35514A"); halo(c, cx - 10, base - 20 * s, 92 * s, 0.3 * D.heat, "255,178,90"); house(c, cx, base, s, D);
+  if (D.rain) { c.seed(11); const q = new Path2D(); for (let i = 0; i < w / 2.2; i++) { const a = x + c.random() * (w + 20), b = y + c.random() * h, z = 6 + c.random() * 8; q.moveTo(a, b); q.lineTo(a - z * 0.32, b + z); } ink(c, 0.8, "rgba(206,224,234,.3)", q); for (const [u, v] of [[0.12, 7], [0.36, 12], [0.62, 9]]) { c.fillStyle = "rgba(190,212,224,.28)"; c.beginPath(); c.ellipse(X(u), base + v, 15 * s, 2.4, 0, 0, 7); c.fill(); } }
   // The light of the glass wall on the ground.
   c.save(); const l = c.createLinearGradient(0, base, 0, low + 4); l.addColorStop(0, "rgba(255,206,120," + 0.85 * Math.min(1, D.heat) + ")"); l.addColorStop(1, "rgba(255,180,90,0)"); shape(c, "M" + (cx - 60 * s) + " " + base + "H" + (cx + 20 * s) + "L" + (cx + 30 * s) + " " + low + "H" + (cx - 88 * s) + "Z", l); c.restore();
   // What the night brought.
   const L = x + 16, R = X(0.53), W = R - L, name = (n, pts, b, col) => { put(c, n, L, b, FUT(14, 600), CREAM, W - 40); put(c, pts, R, b + 1, DIN(21), col, 44, "right"); };
   if (tiny) { const m = x + w / 2; put(c, D.word, m, y + 21, FUT(13.5, 700), GLOW, 90, "center"); put(c, D.a, m - 8, y + 42, DIN(24), pale(d.colorA), 46, "right"); put(c, "–", m, y + 40, FUT(13, 600), CREAM, 12, "center"); put(c, D.b, m + 8, y + 42, DIN(24), pale(d.colorB), 46); put(c, D.line, m, y + 60, FUT(13.5, 700), "#FFFFFF", 110, "center"); }
-  else { const g = o.gap; put(c, D.word, L, y + 25, FUT(14, 700), GLOW, 120); name(d.me, D.a, y + 25 + g, pale(d.colorA)); name(d.opp, D.b, y + 25 + g * 2, pale(d.colorB)); let b = y + 25 + g * 3; if (o.more && D.best) { put(c, D.best, L, b, FUT(13, 500), TAN, W); b += g; } put(c, D.line, L, b, FUT(D.cup ? 13.5 : 15, 700), "#FFFFFF", W * (D.cup ? 0.58 : 0.44)); if (d.a !== D.a || d.b !== D.b) put(c, (D.cup ? "" : "week ") + d.a + " – " + d.b, R, b, DIN(15), TAN, W * (D.cup ? 0.4 : 0.5), "right"); }
+  else { const g = o.gap; put(c, D.word, L, y + 25, FUT(14, 700), GLOW, 120); name(d.me, D.a, y + 25 + g, pale(d.colorA)); name(d.opp, D.b, y + 25 + g * 2, pale(d.colorB)); let b = y + 25 + g * 3; if (o.more && D.best) { put(c, D.best, L, b, FUT(13, 500), TAN, W); b += g; } put(c, D.line, L, b, FUT(15, 700), "#FFFFFF", W * (D.cup || D.rain ? 1 : 0.44)); if (d.a !== D.a || d.b !== D.b) put(c, "week " + d.a + " – " + d.b, R, b, DIN(15), TAN, W * 0.5, "right"); }
   c.restore();
 }
 // The clock under the Keep, in the place of the river at night: the next puck drop. The live time is a Text over it.
@@ -400,8 +408,7 @@ function small(c, w, h, d) {
   if (d.fire) { walnut(c, w, h); hearth(c, FACES.small, d, COZY.small); return; }
   if (d.drop) {
     const X = w / 2; walnut(c, w, h); face(c, FACES.small); lights(c, FACES.small, d);
-put(c, "drop " + d.drop, X, 46, FUT(13.5, 700), GLOW, 98, "center"); put(c, d.puck + (d.sub && " " + d.sub), X, 99, FUT(16, 700), "#FFFFFF", 98, "center"); tug(c, 38, 109, 86, d);
-    lit(c, d.a, X - 6, 132, DIN(20), pale(d.colorA), 42, "right"); lit(c, d.b, X + 6, 132, DIN(20), pale(d.colorB), 42); return;
+    put(c, TH.duel ? "rivalry week" : "puck drop", X, 51, FUT(14, 700), GLOW, 100, "center"); tug(c, 37, 105, 88, d); put(c, d.puck + (d.sub && " " + d.sub), X, 130, FUT(17, 700), "#FFFFFF", 98, "center"); return;
   }
   walnut(c, w, h); const x = 11, y = 11, W = w - 22, H = h - 22, mid = x + W / 2, r = 25, ly = y + H - 31, t = Math.max(0, Math.min(1, d.win / 100));
   sheet(c, x, y, W, H, 27, () => { wash(c, x, y, W, H, d);
@@ -418,7 +425,7 @@ function front(c, frame, d) { if (d.drop) arc(c, FACES[frame], d); }
 function places(frame, d) {
   if (d.drop) {
     const tall = frame === "tall"; if (tall) return rowsAt(frame, d, [{ name: "drop", index: 0, x: 40, y: 52, w: 262, h: 62 }, { name: "refresh", index: 0, x: 24, y: 54, w: 294, h: 80 }, { name: "app", index: 0, x: 24, y: 138, w: 294, h: 58 }, { name: "app", index: 1, x: 18, y: 216, w: 306, h: 118 }]);
-    const big = frame !== "medium", out = [frame === "small" ? { name: "drop", index: 0, x: 30, y: 50, w: 102, h: 35 } : big ? { name: "drop", index: 0, x: 40, y: 49, w: 262, h: 50 } : { name: "drop", index: 0, x: 104, y: 48, w: 134, h: 40 }];
+    const big = frame !== "medium", out = [frame === "small" ? { name: "drop", index: 0, x: 27, y: 55, w: 108, h: 38 } : big ? { name: "drop", index: 0, x: 40, y: 49, w: 262, h: 50 } : { name: "drop", index: 0, x: 104, y: 48, w: 134, h: 40 }];
     if (frame === "small") return [...out, { name: "refresh", index: 0, x: 24, y: 98, w: 114, h: 46 }];
     out.push({ name: "refresh", index: 0, x: 24, y: big ? 52 : 50, w: 294, h: big ? 66 : 48 }, { name: "app", index: 0, x: 24, y: big ? 122 : 102, w: 294, h: big ? 50 : 44 });
     if (frame !== "medium") rowsAt(frame, d, out); return out;
@@ -601,8 +608,8 @@ const clock = (ctx, ms) => { const p = {}; for (const { type, value } of formatO
 const fireside = ctx => {
   const H = ctx.state.hearth, { me } = view(ctx), opp = H?.pairs.find(p => p.includes(me))?.find(n => n !== me); if (!opp) return null;
   const last = Math.max(...[me, opp].map(n => H.games[n]?.[0] ?? 0)) || H.end, end = last + NIGHT, h = clock(ctx, ctx.now), next = (ctx.state.proj?.drops ?? []).find(([a]) => a > end)?.[0] ?? Infinity;
-  const won = H.day - mondayOf(H.day) === 6 && H.now[me] > H.now[opp], a = H.now[me] - (H.was[me] ?? 0), b = H.now[opp] - (H.was[opp] ?? 0);
-  return last ? { H, me, opp, won, a, b, end, on: (a || b) && ctx.now >= end && ctx.now < next && (won || (ctx.now < end + 14 * HOUR && (h < 6 || h >= 17))) } : null;
+  const sun = H.day - mondayOf(H.day) === 6, won = sun && H.now[me] > H.now[opp], lost = sun && H.now[me] < H.now[opp], a = H.now[me] - (H.was[me] ?? 0), b = H.now[opp] - (H.was[opp] ?? 0);
+  return last ? { H, me, opp, won, lost, a, b, end, on: (a || b) && ctx.now >= end && ctx.now < next && (won || (ctx.now < end + 14 * HOUR && (h < 6 || h >= 17))) } : null;
 };
 // The 2 colors of each NHL team, from the app.
 const TC={ANA:['#F47A38','#B09862'],BOS:['#FFB81C','#111111'],BUF:['#003087','#FFB81C'],CAR:['#CE1126','#111111'],CBJ:['#002654','#CE1126'],CGY:['#D2001C','#FAAF19'],CHI:['#CF0A2C','#111111'],COL:['#6F263D','#236192'],DAL:['#006847','#8F8F8C'],DET:['#CE1126','#7a0b18'],EDM:['#041E42','#FF4C00'],FLA:['#041E42','#C8102E'],LAK:['#111111','#A2AAAD'],MIN:['#154734','#A6192E'],MTL:['#AF1E2D','#192168'],NJD:['#CE1126','#111111'],NSH:['#FFB81C','#041E42'],NYI:['#00539B','#F47D30'],NYR:['#0038A8','#CE1126'],OTT:['#C52032','#111111'],PHI:['#F74902','#111111'],PIT:['#111111','#FCB514'],SEA:['#001628','#68A2B9'],SJS:['#006D75','#111111'],STL:['#002F87','#FCB514'],TBL:['#002868','#5a7fb8'],TOR:['#00205B','#4a6aa5'],UTA:['#6CACE4','#111111'],VAN:['#00205B','#00843D'],VGK:['#B4975A','#333F42'],WPG:['#041E42','#004C97'],WSH:['#041E42','#C8102E']};
@@ -684,7 +691,7 @@ function moves(ctx, d, soon, fire, wide) {
   } else if (fire) {
     const { cx, base, s, tiny } = HOME(f), S = 120 * s;
     put("glow", "", cx - 16 * s, base - 18 * s, S, S, (c, a, b) => pool(c, a, b, "#FFB45A", 0.5), { opacity: [0.35, 0.8, 0.5, 1][m % 4] });
-    if (!tiny) for (const i of [0, 1]) put("star" + i, "", x + w * 0.76, y + 27, w * 0.42, 40, (c, a, b) => stars(c, a, b, 7 + i * 6), { opacity: m % 2 === i ? 0.75 : 0.12 });
+    if (!tiny && !fire.rain) for (const i of [0, 1]) put("star" + i, "", x + w * 0.76, y + 27, w * 0.42, 40, (c, a, b) => stars(c, a, b, 7 + i * 6), { opacity: m % 2 === i ? 0.75 : 0.12 });
   } else {
     const R = Math.min(120, h * 0.8);
     [d.colorA, d.colorB].forEach((col, i) => put("light" + i, col, x + w * (0.5 + (i ? 0.24 : -0.24) + 0.17 * Math.sin(m * 0.8 + i * 2)), y + h * (0.45 + 0.12 * Math.cos(m * 0.7 + i)), R, R, (c, a, b) => pool(c, a, b, pale(col), 0.34)));
@@ -781,17 +788,19 @@ widget = {
   lockScreen: { circular: LOCK.circular, rectangular: LOCK.rectangular, inline: LOCK.inline },
   extraWide: ctx => widget.render(ctx),
   render(ctx) {
-    const look = (partsOf(dayOf(ctx.now - 5 * HOUR, ctx.timeZone)).weekday) % 7; PAINT.use(look);
-    const drop = nextDrop(ctx), all = facts(ctx), wide = ctx.family === "extraWide", day = (wide || ctx.family === "extraLarge") && all.opp ? onIce(ctx, all) : null, { raw, ...more } = day ?? {}, { ids, ...rest } = { ...all, ...(drop || !all.plays.length ? more : null), pond: raw && !wide ? scene(ctx, raw) : null };
+    let look = (partsOf(dayOf(ctx.now - 5 * HOUR, ctx.timeZone)).weekday) % 7; const all = facts(ctx);
+    if (/frog/i.test(all.me) && /yeti|puckhead/i.test(all.opp)) look = 7;
+    PAINT.use(look);
+    const drop = nextDrop(ctx), wide = ctx.family === "extraWide", day = (wide || ctx.family === "extraLarge") && all.opp ? onIce(ctx, all) : null, { raw, ...more } = day ?? {}, { ids, ...rest } = { ...all, ...(drop || !all.plays.length ? more : null), pond: raw && !wide ? scene(ctx, raw) : null };
     // Before the first puck drop it is a clock, during the games it is the rink.
     const f = rest.opp ? fireside(ctx) : null, fire = f?.on ? {} : null;
     if (fire) {
-      const eve = Math.abs(clock(ctx, ctx.now) - 11) < 6 ? "last night" : "tonight", { H, me, opp, won, a, b } = f, top = [me, opp].flatMap(t => (H.stars[t] ?? []).map(x => ({ mine: t === me, name: x[0], day: "", points: say(x[1]) }))).sort((x, y) => y.points - x.points).slice(0, 8), best = top.find(x => x.mine), want = H.games[me]?.[1] ?? 0;
-      const flat = Object.values(ctx.state.proj?.guys ?? {}).flatMap(g => Object.values(g).flat()), who = n => flat.find(g => g[0] === n), rec = ctx.state.proj?.rec?.[me], w = rec && rec[0] + rec[1] + rec[2] < H.cur ? rec[0] + 1 : rec?.[0];
-      Object.assign(rest, { opp, a: say(H.now[me]), b: say(H.now[opp]), colorB: colorOf(opp), ahead: Math.sign(H.now[me] - H.now[opp]), list: "Top performers", week: won ? "Sunday" : eve, plays: top }, won && { puck: "Won", sub: "" });
+      const eve = Math.abs(clock(ctx, ctx.now) - 11) < 6 ? "last night" : "tonight", { H, me, opp, won, lost, a, b } = f, top = [me, opp].flatMap(t => (H.stars[t] ?? []).map(x => ({ mine: t === me, name: x[0], day: "", points: say(x[1]) }))).sort((x, y) => y.points - x.points).slice(0, 8), best = top.find(x => x.mine), want = H.games[me]?.[1] ?? 0;
+      const flat = Object.values(ctx.state.proj?.guys ?? {}).flatMap(g => Object.values(g).flat()), who = n => flat.find(g => g[0] === n), rec = ctx.state.proj?.rec?.[me], late = rec && rec[0] + rec[1] + rec[2] < H.cur ? 1 : 0, w = rec?.[0] + (won ? late : 0), l = rec?.[1] + (lost ? late : 0), tail = rec ? " · " + w + "–" + l + (rec[2] ? "–" + rec[2] : "") : "";
+      Object.assign(rest, { opp, a: say(H.now[me]), b: say(H.now[opp]), colorB: colorOf(opp), ahead: Math.sign(H.now[me] - H.now[opp]), list: "Top performers", week: won || lost ? "Sunday" : eve, plays: top }, (won || lost) && { puck: won ? "Won" : "Lost", sub: "" });
       if (top.length) ids.splice(0, 99, ...top.map(x => who(x.name)?.[1] || ctx.state.week.plays.find(p => p[4] === x.name)?.[3] || 0));
-      const heat = won || (want > 3 && a >= want * 1.2) ? 1.18 : want > 3 && a <= want * 0.7 ? 0.6 : 1;
-      Object.assign(fire, { a: say(a), b: say(b), heat, cup: won ? 1 : 0, word: won ? "Sunday" : heat > 1 ? "big night" : heat < 1 ? "quiet night" : eve, line: won ? "Week won" + (rec ? " · " + w + "–" + rec[1] + (rec[2] ? "–" + rec[2] : "") : "") : rest.puck + (rest.sub && " " + rest.sub), best: best ? best.name.split(" ").slice(1).join(" ") + " led with " + best.points : "", snow: (ctx.state.sky?.g ?? 0) > 0 ? 1 : 0, dawn: eve === "last night" });
+      const heat = lost ? 0.6 : won || (want > 3 && a >= want * 1.2) ? 1.18 : want > 3 && a <= want * 0.7 ? 0.6 : 1;
+      Object.assign(fire, { a: won || lost ? rest.a : say(a), b: won || lost ? rest.b : say(b), heat, cup: won ? 1 : 0, rain: lost ? 1 : 0, word: won || lost ? "final" : heat > 1 ? "big night" : heat < 1 ? "quiet night" : eve, line: won || lost ? (won ? "Week won" : "Week lost") + tail : rest.puck + (rest.sub && " " + rest.sub), best: best ? best.name.split(" ").slice(1).join(" ") + " led with " + best.points : "", snow: (ctx.state.sky?.g ?? 0) > 0 ? 1 : 0, dawn: eve === "last night" });
     }
     const soon = drop && rest.opp && !fire, under = fire && drop && ctx.family === "extraLarge", at = drop ? formatOf(ctx.locale, { hour: "numeric", minute: "2-digit", timeZone: ctx.timeZone }).format(drop) : "", d = { ...rest, look, fire, drop: soon ? at : "", next: under ? at : "", other: { Won: "Lost", Lost: "Won" }[rest.puck] ?? rest.puck };
     const from = Math.floor(ctx.now / 3e5) * 3e5, hand = soon || under ? { drop: d.drop, from: turnOf(ctx, from), span: Math.min(0.999, (drop - from) / HOUR / 12) * 2 * Math.PI } : null;
@@ -800,7 +809,7 @@ widget = {
     return ZStack({ align: "topLeading", fullBleed: true, containerBackground: GROUND },
       Canvas({ key: JSON.stringify(d), label: soon ? "Puck drop at " + d.drop + ". " + spoken(d) : fire ? "Tonight " + fire.a + " to " + fire.b + ". " + spoken(d) : spoken(d), id: soon ? "clock" : fire ? "fire" : "ice", transition: "opacity" }, (c, w, h) => (wide ? broad(c, w, h, d) : picture(c, w, h, d))),
       moves(ctx, d, soon, fire, wide), hand && Canvas({ key: "arc" + JSON.stringify(hand), label: "" }, (c, w, h) => (under ? arc(c, [14, 214, 314, 122], hand) : wide ? arc(c, [12, 12, half - 20, 166], hand) : front(c, w, h, hand))),
-      spots.filter(p => p.name === "drop").map(({ x, y, width, height }) => Text({ timerInterval: [ctx.now, drop], countsDown: true }, { font: { small: 29, medium: 38, extraLarge: 56 }[ctx.family] ?? 48, weight: "bold", color: "#FFFFFF", monospacedDigit: true, lineLimit: 1, minScale: 0.6, width, height, frameAlign: "center", textAlign: "center", offset: { x, y } })),
+      spots.filter(p => p.name === "drop").map(({ x, y, width, height }) => Text({ timerInterval: [ctx.now, drop], countsDown: true }, { font: { small: 31, medium: 38, extraLarge: 56 }[ctx.family] ?? 48, weight: "bold", color: "#FFFFFF", monospacedDigit: true, lineLimit: 1, minScale: 0.6, width, height, frameAlign: "center", textAlign: "center", offset: { x, y } })),
       spots.filter(p => p.name !== "drop").map(({ name, index, x, y, width, height }) => {
         const clear = Rectangle({ fill: "clear", width, height }), offset = { x, y };
         return name === "refresh" ? Button({ action: "refresh", label: "Refresh scores", offset }, clear)

@@ -1394,7 +1394,7 @@ function renderHi(){const mt=myTeam(),ti=mt&&linked()?TI(mt):null;$('hiS').hidde
  const hey=h<5?'Up late':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
  const st=seasonStory(mt),T=ymd(new Date()),tdy=WK.days?.[T],playing=tdy?myActive().filter(p=>tdy.has(p.t)&&!hurt(p)).length:0;
  const bits=[`${ti.w}–${ti.l}${ti.t?'–'+ti.t:''}`];if(st)bits.push(`${ordn(st.rank)} seed`);if(+ti.streak?.slice(1)>1)bits.push(`${ti.streak[0]==='W'?'won':'lost'} ${ti.streak.slice(1)} straight`);
- $('hi').innerHTML=`<div><h2>${hey}${nm?', '+esc(nm):''}.</h2><p>${bits.join(', ')}</p>${(()=>{let opp=null;for(const [a,b] of league.matchups||[]){if(a===mt)opp=b;if(b===mt)opp=a}const r=opp&&rivalry(mt,opp);return opp?`<p class="mute">Facing ${firstName(opp)?`${esc(firstName(opp))}’s `:''}${esc(opp)}${r?`, series ${r.W}–${r.L}`:''}</p>`:''})()}</div>`}
+ $('hi').innerHTML=`<div><h2>${hey}${nm?', '+esc(nm):''}.</h2><p>${bits.join(', ')}</p>${(()=>{let opp=null;for(const [a,b] of league.matchups||[]){if(a===mt)opp=b;if(b===mt)opp=a}const r=opp&&rivalry(mt,opp);return opp?`<p class="mute">Facing ${firstName(opp)?`${esc(firstName(opp))} and `:''}${/^the /i.test(opp)||!/s$|^yeti$/i.test(TT(opp))?'':'the '}${esc(TT(opp))}${r?`. You’re ${r.W}–${r.L} against them`:''}</p>`:''})()}</div>`}
 function renderSeason(){const mt=myTeam(),st=mt&&linked()?seasonStory(mt):null;$('ssS').hidden=!st;if(!st)return;const me=st.me;
  const luckTxt=st.luck==null?'':Math.abs(st.luck)<.75?`Your record matches how you’ve actually scored.`:st.luck>0?`You’ve been lucky: about <b>${f1(st.luck)}</b> more wins than your scoring deserves.`:`You’ve been unlucky: about <b>${f1(-st.luck)}</b> fewer wins than your scoring deserves. Better days ahead.`;
  const cells=[[`${me.w}–${me.l}${me.t?'–'+me.t:''}`,'Record'],[ordn(st.rank),`Seed of ${st.n}`],[ordn(st.pfR),'In points scored'],[`${st.apW}–${st.apL}`,'Vs everyone, every week']];
@@ -3749,7 +3749,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798820670';
+const BUILD='1798821713';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
