@@ -3749,7 +3749,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798819198';
+const BUILD='1798819672';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -5015,7 +5015,8 @@ const t=()=>{try{if(!up&&due())open()}catch(e){document.getElementById('ydx')?.r
 /* The goofy selfie (Nolan, Jan 1): one time, on Jan 2, 2027 only, right after the Yeti opens the codex. The first photo is always "not goofy enough", the second always passes.
    The photos never leave his phone: no upload, nothing saved. Only his own tap on "Send it to Nolan" opens the phone's share sheet. He can refuse. ?selfie shows it to anyone. */
 (()=>{const DAY=20820,demo=/[?&]selfie\b/i.test(location.search);let up=0;const day=()=>{const d=new Date();return Math.floor((Date.now()-d.getTimezoneOffset()*6e4)/864e5)};
-const due=()=>demo||(day()===DAY&&/yeti/i.test(myTeam()||'')&&ui.ypd===DAY&&!ui.ysf&&!window.yBroken?.()&&!document.getElementById('ypu'));
+const OFF=true; // Nolan, Jan 1: selfie off for now. false turns it back on (and set DAY)
+const due=()=>demo||(!OFF&&day()===DAY&&/yeti/i.test(myTeam()||'')&&ui.ypd===DAY&&!ui.ysf&&!window.yBroken?.()&&!document.getElementById('ypu'));
 function open(){up=1;let n=0,url='',file=null;const el=document.createElement('div');el.id='ysf';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Goofy selfie check');
  el.innerHTML=`<div><h2>One last thing, Yeti.</h2><p class="ysm" aria-live="polite">The Abominable Trials need proof it was really you. Submit one goofy selfie.</p></div>
  <div class="yspo"><div class="ph"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12c-20 0-30 15-30 36 0 24 12 40 30 40s30-16 30-40c0-21-10-36-30-36Z"/><path d="M32 42l9 4-9 4M68 42l-9 4 9 4M36 62q14 12 28 0M46 67v9q4 5 8 0v-9"/></svg><img alt="Your selfie" hidden><div class="ln"></div></div><div class="cap">Your face here</div></div>
