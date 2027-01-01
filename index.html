@@ -3749,7 +3749,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798757492';
+const BUILD='1798807524';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -4971,7 +4971,7 @@ const t=()=>{try{if(!up&&due())open()}catch(e){}};t();setInterval(t,1500)})();
 ['BEERS','We are cold, we cost fourteen dollars, and after three of us you are sure you could coach.','The oldest secret in hockey.']],
 demo=/[?&]codex\b/i.test(location.search),AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ';let up=0;
 const day=()=>{const d=new Date();return Math.floor((Date.now()-d.getTimezoneOffset()*6e4)/864e5)},no=x=>((Math.round(x)%26)+26)%26;
-function due(){if(demo)return true;const mt=myTeam();if(!mt||!/yeti/i.test(mt)||ui.fk===FKH||ui.yc===day()||document.getElementById('yg'))return false;return (league.matchups||[]).some(m=>m.some(t=>/yeti/i.test(t))&&m.some(t=>/puck ?heads/i.test(t)))}
+function due(){if(demo)return true;const mt=myTeam();if(!mt||!/yeti/i.test(mt)||ui.fk===FKH||ui.yc===day()||document.getElementById('yg')||(league.cur===14&&Date.now()<Date.UTC(2027,0,9)))return false;/* week 14 off: Nolan let him in, Jan 1 */return (league.matchups||[]).some(m=>m.some(t=>/yeti/i.test(t))&&m.some(t=>/puck ?heads/i.test(t)))}
 function open(){up=1;const [word,riddle,prize]=Q[(day()+9)%Q.length],el=document.createElement('div');let miss=0,done=0;el.id='ydx';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','The Codex of the Puckheads');
  const ring=[...Array(24)].map((_,i)=>{const a=i*Math.PI/12,c=Math.cos(a),s=Math.sin(a);return `M${320+c*286} ${320+s*286}L${320+c*(i%2?298:306)} ${320+s*(i%2?298:306)}`}).join('');
  el.innerHTML=`<svg class="geo" viewBox="0 0 640 640" fill="none" stroke="#ffd890" stroke-width="1.6" aria-hidden="true"><circle ydx="320" cy="320" r="286"/><circle ydx="320" cy="320" r="310"/><circle ydx="320" cy="320" r="176"/><rect x="118" y="118" width="404" height="404"/><path d="M320 34L568 463H72ZM320 606L72 177H568ZM320 10V630M10 320H630M118 118L522 522M522 118L118 522${ring}"/><circle ydx="320" cy="177" r="143"/><circle ydx="320" cy="463" r="143"/></svg>
