@@ -1,5 +1,5 @@
 {
- "skill": "97be1c24.d926d3a7",
+ "skill": "97be1c24.147601b2",
  "harness": "1.7",
  "name": "Hockey Matchup",
  "prompt": "Build the widget for my hockey app: my River Frogs score, the other team's score and my win prob for this week's fantasy matchup, from the Ode to Pain Scout app, with the same projection math as the app, and before the games a clock that counts down to first puck drop, which turns into the ice during the games. Any other moving elements we can add? Remove the river bank for now and add another mid-century modern look that is super aesthetic. Slight variations and style changes for every day of the week, like a slightly different clock style or different colors",

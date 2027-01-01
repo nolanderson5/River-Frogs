@@ -627,32 +627,32 @@ const wakeAt = ctx => { const f = fireside(ctx); return f?.on && (!f.won || view
 // Lock Screen: iOS takes all color away, so the clock and the rink are there as line and shade alone.
 // A long team name gives its longest word.
 const tag = name => { const w = name.length <= 10 ? name : name.split(" ").sort((a, b) => b.length - a.length)[0]; return w[0].toUpperCase() + w.slice(1, 11); };
-const one = (s, font, weight, o = {}) => Text(s, { font, weight, lineLimit: 1, monospacedDigit: true, ...o });
-const ring = (from, to, width, o = {}) => Path({ d: [["A", 0.5, 0.5, 0.46, from, to]], stroke: "#FFFFFF", lineWidth: width, lineCap: "round", width: 58, height: 58, ...o });
+const one = (s, font, weight, o = {}) => Text(s, { font, weight, design: "rounded", lineLimit: 1, monospacedDigit: true, ...o });
+const INK = "#FFFFFF", SOFT = 0.7, FAINT = 0.3;
+// The win prob as a line of ice, 148 wide: bright up to the puck, faint after it, with a little air on each side of the puck.
+const iceLine = v => { const W = 148, R = 5, x = Math.max(R, Math.min(W - R, v.share * W)), bar = (from, to, o) => Capsule({ fill: INK, width: Math.max(0.5, to - from), height: 4, hidden: to - from < 2, offset: { x: from, y: 3 }, ...o });
+  return ZStack({ align: "topLeading", frameAlign: "topLeading", width: W, height: 10, label: v.verdict }, bar(0, x - R - 3), bar(x + R + 3, W, { opacity: FAINT }), Circle({ fill: INK, width: 2 * R, height: 2 * R, offset: { x: x - R, y: 0 }, accentable: true })); };
 const LOCK = {
+  // The same line bent to a ring, with the puck at its end and the win prob inside.
   circular(ctx) {
     const v = view(ctx); if (v.wait) return Icon("hockey", { font: 28, label: "Hockey matchup" });
-    const drop = wakeAt(ctx);
-    if (!drop) return ZStack({ width: 58, height: 58, label: v.over ? v.verdict : "Win prob " + v.win + "%" }, ring(-90, 269.9, 5, { opacity: 0.25 }), ring(-90, -90 + 359.9 * Math.max(0.01, v.share), 5), VStack({ spacing: 0 }, one(v.over ? v.brief : v.win + "%", v.over ? 15 : 17, "bold", { minScale: 0.7 }), one("win", 11, "semibold", { hidden: v.over })));
-    const ticks = [...Array(12).keys()].flatMap(i => { const a = i / 6 * Math.PI, u = Math.sin(a), w = -Math.cos(a); return [["M", 0.5 + u * 0.49, 0.5 + w * 0.49], ["L", 0.5 + u * 0.44, 0.5 + w * 0.44]]; });
-    const a = turnOf(ctx, ctx.now) * 180 / Math.PI - 90, span = Math.min(359, (drop - ctx.now) / HOUR * 30), end = (a + span) * Math.PI / 180;
-    return ZStack({ width: 58, height: 58, align: "topLeading" }, Path({ d: ticks, stroke: "#FFFFFF", lineWidth: 1.5, opacity: 0.5, width: 58, height: 58 }),
-      Path({ d: [["A", 0.5, 0.5, 0.385, a, a + span]], stroke: "#FFFFFF", lineWidth: 3, lineCap: "round", width: 58, height: 58 }), Circle({ fill: "#FFFFFF", width: 7, height: 7, offset: { x: 25.5 + Math.cos(end) * 22.3, y: 25.5 + Math.sin(end) * 22.3 } }),
-      VStack({ spacing: 0, width: 58, height: 58, offset: { x: 0, y: 3 } }, Text(left(ctx), { font: 12, weight: "bold", monospacedDigit: true, lineLimit: 1, minScale: 0.6, width: 42, textAlign: "center" }), one(v.over ? v.brief : v.win + "%", 11, "semibold", { opacity: 0.75 })));
+    const full = v.share >= 0.97, sweep = 360 * Math.max(0.03, Math.min(0.97, v.share)), end = (sweep - 90) * Math.PI / 180, air = 18, r = 0.418, arc = (from, to, o) => Path({ d: [["A", 0.5, 0.5, r, from, to]], stroke: INK, lineWidth: 4, lineCap: "round", width: 58, height: 58, ...o });
+    return ZStack({ width: 58, height: 58, align: "topLeading", label: v.over ? v.verdict : "Win prob " + v.win + "%" },
+      full ? arc(-90, 269.9) : sweep > 2 * air + 4 ? arc(-90, sweep - 90 - air) : null, full || 360 - sweep < 2 * air + 4 ? null : arc(sweep - 90 + air, 270 - air, { opacity: FAINT }),
+      Circle({ fill: INK, width: 9, height: 9, offset: { x: 24.5 + Math.cos(end) * r * 58, y: 24.5 + Math.sin(end) * r * 58 }, hidden: full }),
+      VStack({ spacing: -1, width: 58, height: 58 }, one(v.over ? v.brief : v.win + "%", v.over ? 14 : 17, "semibold", { minScale: 0.6, width: 40, textAlign: "center" }), v.over ? null : one("win", 11, "medium", { opacity: SOFT })));
   },
   rectangular(ctx) {
-    const v = view(ctx); if (v.wait) return VStack({ align: "leading", spacing: 0, ...LEFT }, one("Hockey matchup", 15, "semibold"), one(v.wait, 15, "regular"));
-    const drop = wakeAt(ctx), W = 148;
-    if (drop) return VStack({ align: "leading", spacing: 0, ...LEFT },
-      HStack({ spacing: 4, width: W }, one("Puck drop", 13, "semibold", LEFT), one(formatOf(ctx.locale, { hour: "numeric", minute: "2-digit", timeZone: ctx.timeZone }).format(drop), 13, "semibold")),
-      Text(left(ctx), { font: 26, weight: "bold", monospacedDigit: true, lineLimit: 1, minScale: 0.7, width: W, height: 27, frameAlign: "leading", textAlign: "leading" }),
-      HStack({ spacing: 4, width: W }, one(v.over ? v.verdict : v.win + "% win", 13, "semibold", LEFT), one(say(v.a) + " – " + say(v.b), 13, "regular", { minScale: 0.8 })));
-    // The rink: a net at each end, and the puck as near to theirs as the win prob says.
-    const at = 9 + v.share * (W - 18), net = turn => Path({ d: turn ? [["M", 0, 0], ["L", 1, 0], ["L", 1, 1], ["L", 0, 1]] : [["M", 1, 0], ["L", 0, 0], ["L", 0, 1], ["L", 1, 1]], stroke: "#FFFFFF", lineWidth: 1.5, width: 5, height: 12, offset: { x: turn ? W - 6 : 1, y: 1 } });
-    return VStack({ align: "leading", spacing: 2, ...LEFT },
-      HStack({ spacing: 6, width: W }, one(tag(v.me), 13, "semibold", LEFT), one(tag(v.opp), 13, "regular", { opacity: 0.8 })),
-      HStack({ spacing: 4, width: W }, one(say(v.a), 18, "bold", { fixedSize: true }), one(v.over ? v.brief : v.win + "%", 13, "semibold", { maxWidth: "infinity", opacity: 0.8 }), one(say(v.b), 18, "semibold", { fixedSize: true, opacity: 0.8 })),
-      ZStack({ align: "topLeading", frameAlign: "topLeading", width: W, height: 14, label: v.verdict }, net(false), net(true), Capsule({ fill: "#FFFFFF", opacity: 0.3, width: W - 14, height: 4, offset: { x: 7, y: 5 } }), Capsule({ fill: "#FFFFFF", width: Math.max(4, at - 7), height: 4, offset: { x: 7, y: 5 } }), Circle({ fill: "#FFFFFF", width: 14, height: 14, offset: { x: Math.max(6, Math.min(W - 20, at - 7)), y: 0 } })));
+    const v = view(ctx), W = 148; if (v.wait) return VStack({ align: "leading", spacing: 2, ...LEFT }, one("Hockey matchup", 15, "semibold"), one(v.wait, 13, "regular", { opacity: SOFT }));
+    const drop = wakeAt(ctx), note = (s, o) => one(s, 12, "medium", { opacity: SOFT, ...o }), rows = (...x) => VStack({ align: "leading", spacing: 2, ...LEFT }, ...x);
+    // Before the games: the countdown.
+    if (drop) return rows(
+      HStack({ spacing: 4, width: W, height: 14 }, note("Puck drop", LEFT), note(v.over ? v.verdict : v.win + "% win")),
+      Text(left(ctx), { font: 28, weight: "semibold", design: "rounded", monospacedDigit: true, lineLimit: 1, minScale: 0.7, width: W, height: 29, frameAlign: "leading", textAlign: "leading" }), iceLine(v));
+    // During and after them: the 2 scores, each over its team.
+    return rows(
+      HStack({ spacing: 6, width: W, height: 29 }, one(say(v.a), 25, "semibold", { ...LEFT, minScale: 0.7 }), one(say(v.b), 25, "semibold", { maxWidth: "infinity", frameAlign: "trailing", minScale: 0.7, opacity: SOFT })), iceLine(v),
+      HStack({ spacing: 4, width: W, height: 14 }, note(tag(v.me), { ...LEFT, minScale: 0.8 }), one(v.over ? v.brief : v.win + "%", 12, "semibold", { fixedSize: true }), note(tag(v.opp), { maxWidth: "infinity", frameAlign: "trailing", minScale: 0.8 })));
   },
   inline(ctx) {
     const v = view(ctx); if (v.wait) return Text("Hockey: no scores yet", { lineLimit: 1 });
