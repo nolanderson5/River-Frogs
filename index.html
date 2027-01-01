@@ -3749,7 +3749,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798807803';
+const BUILD='1798815880';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -4998,6 +4998,39 @@ function open(){up=1;const [word,riddle,prize]=Q[(day()+9)%Q.length],el=document
  $q('.sm').addEventListener('click',()=>{if(done)return;Y.classList.add('smash');finish('Subtle.','500 years of craftsmanship, and you hit it. The word was '+word+'.',prize)});
  $q('.go').addEventListener('click',()=>{if(!done){pull();return}if(!demo){ui.yc=day();save()}el.remove();document.documentElement.style.overflow=ov;document.removeEventListener('keydown',kd,true);if(!demo)up=0;else history.replaceState(null,'',location.pathname+location.hash)})}
 const t=()=>{try{const x=document.getElementById('ydx');if(x&&!demo&&dropped()){x.remove();document.documentElement.style.overflow='';up=0}if(!up&&due())open()}catch(e){document.getElementById('ydx')?.remove();document.documentElement.style.overflow=''}};t();setInterval(t,1500)})();
+</script>
+<style>
+#ysf{position:fixed;inset:0;z-index:99999;overflow:hidden auto;background:radial-gradient(90% 60% at 50% 42%,#4a2c15,#130b06 78%);color:#f3e2bd;font-family:Palatino,"Palatino Linotype","TeX Gyre Pagella",Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;text-align:center;padding:max(20px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));box-sizing:border-box}
+#ysf h2{font:700 27px/1.12 Palatino,"TeX Gyre Pagella",Georgia,serif;margin:0 0 6px;color:#ffe6ae}#ysf .ysm{margin:0 auto;max-width:330px;font-size:16.5px;line-height:1.4;color:#e3cfa6;min-height:46px}
+.yspo{position:relative;width:min(262px,66vw,38vh);padding:11px 11px 44px;box-sizing:content-box;background:#fbf5e6;border-radius:4px;box-shadow:0 18px 34px -10px rgba(0,0,0,.8);transform:rotate(-2.2deg)}.yspo .ph{position:relative;aspect-ratio:1;overflow:hidden;background:#2b1c10;display:grid;place-items:center}.yspo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.yspo svg{width:62%;stroke:#c79a55;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.yspo .cap{position:absolute;left:0;right:0;bottom:11px;color:#3b2310;font-size:17px;font-style:italic}.yspo .ln{position:absolute;left:0;right:0;height:3px;background:#ff9a3c;box-shadow:0 0 16px 5px rgba(255,154,60,.75);top:0;opacity:0}.yspo.scan .ln{opacity:1;animation:yss 1.05s ease-in-out infinite alternate}@keyframes yss{to{top:calc(100% - 3px)}}
+.yspo .st{position:absolute;left:50%;top:43%;padding:7px 13px;border:5px solid currentColor;border-radius:9px;font:800 32px/1 "Barlow Condensed",sans-serif;letter-spacing:.05em;transform:translate(-50%,-50%) rotate(-13deg);background:rgba(251,245,230,.86);animation:yst .34s cubic-bezier(.3,1.6,.5,1)}.st.no{color:#c02a1d}.st.ok{color:#1f7a44}@keyframes yst{from{transform:translate(-50%,-50%) rotate(-13deg) scale(2.6);opacity:0}}
+.ysg{width:min(300px,82vw)}.ysg div{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}.ysg i{display:block;height:13px;border-radius:7px;background:#2a190b;box-shadow:inset 0 0 0 1px #8b6530;overflow:hidden}.ysg i:before{content:"";display:block;height:100%;width:var(--g,0%);border-radius:7px;background:linear-gradient(90deg,#e0a946,#ff8a2c);transition:width 1.5s cubic-bezier(.3,0,.2,1)}
+#ysf .bt{display:flex;flex-direction:column;align-items:center;gap:9px;width:100%}#ysf .big{position:relative;display:grid;place-items:center;min-height:54px;padding:0 30px;border:0;border-radius:28px;font:700 18px Palatino,"TeX Gyre Pagella",Georgia,serif;color:#2b1704;background:linear-gradient(180deg,#ffe6a3,#e0a946 55%,#b47a28);box-shadow:0 6px 16px rgba(0,0,0,.5);cursor:pointer;overflow:hidden}#ysf .big input{position:absolute;inset:0;opacity:0;font-size:60px;cursor:pointer}#ysf .big:focus-within{outline:3px solid #ff9a3c;outline-offset:3px}
+#ysf .alt{min-height:44px;padding:0 16px;border:0;background:none;color:#d9c39a;font:500 15.5px Palatino,"TeX Gyre Pagella",Georgia,serif;text-decoration:underline;text-underline-offset:3px}#ysf .pv{margin:0;font-size:13.5px;color:#b59d74}#ysf [hidden]{display:none!important}@media(prefers-reduced-motion:reduce){.yspo *{animation:none!important}}
+</style>
+<script>
+/* The goofy selfie (Nolan, Jan 1): one time, on Jan 2, 2027 only, right after the Yeti opens the codex. The first photo is always "not goofy enough", the second always passes.
+   The photos never leave his phone: no upload, nothing saved. Only his own tap on "Send it to Nolan" opens the phone's share sheet. He can refuse. ?selfie shows it to anyone. */
+(()=>{const DAY=20820,demo=/[?&]selfie\b/i.test(location.search);let up=0;const day=()=>{const d=new Date();return Math.floor((Date.now()-d.getTimezoneOffset()*6e4)/864e5)};
+// same rule as the codex: after the day's first puck drop he's let in
+const dropped=()=>{const g=(D?.season?.days||[]).find(x=>x.d===ymd(new Date())),t=Date.parse(g?.t0);return t>0&&Date.now()>=t};
+const due=()=>demo||(day()===DAY&&!dropped()&&/yeti/i.test(myTeam()||'')&&ui.yc===DAY&&!ui.ysf&&!document.getElementById('ydx'));
+function open(){up=1;let n=0,url='',file=null;const el=document.createElement('div');el.id='ysf';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Goofy selfie check');
+ el.innerHTML=`<div><h2>One last thing, Yeti.</h2><p class="ysm" aria-live="polite">The codex needs proof it’s really you. Submit one goofy selfie.</p></div>
+ <div class="yspo"><div class="ph"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12c-20 0-30 15-30 36 0 24 12 40 30 40s30-16 30-40c0-21-10-36-30-36Z"/><path d="M32 42l9 4-9 4M68 42l-9 4 9 4M36 62q14 12 28 0M46 67v9q4 5 8 0v-9"/></svg><img alt="Your selfie" hidden><div class="ln"></div></div><div class="cap">Your face here</div></div>
+ <div class="ysg" role="img" aria-label="Goofiness"><div><span>Goofiness</span><b>0%</b></div><i></i></div>
+ <div class="bt"><label class="big"><span>Take a goofy selfie</span><input type="file" accept="image/*" capture="user"></label><button class="big snd" hidden>Send it to Nolan</button><button class="alt in">I refuse to be goofy</button><p class="pv">Your photo stays on your phone unless you send it.</p></div>`;
+ document.body.append(el);const ov=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';const q=s=>el.querySelector(s),say=(h,t)=>{q('h2').textContent=h;q('.ysm').textContent=t},take=q('label.big'),P=q('.yspo'),later=(f,t)=>setTimeout(()=>{if(el.isConnected)f()},t);
+ const meter=v=>{q('.ysg i').style.setProperty('--g',Math.min(100,v)+'%');q('.ysg b').textContent=v+'%'};
+ const close=()=>{if(url)URL.revokeObjectURL(url);file=null;if(!demo){ui.ysf=1;save()}el.remove();document.documentElement.style.overflow=ov;if(demo)history.replaceState(null,'',location.pathname+location.hash);else up=0};
+ q('input').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(url)URL.revokeObjectURL(url);file=f;url=URL.createObjectURL(f);n++;const im=q('img');im.src=url;im.hidden=false;q('.st')?.remove();P.classList.add('scan');take.hidden=true;q('.in').hidden=true;meter(0);q('.cap').textContent=n===1?'Exhibit A':'Exhibit B';say('Analyzing…',n===1?'Measuring eyebrows. Counting chins. Consulting the frogs.':'Running it past the full goofiness committee.');
+  const ok=n>1;later(()=>meter(ok?100:11),500);later(()=>{P.classList.remove('scan');const s=document.createElement('div');s.className='st '+(ok?'ok':'no');s.textContent=ok?'CERTIFIED GOOFY':'REJECTED';q('.ph').append(s);
+   if(!ok){say('Not goofy enough.','We’ve seen goofier passport photos. Take it again, and mean it this time.');q('label.big span').textContent='Retake it, goofier';take.hidden=false;q('.in').hidden=false}
+   else{meter(104);say('Now that’s goofy.','Identity confirmed. Only a real Yeti could make that face.');let can=false;try{can=!!navigator.canShare&&navigator.canShare({files:[file]})}catch(_){}q('.snd').hidden=!can;const b=q('.in');b.hidden=false;b.textContent='Enter the app';if(!can)b.className='big in'}},2900)});
+ q('.snd').addEventListener('click',()=>{navigator.share({files:[file],text:'Certified goofy. 104%.'}).catch(()=>{})});
+ q('.in').addEventListener('click',()=>{if(n>1||el.dataset.out){close();return}el.dataset.out=1;take.hidden=true;P.style.opacity=.35;say('Coward.','Fine, go in. But this will be mentioned at the draft.');q('.in').textContent='Enter the app, in shame'})}
+const t=()=>{try{const x=document.getElementById('ysf');if(x&&!demo&&dropped()){x.remove();document.documentElement.style.overflow='';up=0}if(!up&&due())open()}catch(e){document.getElementById('ysf')?.remove();document.documentElement.style.overflow=''}};t();setInterval(t,500)})();
 </script>
 </body>
 </html>
