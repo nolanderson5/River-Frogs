@@ -3749,7 +3749,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798819672';
+const BUILD='1798820170';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -5229,7 +5229,7 @@ html.ybd body>:not(#ybk){visibility:hidden!important}html.ybx,html.ybx body{over
 <script>
 /* The Abominable Trials: what happens to a cheater (Nolan, Jan 1). yBreak(why) cracks the screen, a vinegar vial bursts as in the Da Vinci codex and eats the app, and it stays broken on that phone until midnight (ui.yk={d,r}).
    Called by the codex (5 wrong, or the hammer), the word gate (6 misses) and the pushups (cheating 3 times, or tapping out). Nolan's mercy word PUCKLORD opens it. Looks only: no data is touched. ?broken shows it to anyone and saves nothing. */
-(()=>{const WHY={ai:'ROBOT was a trap, John. Only an AI would fall for that. And whoever asked one.',leave:'Three trips out of the app to ask a robot for help. The vinegar noticed.',codex:'Five wrong answers. The vinegar vial burst and ate the whole app.',hammer:'You took a hammer to a 500-year-old codex. There was a vial of vinegar in there. Was.',word:'Six guesses, zero words. The Frogs have closed the gate.',cheat:'We have cameras, John. Waving your arms around is not a pushup.',nose:'That was a thumb, John. We know what a nose feels like.',quit:'You tapped out. The pushups remember.'};
+(()=>{const WHY={ai:'ROBOT was a trap, John. Only an AI would fall for it, or a Yeti who asked one.',leave:'Three trips out of the app to ask a robot for help. The vinegar noticed.',codex:'Five wrong answers. The vinegar vial burst and ate the whole app.',hammer:'You took a hammer to a 500-year-old codex and smashed the vinegar vial inside. It ate the whole app.',word:'Six guesses, zero words. The Frogs have closed the gate.',cheat:'We have cameras, John. Waving your arms around is not a pushup.',nose:'That was a thumb, John. We know what a nose feels like.',quit:'You tapped out. The pushups remember.'};
 const day=()=>{const d=new Date();return Math.floor((Date.now()-d.getTimezoneOffset()*6e4)/864e5)},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // leaving a riddle for more than 2.5 s: a new riddle and a warning, the third time it breaks. A page cannot see other apps or a second device, so this is all it knows.
 let away=0;const seen=()=>{const x=ui.yx&&ui.yx.d===day()?ui.yx:{d:day(),n:0};return x};window.yAway=()=>seen().n;
@@ -5237,7 +5237,7 @@ document.addEventListener('visibilitychange',()=>{try{const g=document.querySele
 window.yBroken=()=>!!(ui.yk&&ui.yk.d===day())||!!document.getElementById('ybk');
 window.yBreak=(why,demo)=>{if(!demo){ui.yk={d:day(),r:why};save()}show(why,demo,1)};
 function show(why,demo,live){if(document.getElementById('ybk'))return;const el=document.createElement('div');el.id='ybk';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','The app is broken until midnight');
- el.innerHTML=`<canvas></canvas><div class="m"><h2>You broke it.</h2><p>${esc(WHY[why]||WHY.codex)}</p><div class="ck"></div><p class="sm say">until The Abominable Trials reopen. Your real team is fine, and ESPN still works for lineups.</p><button class="mw">Beg Nolan for mercy</button><form hidden><input aria-label="Mercy word" placeholder="Mercy word" autocomplete="off" autocapitalize="characters"><button>Plead</button></form></div>`;
+ el.innerHTML=`<canvas></canvas><div class="m"><h2>You broke it.</h2><p>${esc(WHY[why]||WHY.codex)}</p><div class="ck"></div><p class="sm say">The Abominable Trials reopen at midnight. Your real team is fine, and you can still set your lineup on ESPN.</p><button class="mw">Beg Nolan for mercy</button><form hidden><input aria-label="Mercy word" placeholder="Mercy word" autocomplete="off" autocapitalize="characters"><button>Plead</button></form></div>`;
  document.querySelector('dialog[open]')?.close?.();document.body.append(el);document.documentElement.classList.add('ybx');
  const q=s=>el.querySelector(s),cv=q('canvas'),x=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);let W,H,cr=[],t0=performance.now(),raf=0,drops=[];const skip=live&&!calm?0:9e3;
  const size=()=>{W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr};size();addEventListener('resize',size);
