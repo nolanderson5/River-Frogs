@@ -3540,7 +3540,7 @@ function openCard(id){
  <div id="cGm">${cGameH(p)}</div>
  <div id="cWk">${(()=>{try{return pWeekH(p)}catch(e){console.error(e);return ''}})()}</div>
  <div id="cAd">${s==='free'&&linked()&&myTeam()?'<div class="wks wka" style="min-height:262px"></div>':''}</div>
- ${(()=>{const one=s==='free'&&!hurt(p)&&linked()&&myTeam()&&D.season?.days&&myActive().length>=8&&cwkPick(p)!=null,[vt,vc]=one?['','']:verdictOf(p);return `<div class="panel verdictp" data-v="${vc}"><div class="vt">${one?'What to know':esc(vt)}</div><div class="take">${esc(note(p))}</div>${protectedWhy(p)?`<p class="vwhy">${esc(protectedWhy(p))}</p>`:''}</div>`})()}
+ ${(()=>{const yr=window.yRoast?.(p)||'',one=s==='free'&&!hurt(p)&&linked()&&myTeam()&&D.season?.days&&myActive().length>=8&&cwkPick(p)!=null,[vt,vc]=one?['','']:yr?[yr,'a-sell']:verdictOf(p);return `<div class="panel verdictp" data-v="${vc}"><div class="vt">${one?'What to know':esc(vt)}</div><div class="take">${esc(note(p))}</div>${protectedWhy(p)?`<p class="vwhy">${esc(protectedWhy(p))}</p>`:''}</div>`})()}
  ${cActH(p,s)}
  ${doctorH(p)||injP}
  ${s==='mine'&&doctorH(p)?'':keepCutH(p)}
@@ -3749,7 +3749,7 @@ window.addEventListener('hashchange',route);
 renderSet();route();
 
 // ---------- self-update: if a newer version of the app is live, reload once ----------
-const BUILD='1798817121';
+const BUILD='1798817636';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==BUILD){let k='';try{k=sessionStorage.getItem('rf-upd')}catch(e){}if(k!==v){try{sessionStorage.setItem('rf-upd',v)}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pollLive();setTimeout(pollPulse,1500);
@@ -5043,7 +5043,7 @@ const t=()=>{try{if(!up&&due())open()}catch(e){document.getElementById('ysf')?.r
 (()=>{const L=location.search,demo=/[?&]advice\b/i.test(L),demoF=/[?&]free\b/i.test(L),Y=/yeti/i,RV=/river ?frogs|puck ?heads/i;let up=0,used=0;const t0=Date.now();
 const day=()=>{const d=new Date();return Math.floor((Date.now()-d.getTimezoneOffset()*6e4)/864e5)};
 const riv=ms=>{const m=(ms||[]).find(m=>m.some(t=>Y.test(t))&&m.some(t=>RV.test(t)));return m?m.find(t=>RV.test(t)):''};
-const busy=()=>document.hidden||document.querySelector('dialog[open],#yg,#ydx,#ysf,#yad');
+const busy=()=>document.hidden||window.yLang||document.querySelector('dialog[open],#yg,#ydx,#ysf,#yad,#ypu');
 const squad=re=>P.filter(p=>re.test(league.owner[p.id]||'')&&p.gp>5&&p.pos!=='G').sort((a,b)=>b.ppg-a.ppg);
 // [title, advice, yes button, no button, answer to yes, answer to no]. s = his best skaters, w = the other team's worst, o = the other team
 const A=(s,w,o)=>{const [a,b,c]=s.map(p=>p.n),x=w[0].n,z=w[1].n;return [
@@ -5076,6 +5076,135 @@ function tick(){if(up||busy()||!league.owner||!P.length)return;const cur=+league
  const all=A(s,w,/frog/i.test(o)?'Nolan':'EJ'),i=demo?Math.floor(Math.random()*all.length):(ui.yi||0)%all.length;
  used=1;card(...all[i],()=>{if(demo)return;ui.ya={d:a.d,n:a.n+1,t:Date.now()};ui.yi=i+1;save()})}
 const t=()=>{try{tick()}catch(e){up=1;document.getElementById('yad')?.remove()}};setInterval(t,1000)})();
+</script>
+<script>
+/* The Yeti's app forgets English, and his verdicts get brutal (Nolan, Jan 1). Both only on a phone that follows the Yeti, only in a week when he plays RiverFrogs or The Puckheads.
+   Languages: after a few taps the words on screen turn Spanish, Japanese, French or Yeti for 60 seconds, then back. 45 to 150 min apart, 5 a day at most (ui.yl). Player names, teams and numbers stay. Display only: every button still does its job.
+   Verdicts: yRoast(p) replaces the headline on the cards of his best skaters; the real note under it stays. ?lang=es, ja, fr or yeti shows a language to anyone. Any fault here: plain English. */
+(()=>{const q=(location.search.match(/[?&]lang=(es|ja|fr|yeti)\b/i)||[])[1],Y=/yeti/i,RV=/river ?frogs|puck ?heads/i;
+const on=()=>Y.test(myTeam()||'')&&ui.fk!==FKH&&(league.matchups||[]).some(m=>m.some(t=>Y.test(t))&&m.some(t=>RV.test(t)));
+const R=['This guy fucking sucks. Trade him to Nolan.','Absolute bum. Trade him to Nolan.','Washed. Nolan will take him off your hands.','Hot garbage. Give him to Nolan.','He skates like a fridge. Trade him to Nolan.','Embarrassing. Nolan is begging to help you.','Dog shit. Trade him to Nolan.'],FIX={'sam-reinhart':0,'cole-hutson':0};
+window.yRoast=p=>{try{if(!on()||!Y.test(league.owner[p.id]||'')||p.pos==='G')return '';if(p.id in FIX)return R[FIX[p.id]];const i=P.filter(x=>Y.test(league.owner[x.id]||'')&&x.pos!=='G'&&!(x.id in FIX)&&x.gp>5).sort((a,b)=>b.ppg-a.ppg).slice(0,9).indexOf(p);return i<0?'':R[1+i%(R.length-1)]}catch(e){return ''}};
+const LG=['es','ja','fr'],D={};`
+today|hoy|今日|aujourd’hui
+team|equipo|チーム|équipe
+players|jugadores|選手|joueurs
+player|jugador|選手|joueur
+league|liga|リーグ|ligue
+news|noticias|ニュース|nouvelles
+goalie starts|porteros de hoy|先発ゴーリー|gardiens partants
+your goalies today|tus porteros hoy|今日のあなたのゴーリー|tes gardiens aujourd’hui
+your edge today|tu ventaja hoy|今日の有利な点|ton avantage aujourd’hui
+around the league|por la liga|リーグの話題|autour de la ligue
+your player news|noticias de tus jugadores|あなたの選手のニュース|nouvelles de tes joueurs
+best pickups|mejores fichajes|おすすめの獲得選手|meilleures acquisitions
+best add:|mejor fichaje:|一番のおすすめ:|meilleur ajout :
+standings|clasificación|順位表|classement
+see all|ver todo|すべて見る|tout voir
+full story|historia completa|記事を読む|article complet
+get reminders|activar avisos|通知を受け取る|recevoir des rappels
+win prob|prob. de ganar|勝つ確率|chance de gagner
+no game|sin partido|試合なし|pas de match
+roster|plantilla|ロースター|formation
+decisions|decisiones|判断|décisions
+trades|traspasos|トレード|échanges
+trade|traspaso|トレード|échange
+season|temporada|シーズン|saison
+on the ice|en el hielo|氷の上|sur la glace
+this week|esta semana|今週|cette semaine
+week|semana|週|semaine
+forwards|delanteros|フォワード|attaquants
+defense|defensa|ディフェンス|défense
+goalies|porteros|ゴーリー|gardiens
+skaters|patinadores|スケーター|patineurs
+injured reserve|lista de lesionados|故障者リスト|liste des blessés
+pickups|fichajes|獲得|acquisitions
+all|todos|すべて|tous
+week plan|plan semanal|今週の計画|plan de la semaine
+watch list|favoritos|注目リスト|à surveiller
+free agents|agentes libres|フリーエージェント|joueurs autonomes
+all free agents|todos los agentes libres|全フリーエージェント|tous les joueurs autonomes
+compare|comparar|比較|comparer
+just dropped|recién despedidos|放出されたばかり|tout juste libérés
+show more|ver más|もっと見る|en voir plus
+rankings|clasificaciones|ランキング|classements
+schedule|calendario|日程|calendrier
+activity|actividad|動き|activité
+draft|draft|ドラフト|repêchage
+playoff race|carrera por los playoffs|プレーオフ争い|course aux séries
+playoff line|línea de playoffs|プレーオフ圏内ライン|ligne des séries
+playoffs|playoffs|プレーオフ|séries
+trade rumors|rumores de traspasos|トレードの噂|rumeurs d’échanges
+line combos|líneas|ライン編成|trios
+your players|tus jugadores|あなたの選手|tes joueurs
+your player|tu jugador|あなたの選手|ton joueur
+whole league|toda la liga|リーグ全体|toute la ligue
+player news|noticias de jugadores|選手ニュース|nouvelles des joueurs
+confirmed|confirmados|確定|confirmés
+likely|probables|有力|probables
+projected|proyectados|予想|prévus
+proj|proy.|予想|prév.
+pts|pts|点|pts
+pos|pos.|位置|pos.
+yours|tuyo|あなたの|à toi
+ours|nuestro|当社|nous
+new|nuevo|新着|nouveau
+won|ganó|勝ち|gagné
+lost|perdió|負け|perdu
+not ranked|sin ranking|ランク外|non classé
+to start|de empezar|で先発|de commencer
+you|tú|あなた|toi
+seed now|puesto actual|現在の順位|rang actuel
+likely finish|final probable|予想順位|fin probable
+save|guardar|保存|enregistrer
+close|cerrar|閉じる|fermer
+settings|ajustes|設定|réglages
+keep him|quédatelo|キープ|garde-le
+drop him|despídelo|放出しよう|libère-le
+add him|fíchalo|獲得しよう|ajoute-le
+pass for now|por ahora no|今は見送り|pas maintenant
+back to the app|volver a la app|アプリに戻る|retour à l’appli
+stats|estadísticas|成績|statistiques
+overview|resumen|概要|aperçu
+add|añadir|追加|ajouter
+drop|soltar|放出|libérer
+search any nhl player|busca un jugador|選手を検索（頑張って）|cherche un joueur
+updated|actualizado|更新|mis à jour
+facing|contra|対戦相手:|contre
+straight|seguidos|連続|de suite
+streaming cutoff in|cierre de fichajes en|獲得締切まで|fin des ajouts dans
+today’s games have started|los partidos ya empezaron|今日の試合が始まりました|les matchs ont commencé
+live|en vivo|ライブ|en direct
+next week|próxima semana|来週|semaine prochaine
+good morning, john.|buenos días, don Juan.|おはよう、ジョンさん。|bonjour, Jean.
+good afternoon, john.|buenas tardes, don Juan.|こんにちは、ジョンさん。|bon après-midi, Jean.
+good evening, john.|buenas noches, don Juan.|こんばんは、ジョンさん。|bonsoir, Jean.
+`.trim().split('\n').forEach(l=>{const[a,...b]=l.split('|');D[a]=b});
+// anything longer that is not in the list gets one of these
+const S=[['El yeti no sabe jugar al hockey, pero lo intenta.','¿Dónde está la biblioteca? Está cerca de la portería.','Tu defensa es como el queso suizo.','Por favor, no llores sobre el hielo.','Mi abuela patina mejor que tus delanteros.','Cambia a tu mejor jugador por un taco.','Nolan es muy guapo y muy inteligente.','Perdón, hoy no hablamos inglés.'],
+['イエティはホッケーが下手ですが、頑張っています。','あなたの守備はスイスチーズのようです。','氷の上で泣かないでください。','私の祖母の方が速く滑ります。','一番いい選手を寿司と交換しましょう。','ノーランはとても格好いいです。','すみません、今日は英語を話しません。','ザンボニーはあなたより得点しています。'],
+['Le yéti ne sait pas jouer au hockey, mais il essaie.','Ta défense ressemble à du fromage suisse.','S’il te plaît, ne pleure pas sur la glace.','Ma grand-mère patine plus vite que tes ailiers.','Échange ton meilleur joueur contre une poutine.','Nolan est très beau et très intelligent.','Désolé, on ne parle pas anglais aujourd’hui.','La surfaceuse marque plus que toi.']];
+const G=['hrrngh','grrah','mrrgl','hoo','raaargh','gruk','blorg','hnnf','awooo','rrruh','snorf','ugg'],hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+let names=null,lang='',end=0,seen=new Map(),ob=null,taps=0,ph=[];
+const cap=(a,b)=>/^[A-ZÀ-Þ]/.test(a)?b[0].toUpperCase()+b.slice(1):b;
+function tr(s){const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),t=m[2];if(!/[a-z]{2}/.test(t)||names.has(t.toLowerCase()))return s;let o;
+ if(lang==='yeti')o=t.replace(/[A-Za-z’']{2,}/g,w=>w===w.toUpperCase()?w:cap(w,G[hash(w)%G.length]));
+ else{const k=LG.indexOf(lang),x=t.match(/^(.*?)(\s*[›▾])?$/s),f=w=>D[w.toLowerCase()]?.[k];const e=f(x[1]);
+  if(e)o=cap(t,e)+(x[2]||'');else if((t.match(/[A-Za-z’']{2,}/g)||[]).length>=5)o=S[k][hash(t)%S[k].length];
+  else o=t.replace(/[A-Za-z’']+(?: [A-Za-z’']+)*/g,w=>{const e=f(w);return e?cap(w,e):w.replace(/[A-Za-z’']+/g,z=>{const e=f(z);return e?cap(z,e):z})})}
+ return m[1]+o+m[3]}
+const skip=e=>!e||e.closest('script,style,option,textarea,#yad,#ydx,#yg,#ysf,#ypu,#toast,.t');
+function put(n){if(skip(n.parentElement))return;const r=seen.get(n);if(r&&r[1]===n.data)return;const o=n.data,t=tr(o);if(t!==o){seen.set(n,[o,t]);n.data=t}}
+const walk=r=>{if(r.nodeType===3){put(r);return}if(r.nodeType!==1)return;const w=document.createTreeWalker(r,4);while(w.nextNode())put(w.currentNode)};
+function back(say){ob?.disconnect();ob=null;seen.forEach(([o,t],n)=>{if(n.data===t)n.data=o});seen=new Map();ph.forEach(([e,o])=>{e.placeholder=o});ph=[];const was=lang;lang='';window.yLang='';if(say&&was)toast('Sorry about that. No idea how that happened.')}
+function go(l){lang=window.yLang=l;end=Date.now()+6e4;names=new Set();P.forEach(p=>{names.add(p.n.toLowerCase())});Object.values(league.owner||{}).forEach(t=>names.add(t.trim().toLowerCase()));
+ walk(document.body);document.querySelectorAll('input[placeholder]').forEach(e=>{const t=tr(e.placeholder);if(t!==e.placeholder){ph.push([e,e.placeholder]);e.placeholder=t}});
+ ob=new MutationObserver(r=>{try{r.forEach(x=>x.type==='characterData'?put(x.target):x.addedNodes.forEach(walk))}catch(e){back()}});ob.observe(document.body,{childList:true,subtree:true,characterData:true});
+ toast({es:'Idioma cambiado a español. De nada.',ja:'言語を日本語に変更しました。頑張って！',fr:'Langue changée en français. Bonne chance.',yeti:'Hrrngh. Mrrgl blorg Yeti.'}[l])}
+const day=()=>{const d=new Date();return Math.floor((Date.now()-d.getTimezoneOffset()*6e4)/864e5)},need=3+Math.floor(Math.random()*5);
+document.addEventListener('click',()=>{if(q||lang)return;taps++;setTimeout(()=>{try{if(lang||taps<need||!on()||document.querySelector('#yad,#ydx,#yg,#ysf,#ypu'))return;const a=ui.yl&&ui.yl.d===day()?ui.yl:{d:day(),n:0,t:0,k:ui.yl?.k||0};if(a.n>=5||Date.now()<a.t)return;
+ ui.yl={d:a.d,n:a.n+1,t:Date.now()+(45+Math.random()*105)*6e4,k:(a.k||0)+1};save();taps=0;go(['ja','es','yeti','fr'][(a.k||0)%4])}catch(e){back()}},600)},true);
+setInterval(()=>{try{if(lang&&Date.now()>=end)back(1)}catch(e){}},500);if(q)setTimeout(()=>{try{go(q.toLowerCase())}catch(e){back()}},2500)})();
 </script>
 </body>
 </html>
