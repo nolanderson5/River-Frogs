@@ -1858,10 +1858,136 @@
   {
    "team": "TBL",
    "player": "Nikita Kucherov",
-   "date": "Jan 1",
-   "text": "A source told ESPN Kucherov is willing to sit the rest of the season rather than return; Tampa has suspended him without pay until a trade is found.",
+   "date": "Jan 2",
+   "text": "The NHLPA filed a grievance on Kucherov's behalf as his trade standoff with Tampa continues. He stays unavailable until this is settled or he's moved.",
    "source": "ESPN",
-   "url": "https://www.espn.com/nhl/story/_/id/50930019/source-mvp-nikita-kucherov-willing-miss-rest-season",
+   "url": "https://www.espn.com/nhl/story/_/id/50941911/nhlpa-files-grievance-behalf-lightning-star-kucherov",
+   "impact": "watch"
+  },
+  {
+   "team": "MIN",
+   "player": "Quinn Hughes",
+   "date": "Jan 2",
+   "text": "Two goals and an assist in a 5-2 win over Pittsburgh. He has eight points in his last five games while running Minnesota's top power play.",
+   "source": "ESPN",
+   "url": "http://www.espn.com/nhl/recap?gameId=401893046",
+   "impact": "up"
+  },
+  {
+   "team": "SJS",
+   "player": "Macklin Celebrini",
+   "date": "Jan 2",
+   "text": "His point streak ended in a 2-1 loss to Philadelphia. Still 58 points in 42 games on the top line and PP1; no reason for concern.",
+   "source": "ESPN",
+   "url": "http://www.espn.com/nhl/recap?gameId=401893045",
+   "impact": "watch"
+  },
+  {
+   "team": "PHI",
+   "player": "Travis Konecny",
+   "date": "Jan 1",
+   "text": "Left Friday's game at San Jose with a lower-body injury and didn't return. Listed day-to-day; watch for an update before Sunday's game at Anaheim.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/3900169",
+   "impact": "down"
+  },
+  {
+   "team": "PIT",
+   "player": "Evgeni Malkin",
+   "date": "Jan 1",
+   "text": "Scratched Friday vs Minnesota after missing a team meeting, a non-injury benching. Expected back soon, but Tommy Novak moved up to the top line.",
+   "source": "ESPN",
+   "url": "https://www.espn.com/nhl/story/_/id/50940498/evgeni-malkin-dress-vs-wild-missed-meeting",
+   "impact": "down"
+  },
+  {
+   "team": "CHI",
+   "player": "Drew Commesso",
+   "date": "Jan 1",
+   "text": "Made 25 saves to beat his hometown Bruins 3-2. He has 4 wins in 7 games and is a deep-league streaming option.",
+   "source": "ESPN",
+   "url": "https://www.espn.com/nhl/story/_/id/50941707/blackhawks-goalie-drew-commesso-win-hometown-bruins",
+   "impact": "up"
+  },
+  {
+   "team": "CHI",
+   "player": "Oliver Moore",
+   "date": "Jan 1",
+   "text": "Scored twice in the second period of the win over Boston. Five points in his last four games on Chicago's second line.",
+   "source": "ESPN",
+   "url": "http://www.espn.com/nhl/recap?gameId=401893043",
+   "impact": "up"
+  },
+  {
+   "team": "CHI",
+   "player": "Anton Frondell",
+   "date": "Jan 1",
+   "text": "Hurt his lower body vs Boston but is traveling for Saturday's game in Dallas, per Ben Pope of the Sun-Times. Day-to-day.",
+   "source": "Ben Pope (Chicago Sun-Times) via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/5291935",
+   "impact": "watch"
+  },
+  {
+   "team": "TBL",
+   "player": "Brandon Hagel",
+   "date": "Jan 1",
+   "text": "Lower-body injury will keep him out Saturday vs Buffalo, per Erik Erlendsson of LightningInsider.com.",
+   "source": "Erik Erlendsson via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4065019",
+   "impact": "down"
+  },
+  {
+   "team": "SJS",
+   "player": "Yaroslav Askarov",
+   "date": "Jan 1",
+   "text": "Activated off injured reserve (hand), per Sheng Peng of San Jose Hockey Now. He should retake starts from Nedeljkovic soon.",
+   "source": "Sheng Peng via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4697394",
+   "impact": "watch"
+  },
+  {
+   "team": "NSH",
+   "player": "Steven Stamkos",
+   "date": "Jan 1",
+   "text": "Scored the shootout winner as Nashville beat Florida 4-3. Ryan O'Reilly was a late scratch for personal reasons.",
+   "source": "ESPN",
+   "url": "http://www.espn.com/nhl/recap?gameId=401893042",
+   "impact": "watch"
+  },
+  {
+   "team": "ANA",
+   "player": "Tristan Luneau",
+   "date": "Jan 1",
+   "text": "Scored the go-ahead goal as Anaheim beat New Jersey 3-1, extending the Devils' skid to six games.",
+   "source": "ESPN",
+   "url": "http://www.espn.com/nhl/recap?gameId=401893044",
+   "impact": "up"
+  },
+  {
+   "team": "DET",
+   "player": "Michal Postava",
+   "date": "Jan 1",
+   "text": "Will start at home vs Edmonton on Saturday, per Helene St. James of the Detroit Free Press.",
+   "source": "Helene St. James via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/5302578",
+   "impact": "watch"
+  },
+  {
+   "team": "DAL",
+   "player": "Jake Oettinger",
+   "date": "Jan 1",
+   "text": "Listed day-to-day with an illness ahead of Saturday's home game vs Chicago. Check Daily Faceoff's starting goalies before lineups lock.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/4196914",
+   "impact": "watch"
+  },
+  {
+   "team": "CGY",
+   "player": "Adam Klapka",
+   "date": "Jan 1",
+   "text": "Placed on injured reserve with an upper-body injury, per the NHL media site.",
+   "source": "RotoWire via ESPN",
+   "url": "https://www.espn.com/nhl/player/_/id/5073306",
    "impact": "down"
   },
   {
@@ -1955,15 +2081,6 @@
    "impact": "up"
   },
   {
-   "team": "CGY",
-   "player": "Adam Klapka",
-   "date": "Jan 1",
-   "text": "Klapka left Thursday's game after a first-period fight and is day-to-day with an upper-body injury, per Sportsnet's Eric Francis.",
-   "source": "Eric Francis, Sportsnet",
-   "url": "http://www.espn.com/nhl/recap?gameId=401893040",
-   "impact": "down"
-  },
-  {
    "team": "DAL",
    "player": "Mikko Rantanen",
    "date": "Jan 1",
@@ -1991,15 +2108,6 @@
    "impact": "watch"
   },
   {
-   "team": "SJS",
-   "player": "Yaroslav Askarov",
-   "date": "Dec 31",
-   "text": "Askarov (hand) is day-to-day after missing four games; the coach said he has a chance to return Friday against the Flyers.",
-   "source": "Sheng Peng, San Jose Hockey Now",
-   "url": "https://www.espn.com/nhl/player/_/id/4697394",
-   "impact": "watch"
-  },
-  {
    "team": "MIN",
    "player": "Jesper Wallstedt",
    "date": "Dec 31",
@@ -2007,15 +2115,6 @@
    "source": "Joe Smith, The Athletic",
    "url": "https://www.espn.com/nhl/player/_/id/4874737",
    "impact": "watch"
-  },
-  {
-   "team": "TBL",
-   "player": "Brandon Hagel",
-   "date": "Dec 31",
-   "text": "Hagel (lower body) sat again Thursday, his 15th missed game in 16. Next chance is Saturday against Buffalo.",
-   "source": "Benjamin Pierce, Lightning site",
-   "url": "https://www.espn.com/nhl/player/_/id/4065019",
-   "impact": "down"
   },
   {
    "team": "TBL",
@@ -2150,24 +2249,6 @@
    "text": "Returned from a lower-body injury to start at Florida after missing three games.",
    "source": "Mike Harrington, Buffalo News (via RotoWire)",
    "url": "https://www.espn.com/nhl/player/_/id/4233889",
-   "impact": "up"
-  },
-  {
-   "team": "CAR",
-   "player": "Alexander Nikishin",
-   "date": "Dec 29",
-   "text": "Scored in a 7-4 win over Pittsburgh, ending a 14-game goal drought. He's been on the third pair with less power-play time lately.",
-   "source": "RotoWire via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/4915850",
-   "impact": "watch"
-  },
-  {
-   "team": "CAR",
-   "player": "Nikolaj Ehlers",
-   "date": "Dec 29",
-   "text": "Two assists on Seth Jarvis goals against Pittsburgh. Seven points in eight games since returning from a lower-body injury.",
-   "source": "RotoWire via ESPN",
-   "url": "https://www.espn.com/nhl/player/_/id/3114741",
    "impact": "up"
   }
  ],
@@ -2397,17 +2478,17 @@
   }
  ],
  "briefing": {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "title": "Around the league",
   "points": [
-   "Nikita Kucherov is suspended without pay until Tampa trades him, and a source says he'd sit the rest of the season. Treat him as a question mark until a deal lands.",
-   "Flyers line shake-up: Alex Bump is up to the top line and Matvei Michkov to the second. Philadelphia plays at San Jose tonight, at Anaheim Sunday and four times next week.",
-   "Breakout watch: Cole Perfetti has 12 goals on 17.1 expected, with lots of high-danger shots (1.56 per 60), on Winnipeg's second line and top power play.",
-   "Dallas injury news: Rantanen, Robertson and Duchene are all expected back within about four weeks, per Stars radio.",
-   "Next week (Jan 4-10): BUF, CHI, WSH, DAL, COL, PHI, SJS and NSH play four games; STL and PIT play only two."
+   "Toronto shuffled its lines: Easton Cowan and William Nylander moved up to the top line, per Jonas Siegel. Cowan is 21 and rostered in about a third of ESPN leagues.",
+   "Breakout watch: Timo Meier has 17 goals on 17.2 expected with 134 shots, top-line minutes and 1.33 high-danger shots per 60. His volume makes him a safe points-league bet.",
+   "Kucherov's standoff escalated: the NHLPA filed a grievance on his behalf. Keep him benched until a deal or ruling.",
+   "Injuries: Konecny (lower body) left Friday's game, Hagel sits Saturday, and Oettinger is day-to-day with an illness. Check confirmed goalies before Dallas plays Chicago.",
+   "Saturday is a 14-game night, so most lineups are full. Next week (Jan 4-10), BUF, CHI, WSH, DAL, COL, PHI, SJS and NSH play four games each."
   ]
  },
- "ts": "2027-01-02T12:42:05+00:00",
+ "ts": "2027-01-02T12:43:21+00:00",
  "linechg": [
   {
    "team": "DET",
